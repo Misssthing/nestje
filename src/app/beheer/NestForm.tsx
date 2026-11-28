@@ -128,9 +128,14 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           ? 'Bij vondelingen is de afstamming onbekend. Kies bij het ras “Huiskat” of “Kruising”.'
           : 'Een rasnaam gebruik je alleen met stamboom. Kies “Huiskat” of “Kruising”, of zet Stamboom op Ja.',
       );
-    const lijktOp = v.vermoedelijk_ras.trim();
-    if (lijktOp && stamboom !== true && !RASSEN_STAMBOOM.some((r) => r.toLowerCase() === lijktOp.toLowerCase()))
-      return stop(`“${lijktOp}” staat niet in onze lijst met rassen. Kies bij “Lijkt op” een ras uit de lijst, of laat dit leeg.`);
+    const lijktOpDelen = rasDelen(v.vermoedelijk_ras);
+    if (lijktOpDelen.length && stamboom !== true) {
+      if (lijktOpDelen.length > 2)
+        return stop('Kies bij “Lijkt op” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.');
+      const onbekendLijktOp = lijktOpDelen.find((r) => !RASSEN_STAMBOOM.some((x) => x.toLowerCase() === r.toLowerCase()));
+      if (onbekendLijktOp)
+        return stop(`“${onbekendLijktOp}” staat niet in onze lijst met rassen. Kies bij “Lijkt op” een ras (of twee, met “/” ertussen) uit de lijst, of laat dit leeg.`);
+    }
     if (stamboom === true) {
       const m = v.moeder_stamboomnr.trim();
       const va = v.vader_stamboomnr.trim();
@@ -379,11 +384,12 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                 onChange={zet('vermoedelijk_ras')}
                 onBlur={() => netjesRasVeld('vermoedelijk_ras')}
                 maxLength={60}
-                placeholder="Bijv. Maine Coon"
+                placeholder="Bijv. Maine Coon, of Maine Coon/Ragdoll"
               />
               <p className="hint">
-                Voor als je kitten eruitziet als een bepaald ras, maar je geen stamboom hebt. Dit is een ander veld dan
-                “Ras” hierboven, dat is alléén voor kittens mét stamboom. We tonen dit aan kopers als
+                Voor als je kitten eruitziet als een bepaald ras, maar je geen stamboom hebt. Lijkt de kitten op twee
+                rassen? Vul dan beide in met een “/” ertussen, bijvoorbeeld “Maine Coon/Ragdoll”. Dit is een ander veld
+                dan “Ras” hierboven, dat is alléén voor kittens mét stamboom. We tonen dit aan kopers als
                 “{v.vermoedelijk_ras.trim() || 'Maine Coon'}-type”, duidelijk anders dan een bevestigde rasnaam. Het telt
                 niet mee voor het rasfilter en de vaste raspagina’s.
               </p>
