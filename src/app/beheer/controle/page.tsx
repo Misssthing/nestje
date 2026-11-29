@@ -430,28 +430,29 @@ function Kaart({ r, i, gc }: {
         <div className="ctl-cattery">
           <div>
             <strong>Cattery {r.cattery}</strong>
-            <span>{gc ? '✓ Nagekeken. Dit label geldt ook voor volgende nestjes.' : 'Nog niet nagekeken. Zoek de naam op:'}</span>
+            <span>{gc ? '✓ Gecontroleerd (via bewijs). Dit label geldt ook voor volgende nestjes.' : 'Nog geen bewijs goedgekeurd.'}</span>
           </div>
           {!gc && (
-            <div className="ctl-zoek">
-              {zoekLinks(r.cattery, r.stamboom_organisatie).map(([t, u]) => (
-                <a key={t} href={u} target="_blank" rel="noopener noreferrer" className="chipknop">{t} ↗</a>
-              ))}
-            </div>
+            <>
+              <div className="ctl-zoek">
+                {zoekLinks(r.cattery, r.stamboom_organisatie).map(([t, u]) => (
+                  <a key={t} href={u} target="_blank" rel="noopener noreferrer" className="chipknop">{t} ↗</a>
+                ))}
+              </div>
+              <span className="hint">
+                Dit zijn alleen zoeklinks om je te helpen besluiten — het label “Cattery gecontroleerd” geef je niet
+                hiermee. Twijfel je? Vraag via “Aanpassing vragen” om een bewijs van inschrijving; keur je dat bewijs
+                verderop goed bij “Bewijs van inschrijving”, dan krijgt de cattery het label vanzelf.
+              </span>
+            </>
           )}
-          <form action={zetCattery}>
-            <input type="hidden" name="owner_id" value={r.owner_id} />
-            <input type="hidden" name="cattery" value={r.cattery} />
-            <input type="hidden" name="aan" value={gc ? '0' : '1'} />
-            <button className={`btn ${gc ? 'ghost' : 'primary'} klein`} type="submit">
-              {gc ? 'Nagekeken intrekken' : '✓ Cattery nagekeken'}
-            </button>
-          </form>
-          {!gc && (
-            <span className="hint">
-              Twijfel je? Vraag via “Aanpassing vragen” om een bewijs van inschrijving — dat beoordeel je verderop bij
-              “Bewijs van inschrijving”.
-            </span>
+          {gc && (
+            <form action={zetCattery}>
+              <input type="hidden" name="owner_id" value={r.owner_id} />
+              <input type="hidden" name="cattery" value={r.cattery} />
+              <input type="hidden" name="aan" value="0" />
+              <button className="btn ghost klein" type="submit">Label intrekken</button>
+            </form>
           )}
         </div>
       )}
