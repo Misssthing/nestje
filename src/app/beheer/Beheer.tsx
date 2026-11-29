@@ -217,6 +217,7 @@ export default function Beheer({
         nestFotos={nestFotos}
         supabase={supabase}
         profiel={profiel}
+        eersteNestje={eersteNestje}
         onNest={(patch) => {
           setNest((n) => ({ ...n, ...patch }));
           if (patch.controle_status === 'wacht') meldControle();

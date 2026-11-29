@@ -12,6 +12,7 @@ type Props = {
   supabase: SupabaseClient;
   onNest: (patch: Partial<Nest>) => void;
   profiel?: Profiel | null;
+  eersteNestje: boolean;
 };
 
 /** Spring naar een onderdeel van het beheer; klapt "Gegevens" open als dat nodig is. */
@@ -28,13 +29,18 @@ function ganaar(plek: Plek) {
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-export default function Checklist({ nest, kittens, nestFotos, supabase, onNest, profiel }: Props) {
+export default function Checklist({ nest, kittens, nestFotos, supabase, onNest, profiel, eersteNestje }: Props) {
   const lijst = stappen(nest, kittens, nestFotos, profiel);
   const klaar = lijst.filter((s) => s.klaar).length;
   const alles = klaar === lijst.length;
   const missendVoorOverzicht = lijst.filter((s) => s.voorOverzicht && !s.klaar);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
+
+  // Je allereerste nestje gaat pas open nadat Nestje het heeft bekeken en de moederfoto erop staat
+  // (of het een vondeling is). Elk volgend nestje van hetzelfde account is meteen te delen.
+  const linkWerkt =
+    !eersteNestje || ((nest.soort === 'vondeling' || Boolean(nest.moeder_foto)) && nest.controle_status === 'goedgekeurd');
 
   async function opnieuw() {
     setBezig(true);
@@ -59,14 +65,18 @@ export default function Checklist({ nest, kittens, nestFotos, supabase, onNest, 
     stand = {
       soort: 'info',
       kop: `Nog ${missendVoorOverzicht.length === 1 ? '1 stap' : `${missendVoorOverzicht.length} stappen`} tot het overzicht`,
-      tekst: 'Je link werkt al en je kunt hem delen. Wil je ook gevonden worden op Nestje, maak dan de stappen met een ster af.',
+      tekst: linkWerkt
+        ? 'Je link werkt al en je kunt hem delen. Wil je ook gevonden worden op Nestje, maak dan de stappen met een ster af.'
+        : 'Je link werkt nog niet: dit is je eerste nestje, en zo’n nestje bekijkt Nestje eerst (dat duurt meestal niet lang). Maak ook de stappen met een ster af, zoals de moederfoto — die heeft Nestje nodig voordat je pagina open kan.',
       knopPlek: missendVoorOverzicht[0].plek,
     };
   } else if (nest.controle_status === 'wacht') {
     stand = {
       soort: 'wacht',
       kop: 'In controle',
-      tekst: 'We bekijken je nestje voordat het in het overzicht komt, meestal binnen 24 uur. Je krijgt een mail. Je link werkt al.',
+      tekst: linkWerkt
+        ? 'We bekijken je nestje voordat het in het overzicht komt, meestal binnen 24 uur. Je krijgt een mail. Je link werkt al.'
+        : 'We bekijken je allereerste nestje eerst, voordat je link opengaat (meestal binnen 24 uur). Je krijgt een mail zodra dat zover is — verder hoef je niets te doen.',
     };
   } else {
     stand = { soort: 'ok', kop: 'Je nestje staat in het overzicht', tekst: 'Kopers vinden je nu ook via Nestje.' };
