@@ -48,6 +48,14 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
     });
   }
   lijst.push({
+    id: 'ras',
+    tekst: 'Ras van de moeder',
+    uitleg: 'Kies een rasnaam, of “Huiskat” als het een gewone huiskat is (ook bij een vondeling).',
+    klaar: Boolean(nest.moeder_ras?.trim()),
+    plek: 'ouders',
+    voorOverzicht: true,
+  });
+  lijst.push({
     id: 'whatsapp',
     tekst: 'Je WhatsApp-nummer',
     uitleg: 'Zo kunnen kopers je bereiken. Je nummer staat nooit als tekst op je pagina.',
