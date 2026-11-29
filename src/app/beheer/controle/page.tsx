@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: 'Controle', robots: { index: false } 
 export const dynamic = 'force-dynamic';
 
 type Rij = {
-  id: string; owner_id: string; slug: string; moeder_naam: string; woonplaats: string | null; provincie: string | null;
+  id: string; owner_id: string; slug: string; moeder_naam: string; verkoper_naam: string | null; woonplaats: string | null; provincie: string | null;
   geboortedatum: string; verhuisleeftijd_weken: number; moeder_foto: string | null; soort: string;
   moeder_ras: string | null; vader_ras: string | null; vader_naam: string | null; stamboom: boolean | null;
   stamboom_organisatie: string | null; cattery: string | null;
@@ -408,7 +408,7 @@ function Kaart({ r, i, gc }: {
             {a.verwacht ? `verwacht ${datumNL(a.geboren)}` : `geboren ${datumNL(a.geboren)}`} · {[r.woonplaats, r.provincie].filter(Boolean).join(', ')}
           </p>
           <p className="hint" style={{ margin: '4px 0 0' }}>
-            {i.email ?? 'onbekend'} · {i.nestjes} {i.nestjes === 1 ? 'nestje' : 'nestjes'} in 12 maanden
+            {r.verkoper_naam ? `${r.verkoper_naam} · ` : ''}{i.email ?? 'onbekend'} · {i.nestjes} {i.nestjes === 1 ? 'nestje' : 'nestjes'} in 12 maanden
           </p>
         </div>
       </div>

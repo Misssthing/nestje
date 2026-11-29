@@ -15,6 +15,7 @@ type Rij = {
   owner_id: string;
   slug: string;
   moeder_naam: string;
+  verkoper_naam: string | null;
   woonplaats: string | null;
   provincie: string | null;
   geboortedatum: string;
@@ -45,7 +46,7 @@ export default async function NestjesZoeken({
     const { data } = await adminClient()
       .from('nests')
       .select(
-        'id, owner_id, slug, moeder_naam, woonplaats, provincie, geboortedatum, aangemaakt_op, afgerond, in_overzicht, controle_status, verborgen, kittens(id)',
+        'id, owner_id, slug, moeder_naam, verkoper_naam, woonplaats, provincie, geboortedatum, aangemaakt_op, afgerond, in_overzicht, controle_status, verborgen, kittens(id)',
       )
       .or(`slug.ilike.*${veilig}*,moeder_naam.ilike.*${veilig}*`)
       .order('aangemaakt_op', { ascending: false })
@@ -97,6 +98,7 @@ export default async function NestjesZoeken({
                 <strong>Het nestje van {r.moeder_naam}</strong>
                 <span>
                   {[
+                    r.verkoper_naam,
                     `geboren ${datumNL(new Date(r.geboortedatum))}`,
                     aantalKittens(r.kittens.length),
                     r.woonplaats || r.provincie ? [r.woonplaats, r.provincie].filter(Boolean).join(', ') : '',
