@@ -8,7 +8,7 @@ import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
-import { beoordeelUitslag, keurAf, keurAfBewijs, keurGoed, keurGoedBewijs, zetCattery } from './acties';
+import { beoordeelUitslag, keurAf, keurAfBewijs, keurGoed, keurGoedBewijs, zetCattery, zetZelfGemaild } from './acties';
 import RedenVeld from './RedenVeld';
 
 export const metadata: Metadata = { title: 'Controle', robots: { index: false } };
@@ -21,6 +21,7 @@ type Rij = {
   stamboom_organisatie: string | null; cattery: string | null;
   moeder_chip: string | null; controle_status: string; controle_reden: string | null; ter_controle_op: string | null;
   aangemaakt_op: string; prijs: number | null; in_overzicht: boolean;
+  zelf_gemaild_op: string | null;
 };
 
 const SNELLE_REDENEN = [
@@ -418,6 +419,14 @@ function Kaart({ r, i, gc }: {
       <p className="ctl-label">
         Na goedkeuren in het overzicht als: <strong>{label}</strong>
       </p>
+
+      <form action={zetZelfGemaild} style={{ margin: '6px 0' }}>
+        <input type="hidden" name="id" value={r.id} />
+        <input type="hidden" name="aan" value={r.zelf_gemaild_op ? '0' : '1'} />
+        <button className={`btn ${r.zelf_gemaild_op ? 'ghost' : 'ghost'} klein`} type="submit">
+          {r.zelf_gemaild_op ? `✓ Al zelf gemaild (${datumNL(new Date(r.zelf_gemaild_op))}) — zet uit` : 'Heb ik hier zelf al over gemaild?'}
+        </button>
+      </form>
 
       {signalen.length > 0 && (
         <ul className="ctl-signalen">

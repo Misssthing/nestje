@@ -54,6 +54,20 @@ export async function keurAf(f: FormData) {
   revalidatePath('/beheer/controle');
 }
 
+/**
+ * Puur een geheugensteuntje voor jou: zet (of haalt weg) dat jij deze verkoper hier zelf al over
+ * gemaild hebt (buiten "Aanpassing vragen" om). Stuurt zelf geen mail en heeft geen effect op de
+ * controle — alleen zodat je in de lijst kunt zien welke je al hebt gehad.
+ */
+export async function zetZelfGemaild(f: FormData) {
+  const id = String(f.get('id') ?? '');
+  const aan = f.get('aan') === '1';
+  if (!isUuid(id) || !(await magControleren())) return;
+  const db = adminClient();
+  await db.from('nests').update({ zelf_gemaild_op: aan ? new Date().toISOString() : null }).eq('id', id);
+  revalidatePath('/beheer/controle');
+}
+
 /** Cattery nagekeken (of weer intrekken). Geldt voor deze verkoper met deze catterynaam. */
 export async function zetCattery(f: FormData) {
   const owner = String(f.get('owner_id') ?? '');
