@@ -29,7 +29,7 @@ const SNELLE_REDENEN = [
   'Een rasnaam mag alleen met stamboom. Vul de stamboomgegevens in, of kies Huiskat of Kruising.',
   'De kittens verhuizen te vroeg. Volgens de huisregels is dat op zijn vroegst na 12 weken.',
   'Deze moeder heeft volgens onze gegevens te veel nestjes in korte tijd (huisregel: max. 2 per 12 maanden).',
-  'We konden je cattery niet terugvinden. Upload bij "Stamboomgegevens en testen" een bewijs van inschrijving (foto of pdf), dan bekijken we het.',
+  'We konden je cattery niet terugvinden. Upload bij "Stamboomgegevens en testen" een bewijs dat je dit jaar nog lid bent van de rasvereniging (bijv. contributiebewijs of ledenpas), dan bekijken we het.',
 ];
 
 /** Snelle zoeklinks om een catterynaam na te kijken. */
