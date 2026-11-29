@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { fotoUrl } from '@/lib/config';
 import { isAdmin } from '@/lib/controle';
-import { aftelling, datumNL, maandJaarNL, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
+import { aftelling, dagen, datumNL, maandJaarNL, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
 import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
-import { beoordeelUitslag, keurAf, keurAfBewijs, keurGoed, keurGoedBewijs, zetCattery, zetZelfGemaild } from './acties';
+import { beoordeelUitslag, keurAf, keurAfBewijs, keurGoed, keurGoedBewijs, zetAanpassenGenegeerd, zetCattery, zetZelfGemaild } from './acties';
 import RedenVeld from './RedenVeld';
 
 export const metadata: Metadata = { title: 'Controle', robots: { index: false } };
@@ -21,7 +21,7 @@ type Rij = {
   stamboom_organisatie: string | null; cattery: string | null;
   moeder_chip: string | null; controle_status: string; controle_reden: string | null; ter_controle_op: string | null;
   aangemaakt_op: string; prijs: number | null; in_overzicht: boolean;
-  zelf_gemaild_op: string | null;
+  zelf_gemaild_op: string | null; gecontroleerd_op: string | null; aanpassen_genegeerd_op: string | null;
 };
 
 const SNELLE_REDENEN = [
@@ -104,7 +104,14 @@ export default async function Controle() {
   );
   const rijen = kandidaten.filter((r) => r.in_overzicht || eersteNestjeEigenaren.has(r.owner_id));
   const wachtend = rijen.filter((r) => r.controle_status === 'wacht');
-  const afgekeurd = rijen.filter((r) => r.controle_status === 'aanpassen');
+  // Oudste aanvraag bovenaan, zodat je ziet welke verkopers het langst niets hebben aangepast. Nestjes
+  // die je bewust "voorlopig negeert" (de verkoper reageert niet) staan apart, zodat je hoofdlijst niet
+  // dichtslibt met nestjes waar toch niets meer aan gaat gebeuren.
+  const afgekeurdAlles = rijen
+    .filter((r) => r.controle_status === 'aanpassen')
+    .sort((a, b) => (a.gecontroleerd_op ?? '').localeCompare(b.gecontroleerd_op ?? ''));
+  const afgekeurd = afgekeurdAlles.filter((r) => !r.aanpassen_genegeerd_op);
+  const genegeerd = afgekeurdAlles.filter((r) => r.aanpassen_genegeerd_op);
 
   // Extra informatie per nestje: e-mail verkoper, aantal nestjes in 12 maanden, aantal kittens, zelfde chip elders
   const jaarGeleden = new Date(Date.now() - 365 * 864e5).toISOString();
@@ -186,10 +193,25 @@ export default async function Controle() {
       </div>
 
       {afgekeurd.length > 0 && (
-        <details className="panel" style={{ marginTop: 28 }}>
+        <details className="panel" style={{ marginTop: 28 }} open>
           <summary className="aanpassen">Wacht op aanpassing door verkoper ({afgekeurd.length})</summary>
           <div className="lijst" style={{ marginTop: 12 }}>
             {afgekeurd.map((r) => (
+              <Kaart key={r.id} r={r} i={info(r.id)} gc={gecontroleerd(r)} />
+            ))}
+          </div>
+        </details>
+      )}
+
+      {genegeerd.length > 0 && (
+        <details className="panel" style={{ marginTop: 16 }}>
+          <summary className="aanpassen">Voorlopig genegeerd ({genegeerd.length})</summary>
+          <p className="hint" style={{ margin: '8px 0' }}>
+            Deze verkopers hebben nog niets aangepast en jij hebt besloten er voorlopig niet meer achteraan te gaan.
+            Past de verkoper alsnog iets aan, dan springt het nestje vanzelf terug naar "Wacht op controle".
+          </p>
+          <div className="lijst" style={{ marginTop: 12 }}>
+            {genegeerd.map((r) => (
               <Kaart key={r.id} r={r} i={info(r.id)} gc={gecontroleerd(r)} />
             ))}
           </div>
@@ -450,6 +472,20 @@ function Kaart({ r, i, gc }: {
       )}
       {r.controle_status === 'aanpassen' && r.controle_reden && (
         <p className="hint">Gevraagd: {r.controle_reden}</p>
+      )}
+      {r.controle_status === 'aanpassen' && r.gecontroleerd_op && (
+        <p className="hint">
+          Al {dagen(Math.max(0, Math.round((Date.now() - new Date(r.gecontroleerd_op).getTime()) / 864e5)))} in afwachting van de verkoper.
+        </p>
+      )}
+      {r.controle_status === 'aanpassen' && (
+        <form action={zetAanpassenGenegeerd} style={{ margin: '6px 0' }}>
+          <input type="hidden" name="id" value={r.id} />
+          <input type="hidden" name="aan" value={r.aanpassen_genegeerd_op ? '0' : '1'} />
+          <button className="btn ghost klein" type="submit">
+            {r.aanpassen_genegeerd_op ? 'Zet terug bij "Wacht op aanpassing"' : 'Voorlopig negeren (verkoper reageert niet)'}
+          </button>
+        </form>
       )}
 
       <div className="actions">

@@ -68,6 +68,21 @@ export async function zetZelfGemaild(f: FormData) {
   revalidatePath('/beheer/controle');
 }
 
+/**
+ * Een nestje dat al lang op "aanpassen" staat en waar de verkoper niets meer aan doet: haalt het
+ * uit je hoofdlijst (zodat die niet dichtslibt) zonder iets aan de controle zelf te veranderen.
+ * Past de verkoper toch nog iets aan, dan springt het nestje vanzelf terug naar "wacht" en verdwijnt
+ * dit vanzelf weer.
+ */
+export async function zetAanpassenGenegeerd(f: FormData) {
+  const id = String(f.get('id') ?? '');
+  const aan = f.get('aan') === '1';
+  if (!isUuid(id) || !(await magControleren())) return;
+  const db = adminClient();
+  await db.from('nests').update({ aanpassen_genegeerd_op: aan ? new Date().toISOString() : null }).eq('id', id);
+  revalidatePath('/beheer/controle');
+}
+
 /** Cattery nagekeken (of weer intrekken). Geldt voor deze verkoper met deze catterynaam. */
 export async function zetCattery(f: FormData) {
   const owner = String(f.get('owner_id') ?? '');
