@@ -1,3 +1,4 @@
+import { aftelling } from '@/lib/nest';
 import type { KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
 import { ALLE_VELDEN } from '@/lib/vertrouwen';
 
@@ -31,6 +32,9 @@ const standaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim());
 /** De stappen voor een compleet nestje, met wat al klaar is. */
 export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFoto[], profiel?: Profiel | null): Stap[] {
   const vondeling = nest.soort === 'vondeling';
+  // Nog geen geboortedatum gehad? Dan zijn er vanzelfsprekend nog geen kittenfoto's — dat mag dan
+  // nog geen eis zijn om in het overzicht te komen.
+  const verwacht = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken).verwacht;
   const lijst: Stap[] = [];
 
   if (!vondeling) {
@@ -54,10 +58,14 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   lijst.push({
     id: 'kittenfotos',
     tekst: "Foto's van elk kitten",
-    uitleg: kittens.length ? 'Minstens één foto per kitten.' : 'Voeg eerst je kittens toe.',
+    uitleg: verwacht
+      ? 'Kan nog niet: de kittens zijn nog niet geboren. Zodra ze er zijn, heeft Nestje hier wel een foto van nodig.'
+      : kittens.length
+        ? 'Minstens één foto per kitten. Zonder dit komt je nestje niet in het overzicht.'
+        : 'Voeg eerst je kittens toe.',
     klaar: kittens.length > 0 && kittens.every((k) => k.kitten_photos.length > 0),
     plek: 'kittens',
-    voorOverzicht: false,
+    voorOverzicht: !verwacht,
   });
   lijst.push({
     id: 'namen',
