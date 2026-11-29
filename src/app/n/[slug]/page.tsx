@@ -18,6 +18,8 @@ import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
 import { createPublicClient } from '@/lib/supabase/public';
+import { createClient } from '@/lib/supabase/server';
+import { isAdmin } from '@/lib/controle';
 import { heeftBekekenTest, registerNaam, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { GEZONDHEID_NEST, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
 
@@ -115,7 +117,17 @@ export default async function NestjesPagina({ params }: Props) {
   // Het allereerste nestje van een verkoper (dus nog geen ander nestje op de naam) gaat pas online
   // nadat Nestje het heeft bekeken, ook als de verkoper 'm alleen als deelbare link gebruikt. Vanaf
   // het tweede nestje van dezelfde verkoper geldt dat niet meer: die pagina's zijn meteen zichtbaar.
+  // Nestje zelf (de beheerder) mag de pagina wél alvast bekijken om te kunnen controleren — anders is
+  // er geen manier om een nog niet vrijgegeven nestje te beoordelen. Gewone bezoekers en de verkoper
+  // zelf zien gewoon de placeholder hieronder.
+  let magVoorbekijken = false;
   if (!nest.vrijgegeven) {
+    const supabase = await createClient();
+    const { data: auth } = await supabase.auth.getUser();
+    magVoorbekijken = isAdmin(auth.user?.email);
+  }
+
+  if (!nest.vrijgegeven && !magVoorbekijken) {
     return (
       <main className="wrap tekst">
         <div className="bar">
@@ -223,6 +235,22 @@ export default async function NestjesPagina({ params }: Props) {
         </span>
       </div>
       <EigenaarBalk slug={nest.slug} />
+      {magVoorbekijken && (
+        <div
+          role="status"
+          style={{
+            background: '#fff3cd',
+            border: '1px solid #e0c268',
+            borderRadius: 8,
+            padding: '10px 14px',
+            margin: '0 0 16px',
+            fontSize: 14,
+          }}
+        >
+          👁️ <strong>Voorbeeld voor controle</strong> — deze pagina is nog niet vrijgegeven. Bezoekers zien nu nog
+          &quot;Deze pagina komt zo online&quot;.
+        </div>
+      )}
 
       <div className="overzicht-grid">
         <aside className="filterbalk alleen-desktop" aria-label="Over deze verkoper">
