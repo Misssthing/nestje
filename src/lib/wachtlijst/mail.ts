@@ -66,10 +66,10 @@ export function mailAanmeldingOntvangen(o: { naam: string; moeder: string; slug:
       `Je staat op de wachtlijst`,
       [
         `Hoi ${esc(o.naam)},`,
-        `Je hebt je aangemeld voor het nestje van ${esc(o.moeder)}. De verkoper ziet je aanmelding en kiest zelf wie een kitten krijgt aangeboden.`,
+        `Je staat nu op de wachtlijst voor het nestje van ${esc(o.moeder)}. <strong>Dit is nog geen toezegging dat je een kitten krijgt</strong> — de verkoper bekijkt alle aanmeldingen en kiest zelf wie een kitten aangeboden krijgt.`,
         o.verwacht
           ? 'De kittens zijn nog niet geboren. Je krijgt een mail zodra ze er zijn.'
-          : 'Krijg je een kitten aangeboden, dan ontvang je een mail. Je hebt dan 72 uur om te reageren.',
+          : 'Krijg je er één aangeboden, dan ontvang je een aparte mail. Je hebt dan 72 uur om te reageren.',
       ],
       { tekst: 'Bekijk het nestje', href: url(`/n/${o.slug}`) },
       beheerVoet(o.token),
