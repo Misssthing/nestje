@@ -323,9 +323,10 @@ export function mailVerkoperNieuweAanmelding(o: {
         `${esc(o.naam)} uit ${esc(o.woonplaats)} heeft zich aangemeld voor het nestje van ${esc(o.moeder)}.`,
         voorkeur ? `<strong>Voorkeur:</strong> ${esc(voorkeur)}` : '',
         o.motivatie ? `<strong>Over ${esc(o.naam)}:</strong><br>${esc(o.motivatie).replace(/\n/g, '<br>')}` : '',
+        `Heeft ${esc(o.naam)} je interesse? Ga naar je wachtlijst om een kitten aan te bieden.`,
       ].filter(Boolean),
       { tekst: 'Bekijk je wachtlijst', href: beheerLink(o.nestId) },
-      `Beantwoord deze mail om ${esc(o.naam)} direct te mailen.`,
+      `Wil je eerst wat vragen stellen? Beantwoord deze mail om ${esc(o.naam)} direct te mailen.`,
     ),
   };
 }
