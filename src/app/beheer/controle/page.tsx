@@ -103,15 +103,21 @@ export default async function Controle() {
     ).filter((x): x is string => Boolean(x)),
   );
   const rijen = kandidaten.filter((r) => r.in_overzicht || eersteNestjeEigenaren.has(r.owner_id));
-  const wachtend = rijen.filter((r) => r.controle_status === 'wacht');
-  // Oudste aanvraag bovenaan, zodat je ziet welke verkopers het langst niets hebben aangepast. Nestjes
-  // die je bewust "voorlopig negeert" (de verkoper reageert niet) staan apart, zodat je hoofdlijst niet
-  // dichtslibt met nestjes waar toch niets meer aan gaat gebeuren.
-  const afgekeurdAlles = rijen
-    .filter((r) => r.controle_status === 'aanpassen')
+  // Een "voorlopig negeren" telt alleen nog als de verkoper er sindsdien niets aan heeft veranderd
+  // (anders was het nestje vanzelf al opnieuw "wacht op controle" geworden, met een nieuwere
+  // ter_controle_op) — zo kom je nooit per ongeluk iets kwijt dat net weer in beweging is gekomen.
+  const genegeerdActief = (r: Rij) =>
+    r.aanpassen_genegeerd_op != null && (!r.ter_controle_op || r.aanpassen_genegeerd_op >= r.ter_controle_op);
+  // Oudste eerst, zodat je ziet welke verkopers het langst niets hebben laten horen. Nestjes die je
+  // bewust "voorlopig negeert" staan apart, zodat je hoofdlijsten niet dichtslibben met nestjes waar
+  // toch niets meer aan gaat gebeuren.
+  const wachtend = rijen.filter((r) => r.controle_status === 'wacht' && !genegeerdActief(r));
+  const afgekeurd = rijen
+    .filter((r) => r.controle_status === 'aanpassen' && !genegeerdActief(r))
     .sort((a, b) => (a.gecontroleerd_op ?? '').localeCompare(b.gecontroleerd_op ?? ''));
-  const afgekeurd = afgekeurdAlles.filter((r) => !r.aanpassen_genegeerd_op);
-  const genegeerd = afgekeurdAlles.filter((r) => r.aanpassen_genegeerd_op);
+  const genegeerd = rijen
+    .filter((r) => genegeerdActief(r))
+    .sort((a, b) => (a.aanpassen_genegeerd_op ?? '').localeCompare(b.aanpassen_genegeerd_op ?? ''));
 
   // Extra informatie per nestje: e-mail verkoper, aantal nestjes in 12 maanden, aantal kittens, zelfde chip elders
   const jaarGeleden = new Date(Date.now() - 365 * 864e5).toISOString();
@@ -207,8 +213,8 @@ export default async function Controle() {
         <details className="panel" style={{ marginTop: 16 }}>
           <summary className="aanpassen">Voorlopig genegeerd ({genegeerd.length})</summary>
           <p className="hint" style={{ margin: '8px 0' }}>
-            Deze verkopers hebben nog niets aangepast en jij hebt besloten er voorlopig niet meer achteraan te gaan.
-            Past de verkoper alsnog iets aan, dan springt het nestje vanzelf terug naar "Wacht op controle".
+            Jij hebt besloten hier voorlopig niet meer achteraan te gaan. Verandert er iets aan het nestje (de
+            verkoper past het aan), dan springt het vanzelf terug naar "Wacht op controle" of "Wacht op aanpassing".
           </p>
           <div className="lijst" style={{ marginTop: 12 }}>
             {genegeerd.map((r) => (
@@ -473,20 +479,23 @@ function Kaart({ r, i, gc }: {
       {r.controle_status === 'aanpassen' && r.controle_reden && (
         <p className="hint">Gevraagd: {r.controle_reden}</p>
       )}
-      {r.controle_status === 'aanpassen' && r.gecontroleerd_op && (
-        <p className="hint">
-          Al {dagen(Math.max(0, Math.round((Date.now() - new Date(r.gecontroleerd_op).getTime()) / 864e5)))} in afwachting van de verkoper.
-        </p>
-      )}
-      {r.controle_status === 'aanpassen' && (
-        <form action={zetAanpassenGenegeerd} style={{ margin: '6px 0' }}>
-          <input type="hidden" name="id" value={r.id} />
-          <input type="hidden" name="aan" value={r.aanpassen_genegeerd_op ? '0' : '1'} />
-          <button className="btn ghost klein" type="submit">
-            {r.aanpassen_genegeerd_op ? 'Zet terug bij "Wacht op aanpassing"' : 'Voorlopig negeren (verkoper reageert niet)'}
-          </button>
-        </form>
-      )}
+      {(() => {
+        const sinds = r.controle_status === 'aanpassen' ? r.gecontroleerd_op : r.ter_controle_op;
+        if (!sinds) return null;
+        const d = Math.max(0, Math.round((Date.now() - new Date(sinds).getTime()) / 864e5));
+        return (
+          <p className="hint">
+            Al {dagen(d)} {r.controle_status === 'aanpassen' ? 'in afwachting van de verkoper' : 'in deze lijst'}.
+          </p>
+        );
+      })()}
+      <form action={zetAanpassenGenegeerd} style={{ margin: '6px 0' }}>
+        <input type="hidden" name="id" value={r.id} />
+        <input type="hidden" name="aan" value={r.aanpassen_genegeerd_op ? '0' : '1'} />
+        <button className="btn ghost klein" type="submit">
+          {r.aanpassen_genegeerd_op ? 'Zet terug in de lijst' : 'Voorlopig negeren (dit komt er toch niet meer)'}
+        </button>
+      </form>
 
       <div className="actions">
         <a className="btn ghost klein" href={`/n/${r.slug}`} target="_blank" rel="noopener">Bekijk pagina</a>
