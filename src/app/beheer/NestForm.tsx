@@ -340,7 +340,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               <input value={v.moeder_naam} onChange={zet('moeder_naam')} maxLength={60} required />
             </label>
             <label className="veld">
-              <span>Ras <small className="opt">optioneel</small></span>
+              <span>Ras</span>
               {stamboom === true ? (
                 <input
                   list="rassen"
@@ -349,9 +349,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                   onBlur={() => netjesRasVeld('moeder_ras')}
                   maxLength={60}
                   placeholder="Bijv. Huiskat"
+                  required
                 />
               ) : (
-                <select value={v.moeder_ras} onChange={zet('moeder_ras')}>
+                <select value={v.moeder_ras} onChange={zet('moeder_ras')} required>
                   <option value="">Kies…</option>
                   {RASSEN_ALGEMEEN.map((r) => <option key={r} value={r}>{r}</option>)}
                   {v.moeder_ras && !RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === v.moeder_ras.toLowerCase()) && (
@@ -364,7 +365,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <p className="hint" style={{ marginTop: -4, marginBottom: 10 }}>
             {stamboom === true
               ? 'Een rasnaam zoals Maine Coon gebruik je alleen met een stamboom.'
-              : 'Heb je een stamboom? Zet Stamboom hieronder op Ja, dan kun je hier een rasnaam kiezen. Lijkt je kitten op een ras maar heb je geen stamboom, vul dat dan hieronder in bij “Lijkt op”.'}
+              : 'Weet je het niet zeker, of is het gewoon een huis-, tuin- en keukenkatje? Kies dan “Huiskat”. Heb je een stamboom? Zet Stamboom hieronder op Ja, dan kun je hier een rasnaam kiezen. Lijkt je kitten op een ras maar heb je geen stamboom, vul dat dan hieronder in bij “Lijkt op”.'}
           </p>
           {stamboom !== true && (
             <label className="veld">
