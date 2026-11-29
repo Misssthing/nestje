@@ -67,7 +67,7 @@ export default function VerkoperStart({
               </li>
               <li>
                 <strong>Nestje aanmaken</strong>
-                <span>Naam van de moeder, geboortedatum en aantal kittens. Je pagina staat binnen een minuut.</span>
+                <span>Naam van de moeder, jouw naam en de geboortedatum. Je pagina staat binnen een minuut.</span>
               </li>
               <li>
                 <strong>Foto&apos;s en gegevens aanvullen</strong>
@@ -96,9 +96,13 @@ export default function VerkoperStart({
             <ul className="start-nodig">
               <li>Een foto van de moeder, het liefst met haar kittens</li>
               <li>De geboortedatum, of de uitgerekende datum</li>
+              <li>Het ras van de moeder (&ldquo;Huiskat&rdquo; of &ldquo;Kruising&rdquo; mag ook)</li>
               <li>Foto&apos;s van de kittens (je kunt ze later toevoegen)</li>
               <li>Je WhatsApp-nummer (staat nooit als tekst op je pagina)</li>
-              <li>Bij een raskat: de stamboomgegevens van beide ouders</li>
+              <li>
+                Bij een raskat: de stamboomgegevens van beide ouders (soms vragen we achteraf ook een bewijs van
+                lidmaatschap van de rasvereniging)
+              </li>
               <li>Bij een raskat: de testuitslagen van de ouders (of aangeven dat die er nog niet zijn)</li>
             </ul>
           </section>
