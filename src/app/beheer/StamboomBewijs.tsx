@@ -73,11 +73,9 @@ export default function StamboomBewijs({ nestId, pad, reden, onChange, supabase 
       {!pad && reden && <p className="teststand afgekeurd">Niet voldoende: {reden} Upload hierboven een nieuw bewijs.</p>}
       {!pad && !reden && (
         <p className="hint">
-          Wil je het label “Cattery gecontroleerd” op je nestje (en een plek bovenaan bij Catteries)? Upload dan hier
-          het liefst een bewijs dat je dit jaar nog lid bent van de rasvereniging (bijvoorbeeld een contributiebewijs
+          Het liefst een bewijs dat je dit jaar nog lid bent van de rasvereniging (bijvoorbeeld een contributiebewijs
           of ledenpas) — dat zegt meer dan alleen een catterynaam-certificaat, want die naam blijft vaak geregistreerd
-          staan ook als het lidmaatschap al is gestopt. Mag ook een foto of pdf van de stamboom van de moeder zijn. Je
-          hoeft hier niet op te wachten tot wij erom vragen — uploaden mag altijd.
+          staan ook als het lidmaatschap al is gestopt. Mag ook een foto of pdf van de stamboom van de moeder zijn.
         </p>
       )}
     </div>
