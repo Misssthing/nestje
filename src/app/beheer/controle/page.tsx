@@ -355,6 +355,13 @@ function Kaart({ r, i, gc }: {
     r.stamboom && !compleet ? 'Stamboom op Ja, maar organisatie, catterynaam of naam vader ontbreekt' : '',
   ].filter(Boolean);
 
+  // Een "al zelf gemaild"-vinkje telt alleen nog als de verkoper sindsdien niets heeft aangepast.
+  // Paste de verkoper het nestje daarna weer aan (ter_controle_op is dan opnieuw gezet), dan is dit
+  // een nieuwe ronde en moet je het vinkje opnieuw zetten — zo mis je dat niet.
+  const nogSteedsGemaild =
+    r.zelf_gemaild_op != null && (!r.ter_controle_op || r.zelf_gemaild_op >= r.ter_controle_op);
+  const verlopenGemaild = r.zelf_gemaild_op != null && !nogSteedsGemaild;
+
   return (
     <article className="panel ctl-kaart">
       <div className="ctl-kop">
@@ -420,11 +427,19 @@ function Kaart({ r, i, gc }: {
         Na goedkeuren in het overzicht als: <strong>{label}</strong>
       </p>
 
+      {verlopenGemaild && (
+        <p className="hint" style={{ margin: '6px 0 0' }}>
+          Je mailde hierover op {datumNL(new Date(r.zelf_gemaild_op!))}, maar de verkoper heeft het nestje daarna weer
+          aangepast — dit is dus een nieuwe ronde.
+        </p>
+      )}
       <form action={zetZelfGemaild} style={{ margin: '6px 0' }}>
         <input type="hidden" name="id" value={r.id} />
-        <input type="hidden" name="aan" value={r.zelf_gemaild_op ? '0' : '1'} />
-        <button className={`btn ${r.zelf_gemaild_op ? 'ghost' : 'ghost'} klein`} type="submit">
-          {r.zelf_gemaild_op ? `✓ Al zelf gemaild (${datumNL(new Date(r.zelf_gemaild_op))}) — zet uit` : 'Heb ik hier zelf al over gemaild?'}
+        <input type="hidden" name="aan" value={nogSteedsGemaild ? '0' : '1'} />
+        <button className="btn ghost klein" type="submit">
+          {nogSteedsGemaild
+            ? `✓ Al zelf gemaild (${datumNL(new Date(r.zelf_gemaild_op!))}) — zet uit`
+            : 'Heb ik hier zelf al over gemaild?'}
         </button>
       </form>
 
