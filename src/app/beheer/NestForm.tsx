@@ -553,9 +553,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                     <p>Zonder deze drie staat je nestje er gewoon, maar als “Particulier” en zonder stamboomlabel.</p>
                   )}
                   <p className="labelcheck-extra">
-                    We zoeken je cattery meestal zelf op. Twijfelen we, dan vragen we je hieronder een bewijs van
-                    inschrijving te uploaden. Zodra dat (of je cattery) is goedgekeurd, krijgt je nestje het label
-                    “Cattery gecontroleerd”, plus een plek bovenaan bij Catteries.
+                    We proberen je cattery vaak zelf na te kijken, maar dat lukt niet altijd of voor elk nestje. Wil je
+                    zeker weten dat je het label “Cattery gecontroleerd” krijgt (plus een plek bovenaan bij
+                    Catteries)? Upload dan hieronder zelf een bewijs van inschrijving — dat hoeft niet te wachten tot
+                    wij erom vragen. Zonder dit label is er niets mis met je nestje; het betekent alleen dat we je
+                    cattery (nog) niet apart hebben nagekeken.
                   </p>
                 </div>
                 <div className="row stapel">
