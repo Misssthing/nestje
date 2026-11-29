@@ -52,7 +52,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
     tekst: 'Ras van de moeder',
     uitleg: 'Kies een rasnaam, of “Huiskat” als het een gewone huiskat is (ook bij een vondeling).',
     klaar: Boolean(nest.moeder_ras?.trim()),
-    plek: 'ouders',
+    plek: 'gegevens',
     voorOverzicht: true,
   });
   lijst.push({
