@@ -76,9 +76,9 @@ export default async function Catteries({ searchParams }: Props) {
         <section className="hero">
           <h1>Catteries</h1>
           <p>
-            Fokkers met stamboom op Nestje, aangesloten bij een vereniging. Bij “Cattery gecontroleerd” heeft Nestje de
-            cattery zelf nagekeken of een bewijs van inschrijving goedgekeurd; bij de andere staan alleen de gegevens
-            die de fokker zelf opgaf.
+            Fokkers met stamboom op Nestje, aangesloten bij een vereniging. Bij “Cattery gecontroleerd” heeft Nestje
+            een bewijs van inschrijving bij de rasvereniging goedgekeurd; bij de andere staan alleen de gegevens die
+            de fokker zelf opgaf.
             Kom altijd eerst kijken, bij de kittens én hun moeder, en vraag naar de stamboompapieren.
           </p>
         </section>

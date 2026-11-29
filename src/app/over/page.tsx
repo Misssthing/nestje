@@ -72,8 +72,10 @@ const VRAGEN: { v: string; a: React.ReactNode }[] = [
     a: (
       <p>
         We bekijken elk nieuw nestje met de hand voordat het in het <Link href="/kittens">overzicht</Link> verschijnt,
-        en checken onder andere of de huisregels zijn gevolgd. Bij een cattery zoeken we die zelf op, of beoordelen we
-        een bewijs van inschrijving; is dat in orde, dan zie je dat terug als het label "Cattery gecontroleerd".
+        en checken onder andere of de huisregels zijn gevolgd. Een cattery kan daarnaast zelf een bewijs van
+        inschrijving bij de rasvereniging uploaden; keuren wij dat goed, dan zie je dat terug als het label "Cattery
+        gecontroleerd". Zonder dit label is er niets mis met het nestje — het betekent alleen dat we nog geen bewijs
+        hebben gezien.
       </p>
     ),
   },
