@@ -69,7 +69,7 @@ export function mailAanmeldingOntvangen(o: { naam: string; moeder: string; slug:
         `Je staat nu op de wachtlijst voor het nestje van ${esc(o.moeder)}. <strong>Dit is nog geen toezegging dat je een kitten krijgt</strong> — de verkoper bekijkt alle aanmeldingen en kiest zelf wie een kitten aangeboden krijgt.`,
         o.verwacht
           ? 'De kittens zijn nog niet geboren. Je krijgt een mail zodra ze er zijn.'
-          : 'Krijg je er één aangeboden, dan ontvang je een aparte mail. Je hebt dan 72 uur om te reageren.',
+          : 'Kiest de verkoper jou, dan ontvang je een aparte mail met het aanbod. Je hebt dan 72 uur om te reageren.',
       ],
       { tekst: 'Bekijk het nestje', href: url(`/n/${o.slug}`) },
       beheerVoet(o.token),
@@ -129,7 +129,7 @@ export function mailGeaccepteerdKoper(o: { naam: string; moeder: string; kitten:
       `${o.kitten} is voor je gereserveerd`,
       [
         `Hoi ${esc(o.naam)},`,
-        `Je hebt ja gezegd tegen ${esc(o.kitten)} uit het nestje van ${esc(o.moeder)}. De verkoper heeft hier ook een mail over gekregen en neemt contact met je op om een bezoek af te spreken.`,
+        `Je hebt ja gezegd tegen ${esc(o.kitten)} uit het nestje van ${esc(o.moeder)}. De verkoper heeft hier ook een mail over gekregen en neemt contact met je op om kennis te maken en eventuele vragen te beantwoorden.`,
         o.verkoperEmail
           ? `Wil je zelf alvast contact? Beantwoord deze mail, dan komt je bericht bij de verkoper.`
           : '',
