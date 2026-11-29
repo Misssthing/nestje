@@ -39,8 +39,10 @@ export interface Nest {
   verkoper_tekst: string | null;
   /** Vrije tekst voor wat niet in de standaardvinkjes past, opvallend getoond bovenaan de nestjespagina (uitbreiding 38) */
   bijzonderheden?: string | null;
-  moeder_stamboomnr: string | null;
-  vader_stamboomnr: string | null;
+  /** Pad van het geüploade bewijs van inschrijving, alleen gevraagd bij twijfel (alleen zichtbaar voor Nestje) */
+  stamboom_bewijs?: string | null;
+  /** Reden waarom Nestje een eerder bewijs afkeurde (alleen zichtbaar voor de verkoper) */
+  stamboom_bewijs_reden?: string | null;
   moeder_chip?: string | null;
   moeder_testen: TestMetBewijs[];
   vader_testen: TestMetBewijs[];
@@ -70,14 +72,12 @@ export interface Nest {
   weergaven?: number;
 }
 
-export type OpenbaarNest = Omit<Nest, 'whatsapp_nummer' | 'moeder_stamboomnr' | 'vader_stamboomnr' | 'moeder_chip'> & {
+export type OpenbaarNest = Omit<Nest, 'whatsapp_nummer' | 'stamboom_bewijs' | 'stamboom_bewijs_reden' | 'moeder_chip'> & {
   heeft_whatsapp: boolean;
   /** Datum van het eerste nestje van deze verkoper op Nestje (“Lid sinds”) */
   lid_sinds?: string | null;
-  /** Cattery nagekeken door Nestje (uitbreiding 32) */
+  /** Cattery nagekeken door Nestje, zelf opgezocht of via een goedgekeurd bewijs (uitbreiding 32) */
   cattery_gecontroleerd?: boolean;
-  /** Of de stamboomnummers van beide ouders bekend zijn bij Nestje (berekende kolom op de view) */
-  stamboomnrs_bekend?: boolean;
   /** Of de pagina al openbaar getoond mag worden (berekende kolom op de view). Bij het allereerste
    *  nestje van een verkoper pas true na goedkeuring; bij elk volgend nestje altijd true. */
   vrijgegeven: boolean;

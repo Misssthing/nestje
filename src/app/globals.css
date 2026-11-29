@@ -262,6 +262,11 @@ details.panel[open] summary { margin-bottom: 12px; }
 .artikel-hero { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; margin: 14px 0 20px; }
 .tekst .lead { font-size: 19px; line-height: 1.45; color: var(--muted); margin: 0 0 4px; max-width: 64ch; }
 
+/* Schermafbeelding in een handleiding, met onderschrift */
+.tekst figure.scherm { margin: 18px 0; max-width: 480px; }
+.tekst figure.scherm img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+.tekst figure.scherm figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+
 /* Gekleurde lijstjes: rode vlaggen en goede tekenen */
 .vlaggen, .tekenen { list-style: none; margin: 14px 0; padding: 14px 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
 .vlaggen { background: var(--danger-bg); }
@@ -896,7 +901,7 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .ckaart-tekst .ckaart-chips .chip { margin-top: 0; }
 .cat-vink { align-self: flex-start; margin: 4px 0 0; }
 
-/* ─── Stamboomnummers stimuleren (uitbreiding 33) ─── */
+/* ─── Label "Fokker · met stamboom" compleet maken (uitbreiding 33) ─── */
 .labelcheck .labelcheck-extra { background: var(--free-bg); color: var(--ink); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
 .labelcheck .labelcheck-extra strong { display: inline; margin: 0; }
 .ctl-let-op { color: var(--opt) !important; }

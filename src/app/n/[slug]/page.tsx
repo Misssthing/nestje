@@ -22,7 +22,6 @@ import { heeftBekekenTest, registerNaam, veiligeLink, type TestMetBewijs } from 
 import { GEZONDHEID_NEST, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
 
 type Extra = Partial<Record<VertrouwenVeld, boolean>> & {
-  stamboomnrs_bekend?: boolean;
   cattery_gecontroleerd?: boolean;
   verkoper?: {
     naam: string;
@@ -451,7 +450,7 @@ export default async function NestjesPagina({ params }: Props) {
             <summary>Wat is gecontroleerd?</summary>
             <ul>
               <li><strong>Door Nestje:</strong> voordat een nestje hier verschijnt, bekijkt Nestje de gegevens kort. Dat is geen bezoek aan de verkoper en geen medische keuring van de kat.</li>
-              <li><strong>Nummers gecontroleerd:</strong> bij sommige catteries heeft Nestje de verkoper zelf nagekeken en zijn de stamboomnummers van moeder en vader ingevuld. Dat zie je dan verderop als label bij de fokker.</li>
+              <li><strong>Cattery gecontroleerd:</strong> bij sommige catteries heeft Nestje de cattery zelf nagekeken, of een bewijs van inschrijving goedgekeurd. Dat zie je dan verderop als label bij de fokker.</li>
               <li><strong>Door de verkoper ingevuld:</strong> gegevens over gezondheid, vaccinaties, chip en afspraken zijn door de verkoper zelf ingevuld. Vraag er gerust naar, bijvoorbeeld naar het dierenpaspoort.</li>
             </ul>
           </details>
@@ -539,7 +538,7 @@ export default async function NestjesPagina({ params }: Props) {
                 <div className="vk-chips">
                   <span className="chip verkoper">Fokker · met stamboom</span>
                   {extra?.cattery_gecontroleerd ? (
-                    <span className="chip vrij">Nummers gecontroleerd</span>
+                    <span className="chip vrij">Cattery gecontroleerd</span>
                   ) : (
                     <span className="chip vk-opgegeven">Opgegeven door de verkoper</span>
                   )}
@@ -563,12 +562,6 @@ export default async function NestjesPagina({ params }: Props) {
                   <>
                     <dt>Rassen</dt>
                     <dd>{extra.verkoper.rassen}</dd>
-                  </>
-                )}
-                {stamboomRegel && (
-                  <>
-                    <dt>Stamboomnummers</dt>
-                    <dd>{extra?.stamboomnrs_bekend ? '✓ Van beide ouders bekend bij Nestje' : 'Niet doorgegeven aan Nestje'}</dd>
                   </>
                 )}
               </dl>

@@ -53,8 +53,7 @@ export default function Huisregels() {
         <h2>4. Een rasnaam alleen met stamboom</h2>
         <p>
           Een rasnaam zoals Maine Coon of Brits korthaar gebruik je alleen als de kittens een stamboom hebben. Je vult dan de
-          organisatie, je catterynaam en de stamboomnummers van moeder én vader in. Zonder stamboom is je kitten een huiskat of
-          kruising, hoe mooi hij ook is.
+          organisatie en je catterynaam in. Zonder stamboom is je kitten een huiskat of kruising, hoe mooi hij ook is.
         </p>
         <p>
           In je beschrijving mag je eerlijk vertellen hoe je kittens eruitzien, bijvoorbeeld: “De moeder heeft het uiterlijk van
@@ -65,7 +64,8 @@ export default function Huisregels() {
           Elk nestje krijgt een label. “Fokker” is voor nestjes met stamboom van een cattery die is aangesloten bij een
           stamboomorganisatie; kopers zien dan je catterynaam en de organisatie. Alle andere nestjes krijgen het label
           “Particulier”. Beide labels zijn gelijkwaardig: ze laten alleen zien met wie je te maken hebt. Klopt de catterynaam of
-          de organisatie niet, dan kan dat leiden tot verwijdering uit het overzicht.
+          de organisatie niet, dan kan dat leiden tot verwijdering uit het overzicht. Twijfelt Nestje, dan kunnen we vragen om een
+          bewijs van inschrijving bij je rasvereniging.
         </p>
 
         <h2>5. Niet te vaak</h2>

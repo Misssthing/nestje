@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { isAdmin } from '@/lib/controle';
 import { createClient } from '@/lib/supabase/server';
-import { mailAanpassen, mailGoedgekeurd, mailUitslagKloptNiet, stuurMail } from '@/lib/wachtlijst/mail';
+import { mailAanpassen, mailBewijsKloptNiet, mailGoedgekeurd, mailUitslagKloptNiet, stuurMail } from '@/lib/wachtlijst/mail';
+import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { adminClient, isUuid, verkoperEmail } from '@/lib/wachtlijst/server';
 
 async function magControleren() {
@@ -64,6 +65,49 @@ export async function zetCattery(f: FormData) {
     await db.from('catteries_gecontroleerd').upsert({ owner_id: owner, cattery, gecontroleerd_op: new Date().toISOString() });
   } else {
     await db.from('catteries_gecontroleerd').delete().eq('owner_id', owner);
+  }
+  revalidatePath('/beheer/controle');
+}
+
+/** Bewijs van inschrijving goedgekeurd: de cattery telt vanaf nu als gecontroleerd. Bestand gaat weg. */
+export async function keurGoedBewijs(f: FormData) {
+  const id = String(f.get('id') ?? '');
+  const pad = String(f.get('pad') ?? '');
+  if (!isUuid(id) || !pad.startsWith(`${id}/`) || !(await magControleren())) return;
+  const db = adminClient();
+  const { data: nest } = await db
+    .from('nests')
+    .select('id, owner_id, cattery, stamboom_bewijs')
+    .eq('id', id)
+    .single<{ id: string; owner_id: string; cattery: string | null; stamboom_bewijs: string | null }>();
+  if (!nest || nest.stamboom_bewijs !== pad) return;
+  if (nest.cattery?.trim()) {
+    await db.from('catteries_gecontroleerd').upsert({ owner_id: nest.owner_id, cattery: nest.cattery, gecontroleerd_op: new Date().toISOString() });
+  }
+  await db.from('nests').update({ stamboom_bewijs: null, stamboom_bewijs_reden: null }).eq('id', id);
+  await db.storage.from(BEWIJS_BUCKET).remove([pad]);
+  revalidatePath('/beheer/controle');
+}
+
+/** Bewijs van inschrijving afgekeurd: de verkoper krijgt de reden en kan opnieuw uploaden. Bestand gaat weg. */
+export async function keurAfBewijs(f: FormData) {
+  const id = String(f.get('id') ?? '');
+  const pad = String(f.get('pad') ?? '');
+  const reden = String(f.get('reden') ?? '').trim().slice(0, 500);
+  if (!isUuid(id) || !pad.startsWith(`${id}/`) || !(await magControleren())) return;
+  const db = adminClient();
+  const { data: nest } = await db
+    .from('nests')
+    .select('id, moeder_naam, owner_id, stamboom_bewijs')
+    .eq('id', id)
+    .single<{ id: string; moeder_naam: string; owner_id: string; stamboom_bewijs: string | null }>();
+  if (!nest || nest.stamboom_bewijs !== pad) return;
+  await db.from('nests').update({ stamboom_bewijs: null, stamboom_bewijs_reden: reden || null }).eq('id', id);
+  await db.storage.from(BEWIJS_BUCKET).remove([pad]);
+  const aan = await verkoperEmail(nest.owner_id);
+  if (aan) {
+    const m = mailBewijsKloptNiet({ moeder: nest.moeder_naam, nestId: nest.id, reden });
+    await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
   }
   revalidatePath('/beheer/controle');
 }

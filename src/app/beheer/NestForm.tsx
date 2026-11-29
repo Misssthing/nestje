@@ -4,9 +4,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
-  stamboomnrProbleem, VERBODEN_RAS, vraagtStamboom,
+  VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import TestenLijst from './TestenLijst';
+import StamboomBewijs from './StamboomBewijs';
 import { veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import type { Nest } from '@/lib/types';
 import { CONFIG } from '@/lib/config';
@@ -42,8 +43,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     over_vader: nest.over_vader ?? '',
     stamboom_organisatie: nest.stamboom_organisatie ?? '',
     cattery: nest.cattery ?? '',
-    moeder_stamboomnr: nest.moeder_stamboomnr ?? '',
-    vader_stamboomnr: nest.vader_stamboomnr ?? '',
     moeder_chip: nest.moeder_chip ?? '',
     bijzonderheden: nest.bijzonderheden ?? '',
     verkoper_naam: nest.verkoper_naam ?? '',
@@ -57,6 +56,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (!huidig) return '';
     return ORGANISATIES_BEKEND.includes(huidig) ? huidig : 'Anders';
   });
+  const [stamboomBewijs, setStamboomBewijs] = useState<string>(nest.stamboom_bewijs ?? '');
+  const [stamboomBewijsReden] = useState<string>(nest.stamboom_bewijs_reden ?? '');
   const [getest] = useState<boolean | null>(nest.ouders_getest);
   const [geschat, setGeschat] = useState<boolean>(nest.geboortedatum_geschat ?? false);
   const [soort, setSoort] = useState<'eigen' | 'vondeling'>(nest.soort ?? 'eigen');
@@ -71,8 +72,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     setV((s) => ({ ...s, [k]: e.target.value }));
 
   // Altijd de nieuwste invoer bij de hand, ook in timers en bij het verlaten van de pagina.
-  const laatste = useRef({ v, stamboom, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten });
-  laatste.current = { v, stamboom, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten };
+  const laatste = useRef({ v, stamboom, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten });
+  laatste.current = { v, stamboom, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten };
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openstaand = useRef(false);
   const bezig = useRef(false);
@@ -89,7 +90,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (!openstaand.current) return;
     if (bezig.current) return; // na de lopende opslag volgt vanzelf een nieuwe ronde
 
-    const { v, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten } = laatste.current;
+    const { v, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten } = laatste.current;
     // Vondelingen hebben geen bekende afstamming, dus ook geen stamboom.
     const stamboom = soort === 'vondeling' ? null : laatste.current.stamboom;
     const stop = (melding: string) => {
@@ -136,16 +137,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       if (onbekendLijktOp)
         return stop(`“${onbekendLijktOp}” staat niet in onze lijst met rassen. Kies bij “Lijkt op” een ras (of twee, met “/” ertussen) uit de lijst, of laat dit leeg.`);
     }
-    if (stamboom === true) {
-      const m = v.moeder_stamboomnr.trim();
-      const va = v.vader_stamboomnr.trim();
-      const pm = m && stamboomnrProbleem(m);
-      if (pm) return stop(`Het stamboomnummer van de moeder ${pm}`);
-      const pv = va && stamboomnrProbleem(va);
-      if (pv) return stop(`Het stamboomnummer van de vader ${pv}`);
-      if (m && va && m.replace(/\s/g, '').toLowerCase() === va.replace(/\s/g, '').toLowerCase())
-        return stop('De stamboomnummers van moeder en vader zijn hetzelfde. Elke kat heeft een eigen nummer.');
-    }
     // Vanaf een tweede nestje is het chipnummer nodig om de poes betrouwbaar te herkennen (zie
     // "Waarom vragen we dit" bij het veld): zonder chip valt de controle terug op de naam, en die
     // typ je zo net iets anders. Bij het allereerste nestje is er nog niets om te verwarren.
@@ -185,8 +176,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       soort,
       stamboom_organisatie: stamboom ? v.stamboom_organisatie || null : null,
       cattery: stamboom ? v.cattery.trim() || null : null,
-      moeder_stamboomnr: stamboom ? v.moeder_stamboomnr.trim() || null : null,
-      vader_stamboomnr: stamboom ? v.vader_stamboomnr.trim() || null : null,
+      stamboom_bewijs: stamboom ? stamboomBewijs || null : null,
+      stamboom_bewijs_reden: stamboom ? (stamboomBewijs ? null : stamboomBewijsReden || null) : null,
       moeder_chip: v.moeder_chip.replace(/\s+/g, '') || null,
       moeder_testen: mT,
       vader_testen: vT,
@@ -239,7 +230,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(opslaan, 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v, stamboom, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten]);
+  }, [v, stamboom, stamboomBewijs, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten]);
 
   // Wie de pagina verlaat of de app wegklikt, verliest niets.
   useEffect(() => {
@@ -561,8 +552,9 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                     <p>Zonder deze drie staat je nestje er gewoon, maar als “Particulier” en zonder stamboomlabel.</p>
                   )}
                   <p className="labelcheck-extra">
-                    <strong>Tip: vul ook de stamboomnummers in.</strong> Zodra wij je als cattery hebben nagekeken, krijgt je nestje dan het label
-                    “Nummers gecontroleerd”, plus een plek bovenaan bij Catteries. De nummers zijn alleen zichtbaar voor Nestje, nooit voor kopers.
+                    We zoeken je cattery meestal zelf op. Twijfelen we, dan vragen we je hieronder een bewijs van
+                    inschrijving te uploaden. Zodra dat (of je cattery) is goedgekeurd, krijgt je nestje het label
+                    “Cattery gecontroleerd”, plus een plek bovenaan bij Catteries.
                   </p>
                 </div>
                 <div className="row stapel">
@@ -597,26 +589,13 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                     <input value={v.cattery} onChange={zet('cattery')} maxLength={80} />
                   </label>
                 </div>
-                <div className="row stapel">
-                  <label className="veld">
-                    <span>Stamboomnummer moeder <small className="opt">optioneel</small></span>
-                    <input value={v.moeder_stamboomnr} onChange={zet('moeder_stamboomnr')} maxLength={40} />
-                  </label>
-                  <label className="veld">
-                    <span>Stamboomnummer vader <small className="opt">optioneel</small></span>
-                    <input value={v.vader_stamboomnr} onChange={zet('vader_stamboomnr')} maxLength={40} />
-                  </label>
-                </div>
-                <details className="waarom">
-                  <summary>Waarom vragen we de stamboomnummers, en is dat veilig?</summary>
-                  <p>
-                    Met de stamboomnummers kunnen we controleren of een stamboom klopt, bijvoorbeeld als hetzelfde nummer bij meerdere
-                    verkopers opduikt. Zo beschermen we fokkers zoals jij tegen broodfokkers die zich als raskattenfokker voordoen.
-                  </p>
-                  <p>
-                    Kopers zien de nummers niet. Ze zijn alleen zichtbaar voor jou en de beheerder van Nestje, en we delen ze met niemand.
-                  </p>
-                </details>
+                <StamboomBewijs
+                  nestId={nest.id}
+                  pad={stamboomBewijs}
+                  reden={stamboomBewijsReden}
+                  onChange={setStamboomBewijs}
+                  supabase={supabase}
+                />
               </div>
             )}
             <TestenLijst

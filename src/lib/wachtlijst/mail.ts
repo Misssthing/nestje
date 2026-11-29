@@ -473,6 +473,38 @@ export function mailUitslagKloptNiet(o: { moeder: string; nestId: string; test: 
   };
 }
 
+export function mailAdminBewijs(o: { moeder: string; slug: string; cattery: string | null; verkoper: string }) {
+  return {
+    onderwerp: `Bewijs van inschrijving om te bekijken: het nestje van ${o.moeder}`,
+    html: opmaak(
+      'Nieuw bewijs van inschrijving',
+      [
+        `Bij <strong>het nestje van ${esc(o.moeder)}</strong>${o.cattery ? ` (cattery ${esc(o.cattery)})` : ''} staat een bewijs van inschrijving klaar om te bekijken.<br>Verkoper: ${esc(o.verkoper)}`,
+        `<a href="${url(`/n/${o.slug}`)}" style="color:#1F2A24;font-weight:600">Bekijk de pagina →</a>`,
+      ],
+      { tekst: 'Naar de controle', href: url('/beheer/controle#stamboombewijs') },
+    ),
+  };
+}
+
+export function mailBewijsKloptNiet(o: { moeder: string; nestId: string; reden: string }) {
+  return {
+    onderwerp: `Over het bewijs van inschrijving (${o.moeder})`,
+    html: opmaak(
+      'Het bewijs was nog niet voldoende',
+      [
+        `We hebben het bewijs van inschrijving bij het nestje van ${esc(o.moeder)} bekeken. Het was nog niet voldoende.`,
+        o.reden
+          ? `<span style="display:block;background:#FBE9CF;border-radius:12px;padding:12px 14px">${esc(o.reden).replace(/\n/g, '<br>')}</span>`
+          : '',
+        'Het bestand hebben we verwijderd. Upload een ander bewijs, dan kijken we opnieuw.',
+      ].filter(Boolean),
+      { tekst: 'Naar je beheer', href: url(`/beheer/${o.nestId}`) },
+      'Vragen? Beantwoord deze mail.',
+    ),
+  };
+}
+
 // ─── Nieuwsbrief ───────────────────────────────────────────────
 
 export function mailNieuwsbriefBevestigen(o: { naam: string | null; token: string }) {

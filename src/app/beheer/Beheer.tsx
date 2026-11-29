@@ -123,6 +123,7 @@ export default function Beheer({
       .map((t) => t.bewijs)
       .filter((p): p is string => Boolean(p));
     if (uitslagen.length) await supabase.storage.from('testuitslagen').remove(uitslagen);
+    if (nest.stamboom_bewijs) await supabase.storage.from('stamboombewijs').remove([nest.stamboom_bewijs]);
     const { error } = await supabase.from('nests').delete().eq('id', nest.id);
     if (error) return toast('Verwijderen lukte niet');
     router.push('/beheer');
