@@ -102,7 +102,12 @@ export default async function Controle() {
       )
     ).filter((x): x is string => Boolean(x)),
   );
-  const rijen = kandidaten.filter((r) => r.in_overzicht || eersteNestjeEigenaren.has(r.owner_id));
+  // Een net aangemaakt, nog kaal nestje (zonder moederfoto, geen vondeling) heeft nog niets om te
+  // controleren — dat hoeft hier dus nog niet te verschijnen. Zodra de verkoper een moederfoto
+  // toevoegt (of het is een vondeling), springt het vanzelf in deze lijst, net als bij de rest van
+  // de regels hierboven.
+  const klaarGenoeg = (r: Rij) => r.soort === 'vondeling' || Boolean(r.moeder_foto);
+  const rijen = kandidaten.filter((r) => (r.in_overzicht || eersteNestjeEigenaren.has(r.owner_id)) && klaarGenoeg(r));
   // Een "voorlopig negeren" telt alleen nog als de verkoper er sindsdien niets aan heeft veranderd
   // (anders was het nestje vanzelf al opnieuw "wacht op controle" geworden, met een nieuwere
   // ter_controle_op) — zo kom je nooit per ongeluk iets kwijt dat net weer in beweging is gekomen.
