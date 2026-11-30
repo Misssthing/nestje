@@ -154,7 +154,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   }
 
   return (
-    <details className="panel gegevens" open={openStandaard}>
+    <details className="panel gegevens" id="sectie-gegevens" open={openStandaard}>
       <summary className="aanpassen">
         <span aria-hidden="true">✎</span> Gegevens van deze herplaatsing
         <small>Woonplaats, geboorte, ras, contact, prijs en het verhaal</small>
