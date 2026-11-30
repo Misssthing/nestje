@@ -42,26 +42,6 @@ export default function HerplaatsingGezondheid({ nest, supabase, onNest }: Props
         Vink alleen aan wat klopt; wat je niet aanvinkt, komt niet op de pagina.
       </p>
 
-      <div className="veld">
-        <span>Wat betekenen de gezondheidsvinkjes?</span>
-        <div className="seg" role="group" aria-label="Wat betekenen de gezondheidsvinkjes?">
-          <button
-            type="button"
-            aria-pressed={!nest.gezondheid_bij_verhuizing}
-            onClick={() => nest.gezondheid_bij_verhuizing && zet({ gezondheid_bij_verhuizing: false }, 'Gezondheid: al gedaan')}
-          >
-            Al gedaan
-          </button>
-          <button
-            type="button"
-            aria-pressed={nest.gezondheid_bij_verhuizing}
-            onClick={() => !nest.gezondheid_bij_verhuizing && zet({ gezondheid_bij_verhuizing: true }, 'Gezondheid: bij verhuizing')}
-          >
-            Geregeld bij verhuizing
-          </button>
-        </div>
-      </div>
-
       <div className="gv-lijst">{GEZONDHEID_NEST.map(([v, l]) => vink(v, l))}</div>
       <details className="waarom">
         <summary>Waarom gechipt en ingeënt?</summary>

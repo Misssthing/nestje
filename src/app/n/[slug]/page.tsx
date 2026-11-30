@@ -465,7 +465,7 @@ export default async function NestjesPagina({ params }: Props) {
               <div className="vt-grid">
                 {gezondheid.length > 0 && (
                   <div>
-                    <h3>{nest.gezondheid_bij_verhuizing ? 'Geregeld bij verhuizing' : 'Gezondheid'}</h3>
+                    <h3>Geregeld bij verhuizing</h3>
                     <ul className="vt-lijst">
                       {gezondheid.map(([v, l]) => <li key={v}>{l}</li>)}
                     </ul>
