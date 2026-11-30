@@ -101,8 +101,8 @@ export default function NieuwHerplaatsing() {
         <h1>Kitten herplaatsen</h1>
         <p>
           Voor een kitten dat (opnieuw) een nieuw thuis zoekt — geen nieuwe worp, dus geen aftelling en geen eisen aan
-          ras, stamboom of een foto van de moeder. We bekijken een nieuwe herplaatsing altijd eerst even, net als een
-          nieuw nestje.
+          ras, stamboom of een foto van de moeder. Heb je stamboompapieren of gezondheidsgegevens? Die kun je er na
+          het aanmaken bij invullen. We bekijken een nieuwe herplaatsing altijd eerst even, net als een nieuw nestje.
         </p>
       </section>
       <form className="panel" onSubmit={maak}>
