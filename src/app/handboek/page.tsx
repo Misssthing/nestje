@@ -187,11 +187,11 @@ export default function Handboek() {
 
       <h2 id="herplaatsing">9. Een kitten herplaatsen</h2>
       <p>
-        Komt een kitten toch weer bij een verkoper terug — of help je iemand anders een kat een nieuw thuis te
+        Komt een kitten toch weer terug naar het ouderlijke nest — of help je iemand anders een kat een nieuw thuis te
         vinden — dan is dat geen nieuw nestje. Gebruik daarvoor <strong>“+ Kitten herplaatsen”</strong> bij
-        “Je nestjes”: een losse pagina voor één kitten, zonder aftelling en zonder eisen aan ras, stamboom of een
-        moederfoto. De prijs mag ook “In overleg” zijn, en er is ruimte voor het verhaal waarom dit kitten een
-        nieuw thuis zoekt.
+        “Je nestjes”: een losse pagina voor één kitten, zonder aftelling en zonder moederfoto nodig. Ras en stamboom
+        zijn optioneel, maar een rasnaam gebruik je ook hier alleen met stamboom. De prijs mag ook “In overleg” zijn,
+        en er is ruimte voor het verhaal waarom dit kitten een nieuw thuis zoekt.
       </p>
       <figure className="scherm">
         <img src="/handboek/herplaatsing.png" alt="Het formulier “Kitten herplaatsen”, met naam, ras, geboortedatum, prijs en het verhaal" />
