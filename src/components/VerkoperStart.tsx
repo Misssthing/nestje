@@ -79,9 +79,10 @@ export default function VerkoperStart({
               <li>
                 <strong>Delen, en eventueel in het overzicht</strong>
                 <span>
-                  Is dit je eerste nestje op Nestje? Dan bekijken we je pagina eerst, meestal binnen 24 uur, voordat je link
-                  werkt. Bij een volgend nestje werkt je link meteen. Wil je ook gevonden worden via het overzicht? Dat
-                  bekijken we altijd, ook meestal binnen 24 uur — los van of het je eerste nestje is.
+                  Elk nestje bekijken we voordat het in het overzicht verschijnt, meestal binnen 24 uur. Bij je
+                  allereerste nestje is dat dezelfde controle die ook je link vrijgeeft — je link werkt dan dus pas na
+                  die controle. Vanaf je tweede nestje werkt je link meteen, en wordt alleen de plek in het overzicht
+                  nog apart bekeken.
                 </span>
               </li>
               <li>
