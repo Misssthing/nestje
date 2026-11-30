@@ -341,6 +341,13 @@ export default function WachtlijstBeheer({ nestId }: Props) {
                   ) : (
                     <span className="hint">Geen kittens vrij om {r.handmatig ? 'te geven' : 'aan te bieden'}.</span>
                   )}
+                  {vrij.length > 0 && (
+                    <p className="hint" style={{ margin: 0 }}>
+                      {r.handmatig
+                        ? 'Wordt meteen gereserveerd, geen mail of wachttijd — voor als je het al buiten Nestje hebt geregeld.'
+                        : `Stuurt een mail; ${r.naam} heeft dan 72 uur om zelf te reageren.`}
+                    </p>
+                  )}
 
                   {anderen.length > 0 && (
                     <span className="wl-groep">
@@ -363,6 +370,11 @@ export default function WachtlijstBeheer({ nestId }: Props) {
                         Doorschuiven
                       </button>
                     </span>
+                  )}
+                  {anderen.length > 0 && (
+                    <p className="hint" style={{ margin: 0 }}>
+                      Verplaatst {r.naam} naar dat andere nestje (met behoud van zijn plek) en stuurt daar een mailtje over.
+                    </p>
                   )}
 
                   {weg === r.id ? (
