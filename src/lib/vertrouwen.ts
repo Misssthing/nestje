@@ -26,6 +26,19 @@ export const VERTROUWEN_NEST: [VertrouwenVeld, string][] = [
   ['niet_voor_fok', 'Niet bestemd voor de fok'],
 ];
 
+/**
+ * Zelfde velden als VERTROUWEN_NEST, maar met een tekst die past bij een herplaatsing: er is geen
+ * nestje met een moeder, maar één kitten dat al los van zijn geboortenestje woont.
+ */
+export const VERTROUWEN_HERPLAATSING: [VertrouwenVeld, string][] = [
+  ['ouders_te_zien', 'Je ziet bij wie het kitten nu woont'],
+  ['bezoek_mogelijk', 'Je kunt eerst komen kijken of videobellen'],
+  ['gesocialiseerd', 'Opgegroeid in huis, gewend aan mensen'],
+  ['koopovereenkomst', 'Met koopovereenkomst'],
+  ['stamboom_papieren', 'Stamboompapieren gaan mee'],
+  ['niet_voor_fok', 'Niet bestemd voor de fok'],
+];
+
 export const ALLE_VELDEN = [...GEZONDHEID_NEST, ...VERTROUWEN_NEST].map(([v]) => v);
 
 /** Mag een kitten op Verhuisd? Huisregel: gechipt en minstens de 1e enting. */

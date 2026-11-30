@@ -21,7 +21,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { createClient } from '@/lib/supabase/server';
 import { isAdmin } from '@/lib/controle';
 import { heeftBekekenTest, registerNaam, veiligeLink, type TestMetBewijs } from '@/lib/testen';
-import { GEZONDHEID_NEST, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
+import { GEZONDHEID_NEST, VERTROUWEN_HERPLAATSING, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
 
 type Extra = Partial<Record<VertrouwenVeld, boolean>> & {
   cattery_gecontroleerd?: boolean;
@@ -175,7 +175,8 @@ export default async function NestjesPagina({ params }: Props) {
   // Gezondheid en vertrouwen per nestje, plus het blokje over de verkoper
   const extra = await haalExtra(nest, profiel?.profiel_slug ?? null);
   const gezondheid = GEZONDHEID_NEST.filter(([v]) => extra?.[v]);
-  const vertrouwen = VERTROUWEN_NEST.filter(([v]) => extra?.[v] && !(v === 'stamboom_papieren' && nest.stamboom !== true));
+  const vertrouwenVelden = nest.soort === 'herplaatsing' ? VERTROUWEN_HERPLAATSING : VERTROUWEN_NEST;
+  const vertrouwen = vertrouwenVelden.filter(([v]) => extra?.[v] && !(v === 'stamboom_papieren' && nest.stamboom !== true));
   const moederLabel = ouderLabel(nest.moeder_naam, nest.moeder_ras, nest.moeder_gewicht);
   const vaderLabel = ouderLabel(nest.vader_naam, nest.vader_ras, nest.vader_gewicht);
   const overMoeder =

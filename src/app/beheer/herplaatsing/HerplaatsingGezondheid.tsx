@@ -3,14 +3,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useToast } from '@/components/Toast';
 import type { Nest } from '@/lib/types';
-import { GEZONDHEID_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
+import { GEZONDHEID_NEST, VERTROUWEN_HERPLAATSING, type VertrouwenVeld } from '@/lib/vertrouwen';
 
 type Props = { nest: Nest; supabase: SupabaseClient; onNest: (patch: Partial<Nest>) => void };
 
 /**
- * Gezondheid voor een herplaatsing: dezelfde vinkjes als bij een gewoon nestje (GezondheidPaneel),
- * maar zonder "Vertrouwen en kennismaken" — die gaat over de ouders en het nestje, en dat is er bij
- * een herplaatsing niet. Elk vinkje wordt direct opgeslagen, net als bij een gewoon nestje.
+ * Gezondheid en kennismaken voor een herplaatsing: dezelfde vinkjes als bij een gewoon nestje
+ * (GezondheidPaneel), maar "Kennismaken" gebruikt VERTROUWEN_HERPLAATSING voor passende tekst (geen
+ * "moeder", maar het kitten zelf) en laat "Stamboompapieren gaan mee" alleen zien als Stamboom aan
+ * staat. Elk vinkje wordt direct opgeslagen, net als bij een gewoon nestje.
  */
 export default function HerplaatsingGezondheid({ nest, supabase, onNest }: Props) {
   const toast = useToast();
@@ -35,6 +36,8 @@ export default function HerplaatsingGezondheid({ nest, supabase, onNest }: Props
     );
   };
 
+  const kennismaken = VERTROUWEN_HERPLAATSING.filter(([v]) => v !== 'stamboom_papieren' || nest.stamboom === true);
+
   return (
     <section className="panel" id="sectie-gezondheid" aria-labelledby="gv-kop">
       <h2 id="gv-kop">Gezondheid</h2>
@@ -50,6 +53,9 @@ export default function HerplaatsingGezondheid({ nest, supabase, onNest }: Props
           beschermen tegen kattenziekte en niesziekte.
         </p>
       </details>
+
+      <h3 className="gv-sub">Kennismaken</h3>
+      <div className="gv-lijst">{kennismaken.map(([v, l]) => vink(v, l))}</div>
     </section>
   );
 }
