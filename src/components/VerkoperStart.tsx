@@ -67,13 +67,9 @@ export default function VerkoperStart({
               </li>
               <li>
                 <strong>Nestje aanmaken</strong>
-                <span>Naam van de moeder, jouw naam en de geboortedatum. Je pagina staat binnen een minuut.</span>
-              </li>
-              <li>
-                <strong>Foto&apos;s en gegevens aanvullen</strong>
                 <span>
-                  Een checklist laat zien wat er nog mist, zoals de foto van de moeder en je WhatsApp-nummer. Reken op
-                  ongeveer 10 minuten voor de hele lijst — en dat hoeft niet in één keer.
+                  Vul de gegevens in aan de hand van een checklist — zoals naam van de moeder, geboortedatum, foto&apos;s
+                  en je WhatsApp-nummer. Reken op ongeveer 10 minuten voor de hele lijst, en dat hoeft niet in één keer.
                 </span>
               </li>
               <li>
