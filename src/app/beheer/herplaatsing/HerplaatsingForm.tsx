@@ -2,8 +2,9 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { nestjeMelding, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { nestjeMelding, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
+import StamboomBewijs from '../StamboomBewijs';
 
 type Props = {
   nest: Nest;
@@ -21,17 +22,29 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     whatsapp: toonNummer(nest.whatsapp_nummer),
     prijs: nest.prijs != null ? String(nest.prijs) : '',
     herplaatsing_verhaal: nest.herplaatsing_verhaal ?? '',
+    stamboom_organisatie: nest.stamboom_organisatie ?? '',
+    cattery: nest.cattery ?? '',
+    vader_naam: nest.vader_naam ?? '',
   });
   const [geschat, setGeschat] = useState(nest.geboortedatum_geschat ?? false);
   const [stamboom, setStamboom] = useState(nest.stamboom ?? false);
+  // Organisatie-select toont een bekende naam of "Anders"; bij "Anders" vult de verkoper de naam
+  // zelf in (zie NestForm, dezelfde aanpak).
+  const [organisatieKeuze, setOrganisatieKeuze] = useState<string>(() => {
+    const huidig = nest.stamboom_organisatie ?? '';
+    if (!huidig) return '';
+    return ORGANISATIES_BEKEND.includes(huidig) ? huidig : 'Anders';
+  });
+  const [stamboomBewijs, setStamboomBewijs] = useState<string>(nest.stamboom_bewijs ?? '');
+  const [stamboomBewijsReden] = useState<string>(nest.stamboom_bewijs_reden ?? '');
   const [prijsOverleg, setPrijsOverleg] = useState(Boolean(nest.prijs_overleg));
   const [fout, setFout] = useState('');
   const [status, setStatus] = useState<'opgeslagen' | 'wijzigingen' | 'bezig' | 'fout'>('opgeslagen');
   const zet = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
-  const laatste = useRef({ v, geschat, stamboom, prijsOverleg });
-  laatste.current = { v, geschat, stamboom, prijsOverleg };
+  const laatste = useRef({ v, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden });
+  laatste.current = { v, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden };
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openstaand = useRef(false);
   const bezig = useRef(false);
@@ -47,7 +60,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     if (!openstaand.current) return;
     if (bezig.current) return;
 
-    const { v, geschat, stamboom, prijsOverleg } = laatste.current;
+    const { v, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden } = laatste.current;
     const stop = (melding: string) => {
       setFout(melding);
       setStatus('fout');
@@ -78,6 +91,14 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       prijs,
       prijs_overleg: prijsOverleg,
       herplaatsing_verhaal: v.herplaatsing_verhaal.trim() || null,
+      // Optioneel bewijs van stamboom: alleen van toepassing als Stamboom op Ja staat. Anders dan bij
+      // een gewoon nestje is dit niet nodig voor het rasnaam-label (zie nestje_stamboom_compleet) —
+      // het is puur voor wie de papieren heeft en wil dat Nestje ze kan controleren.
+      stamboom_organisatie: stamboom ? v.stamboom_organisatie || null : null,
+      cattery: stamboom ? v.cattery.trim() || null : null,
+      vader_naam: stamboom ? v.vader_naam.trim() || null : null,
+      stamboom_bewijs: stamboom ? stamboomBewijs || null : null,
+      stamboom_bewijs_reden: stamboom ? (stamboomBewijs ? null : stamboomBewijsReden || null) : null,
     };
 
     openstaand.current = false;
@@ -109,7 +130,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(opslaan, 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v, geschat, stamboom, prijsOverleg]);
+  }, [v, geschat, stamboom, prijsOverleg, stamboomBewijs]);
 
   useEffect(() => {
     const bijVerlaten = () => {
@@ -158,6 +179,57 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
             <input type="checkbox" checked={stamboom} onChange={(e) => setStamboom(e.target.checked)} />
             <span>Dit kitten heeft een stamboom (pedigree)</span>
           </label>
+        )}
+        {stamboom && (
+          <div className="stamboomblok">
+            <p className="hint" style={{ marginTop: 0 }}>
+              Optioneel: heb je de stamboompapieren van dit kitten? Vul hieronder in bij welke vereniging en cattery,
+              en wie de vader is, en upload eventueel een bewijs van inschrijving. Dit is niet verplicht — de
+              rasnaam staat al op je pagina met alleen “Stamboom: Ja” — maar het geeft Nestje iets om te
+              controleren.
+            </p>
+            <div className="row stapel">
+              <label className="veld">
+                <span>Organisatie <small className="opt">optioneel</small></span>
+                <select
+                  value={organisatieKeuze}
+                  onChange={(e) => {
+                    const keuze = e.target.value;
+                    setOrganisatieKeuze(keuze);
+                    setV((s) => ({ ...s, stamboom_organisatie: keuze === 'Anders' || keuze === '' ? '' : keuze }));
+                  }}
+                >
+                  <option value="">Kies…</option>
+                  {ORGANISATIES_BEKEND.map((o) => <option key={o} value={o}>{o}</option>)}
+                  <option value="Anders">Anders</option>
+                </select>
+                {organisatieKeuze === 'Anders' && (
+                  <input
+                    value={v.stamboom_organisatie}
+                    onChange={zet('stamboom_organisatie')}
+                    placeholder="Naam van de vereniging"
+                    maxLength={80}
+                    style={{ marginTop: 6 }}
+                  />
+                )}
+              </label>
+              <label className="veld">
+                <span>Catterynaam <small className="opt">optioneel</small></span>
+                <input value={v.cattery} onChange={zet('cattery')} maxLength={80} />
+              </label>
+            </div>
+            <label className="veld">
+              <span>Naam van de vader <small className="opt">optioneel</small></span>
+              <input value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
+            </label>
+            <StamboomBewijs
+              nestId={nest.id}
+              pad={stamboomBewijs}
+              reden={stamboomBewijsReden}
+              onChange={setStamboomBewijs}
+              supabase={supabase}
+            />
+          </div>
         )}
         <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
           <input type="checkbox" checked={geschat} onChange={(e) => setGeschat(e.target.checked)} />

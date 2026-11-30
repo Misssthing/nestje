@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { fotoUrl } from '@/lib/config';
-import { isAdmin } from '@/lib/controle';
+import { isAdmin, stamboomCompleet } from '@/lib/controle';
 import { aftelling, dagen, datumNL, maandJaarNL, nestTitel, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
 import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
@@ -366,15 +366,17 @@ function Kaart({ r, i, gc }: {
 }) {
   const a = aftelling(r.geboortedatum, r.verhuisleeftijd_weken);
   const ras = rasTekst(r.moeder_ras, r.vader_ras) || 'Geen ras ingevuld';
-  const compleet = Boolean(r.stamboom && r.stamboom_organisatie && r.cattery?.trim() && r.vader_naam?.trim());
+  const compleet = Boolean(r.stamboom && stamboomCompleet(r));
   const rasDelenAlle = [...rasDelen(r.moeder_ras), ...rasDelen(r.vader_ras)];
   const onbekendRas = rasDelenAlle.filter((x) => !RASSEN.some((y) => y.toLowerCase() === x.toLowerCase()));
   const rasZonderStamboom = !compleet && (vraagtStamboom(r.moeder_ras ?? '') || vraagtStamboom(r.vader_ras ?? ''));
   const label = r.soort === 'vondeling'
     ? 'Vondelingen'
-    : compleet
-      ? `Fokker · met stamboom${gc ? ' · cattery gecontroleerd' : ' (opgegeven door verkoper)'}`
-      : `Particulier, zonder stamboomlabel${rasZonderStamboom ? (r.stamboom ? ', zonder rasnaam' : ', ras getoond als Huiskat') : ''}`;
+    : r.soort === 'herplaatsing'
+      ? (compleet ? 'Herplaatsing · met stamboom' : 'Herplaatsing, zonder stamboomlabel')
+      : compleet
+        ? `Fokker · met stamboom${gc ? ' · cattery gecontroleerd' : ' (opgegeven door verkoper)'}`
+        : `Particulier, zonder stamboomlabel${rasZonderStamboom ? (r.stamboom ? ', zonder rasnaam' : ', ras getoond als Huiskat') : ''}`;
   const signalen = [
     !r.in_overzicht ? 'Verkoper koos niet voor het overzicht — staat hier omdat dit het eerste nestje van dit account is (de pagina zelf wacht op goedkeuring)' : '',
     rasZonderStamboom

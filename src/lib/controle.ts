@@ -14,6 +14,17 @@ export const ADMIN_EMAILS = (process.env.ADMIN_EMAIL ?? 'nestje@kattenverzorging
 export const ADMIN_EMAIL = ADMIN_EMAILS[0];
 export const isAdmin = (email?: string | null) => Boolean(email) && ADMIN_EMAILS.includes(email!.toLowerCase());
 
+/**
+ * Zelfde regel als de SQL-functie nestje_stamboom_compleet (zie migratie 20261130020000): bij een
+ * herplaatsing is "Stamboom: Ja" op zich al genoeg om de rasnaam te tonen (geen cattery of vader).
+ * Bij een gewoon nestje zijn organisatie, catterynaam en naam van de vader ook nodig voor het label
+ * "Fokker · met stamboom". Gebruikt op de controlepagina, zodat die hetzelfde oordeelt als de database.
+ */
+export function stamboomCompleet(nest: { soort: string; stamboom_organisatie: string | null; cattery: string | null; vader_naam: string | null }): boolean {
+  if (nest.soort === 'herplaatsing') return true;
+  return Boolean(nest.stamboom_organisatie && nest.cattery?.trim() && nest.vader_naam?.trim());
+}
+
 /** Waar de checklist naartoe springt in het beheer */
 export type Plek = 'nestfotos' | 'ouders' | 'kittens' | 'gegevens' | 'gezondheid' | 'overzicht' | 'profiel';
 

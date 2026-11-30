@@ -12,6 +12,7 @@ import KittenKaart from '../KittenKaart';
 import Zichtbaarheid from '../Zichtbaarheid';
 import HerplaatsingChecklist from './HerplaatsingChecklist';
 import HerplaatsingForm from './HerplaatsingForm';
+import HerplaatsingGezondheid from './HerplaatsingGezondheid';
 
 export default function HerplaatsingBeheer({
   nest: beginNest,
@@ -111,6 +112,8 @@ export default function HerplaatsingBeheer({
       <HerplaatsingForm nest={nest} supabase={supabase} onOpgeslagen={setNest} openStandaard={!nest.woonplaats} />
 
       <Zichtbaarheid nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
+
+      <HerplaatsingGezondheid nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
 
       <h2 className="kop2" id="sectie-kitten">Kitten</h2>
       <div className="lijst">
