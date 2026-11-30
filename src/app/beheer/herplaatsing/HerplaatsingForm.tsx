@@ -53,6 +53,13 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       setStatus('fout');
     };
     if (!v.geboortedatum) return stop('Vul de (geschatte) geboortedatum in.');
+    // Alleen checken als de geboortedatum zelf nu verandert: zo blijft een via "Dit kitten
+    // herplaatsen" aangemaakte, oudere herplaatsing gewoon aan te passen op andere velden.
+    if (v.geboortedatum !== nestRef.current.geboortedatum) {
+      const dagenOud = Math.floor((Date.now() - new Date(v.geboortedatum).getTime()) / 864e5);
+      if (dagenOud > 365)
+        return stop('Herplaatsing is voor kittens tot 12 maanden oud. Is deze kat ouder, dan kun je Nestje hiervoor helaas niet gebruiken.');
+    }
     if (vraagtStamboom(v.moeder_ras) && !stamboom)
       return stop('Een rasnaam zoals dit gebruik je alleen met stamboom. Kies “Huiskat” of “Kruising”, of zet Stamboom aan.');
     const nummer = v.whatsapp.trim() ? normaliseerNummer(v.whatsapp) : null;

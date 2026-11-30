@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/browser';
 
 const VERHUISLEEFTIJD_WEKEN = 12;
 const MIN_LEEFTIJD_DAGEN = VERHUISLEEFTIJD_WEKEN * 7;
+const MAX_LEEFTIJD_DAGEN = 365; // 12 maanden; "kitten" eindigt daar bij Nestje
 
 export default function NieuwHerplaatsing() {
   const router = useRouter();
@@ -34,6 +35,8 @@ export default function NieuwHerplaatsing() {
       return setFout(
         `Herplaatsing is voor een kitten dat al minstens ${VERHUISLEEFTIJD_WEKEN} weken oud is en dus direct kan verhuizen. Is dit kitten jonger, maak dan een gewoon nestje aan.`,
       );
+    if (dagenOud > MAX_LEEFTIJD_DAGEN)
+      return setFout('Herplaatsing is voor kittens tot 12 maanden oud. Is deze kat ouder, dan kun je Nestje hiervoor helaas niet gebruiken.');
     if (vraagtStamboom(ras) && !stamboom)
       return setFout('Een rasnaam zoals dit gebruik je alleen met stamboom. Kies “Huiskat” of “Kruising”, of zet Stamboom aan.');
     const nummer = whatsapp.trim() ? normaliseerNummer(whatsapp) : null;

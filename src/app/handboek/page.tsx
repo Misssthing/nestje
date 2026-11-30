@@ -160,7 +160,31 @@ export default function Handboek() {
         <figcaption>Eén tik op de status, en kopers zien het meteen op je pagina.</figcaption>
       </figure>
 
-      <h2>9. Nestje afronden of verwijderen</h2>
+      <h2>9. Een kitten herplaatsen</h2>
+      <p>
+        Komt een kitten toch weer bij een verkoper terug — of help je iemand anders een kat een nieuw thuis te
+        vinden — dan is dat geen nieuw nestje. Gebruik daarvoor <strong>“+ Kitten herplaatsen”</strong> bij
+        “Je nestjes”: een losse pagina voor één kitten, zonder aftelling en zonder eisen aan ras, stamboom of een
+        moederfoto. De prijs mag ook “In overleg” zijn, en er is ruimte voor het verhaal waarom dit kitten een
+        nieuw thuis zoekt.
+      </p>
+      <figure className="scherm">
+        <img src="/handboek/herplaatsing.png" alt="Het formulier “Kitten herplaatsen”, met naam, ras, geboortedatum, prijs en het verhaal" />
+        <figcaption>Een herplaatsing vul je in via “+ Kitten herplaatsen” bij Je nestjes.</figcaption>
+      </figure>
+      <p>
+        Een geheel nieuwe herplaatsing bekijken we, net als een nieuw nestje, eerst even voordat hij in het
+        overzicht verschijnt. Staat een kitten bij jou al op “Verhuisd” in een van je gewone nestjes? Dan verschijnt
+        er bij dat kitten een knop <strong>“[naam] herplaatsen”</strong>. Daarmee maak je in één tik een nieuwe
+        herplaatsing-pagina, met naam, ras en contactgegevens al overgenomen — die staat meteen zichtbaar, zonder
+        opnieuw te wachten op controle, en je oorspronkelijke nestje blijft gewoon staan zoals het was.
+      </p>
+      <p>
+        Herplaatsing is voor kittens tot 12 maanden oud; is een kat ouder, dan kun je Nestje hiervoor niet
+        gebruiken.
+      </p>
+
+      <h2>10. Nestje afronden of verwijderen</h2>
       <p>
         Zijn alle kittens verhuisd, kies dan onderaan je nestje voor “Nestje afsluiten”. Je pagina blijft bestaan en
         laat zien dat alle kittens een thuis hebben. Met “Nestje verwijderen” zijn je pagina en alle foto's direct weg
