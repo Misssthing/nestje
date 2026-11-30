@@ -2,7 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { nestjeMelding, normaliseerNummer, RASSEN, toonNummer } from '@/lib/nest';
+import { nestjeMelding, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 
 type Props = {
@@ -23,14 +23,15 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     herplaatsing_verhaal: nest.herplaatsing_verhaal ?? '',
   });
   const [geschat, setGeschat] = useState(nest.geboortedatum_geschat ?? false);
+  const [stamboom, setStamboom] = useState(nest.stamboom ?? false);
   const [prijsOverleg, setPrijsOverleg] = useState(Boolean(nest.prijs_overleg));
   const [fout, setFout] = useState('');
   const [status, setStatus] = useState<'opgeslagen' | 'wijzigingen' | 'bezig' | 'fout'>('opgeslagen');
   const zet = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
-  const laatste = useRef({ v, geschat, prijsOverleg });
-  laatste.current = { v, geschat, prijsOverleg };
+  const laatste = useRef({ v, geschat, stamboom, prijsOverleg });
+  laatste.current = { v, geschat, stamboom, prijsOverleg };
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openstaand = useRef(false);
   const bezig = useRef(false);
@@ -46,12 +47,14 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     if (!openstaand.current) return;
     if (bezig.current) return;
 
-    const { v, geschat, prijsOverleg } = laatste.current;
+    const { v, geschat, stamboom, prijsOverleg } = laatste.current;
     const stop = (melding: string) => {
       setFout(melding);
       setStatus('fout');
     };
     if (!v.geboortedatum) return stop('Vul de (geschatte) geboortedatum in.');
+    if (vraagtStamboom(v.moeder_ras) && !stamboom)
+      return stop('Een rasnaam zoals dit gebruik je alleen met stamboom. Kies “Huiskat” of “Kruising”, of zet Stamboom aan.');
     const nummer = v.whatsapp.trim() ? normaliseerNummer(v.whatsapp) : null;
     if (v.whatsapp.trim() && !nummer) return stop('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
     const prijs = !prijsOverleg && v.prijs.trim() ? Number(v.prijs.replace(',', '.')) : null;
@@ -63,6 +66,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       geboortedatum: v.geboortedatum,
       geboortedatum_geschat: geschat,
       moeder_ras: v.moeder_ras.trim() || null,
+      stamboom: v.moeder_ras.trim() ? stamboom : null,
       whatsapp_nummer: nummer,
       prijs,
       prijs_overleg: prijsOverleg,
@@ -98,7 +102,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(opslaan, 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v, geschat, prijsOverleg]);
+  }, [v, geschat, stamboom, prijsOverleg]);
 
   useEffect(() => {
     const bijVerlaten = () => {
@@ -142,6 +146,12 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
             <input list="rassen-herplaatsing-form" value={v.moeder_ras} onChange={zet('moeder_ras')} maxLength={60} />
           </label>
         </div>
+        {vraagtStamboom(v.moeder_ras) && (
+          <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
+            <input type="checkbox" checked={stamboom} onChange={(e) => setStamboom(e.target.checked)} />
+            <span>Dit kitten heeft een stamboom (pedigree)</span>
+          </label>
+        )}
         <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
           <input type="checkbox" checked={geschat} onChange={(e) => setGeschat(e.target.checked)} />
           <span>De geboortedatum is een schatting</span>

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { nestjeMelding, normaliseerNummer, RASSEN, toonNummer } from '@/lib/nest';
+import { nestjeMelding, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 
 const VERHUISLEEFTIJD_WEKEN = 12;
@@ -14,6 +14,7 @@ export default function NieuwHerplaatsing() {
   const [geslacht, setGeslacht] = useState<'kater' | 'poes' | ''>('');
   const [vacht, setVacht] = useState('');
   const [ras, setRas] = useState('');
+  const [stamboom, setStamboom] = useState(false);
   const [woonplaats, setWoonplaats] = useState('');
   const [geboortedatum, setGeboortedatum] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -33,6 +34,8 @@ export default function NieuwHerplaatsing() {
       return setFout(
         `Herplaatsing is voor een kitten dat al minstens ${VERHUISLEEFTIJD_WEKEN} weken oud is en dus direct kan verhuizen. Is dit kitten jonger, maak dan een gewoon nestje aan.`,
       );
+    if (vraagtStamboom(ras) && !stamboom)
+      return setFout('Een rasnaam zoals dit gebruik je alleen met stamboom. Kies “Huiskat” of “Kruising”, of zet Stamboom aan.');
     const nummer = whatsapp.trim() ? normaliseerNummer(whatsapp) : null;
     if (whatsapp.trim() && !nummer) return setFout('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
     const prijsGetal = !prijsOverleg && prijs.trim() ? Number(prijs.replace(',', '.')) : null;
@@ -47,6 +50,7 @@ export default function NieuwHerplaatsing() {
       .insert({
         moeder_naam: naam.trim(),
         moeder_ras: ras.trim() || null,
+        stamboom: ras.trim() ? stamboom : null,
         woonplaats: woonplaats.trim() || null,
         geboortedatum,
         verhuisleeftijd_weken: VERHUISLEEFTIJD_WEKEN,
@@ -128,6 +132,12 @@ export default function NieuwHerplaatsing() {
             <input value={vacht} onChange={(e) => setVacht(e.target.value)} maxLength={60} placeholder="Bijv. zwart/wit" />
           </label>
         </div>
+        {vraagtStamboom(ras) && (
+          <label className="vink" style={{ marginTop: -4 }}>
+            <input type="checkbox" checked={stamboom} onChange={(e) => setStamboom(e.target.checked)} />
+            <span>Dit kitten heeft een stamboom (pedigree)</span>
+          </label>
+        )}
         <label className="veld">
           <span>Geboren op, of ongeveer</span>
           <input type="date" value={geboortedatum} max={vandaag} onChange={(e) => setGeboortedatum(e.target.value)} required />
