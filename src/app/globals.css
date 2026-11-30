@@ -239,7 +239,7 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 
 .linkkaart { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin: 22px 0; }
 .linkkaart code { display: block; font-family: inherit; font-weight: 600; font-size: 16px; word-break: break-all; margin: 2px 0 0; }
-.kop2 { font-size: 24px; margin: 34px 0 12px; line-height: 1.15; }
+.kop2 { font-size: 24px; margin: 34px 0 12px; line-height: 1.15; color: var(--free); }
 .lijst { display: flex; flex-direction: column; gap: 12px; }
 details.panel summary { cursor: pointer; font-weight: 800; font-size: 20px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
 details.panel summary::-webkit-details-marker { display: none; }
@@ -825,7 +825,7 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .opt { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 4px; }
 .formblok { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 16px 0 6px; min-width: 0; }
 .formblok:first-of-type { border-top: 0; padding-top: 4px; }
-.formblok > legend { float: left; width: 100%; font-size: 19px; font-weight: 800; padding: 0; margin-bottom: 12px; }
+.formblok > legend { float: left; width: 100%; font-size: 19px; font-weight: 800; padding: 0; margin-bottom: 12px; color: var(--free); }
 .formblok > legend + * { clear: both; }
 .panel.gegevens > summary small { display: block; font-weight: 400; }
 .zichtbaar { border: 2px solid var(--free-bg); }
