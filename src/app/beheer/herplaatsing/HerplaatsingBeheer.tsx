@@ -10,16 +10,19 @@ import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
 import KittenKaart from '../KittenKaart';
 import Zichtbaarheid from '../Zichtbaarheid';
+import HerplaatsingChecklist from './HerplaatsingChecklist';
 import HerplaatsingForm from './HerplaatsingForm';
 
 export default function HerplaatsingBeheer({
   nest: beginNest,
   kitten: beginKitten,
   email,
+  eersteNestje,
 }: {
   nest: Nest;
   kitten: KittenMetFotos;
   email: string;
+  eersteNestje: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -96,6 +99,14 @@ export default function HerplaatsingBeheer({
           👁 {nest.weergaven ? `${nest.weergaven} keer bekeken` : 'Nog niet bekeken'}
         </p>
       </section>
+
+      <HerplaatsingChecklist
+        nest={nest}
+        kitten={kitten}
+        supabase={supabase}
+        onNest={(patch) => setNest((n) => ({ ...n, ...patch }))}
+        eersteNestje={eersteNestje}
+      />
 
       <HerplaatsingForm nest={nest} supabase={supabase} onOpgeslagen={setNest} openStandaard={!nest.woonplaats} />
 

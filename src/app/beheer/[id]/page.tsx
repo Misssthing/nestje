@@ -25,11 +25,13 @@ export default async function NestBeheer({ params }: { params: Promise<{ id: str
 
   // Een herplaatsing is geen worp: eigen, lichtere beheerpagina, met maar één kitten en geen wachtlijst.
   if (nest.soort === 'herplaatsing') {
-    const { data: kittens } = await supabase
-      .from('kittens').select('*, kitten_photos(*)').eq('nest_id', nest.id).order('volgorde').returns<KittenMetFotos[]>();
+    const [{ data: kittens }, { count: andereNestjesH }] = await Promise.all([
+      supabase.from('kittens').select('*, kitten_photos(*)').eq('nest_id', nest.id).order('volgorde').returns<KittenMetFotos[]>(),
+      supabase.from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', user.id).neq('id', nest.id),
+    ]);
     const kitten = kittens?.[0];
     if (!kitten) notFound();
-    return <HerplaatsingBeheer nest={nest} kitten={kitten} email={user.email ?? ''} />;
+    return <HerplaatsingBeheer nest={nest} kitten={kitten} email={user.email ?? ''} eersteNestje={(andereNestjesH ?? 0) === 0} />;
   }
 
   const [{ data: nestFotos }, { data: kittens }, { data: profiel }, { count: andereNestjes }] = await Promise.all([
