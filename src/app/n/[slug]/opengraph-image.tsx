@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { fotoThumbUrl } from '@/lib/config';
-import { aantalKittens, aftelling, datumNL } from '@/lib/nest';
+import { aantalKittens, aftelling, datumNL, nestTitel } from '@/lib/nest';
 import { haalNestje } from './data';
 
 export const alt = 'Het nestje';
@@ -28,7 +28,7 @@ export default async function OgAfbeelding({ params }: { params: Promise<{ slug:
   // Zolang het allereerste nestje van een verkoper nog niet is goedgekeurd, geen voorproefje in de deelafbeelding.
   const data = ruw?.nest.vrijgegeven ? ruw : null;
 
-  const titel = data ? `Het nestje van ${data.nest.moeder_naam}` : 'Nestje';
+  const titel = data ? nestTitel(data.nest) : 'Nestje';
   const a = data ? aftelling(data.nest.geboortedatum, data.nest.verhuisleeftijd_weken) : null;
   const groot = !a ? '' : a.verwacht ? String(a.dagenTotGeboorte) : a.wekenTeGaan > 0 ? String(a.wekenTeGaan) : '';
   const onder = !a

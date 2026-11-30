@@ -1,5 +1,5 @@
 import { fotoThumbUrl } from '@/lib/config';
-import { aantalKittens, aftelling, dagen, prijsNL, rasDelen, VERKOPER_LABEL } from '@/lib/nest';
+import { aantalKittens, aftelling, dagen, nestTitel, prijsNL, rasDelen, VERKOPER_LABEL } from '@/lib/nest';
 import type { OverzichtNest } from '@/lib/types';
 import type { NestKaartData } from '@/components/NestKaart';
 
@@ -38,7 +38,7 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
 
   return {
     slug: n.slug,
-    titel: `Het nestje van ${n.moeder_naam}`,
+    titel: nestTitel(n),
     label,
     labelSoort,
     regels: [
@@ -50,9 +50,10 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
       [n.woonplaats, n.provincie].filter(Boolean).join(', '),
       n.vermoedelijk_ras && n.stamboom !== true ? `${n.vermoedelijk_ras}-type` : '',
     ],
-    prijs: n.prijs ? prijsNL(Number(n.prijs)) : null,
+    prijs: n.prijs_overleg ? 'In overleg' : n.prijs ? prijsNL(Number(n.prijs)) : null,
     verkoper: n.verkoper ? VERKOPER_LABEL[n.verkoper] : null,
     vondeling: n.soort === 'vondeling',
+    herplaatsing: n.soort === 'herplaatsing',
     stamboom: n.stamboom === true,
     catteryGecontroleerd: n.verkoper === 'fokker' && n.cattery_gecontroleerd === true,
     fotos,

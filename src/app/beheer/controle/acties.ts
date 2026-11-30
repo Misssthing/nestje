@@ -21,12 +21,12 @@ export async function keurGoed(f: FormData) {
     .from('nests')
     .update({ controle_status: 'goedgekeurd', controle_reden: null, gecontroleerd_op: new Date().toISOString() })
     .eq('id', id)
-    .select('id, slug, moeder_naam, owner_id')
-    .single<{ id: string; slug: string; moeder_naam: string; owner_id: string }>();
+    .select('id, slug, moeder_naam, owner_id, soort')
+    .single<{ id: string; slug: string; moeder_naam: string; owner_id: string; soort: string }>();
   if (nest) {
     const aan = await verkoperEmail(nest.owner_id);
     if (aan) {
-      const m = mailGoedgekeurd({ moeder: nest.moeder_naam, slug: nest.slug, nestId: nest.id });
+      const m = mailGoedgekeurd({ moeder: nest.moeder_naam, slug: nest.slug, nestId: nest.id, herplaatsing: nest.soort === 'herplaatsing' });
       await stuurMail(aan, m.onderwerp, m.html);
     }
   }

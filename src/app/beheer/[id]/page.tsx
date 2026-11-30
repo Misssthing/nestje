@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import type { KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
 import Beheer from '../Beheer';
 import WachtlijstBeheer from '../WachtlijstBeheer';
+import HerplaatsingBeheer from '../herplaatsing/HerplaatsingBeheer';
 
 export const metadata: Metadata = { title: 'Je nestje beheren', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,15 @@ export default async function NestBeheer({ params }: { params: Promise<{ id: str
   // RLS zorgt dat je alleen je eigen nestjes vindt
   const { data: nest } = await supabase.from('nests').select('*').eq('id', id).maybeSingle<Nest>();
   if (!nest) notFound();
+
+  // Een herplaatsing is geen worp: eigen, lichtere beheerpagina, met maar één kitten en geen wachtlijst.
+  if (nest.soort === 'herplaatsing') {
+    const { data: kittens } = await supabase
+      .from('kittens').select('*, kitten_photos(*)').eq('nest_id', nest.id).order('volgorde').returns<KittenMetFotos[]>();
+    const kitten = kittens?.[0];
+    if (!kitten) notFound();
+    return <HerplaatsingBeheer nest={nest} kitten={kitten} email={user.email ?? ''} />;
+  }
 
   const [{ data: nestFotos }, { data: kittens }, { data: profiel }, { count: andereNestjes }] = await Promise.all([
     supabase.from('nest_photos').select('*').eq('nest_id', nest.id).order('volgorde').returns<NestFoto[]>(),

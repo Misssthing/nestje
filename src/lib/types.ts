@@ -30,9 +30,13 @@ export interface Nest {
   in_overzicht: boolean;
   provincie: string | null;
   geboortedatum_geschat: boolean;
-  soort: 'eigen' | 'vondeling';
+  soort: 'eigen' | 'vondeling' | 'herplaatsing';
   stamboom_organisatie: string | null;
   cattery: string | null;
+  /** Herplaatsing (uitbreiding 40): prijs mag "in overleg" zijn, en ruimte voor het verhaal waarom
+   *  dit kitten een nieuw thuis zoekt. Alleen van toepassing als soort = 'herplaatsing'. */
+  prijs_overleg: boolean;
+  herplaatsing_verhaal: string | null;
   /** Voornaam van de verkoper, alleen getoond op de eigen nestjespagina (nooit op de overzichtskaart) */
   verkoper_naam: string | null;
   /** Kort welkomstzinnetje van de verkoper zelf, getoond onder de chip in het infoblokje */
@@ -173,9 +177,11 @@ export interface OverzichtNest {
   vrij: number;
   optie: number;
   foto: string | null;
-  soort?: 'eigen' | 'vondeling';
+  soort?: 'eigen' | 'vondeling' | 'herplaatsing';
   /** 'fokker', 'particulier' of null (vondelingen) */
   verkoper?: 'fokker' | 'particulier' | null;
+  /** Herplaatsing (uitbreiding 40): prijs mag "in overleg" zijn. */
+  prijs_overleg?: boolean;
   lid_sinds?: string | null;
   /** Nestfoto's en de eerste foto van elk kitten, maximaal 6 (om doorheen te swipen) */
   fotos?: string[] | null;

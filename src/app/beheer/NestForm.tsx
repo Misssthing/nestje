@@ -60,7 +60,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
   const [stamboomBewijsReden] = useState<string>(nest.stamboom_bewijs_reden ?? '');
   const [getest] = useState<boolean | null>(nest.ouders_getest);
   const [geschat, setGeschat] = useState<boolean>(nest.geboortedatum_geschat ?? false);
-  const [soort, setSoort] = useState<'eigen' | 'vondeling'>(nest.soort ?? 'eigen');
+  const [soort, setSoort] = useState<'eigen' | 'vondeling'>(nest.soort === 'vondeling' ? 'vondeling' : 'eigen');
   const [mTesten, setMTesten] = useState<TestMetBewijs[]>(nest.moeder_testen ?? []);
   const [vTesten, setVTesten] = useState<TestMetBewijs[]>(nest.vader_testen ?? []);
   const [moederGeenTesten, setMoederGeenTesten] = useState(Boolean(nest.moeder_geen_testen));

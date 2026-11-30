@@ -6,6 +6,7 @@ export const SOORTEN: Record<string, string> = {
   stamboom: 'Met stamboom',
   huiskat: 'Huiskat en kruising',
   vondeling: 'Vondelingen',
+  herplaatsing: 'Herplaatsing',
 };
 
 type Props = {

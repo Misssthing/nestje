@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { isAdmin } from '@/lib/controle';
-import { aantalKittens, datumNL } from '@/lib/nest';
+import { aantalKittens, datumNL, nestTitel } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
 import VerwijderKnop from './VerwijderKnop';
@@ -24,6 +24,7 @@ type Rij = {
   in_overzicht: boolean;
   controle_status: string;
   verborgen: boolean;
+  soort: string;
   kittens: { id: string }[];
 };
 
@@ -46,7 +47,7 @@ export default async function NestjesZoeken({
     const { data } = await adminClient()
       .from('nests')
       .select(
-        'id, owner_id, slug, moeder_naam, verkoper_naam, woonplaats, provincie, geboortedatum, aangemaakt_op, afgerond, in_overzicht, controle_status, verborgen, kittens(id)',
+        'id, owner_id, slug, moeder_naam, verkoper_naam, woonplaats, provincie, geboortedatum, aangemaakt_op, afgerond, in_overzicht, controle_status, verborgen, soort, kittens(id)',
       )
       .or(`slug.ilike.*${veilig}*,moeder_naam.ilike.*${veilig}*`)
       .order('aangemaakt_op', { ascending: false })
@@ -95,7 +96,7 @@ export default async function NestjesZoeken({
           {rijen.map((r) => (
             <li key={r.id} className="wl-rij">
               <div className="wl-wie">
-                <strong>Het nestje van {r.moeder_naam}</strong>
+                <strong>{nestTitel(r)}</strong>
                 <span>
                   {[
                     r.verkoper_naam,

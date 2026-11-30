@@ -223,6 +223,14 @@ export function nestjeMelding(fout: { message?: string } | null | undefined, sta
   return i >= 0 ? m.slice(i + 7).trim() : standaard;
 }
 
+/**
+ * Titel van de pagina: "Het nestje van X" voor een gewoon nestje, maar een herplaatsing is geen
+ * worp — daar is "naam" de naam van de kitten zelf, dus die krijgt een eigen titel.
+ */
+export function nestTitel(n: { soort?: string | null; moeder_naam: string }) {
+  return n.soort === 'herplaatsing' ? `${n.moeder_naam} zoekt een nieuw thuis` : `Het nestje van ${n.moeder_naam}`;
+}
+
 /** "Ras: Maine Coon" of "Moeder Maine Coon, vader Ragdoll". Leeg als niets is ingevuld. */
 export function rasTekst(moeder?: string | null, vader?: string | null) {
   const m = moeder?.trim();

@@ -13,7 +13,7 @@ import Voet from '@/components/Voet';
 import { TerugNaarOverzicht } from '@/components/Overzichtgeheugen';
 import NestjeZijbalk from '@/components/NestjeZijbalk';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalKittens, aftelling, dagen, datumNL, maandJaarNL, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
+import { aantalKittens, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
 import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
@@ -72,14 +72,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!nest.vrijgegeven) return { title: 'Deze pagina komt zo online', robots: { index: false, follow: false } };
   const vrij = kittens.filter((k) => k.status === 'vrij').length;
   const a = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken);
-  const titel = `Het nestje van ${nest.moeder_naam}`;
+  const titel = nestTitel(nest);
   // Voor Google: waar mensen op zoeken, zoals "Brits korthaar kittens te koop in Zeist"
   const rasNaam = rasVan(nest);
   const plaats = nest.woonplaats ? ` in ${nest.woonplaats}` : '';
   const zoekTitel =
-    nest.soort === 'vondeling'
-      ? `Kittens zoeken een thuis${plaats} · ${titel}`
-      : `${rasNaam ? `${rasNaam} kittens` : 'Kittens'} te koop${plaats} · ${titel}`;
+    nest.soort === 'herplaatsing'
+      ? `Herplaatsing${plaats} · ${titel}`
+      : nest.soort === 'vondeling'
+        ? `Kittens zoeken een thuis${plaats} · ${titel}`
+        : `${rasNaam ? `${rasNaam} kittens` : 'Kittens'} te koop${plaats} · ${titel}`;
   const beschrijving = a.verwacht
     ? `De kittens worden verwacht rond ${datumNL(a.geboren)}${nest.woonplaats ? ` in ${nest.woonplaats}` : ''}. ` +
       `Nog ${dagen(a.dagenTotGeboorte)} te gaan.`
@@ -152,6 +154,8 @@ export default async function NestjesPagina({ params }: Props) {
   );
   const testInfo = nest.ouders_test_info?.trim();
   const vondeling = nest.soort === 'vondeling';
+  const herplaatsing = nest.soort === 'herplaatsing';
+  const titel = nestTitel(nest);
   const mTesten: TestMetBewijs[] = nest.moeder_testen ?? [];
   const vTesten: TestMetBewijs[] = nest.vader_testen ?? [];
   const beideGetest = heeftBekekenTest(mTesten) && heeftBekekenTest(vTesten);
@@ -286,7 +290,8 @@ export default async function NestjesPagina({ params }: Props) {
               </p>
             )}
             {vondeling && <span className="chip optie labelchip">Vondelingen</span>}
-            <h1>Het nestje van {nest.moeder_naam}</h1>
+            {herplaatsing && <span className="chip optie labelchip">Herplaatsing</span>}
+            <h1>{titel}</h1>
             {verkoper && (
               <p className="verkoper-info">
                 <span className="chip verkoper">{VERKOPER_LABEL[verkoper]}</span>
@@ -344,6 +349,11 @@ export default async function NestjesPagina({ params }: Props) {
                 {nest.bijzonderheden.trim()}
               </p>
             )}
+            {herplaatsing && nest.herplaatsing_verhaal?.trim() && (
+              <p className="bijzonderheden" role="note">
+                {nest.herplaatsing_verhaal.trim()}
+              </p>
+            )}
             {wachtlijstOpen && !whatsappPerKitten && (
               <div className="interesse">
                 <Link className="btn primary" href={`/n/${nest.slug}/wachtlijst`} rel="nofollow">
@@ -371,7 +381,7 @@ export default async function NestjesPagina({ params }: Props) {
               vrijeKittens={vrijeKittens}
               totaalKittens={kittens.length}
               paginaUrl={paginaUrl}
-              whatsappDeelTekst={`Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`}
+              whatsappDeelTekst={herplaatsing ? `Kijk eens, ${nest.moeder_naam} zoekt een nieuw thuis op Nestje:` : `Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`}
               foto={zijbalkFoto}
               tekst={zijbalkTekst}
               toonChip={false}
@@ -418,7 +428,7 @@ export default async function NestjesPagina({ params }: Props) {
                   <p className="kmeta">
                     {k.geslacht === 'kater' ? 'Kater' : 'Poes'}
                     {k.vacht ? `, ${k.vacht}` : ''}
-                    {nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
+                    {nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
                   </p>
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
                   <div className="cta">

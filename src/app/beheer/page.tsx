@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { isAdmin } from '@/lib/controle';
-import { aantalKittens, aftelling, dagen, datumNL } from '@/lib/nest';
+import { aantalKittens, aftelling, dagen, datumNL, nestTitel } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/server';
 import type { Nest, Profiel } from '@/lib/types';
 import { adminClient } from '@/lib/wachtlijst/server';
@@ -149,7 +149,7 @@ export default async function Overzicht() {
                   <div className="nestkaart-foto placeholder" aria-hidden="true">{n.moeder_naam.charAt(0).toUpperCase()}</div>
                 )}
                 <div>
-                  <strong>Het nestje van {n.moeder_naam}</strong>
+                  <strong>{nestTitel(n)}</strong>
                   <span>
                     {a.verwacht
                       ? `Verwacht rond ${datumNL(a.geboren)}`
@@ -178,6 +178,7 @@ export default async function Overzicht() {
 
       <div className="actions">
         <Link className="btn primary" href="/beheer/nieuw">+ Nieuw nestje</Link>
+        <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">+ Kitten herplaatsen</Link>
       </div>
 
       <div style={{ marginTop: 22 }}>

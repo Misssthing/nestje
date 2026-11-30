@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { fotoUrl } from '@/lib/config';
 import { isAdmin } from '@/lib/controle';
-import { aftelling, dagen, datumNL, maandJaarNL, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
+import { aftelling, dagen, datumNL, maandJaarNL, nestTitel, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
 import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/server';
@@ -405,9 +405,10 @@ function Kaart({ r, i, gc }: {
           <span className="ctl-foto leeg">Geen moederfoto</span>
         )}
         <div>
-          <h3>Het nestje van {r.moeder_naam}</h3>
+          <h3>{nestTitel(r)}</h3>
           <p className="hint" style={{ margin: 0 }}>
             {r.soort === 'vondeling' ? 'Vondelingen · ' : ''}
+            {r.soort === 'herplaatsing' ? 'Herplaatsing · ' : ''}
             {ras}
             {r.stamboom ? ' · met stamboom' : ''} · {i.kittens} kittens ·{' '}
             {a.verwacht ? `verwacht ${datumNL(a.geboren)}` : `geboren ${datumNL(a.geboren)}`} · {[r.woonplaats, r.provincie].filter(Boolean).join(', ')}

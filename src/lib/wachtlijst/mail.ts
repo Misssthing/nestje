@@ -350,13 +350,14 @@ export function mailVerkoperReactie(o: { nestId: string; moeder: string; naam: s
 
 // ─── Controle voor het overzicht (uitbreiding 26) ─────────────
 
-export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: string }) {
+export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: string; herplaatsing?: boolean }) {
+  const titel = o.herplaatsing ? `${o.moeder} zoekt een nieuw thuis` : `Het nestje van ${o.moeder}`;
   return {
-    onderwerp: `Het nestje van ${o.moeder} staat in het overzicht`,
+    onderwerp: `${titel} staat in het overzicht`,
     html: opmaak(
-      'Je nestje staat in het overzicht',
+      o.herplaatsing ? 'Je herplaatsing staat in het overzicht' : 'Je nestje staat in het overzicht',
       [
-        `We hebben het nestje van ${esc(o.moeder)} bekeken. Het staat nu in het overzicht op Nestje, zodat kopers het ook zonder jouw link kunnen vinden.`,
+        `We hebben ${o.herplaatsing ? `de pagina van ${esc(o.moeder)}` : `het nestje van ${esc(o.moeder)}`} bekeken. ${o.herplaatsing ? 'De pagina staat' : 'Het staat'} nu in het overzicht op Nestje, zodat kopers ${o.herplaatsing ? 'deze ook' : 'het ook'} zonder jouw link kunnen vinden.`,
         'Tip: maak je pagina zo compleet mogelijk, dat geeft kopers het meeste vertrouwen. Vul bijvoorbeeld de testuitslagen van de ouders zo volledig mogelijk in, vink bij “Gezondheid en vertrouwen” aan wat je al geregeld hebt, en vertel bij “Over jou” in een paar zinnen wie je bent.',
         'Deel je link ook zelf, bijvoorbeeld in je WhatsApp-status, of stuur hem naar vrienden en familie die hem verder kunnen delen. Daar komen de meeste kopers vandaan.',
       ],

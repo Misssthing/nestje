@@ -47,6 +47,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
   if (soort === 'stamboom') query = query.eq('stamboom', true);
   if (soort === 'huiskat') query = query.eq('soort', 'eigen').or('stamboom.is.null,stamboom.eq.false');
   if (soort === 'vondeling') query = query.eq('soort', 'vondeling');
+  if (soort === 'herplaatsing') query = query.eq('soort', 'herplaatsing');
     if (zoekterm) {
     // Mensen typen vaak woorden als "kittens" of "te koop" erbij, die in geen enkel veld letterlijk voorkomen.
     // Die woorden negeren we, en van de rest moet elk woord ergens staan (niet per se allemaal in hetzelfde veld).

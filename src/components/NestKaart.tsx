@@ -15,6 +15,7 @@ export type NestKaartData = {
   prijs: string | null;
   verkoper: string | null;
   vondeling: boolean;
+  herplaatsing: boolean;
   stamboom: boolean;
   /** Fokker + cattery gecontroleerd door Nestje, zelf opgezocht of via een goedgekeurd bewijs (los van het stamboomlabel zelf) */
   catteryGecontroleerd: boolean;
@@ -87,6 +88,7 @@ export default function NestKaart({ n, klein = false }: { n: NestKaartData; klei
           </>
         )}
         {n.vondeling && <span className="nkaart-badge">Vondelingen</span>}
+        {n.herplaatsing && <span className="nkaart-badge">Herplaatsing</span>}
         {(n.stamboom || n.catteryGecontroleerd) && (
           <div className="nkaart-badges-rechts">
             {n.stamboom && (
