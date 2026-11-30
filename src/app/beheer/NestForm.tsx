@@ -365,7 +365,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <p className="hint" style={{ marginTop: -4, marginBottom: 10 }}>
             {stamboom === true
               ? 'Een rasnaam zoals Maine Coon gebruik je alleen met een stamboom.'
-              : 'Weet je het niet zeker, of is het gewoon een huis-, tuin- en keukenkatje? Kies dan “Huiskat”. Heb je een stamboom? Zet Stamboom hieronder op Ja, dan kun je hier een rasnaam kiezen. Lijkt je kitten op een ras maar heb je geen stamboom, vul dat dan hieronder in bij “Lijkt op”.'}
+              : 'Weet je het niet zeker, of is het gewoon een huis-, tuin- en keukenkatje? Kies dan “Huiskat”. Heb je een stamboom? Zet Stamboom hierboven op Ja, dan kun je hier een rasnaam kiezen. Lijkt je kitten op een ras maar heb je geen stamboom, vul dat dan hieronder in bij “Lijkt op”.'}
           </p>
           {stamboom !== true && (
             <label className="veld">
