@@ -101,6 +101,7 @@ export default function HerplaatsingChecklist({ nest, kitten, supabase, onNest, 
           <ul className="cl-lijst" style={{ marginTop: 10 }}>
             {missend.map((m) => (
               <li key={m.id}>
+                <span className="cl-vink" aria-hidden="true" />
                 <div>
                   <strong>{m.tekst}</strong>
                 </div>
