@@ -21,7 +21,7 @@ export default function Handboek() {
 
       <nav className="inhoudsopgave" aria-label="Inhoudsopgave">
         <strong>Inhoud</strong>
-        <ol>
+        <ul>
           <li><a href="#inloggen">1. Inloggen</a></li>
           <li><a href="#profiel">2. Over jou en je profielpagina</a></li>
           <li><a href="#nestje-aanmaken">3. Je nestje aanmaken</a></li>
@@ -32,7 +32,7 @@ export default function Handboek() {
           <li><a href="#status">8. Status bijhouden</a></li>
           <li><a href="#herplaatsing">9. Een kitten herplaatsen</a></li>
           <li><a href="#afronden">10. Nestje afronden of verwijderen</a></li>
-        </ol>
+        </ul>
       </nav>
 
       <h2 id="inloggen">1. Inloggen</h2>
@@ -90,6 +90,15 @@ export default function Handboek() {
         <img src="/handboek/checklist.png" alt="De checklist bij een nestje, die laat zien wat er nog mist" />
         <figcaption>Deze checklist staat bovenaan je nestje en laat precies zien wat er nog mist.</figcaption>
       </figure>
+      <p>
+        <strong>Nestje bekijkt elk nieuw of flink aangepast nestje even voordat het verder gaat.</strong> Is dit je
+        allereerste nestje, dan werkt je eigen link pas zodra wij 'm hebben bekeken en de moederfoto erop staat (of het
+        een vondeling is) — meestal binnen 24 uur, en je krijgt een mail zodra het zover is. Heb je al eerder een
+        nestje op Nestje gehad, dan werkt je link meteen; alleen het verschijnen in het <strong>overzicht</strong>
+        (nestje.kattenverzorging.com/kittens) wacht dan nog op die controle. Pas je later het ras, de stamboom of de
+        moederfoto aan, dan gaat je nestje vanzelf opnieuw even in controle — de checklist laat altijd zien waar je
+        nestje staat (“In controle”, “Aanpassen nodig” of “Staat in het overzicht”).
+      </p>
       <figure className="scherm">
         <img src="/handboek/nestfotos.png" alt="Een nestfoto met de kittens die bij hun moeder drinken" />
         <figcaption>Een nestfoto zegt vaak meer dan duizend woorden — ook eentje als deze mag.</figcaption>
