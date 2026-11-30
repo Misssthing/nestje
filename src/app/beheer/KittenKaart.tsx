@@ -23,9 +23,16 @@ type Props = {
   onVerplaats: (richting: -1 | 1) => void;
   /** Huisregel: verhuizen kan pas als het nestje gechipt en ingeënt is (bij Gezondheid en vertrouwen) */
   magVerhuizen: boolean;
+  /** Alleen in een gewoon nestje (niet al een herplaatsing zelf): maak van dit al verhuisde kitten
+   *  een nieuwe, losse herplaatsing-pagina. Weggelaten → de knop verschijnt niet. */
+  onHerplaatsen?: () => void;
+  herplaatsenBezig?: boolean;
 };
 
-export default function KittenKaart({ kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen }: Props) {
+export default function KittenKaart({
+  kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
+  onHerplaatsen, herplaatsenBezig,
+}: Props) {
   const toast = useToast();
   const [naam, setNaam] = useState(kitten.naam);
   const [vacht, setVacht] = useState(kitten.vacht ?? '');
@@ -171,6 +178,17 @@ export default function KittenKaart({ kitten, nestId, nestSlug, supabase, eerste
             Een afbeelding met foto, naam en aftelling, voor je story op Instagram, Facebook, TikTok of WhatsApp. Zonder prijs,
             “te koop” of telefoonnummer, zodat het een update is en geen advertentie. Zet je link erbij met de linksticker in je
             story, of in je bio.
+          </p>
+        </div>
+      )}
+      {kitten.status === 'verhuisd' && onHerplaatsen && (
+        <div className="veld" style={{ margin: 0 }}>
+          <button className="btn ghost klein" onClick={onHerplaatsen} disabled={herplaatsenBezig}>
+            {herplaatsenBezig ? 'Bezig…' : `${kitten.naam} herplaatsen`}
+          </button>
+          <p className="hint">
+            Komt {kitten.naam} toch weer bij jou terug? Maak er een losse herplaatsing-pagina van — meteen zichtbaar, zonder
+            controle, met naam, ras en contactgegevens al ingevuld.
           </p>
         </div>
       )}

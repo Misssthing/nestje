@@ -15,6 +15,7 @@ import Checklist from './Checklist';
 import GezondheidPaneel from './GezondheidPaneel';
 import Zichtbaarheid from './Zichtbaarheid';
 import { magVerhuizen } from '@/lib/vertrouwen';
+import { herplaatsKitten } from './herplaatsing/acties';
 import KittenKaart from './KittenKaart';
 import NestForm from './NestForm';
 
@@ -44,6 +45,7 @@ export default function Beheer({
   const [nest, setNest] = useState(beginNest);
   const [kittens, setKittens] = useState(() => sorteer(beginKittens));
   const [nestFotos, setNestFotos] = useState(beginNestFotos);
+  const [herplaatsenBezig, setHerplaatsenBezig] = useState<string | null>(null);
   const [origin, setOrigin] = useState(CONFIG.siteUrl);
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/n/${nest.slug}`;
@@ -94,6 +96,18 @@ export default function Beheer({
     if (error) return toast('Verwijderen lukte niet');
     setKittens((ks) => ks.filter((x) => x.id !== k.id));
     toast(`${k.naam} verwijderd`);
+  }
+
+  async function herplaats(k: KittenMetFotos) {
+    if (!confirm(`Van ${k.naam} een nieuwe, losse herplaatsing-pagina maken? Dit nestje blijft gewoon staan zoals het is.`))
+      return;
+    setHerplaatsenBezig(k.id);
+    const resultaat = await herplaatsKitten(k.id);
+    if ('fout' in resultaat) {
+      setHerplaatsenBezig(null);
+      return toast(resultaat.fout);
+    }
+    router.push(`/beheer/${resultaat.nestId}`);
   }
 
   async function verplaats(index: number, richting: -1 | 1) {
@@ -278,6 +292,8 @@ export default function Beheer({
             onVerwijder={() => verwijder(k)}
             onVerplaats={(r) => verplaats(i, r)}
             magVerhuizen={magVerhuizen(nest)}
+            onHerplaatsen={nest.soort !== 'herplaatsing' ? () => herplaats(k) : undefined}
+            herplaatsenBezig={herplaatsenBezig === k.id}
           />
         ))}
       </div>
