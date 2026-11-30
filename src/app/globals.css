@@ -267,6 +267,17 @@ details.panel[open] summary { margin-bottom: 12px; }
 .tekst figure.scherm img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
 .tekst figure.scherm figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
 
+/* Inhoudsopgave bovenaan een handleiding */
+.inhoudsopgave { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 18px 0 28px; max-width: 64ch; }
+.inhoudsopgave strong { display: block; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 8px; }
+.inhoudsopgave ol { margin: 0; padding-left: 20px; columns: 1; }
+.inhoudsopgave li { margin: 4px 0; }
+.inhoudsopgave a { color: inherit; text-decoration: none; }
+.inhoudsopgave a:hover { text-decoration: underline; }
+@media (min-width: 640px) {
+  .inhoudsopgave ol { columns: 2; column-gap: 32px; }
+}
+
 /* Gekleurde lijstjes: rode vlaggen en goede tekenen */
 .vlaggen, .tekenen { list-style: none; margin: 14px 0; padding: 14px 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
 .vlaggen { background: var(--danger-bg); }

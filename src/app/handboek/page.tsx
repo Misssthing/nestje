@@ -19,7 +19,23 @@ export default function Handboek() {
         verhuist. Lees dit rustig één keer door; je hoeft er daarna niet meer naar terug.
       </p>
 
-      <h2>1. Inloggen</h2>
+      <nav className="inhoudsopgave" aria-label="Inhoudsopgave">
+        <strong>Inhoud</strong>
+        <ol>
+          <li><a href="#inloggen">1. Inloggen</a></li>
+          <li><a href="#profiel">2. Over jou en je profielpagina</a></li>
+          <li><a href="#nestje-aanmaken">3. Je nestje aanmaken</a></li>
+          <li><a href="#fotos-gegevens">4. Foto&apos;s en gegevens aanvullen</a></li>
+          <li><a href="#pagina-delen">5. Je pagina delen</a></li>
+          <li><a href="#contact-zoeken">6. Hoe kopers contact zoeken</a></li>
+          <li><a href="#wachtlijst">7. De wachtlijst</a></li>
+          <li><a href="#status">8. Status bijhouden</a></li>
+          <li><a href="#herplaatsing">9. Een kitten herplaatsen</a></li>
+          <li><a href="#afronden">10. Nestje afronden of verwijderen</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="inloggen">1. Inloggen</h2>
       <p>
         Nestje werkt zonder wachtwoord. Je vult je e-mailadres in en krijgt een mail met een inloglink. Nieuw? Dan maakt
         die link meteen je account aan — je hoeft niets apart te registreren. Kom je terug, dan log je op precies
@@ -36,7 +52,7 @@ export default function Handboek() {
         toestel.
       </p>
 
-      <h2>2. Over jou en je profielpagina</h2>
+      <h2 id="profiel">2. Over jou en je profielpagina</h2>
       <p>
         Vul ook je naam of catteryname in, en eventueel een foto en een stukje over jezelf. Kopers vertrouwen een
         verkoper die ze een beetje kennen, en dit stukje komt op je profielpagina en als blokje "Over de verkoper"
@@ -52,7 +68,7 @@ export default function Handboek() {
         <figcaption>Dit vul je één keer in; het geldt voor al je nestjes.</figcaption>
       </figure>
 
-      <h2>3. Je nestje aanmaken</h2>
+      <h2 id="nestje-aanmaken">3. Je nestje aanmaken</h2>
       <p>
         Vul de naam van de moeder in, haar foto, en de geboortedatum. Zijn de kittens nog niet geboren? Vul dan de
         uitgerekende datum in: je pagina telt dan af, en kopers kunnen alvast laten weten dat ze interesse hebben. Zodra
@@ -64,7 +80,7 @@ export default function Handboek() {
         “Gegevens” altijd de reden.
       </p>
 
-      <h2>4. Foto's en gegevens aanvullen</h2>
+      <h2 id="fotos-gegevens">4. Foto's en gegevens aanvullen</h2>
       <p>
         Een checklist op je nestje laat zien wat er nog mist: de foto van de moeder, foto's per kitten, de prijs, je
         WhatsApp-nummer. Reken op zo'n 10 minuten voor de hele lijst, en dat hoeft niet in één keer. Foto's worden
@@ -87,7 +103,7 @@ export default function Handboek() {
         <figcaption>Je vult je WhatsApp-nummer hier één keer in, bij “Contact en prijs”.</figcaption>
       </figure>
 
-      <h2>5. Je pagina delen</h2>
+      <h2 id="pagina-delen">5. Je pagina delen</h2>
       <p>
         Tik op “Link kopiëren” en plak hem in WhatsApp, op Facebook of in een buurtgroep. In WhatsApp en op Facebook
         verschijnt er automatisch een mooie afbeelding bij, met je nestje erop. Op Marktplaats mag je geen link naar
@@ -100,7 +116,7 @@ export default function Handboek() {
         je telefoonnummer zichtbaar wordt.
       </p>
 
-      <h2>6. Hoe kopers contact zoeken</h2>
+      <h2 id="contact-zoeken">6. Hoe kopers contact zoeken</h2>
       <p>
         Daar zijn twee wegen voor, en het is goed om het verschil te kennen:
       </p>
@@ -114,7 +130,7 @@ export default function Handboek() {
         alleen jij beheert. De koper hoeft daarvoor geen account te maken. Hierover gaat de rest van dit hoofdstuk.
       </p>
 
-      <h2>7. De wachtlijst</h2>
+      <h2 id="wachtlijst">7. De wachtlijst</h2>
       <p>
         Iedereen die zich aanmeldt via de knop op je pagina komt op je wachtlijst, onder “Wachtlijst” in je beheer. Jij
         kiest zelf wie je een kitten aanbiedt. Zegt iemand ja, dan reserveer je dat kitten voor die persoon; zegt
@@ -149,7 +165,7 @@ export default function Handboek() {
         <figcaption>Zo ziet een aanmelding op je wachtlijst eruit, met de aantekening erbij.</figcaption>
       </figure>
 
-      <h2>8. Status bijhouden</h2>
+      <h2 id="status">8. Status bijhouden</h2>
       <p>
         Tik bij een kitten op “Optie”, “Gereserveerd” of “Verhuisd”. Kopers zien dat direct op je pagina. Bij “Optie”
         kunnen anderen nog naar het kitten vragen, als reserve. Bij “Gereserveerd” en “Verhuisd” verschijnt er een
@@ -160,7 +176,7 @@ export default function Handboek() {
         <figcaption>Eén tik op de status, en kopers zien het meteen op je pagina.</figcaption>
       </figure>
 
-      <h2>9. Een kitten herplaatsen</h2>
+      <h2 id="herplaatsing">9. Een kitten herplaatsen</h2>
       <p>
         Komt een kitten toch weer bij een verkoper terug — of help je iemand anders een kat een nieuw thuis te
         vinden — dan is dat geen nieuw nestje. Gebruik daarvoor <strong>“+ Kitten herplaatsen”</strong> bij
@@ -184,7 +200,7 @@ export default function Handboek() {
         gebruiken.
       </p>
 
-      <h2>10. Nestje afronden of verwijderen</h2>
+      <h2 id="afronden">10. Nestje afronden of verwijderen</h2>
       <p>
         Zijn alle kittens verhuisd, kies dan onderaan je nestje voor “Nestje afsluiten”. Je pagina blijft bestaan en
         laat zien dat alle kittens een thuis hebben. Met “Nestje verwijderen” zijn je pagina en alle foto's direct weg
