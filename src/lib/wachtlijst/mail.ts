@@ -289,7 +289,7 @@ export function mailVerkoperWachtlijstHerinnering(o: {
       'Mensen wachten op je reactie',
       [
         `${o.aantal === 1 ? 'Er staat iemand' : `Er staan ${o.aantal} mensen`} op de wachtlijst voor het nestje van ${esc(o.moeder)}, en de oudste aanmelding is al ${o.oudsteDagen} dagen geleden.`,
-        'Niemand hoeft meteen een kitten aangeboden te krijgen, maar een kort teken van leven kan veel schelen. Kies in je beheer iemand uit de wachtlijst en bied een kitten aan, of laat gewoon weten hoe het ervoor staat.',
+        'Heb je deze mensen al gesproken, bijvoorbeeld gebeld of geappt? Dan hoef je niets te doen. Nog geen contact gehad? Kijk dan even bij de wachtlijst in je beheer — daar vind je alle geïnteresseerden voor dit nestje, en kun je iemand een kitten aanbieden of zelf een mailtje of appje sturen om te laten weten hoe het ervoor staat.',
       ],
       { tekst: 'Naar de wachtlijst', href: url(`/beheer/${o.nestId}`) },
     ),
