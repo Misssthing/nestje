@@ -177,8 +177,13 @@ export default async function NestjesPagina({ params }: Props) {
   const gezondheid = GEZONDHEID_NEST.filter(([v]) => extra?.[v]);
   const vertrouwenVelden = nest.soort === 'herplaatsing' ? VERTROUWEN_HERPLAATSING : VERTROUWEN_NEST;
   const vertrouwen = vertrouwenVelden.filter(([v]) => extra?.[v] && !(v === 'stamboom_papieren' && nest.stamboom !== true));
-  const moederLabel = ouderLabel(nest.moeder_naam, nest.moeder_ras, nest.moeder_gewicht);
-  const vaderLabel = ouderLabel(nest.vader_naam, nest.vader_ras, nest.vader_gewicht);
+  // Zonder stamboom wordt een echte rasnaam hier serverside al teruggebracht tot "Huiskat" (zie
+  // nestje_ras_openbaar in de database) — maar dat woord hoort hier niet thuis als de verkoper zelf
+  // via "Lijkt op" al een inschatting heeft gegeven: dan laten we het ras hier gewoon weg (de
+  // inschatting staat al, duidelijk gelabeld met "Zonder stamboom", verderop bij de kenmerken).
+  const heeftInschattingOuders = Boolean(nest.vermoedelijk_ras) && nest.stamboom !== true;
+  const moederLabel = ouderLabel(nest.moeder_naam, heeftInschattingOuders ? null : nest.moeder_ras, nest.moeder_gewicht);
+  const vaderLabel = ouderLabel(nest.vader_naam, heeftInschattingOuders ? null : nest.vader_ras, nest.vader_gewicht);
   const overMoeder =
     nest.over_moeder?.trim() ||
     `${nest.moeder_naam} is de moeder van dit nestje. Je bent welkom om de kittens en ${nest.moeder_naam} te komen bekijken voordat je beslist.`;
