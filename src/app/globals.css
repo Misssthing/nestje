@@ -446,7 +446,8 @@ details.panel[open] summary { margin-bottom: 12px; }
   .is-landing .overzicht-lijst { display: flex; flex-direction: column; }
   .is-landing .overzicht-lijst > .overzicht-kop { order: 1; }
   .is-landing .overzicht-lijst > .kaart-grid, .is-landing .overzicht-lijst > .hint { order: 2; }
-  .is-landing .overzicht-lijst > .ras-uitleg { order: 3; }
+  .is-landing .overzicht-lijst > .ras-uitleg,
+  .is-landing .overzicht-lijst > .ras-lijkt-op { order: 3; }
   .is-landing .overzicht-lijst > .wl-raspaneel,
   .is-landing .overzicht-lijst > .rastekst,
   .is-landing .overzicht-lijst > .zoeklinks,
@@ -945,6 +946,11 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .ras-uitleg h2 { font-size: 18px; margin: 0 0 6px; color: var(--ink); }
 .ras-uitleg p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--ink); }
 .ras-uitleg-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Los, duidelijk ánders ogend blok (stippellijn, geen gekleurde achtergrond) voor nestjes zonder
+   stamboom die er volgens de verkoper op lijken — nooit te verwarren met de bevestigde lijst erboven. */
+.ras-lijkt-op { border: 1px dashed var(--line); border-radius: 16px; padding: 16px 18px; margin: 22px 0 0; }
+.ras-lijkt-op h2 { font-size: 17px; margin: 0 0 6px; color: var(--ink); }
+.ras-lijkt-op > p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 
 /* Overzicht: links per ras en provincie */
 .zoeklinks { margin: 32px 0 8px; padding: 20px 20px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }

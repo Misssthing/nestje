@@ -86,6 +86,26 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
     if (binnenVier && !(!a.verwacht && a.wekenTeGaan <= 4)) return false;
     return true;
   });
+  // Los blok onder de stamboom-lijst: nestjes zonder stamboom waarvan de verkoper zelf denkt dat de
+  // kitten op dit ras lijkt ("Lijkt op"). Blijft apart van de hoofdlijst/het rasfilter hierboven, dat
+  // alleen bevestigde rassen met stamboom toont — zie de uitleg daarboven ("alleen met stamboom").
+  let lijktOpNesten: OverzichtNest[] = [];
+  if (ras) {
+    const rasVeilig = ras.replace(/[%,()*:]/g, ' ').trim().slice(0, 60);
+    let lijktOpQuery = supabase
+      .from('openbare_overzicht')
+      .select('*')
+      .order('aangemaakt_op', { ascending: false })
+      .limit(60)
+      .ilike('vermoedelijk_ras', `*${rasVeilig}*`)
+      .or('stamboom.is.null,stamboom.eq.false');
+    if (provincie) lijktOpQuery = lijktOpQuery.eq('provincie', provincie);
+    const { data: lijktOpData } = await lijktOpQuery.returns<OverzichtNest[]>();
+    const nestenSlugs = new Set(nesten.map((n) => n.slug));
+    lijktOpNesten = (lijktOpData ?? []).filter(
+      (n) => !nestenSlugs.has(n.slug) && rasDelen(n.vermoedelijk_ras).some((r) => r.toLowerCase() === rasGezocht),
+    );
+  }
   const filtersActief = Boolean(zoekterm || ras || provincie || soort || alleenVrij || binnenVier || alleenVerwacht || geslacht);
   const uitleg = ras ? rasUitleg(ras) : null;
   const artikel = metUtm(RAS_ARTIKEL_URL, 'ras-uitleg');
@@ -229,6 +249,22 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
             ? 'Geen nestjes gevonden met deze keuze. Probeer een ander filter, of wis de filters.'
             : 'Er staan nog geen nestjes in het overzicht. Kijk binnenkort nog eens.'}
         </p>
+      )}
+
+      {ras && lijktOpNesten.length > 0 && (
+        <section className="ras-lijkt-op" aria-labelledby="ras-lijkt-op-kop">
+          <h2 id="ras-lijkt-op-kop">Lijkt op {ras} — zonder stamboom</h2>
+          <p>
+            Bij deze nestjes denkt de verkoper zelf dat de kitten{lijktOpNesten.length === 1 ? '' : 's'} op een {ras}{' '}
+            lijk{lijktOpNesten.length === 1 ? 't' : 'en'}. Zonder stamboom valt dat niet na te gaan, dus ze tellen niet mee
+            als bevestigde {ras}-kittens hierboven.
+          </p>
+          <div className="kaart-grid">
+            {lijktOpNesten.map((n) => (
+              <NestKaart key={n.slug} n={naarKaart(n)} />
+            ))}
+          </div>
+        </section>
       )}
 
       <section className="panel wl-raspaneel" style={{ marginTop: 26 }}>
