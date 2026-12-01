@@ -25,7 +25,7 @@ const terug = (f: FormData, fout: string): FormStaat => ({
   fout,
   waarden: {
     ...Object.fromEntries(
-      ['naam', 'email', 'woonplaats', 'voorkeur_geslacht', 'voorkeur_vacht', 'motivatie', 'telefoon', 'nieuwsbrief']
+      ['naam', 'email', 'woonplaats', 'voorkeur_geslacht', 'voorkeur_vacht', 'motivatie', 'telefoon', 'nieuwsbrief', 'zonder_stamboom']
         .map((k) => [k, String(f.get(k) ?? '')]),
     ),
     rassen: f.getAll('rassen').map(String).join(','),
@@ -109,16 +109,19 @@ export async function meldAanVoorRas(_: FormStaat, f: FormData): Promise<FormSta
   if (rassen.length === 0) return terug(f, 'Kies minstens één ras, of "Alle rassen".');
   const { gegevens, fout } = leesAanmelding(f);
   if (!gegevens) return terug(f, fout!);
+  // Uitbreiding 45: los vinkje "ook zonder stamboom" (Lijkt op/Type: {ras}-nestjes).
+  const zonderStamboom = f.get('zonder_stamboom') === 'ja';
 
   const db = adminClient();
   const { data: bestaand } = await db
-    .from('wachtlijst_ras').select('id, token, rassen, bevestigd_op').eq('email', gegevens.email)
-    .maybeSingle<{ id: string; token: string; rassen: string[]; bevestigd_op: string | null }>();
+    .from('wachtlijst_ras').select('id, token, rassen, bevestigd_op, zonder_stamboom').eq('email', gegevens.email)
+    .maybeSingle<{ id: string; token: string; rassen: string[]; bevestigd_op: string | null; zonder_stamboom: boolean }>();
   const wilNieuwsbrief = f.get('nieuwsbrief') === 'ja';
   if (bestaand?.bevestigd_op) {
     // E-mailadres staat al op de raslijst: rassen samenvoegen in plaats van opnieuw bevestigen.
     const samen = Array.from(new Set([...bestaand.rassen, ...rassen]));
-    await db.from('wachtlijst_ras').update({ ...gegevens, rassen: samen }).eq('id', bestaand.id);
+    const zonderStamboomSamen = bestaand.zonder_stamboom || zonderStamboom;
+    await db.from('wachtlijst_ras').update({ ...gegevens, rassen: samen, zonder_stamboom: zonderStamboomSamen }).eq('id', bestaand.id);
     if (wilNieuwsbrief) {
       await nieuwsbriefAanvragen({ email: gegevens.email, naam: gegevens.naam, bron: 'raslijst' }, { stuurBevestiging: true });
     }
@@ -126,9 +129,10 @@ export async function meldAanVoorRas(_: FormStaat, f: FormData): Promise<FormSta
   }
   let token = bestaand?.token;
   if (bestaand) {
-    await db.from('wachtlijst_ras').update({ ...gegevens, rassen }).eq('id', bestaand.id);
+    await db.from('wachtlijst_ras').update({ ...gegevens, rassen, zonder_stamboom: zonderStamboom }).eq('id', bestaand.id);
   } else {
-    const { data, error } = await db.from('wachtlijst_ras').insert({ rassen, ...gegevens }).select('token').single<{ token: string }>();
+    const { data, error } = await db
+      .from('wachtlijst_ras').insert({ rassen, zonder_stamboom: zonderStamboom, ...gegevens }).select('token').single<{ token: string }>();
     if (error || !data) return terug(f, 'Aanmelden lukte niet. Probeer het over een paar minuten opnieuw.');
     token = data.token;
   }

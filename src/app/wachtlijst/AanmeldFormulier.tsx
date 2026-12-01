@@ -11,6 +11,7 @@ type Waarden = {
   naam?: string; email?: string; woonplaats?: string;
   voorkeur_geslacht?: string; voorkeur_vacht?: string | null;
   motivatie?: string | null; telefoon?: string | null; rassen?: string[];
+  zonder_stamboom?: string;
 };
 
 type Props = {
@@ -79,7 +80,14 @@ export default function AanmeldFormulier({ actie, verborgen = {}, knop, rassen, 
               </label>
             ))}
           </div>
-          <p className="hint" style={{ marginBottom: 0 }}>Je kunt meerdere rassen aanvinken. Later terugkomen om er nog een toe te voegen mag ook.</p>
+          <p className="hint">Je kunt meerdere rassen aanvinken. Later terugkomen om er nog een toe te voegen mag ook.</p>
+          <label className="wl-ras-alle">
+            <input
+              type="checkbox" name="zonder_stamboom" value="ja"
+              defaultChecked={staat.waarden?.zonder_stamboom === 'ja'}
+            />
+            <span>Ook kittens zonder stamboom (het ras is dan een inschatting van de verkoper, niet bevestigd)</span>
+          </label>
         </fieldset>
       )}
 

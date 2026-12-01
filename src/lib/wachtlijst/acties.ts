@@ -487,6 +487,7 @@ const rassenVan = (n: { moeder_ras: string | null; vader_ras: string | null }) =
 type OverzichtRij = {
   slug: string; moeder_naam: string; woonplaats: string | null; moeder_ras: string | null; vader_ras: string | null;
   stamboom: boolean | null; geboortedatum: string; verhuisleeftijd_weken: number; prijs: number | null; vrij: number;
+  vermoedelijk_ras?: string | null;
 };
 
 /** Nestje vol of afgerond: wachtenden krijgen één mail met alternatieven, daarna sluit de lijst. */
@@ -599,32 +600,47 @@ export async function wachtlijstHerinneringen() {
   return n;
 }
 
-/** Nieuwe nestjes met stamboom in het overzicht: mail naar bevestigde aanmeldingen op de raslijst van dat ras. */
+/**
+ * Nieuwe nestjes met stamboom in het overzicht: mail naar bevestigde aanmeldingen op de raslijst van
+ * dat ras. Daarnaast (uitbreiding 45): nestjes zonder stamboom waarvan de verkoper zelf het ras
+ * inschat ("Lijkt op"/"Type: {ras}") gaan ook mee, maar dan alleen naar wie dat expliciet heeft
+ * aangevinkt (zonder_stamboom) — wie dat vinkje niet heeft gezet, krijgt zoals altijd alleen mail bij
+ * bevestigde stamboom.
+ */
 export async function rasMails() {
-  const { data: nieuw } = await db().from('nests').select('id, slug').is('ras_mail_op', null).eq('stamboom', true);
+  const { data: nieuw } = await db()
+    .from('nests').select('id, slug, stamboom, vermoedelijk_ras')
+    .is('ras_mail_op', null).or('stamboom.eq.true,vermoedelijk_ras.not.is.null');
   let n = 0;
-  for (const { id, slug } of nieuw ?? []) {
-    // Alleen als het nestje echt in het openbare overzicht staat (dan voldoet het aan de stamboomregels).
+  for (const { id, slug, stamboom } of nieuw ?? []) {
+    // Alleen als het nestje echt in het openbare overzicht staat (dan voldoet het aan de huisregels).
     const { data: o } = await db()
-      .from('openbare_overzicht').select('slug, moeder_naam, woonplaats, moeder_ras, vader_ras, stamboom, geboortedatum, verhuisleeftijd_weken, prijs, vrij')
+      .from('openbare_overzicht').select('slug, moeder_naam, woonplaats, moeder_ras, vader_ras, stamboom, vermoedelijk_ras, geboortedatum, verhuisleeftijd_weken, prijs, vrij')
       .eq('slug', slug).maybeSingle<OverzichtRij>();
-    if (!o || o.stamboom !== true) continue; // label "met stamboom" alleen met organisatie, cattery en vader
-    const rassen = rassenVan(o);
+    const metStamboom = stamboom === true && o?.stamboom === true; // label "met stamboom" alleen met organisatie, cattery en vader
+    if (!o || (!metStamboom && !o.vermoedelijk_ras)) continue;
+    const rassen = metStamboom ? rassenVan(o) : rasDelen(o.vermoedelijk_ras).map((r) => r.toLowerCase());
     const { data: lijst } = await db()
-      .from('wachtlijst_ras').select('id, rassen, naam, email, token')
+      .from('wachtlijst_ras').select('id, rassen, naam, email, token, zonder_stamboom')
       .not('bevestigd_op', 'is', null).gt('geldig_tot', new Date().toISOString());
     const regel = regelVoor(o);
     const gehad = new Set<string>();
     for (const r of lijst ?? []) {
+      if (!metStamboom && !r.zonder_stamboom) continue; // dit vinkje staat uit: alleen bevestigde stamboom
       const zijnRassen = (r.rassen as string[]).map((x) => x.toLowerCase());
       const matcht = zijnRassen.includes(ALLE_RASSEN.toLowerCase()) || zijnRassen.some((x) => rassen.includes(x));
       if (!matcht) continue;
       const sleutel = String(r.email).toLowerCase();
       if (gehad.has(sleutel)) continue; // iemand op twee raslijsten krijgt één mail
-      const rasDelenAlle = [...new Map([...rasDelen(o.moeder_ras), ...rasDelen(o.vader_ras)].map((x) => [x.toLowerCase(), x])).values()];
+      const rasDelenAlle = metStamboom
+        ? [...new Map([...rasDelen(o.moeder_ras), ...rasDelen(o.vader_ras)].map((x) => [x.toLowerCase(), x])).values()]
+        : [...new Map(rasDelen(o.vermoedelijk_ras).map((x) => [x.toLowerCase(), x])).values()];
       const weergaveRas = rasDelenAlle.join(' × ') || 'raskat';
       gehad.add(sleutel);
-      const m = mailNieuwNestRas({ naam: r.naam, ras: weergaveRas, token: r.token, moeder: o.moeder_naam, slug: o.slug, regel });
+      const m = mailNieuwNestRas({
+        naam: r.naam, ras: weergaveRas, token: r.token, moeder: o.moeder_naam, slug: o.slug, regel,
+        zonderStamboom: !metStamboom,
+      });
       await stuurMail(r.email, m.onderwerp, m.html);
       n++;
     }

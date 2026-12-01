@@ -30,7 +30,7 @@ export default async function Raslijst({ searchParams }: Props) {
         </p>
       </section>
       <ul className="wl-uitleg">
-        <li>Alleen nestjes met stamboom, van verkopers die zich aan de <Link href="/huisregels">huisregels</Link> houden.</li>
+        <li>Standaard alleen nestjes met stamboom, van verkopers die zich aan de <Link href="/huisregels">huisregels</Link> houden. Onderaan kun je ook kiezen voor nestjes zonder stamboom.</li>
         <li>Verkopers zien deze lijst niet. Pas als jij je voor een nestje aanmeldt, krijgt die verkoper je gegevens.</li>
         <li>Je aanmelding geldt een jaar. Daarna vragen we of je wilt blijven.</li>
       </ul>
