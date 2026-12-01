@@ -955,9 +955,9 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .ras-uitleg-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Los, duidelijk ánders ogend blok (stippellijn, geen gekleurde achtergrond) voor nestjes zonder
    stamboom die er volgens de verkoper op lijken — nooit te verwarren met de bevestigde lijst erboven. */
-.ras-lijkt-op { border: 1px dashed var(--line); border-radius: 16px; padding: 16px 18px; margin: 22px 0 0; }
-.ras-lijkt-op h2 { font-size: 17px; margin: 0 0 6px; color: var(--ink); }
-.ras-lijkt-op > p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.ras-lijkt-op { border: 1px dashed var(--line); border-radius: 16px; padding: 14px 16px; margin: 22px 0 0; }
+.chip.lijkt-op { display: inline-block; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; letter-spacing: .02em; margin: 0 0 8px; }
+.ras-lijkt-op > p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 /* Hier staat vaak maar 1 of 2 nestjes: zonder vaste bovengrens trekt zo'n enkel kaartje met de gewone
    "1fr"-regel (.kaart-grid hierboven) alle overgebleven ruimte naar zich toe en wordt veel groter dan
    de kaarten in het hoofdoverzicht. Een vaste maximumbreedte per kaart voorkomt dat, ongeacht hoeveel

@@ -260,8 +260,8 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
       )}
 
       {ras && lijktOpNesten.length > 0 && (
-        <section className="ras-lijkt-op" aria-labelledby="ras-lijkt-op-kop">
-          <h2 id="ras-lijkt-op-kop">Type: {ras}</h2>
+        <section className="ras-lijkt-op" aria-label={`Lijkt op ${ras}`}>
+          <span className="chip lijkt-op">Lijkt op {ras}</span>
           <p>De kittens hieronder worden aangeboden als {ras}, maar hebben geen officiële stamboom.</p>
           <div className="kaart-grid">
             {lijktOpNesten.map((n) => (
