@@ -33,18 +33,23 @@ export default async function ZoekFilters({
 }: Props) {
   const supabase = createPublicClient();
   // Rassen voor het filter: de vaste lijst, aangevuld met wat verkopers zelf hebben ingetypt.
-  const { data: rasRijen } = await supabase
+  const { data: rasRijenRuw } = await supabase
     .from('openbare_overzicht')
-    .select('moeder_ras, vader_ras')
-    .returns<{ moeder_ras: string | null; vader_ras: string | null }[]>();
+    .select('moeder_ras, vader_ras, vermoedelijk_ras, stamboom')
+    .returns<{ moeder_ras: string | null; vader_ras: string | null; vermoedelijk_ras: string | null; stamboom: boolean | null }[]>();
+  // Een nestje met een "Lijkt op"-inschatting telt hier nergens mee: zonder stamboom komt
+  // moeder_ras/vader_ras hier toch alleen als "Huiskat"/"Kruising"/"Europese korthaar" binnen (zie
+  // nestje_ras_openbaar), en dat zou een onbevestigd ras ten onrechte als huiskat laten meetellen. Zo'n
+  // nestje vind je bij het vrij zoeken en bij "Type: {ras}" op de raspagina zelf.
+  const rasRijen = (rasRijenRuw ?? []).filter((r) => !(r.vermoedelijk_ras && r.stamboom !== true));
   // Elk veld wordt eerst netjes gemaakt (“BKH” → “Brits korthaar”, “BKH x BLH” → twee rassen),
   // zodat afkortingen en kruisingen geen dubbele of losse opties in de lijst geven.
-  const rassenPerNest = (rasRijen ?? []).map(
+  const rassenPerNest = rasRijen.map(
     (rij) => new Set([...rasDelen(rij.moeder_ras), ...rasDelen(rij.vader_ras)].map((r) => r.toLowerCase())),
   );
   const bekend = new Set(RASSEN.map((r) => r.toLowerCase()));
   const extra = new Map<string, string>();
-  for (const rij of rasRijen ?? []) {
+  for (const rij of rasRijen) {
     for (const t of [...rasDelen(rij.moeder_ras), ...rasDelen(rij.vader_ras)]) {
       if (!bekend.has(t.toLowerCase()) && !extra.has(t.toLowerCase())) extra.set(t.toLowerCase(), t);
     }
