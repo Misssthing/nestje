@@ -50,8 +50,9 @@ const VRAGEN: { v: string; a: React.ReactNode }[] = [
     v: 'Hoe weet ik dat ik met een betrouwbare verkoper te maken heb?',
     a: (
       <p>
-        Elk nestje op Nestje volgt dezelfde <Link href="/huisregels">huisregels</Link>: een rasnaam mag alleen met een
-        echte stamboom, de moeder staat op de pagina, en kittens verhuizen pas als ze er klaar voor zijn. Heeft een
+        Elk nestje op Nestje volgt dezelfde <Link href="/huisregels">huisregels</Link>: een rasnaam staat er alleen bij
+        als bevestigd met een echte stamboom (anders zie je het label &ldquo;Zonder stamboom&rdquo;), de moeder staat op
+        de pagina, en kittens verhuizen pas als ze er klaar voor zijn. Heeft een
         cattery meerdere nestjes, dan vind je 'm ook terug in het <Link href="/catteries">overzicht van catteries</Link>.
         Twijfel je toch, vraag dan gerust naar de stamboompapieren en kom eerst kijken bij de kittens en hun moeder.
       </p>
@@ -133,9 +134,10 @@ export default function Over() {
         <em>kiezen</em>, niet zomaar te kopen.
       </p>
       <p>
-        Daarom gelden er op Nestje gewoon regels: een rasnaam mag alleen met een echte stamboom, kittens verhuizen pas
-        als ze er klaar voor zijn (meestal 13 weken, en ja, dat is bewust langer dan je misschien gewend bent), en je
-        kunt als koper altijd zien bij welke verkoper je terechtkomt. Geen kat in de zak. Loop je later toch ergens
+        Daarom gelden er op Nestje gewoon regels: een rasnaam staat er alleen bij als bevestigd met een echte stamboom
+        (anders zie je het label &ldquo;Zonder stamboom&rdquo;), kittens verhuizen pas als ze er klaar voor zijn
+        (meestal 13 weken, en ja, dat is bewust langer dan je misschien gewend bent), en je kunt als koper altijd zien
+        bij welke verkoper je terechtkomt. Geen kat in de zak. Loop je later toch ergens
         tegenaan, dan weet je ook precies waar je moet zijn: bij dezelfde verkoper die je de kitten heeft verkocht.
       </p>
       <p>
