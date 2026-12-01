@@ -23,7 +23,7 @@ function rasLanding(naam: string): Landing {
     titel: `${naam} kittens te koop`,
     intro: algemeen
       ? `Op zoek naar een ${kort} kitten? Hier vind je nestjes van hobbyverkopers in Nederland en België. Je ziet meteen welke kittens nog vrij zijn en wanneer ze mogen verhuizen.`
-      : `Op zoek naar een ${naam} kitten? Op Nestje zie je alleen ${naam}-kittens met een stamboom, van fokkers in Nederland en België. Je ziet meteen welke kittens nog vrij zijn en wanneer ze mogen verhuizen.`,
+      : `Op zoek naar een ${naam} kitten? Op Nestje vind je kittens met een officiële stamboom van fokkers in Nederland en België. Daarnaast vind je kittens die qua uiterlijk op een ${naam} lijken, maar geen stamboom hebben. We maken dit onderscheid altijd duidelijk, zodat je weet wat je kunt verwachten.`,
     beschrijving: algemeen
       ? `${naam} kittens te koop in Nederland en België. Bekijk nestjes, zie welke kittens nog vrij zijn en wanneer ze mogen verhuizen.`
       : `${naam} kittens met stamboom te koop in Nederland en België. Bekijk nestjes van fokkers, zie welke kittens nog vrij zijn en wanneer ze mogen verhuizen.`,
