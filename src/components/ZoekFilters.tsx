@@ -4,6 +4,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 
 export const SOORTEN: Record<string, string> = {
   stamboom: 'Met stamboom',
+  zonderstamboom: 'Zonder stamboom',
   huiskat: 'Huiskat en kruising',
   vondeling: 'Vondelingen',
   herplaatsing: 'Herplaatsing',

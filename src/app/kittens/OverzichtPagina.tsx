@@ -45,6 +45,9 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
   let query = supabase.from('openbare_overzicht').select('*').order('aangemaakt_op', { ascending: false }).limit(200);
   if (provincie) query = query.eq('provincie', provincie);
   if (soort === 'stamboom') query = query.eq('stamboom', true);
+  // Alle eigen nestjes zonder stamboom: huiskatten/kruisingen én kittens met een "Lijkt op"-inschatting
+  // samen. Breder dan het "huiskat"-filter hieronder, dat de "Lijkt op"-kittens juist uitsluit.
+  if (soort === 'zonderstamboom') query = query.eq('soort', 'eigen').or('stamboom.is.null,stamboom.eq.false');
   // Een nestje met een "Lijkt op"-inschatting (bijv. "Lijkt op Brits korthaar") hoort hier niet bij: dat
   // is geen huiskat, alleen een onbevestigd ras. Zo'n nestje vind je bij het vrij zoeken en bij "Type:
   // {ras}" op de raspagina zelf, maar telt niet mee bij dit snelfilter.
