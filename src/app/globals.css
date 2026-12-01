@@ -951,6 +951,11 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .ras-lijkt-op { border: 1px dashed var(--line); border-radius: 16px; padding: 16px 18px; margin: 22px 0 0; }
 .ras-lijkt-op h2 { font-size: 17px; margin: 0 0 6px; color: var(--ink); }
 .ras-lijkt-op > p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+/* Hier staat vaak maar 1 of 2 nestjes: zonder vaste bovengrens trekt zo'n enkel kaartje met de gewone
+   "1fr"-regel (.kaart-grid hierboven) alle overgebleven ruimte naar zich toe en wordt veel groter dan
+   de kaarten in het hoofdoverzicht. Een vaste maximumbreedte per kaart voorkomt dat, ongeacht hoeveel
+   nestjes er in dit blokje staan. */
+.ras-lijkt-op .kaart-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 320px)); }
 
 /* Overzicht: links per ras en provincie */
 .zoeklinks { margin: 32px 0 8px; padding: 20px 20px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
