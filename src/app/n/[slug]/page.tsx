@@ -319,7 +319,10 @@ export default async function NestjesPagina({ params }: Props) {
             )}
             {(rassenNest.length > 0 || nest.stamboom !== null || (nest.vermoedelijk_ras && nest.stamboom !== true)) && (
               <p className="kenmerken">
-                {rassenNest.map((r) => {
+                {/* Is er een inschatting ("Lijkt op") zonder stamboom? Dan voegt het generieke Ras-label
+                    (Huiskat/Kruising/Europese korthaar) niets toe naast die inschatting en laten we het
+                    hier weg — het blijft intern wel gewoon het Ras-veld, alleen niet in beeld. */}
+                {!(nest.vermoedelijk_ras && nest.stamboom !== true) && rassenNest.map((r) => {
                   const l = landingVoor('ras', r);
                   return (
                     <span key={r} className="tag">

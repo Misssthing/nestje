@@ -20,6 +20,9 @@ export function geslachtTekst(n: Pick<OverzichtNest, 'vrij' | 'vrij_katers' | 'v
 export function naarKaart(n: OverzichtNest): NestKaartData {
   const a = aftelling(n.geboortedatum, n.verhuisleeftijd_weken);
   const ras = rasVan(n);
+  // Is er een inschatting ("Lijkt op") zonder stamboom? Dan voegt het generieke Ras-woord
+  // (Huiskat/Kruising/Europese korthaar) niets toe naast die inschatting en laten we het hier weg.
+  const heeftInschatting = Boolean(n.vermoedelijk_ras) && n.stamboom !== true;
   // Duimnagels op kaartjes, niet de grote 1600px-foto's — scheelt flink wat dataverkeer op een overzicht met veel kaarten.
   const fotos = (n.fotos?.length ? n.fotos : n.foto ? [n.foto] : []).map(fotoThumbUrl);
 
@@ -45,13 +48,13 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
       [
         a.verwacht ? 'Verwacht nestje' : aantalKittens(n.kittens),
         !a.verwacht && n.vrij === 0 ? geslachtTekst(n) : '',
-        ras,
+        heeftInschatting ? '' : ras,
       ].filter(Boolean).join(' · '),
       [n.woonplaats, n.provincie].filter(Boolean).join(', '),
       // De rasnaam zelf staat hier kaal (geen "-type" of "Lijkt op" ervoor): het onderscheid met een
       // bevestigd ras zit in de aparte "Zonder stamboom"-regel hieronder, niet in het woord zelf.
-      n.vermoedelijk_ras && n.stamboom !== true ? n.vermoedelijk_ras : '',
-      n.vermoedelijk_ras && n.stamboom !== true ? 'Zonder stamboom' : '',
+      heeftInschatting ? n.vermoedelijk_ras ?? '' : '',
+      heeftInschatting ? 'Zonder stamboom' : '',
     ],
     prijs: n.prijs_overleg ? 'In overleg' : n.prijs ? prijsNL(Number(n.prijs)) : null,
     verkoper: n.verkoper ? VERKOPER_LABEL[n.verkoper] : null,
