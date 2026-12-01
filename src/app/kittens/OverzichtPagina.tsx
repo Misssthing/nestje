@@ -230,12 +230,13 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           </div>
       {uitleg && (
         <section className="ras-uitleg" aria-labelledby="ras-uitleg-kop">
-          <h2 id="ras-uitleg-kop">Waarom alleen {ras}-kittens met stamboom?</h2>
-          <p>{uitleg.tekst}</p>
+          <h2 id="ras-uitleg-kop">Waarom maken we onderscheid tussen kittens met en zonder stamboom?</h2>
+          <p>{uitleg.tekst1}</p>
+          <p>{uitleg.tekst2}</p>
           <div className="ras-uitleg-knoppen">
             <a className="btn primary klein" href={artikelLink} target="_blank" rel="noopener">Lees waarom dit belangrijk is ↗</a>
             <Link className="btn ghost klein" href={provincie ? `/kittens?provincie=${encodeURIComponent(provincie)}` : '/kittens'}>
-              {provincie ? `Alle kittens in ${provincie}` : 'Alle kittens'}
+              {provincie ? `Bekijk alle kittens in ${provincie}` : 'Bekijk alle kittens'}
             </Link>
           </div>
         </section>

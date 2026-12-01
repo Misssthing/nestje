@@ -3,19 +3,19 @@ import { RASSEN_ALGEMEEN } from '@/lib/nest';
 /** Het artikel op kattenverzorging.com over raskitten kopen. Verandert de link, pas hem dan alleen hier aan. */
 export const RAS_ARTIKEL_URL = 'https://www.kattenverzorging.com/raskitten-kopen-waarom-een-stamboom/';
 
-type Uitleg = { anker: string; waarom: string };
+type Uitleg = { anker: string; test: string; omschrijving: string };
 
-/** Per ras: het anker in het testschema van het artikel en waar de ouders op getest worden. Kleine letters. */
+/** Per ras: het anker in het testschema van het artikel, en de gezondheidstest waarop de ouders worden gecontroleerd. Kleine letters. */
 const PER_RAS: Record<string, Uitleg> = {
-  'maine coon': { anker: 'maine-coon', waarom: 'HCM, een hartziekte die vaak voorkomt bij dit ras' },
-  'brits korthaar': { anker: 'brits-korthaar', waarom: 'PKD, een erfelijke nierziekte' },
-  'brits langhaar': { anker: 'brits-korthaar', waarom: 'PKD, een erfelijke nierziekte' },
-  perzisch: { anker: 'pers-exotic', waarom: 'PKD, een erfelijke nierziekte die bij dit ras vaak voorkomt' },
-  exotic: { anker: 'pers-exotic', waarom: 'PKD, een erfelijke nierziekte die bij dit ras vaak voorkomt' },
-  ragdoll: { anker: 'ragdoll', waarom: 'HCM, een hartziekte die bij dit ras hoort' },
-  'noorse boskat': { anker: 'noorse-boskat', waarom: 'GSD IV en PK-def, een stofwisselingsziekte en een bloedziekte' },
-  bengaal: { anker: 'bengaal', waarom: 'PRA-b, een oogziekte die blindheid geeft' },
-  'siberische kat': { anker: 'siberische-kat', waarom: 'HCM, een hartziekte' },
+  'maine coon': { anker: 'maine-coon', test: 'HCM-test', omschrijving: 'een onderzoek naar een hartziekte die vaak voorkomt bij dit ras' },
+  'brits korthaar': { anker: 'brits-korthaar', test: 'PKD-test', omschrijving: 'een onderzoek naar een erfelijke nierziekte' },
+  'brits langhaar': { anker: 'brits-korthaar', test: 'PKD-test', omschrijving: 'een onderzoek naar een erfelijke nierziekte' },
+  perzisch: { anker: 'pers-exotic', test: 'PKD-test', omschrijving: 'een onderzoek naar een erfelijke nierziekte die bij dit ras vaak voorkomt' },
+  exotic: { anker: 'pers-exotic', test: 'PKD-test', omschrijving: 'een onderzoek naar een erfelijke nierziekte die bij dit ras vaak voorkomt' },
+  ragdoll: { anker: 'ragdoll', test: 'HCM-test', omschrijving: 'een onderzoek naar een hartziekte die bij dit ras hoort' },
+  'noorse boskat': { anker: 'noorse-boskat', test: 'GSD IV- en PK-def-test', omschrijving: 'een onderzoek naar een stofwisselingsziekte en een bloedziekte' },
+  bengaal: { anker: 'bengaal', test: 'PRA-b-test', omschrijving: 'een onderzoek naar een oogziekte die blindheid geeft' },
+  'siberische kat': { anker: 'siberische-kat', test: 'HCM-test', omschrijving: 'een onderzoek naar een hartziekte' },
 };
 
 /** Uitleg bij een gekozen ras, of null voor Huiskat, Kruising en Europese korthaar. */
@@ -24,9 +24,10 @@ export function rasUitleg(ras: string) {
   if (!l || RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === l)) return null;
   const u = PER_RAS[l];
   return {
-    tekst: u
-      ? `Zonder stamboom kun je niet nagaan of een kitten echt een ${ras} is. En ook niet of de ouders getest zijn op ${u.waarom}. Daarom zie je hier alleen ${ras}-kittens met stamboom.`
-      : `Zonder stamboom kun je niet nagaan of een kitten echt een ${ras} is, en ook niet of de ouders getest zijn op erfelijke ziektes. Daarom zie je hier alleen ${ras}-kittens met stamboom.`,
+    tekst1: u
+      ? `Een officiële stamboom geeft inzicht in de afstamming van een kitten en maakt duidelijk tot welk ras het behoort. Ook kun je via de fokker meer informatie krijgen over gezondheidsonderzoeken van de ouderdieren, zoals de ${u.test} (${u.omschrijving}).`
+      : `Een officiële stamboom geeft inzicht in de afstamming van een kitten en maakt duidelijk tot welk ras het behoort. Ook kun je via de fokker meer informatie krijgen over gezondheidsonderzoeken van de ouderdieren.`,
+    tekst2: `Kittens zonder stamboom kunnen natuurlijk sterk op een ${ras} lijken. De afstamming en eventuele gezondheidstesten zijn alleen niet op dezelfde manier officieel vastgelegd. Daarom maken we op Nestje duidelijk onderscheid tussen beide groepen.`,
     anker: u?.anker ?? '',
   };
 }
