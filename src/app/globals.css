@@ -460,12 +460,6 @@ details.panel[open] summary { margin-bottom: 12px; }
   .filterbalk { position: sticky; top: 20px; }
   .zoekfilters { grid-template-columns: 1fr; padding: 20px; }
 }
-/* Dezelfde ras-uitleg staat op mobiel al onder de nestjeslijst (zie de order-regels hierboven). Op
-   desktop (geen flex-order-herschikking) tonen we 'm daarom nóg een keer, als los blok onder de lijst. */
-.ras-uitleg-onder { display: none; }
-@media (min-width: 1024px) {
-  .ras-uitleg-onder { display: block; margin: 18px 0 0; }
-}
 
 /* Infokaart naast een nestje: verkoper, stand van zaken, delen */
 .nzijbalk { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; }
