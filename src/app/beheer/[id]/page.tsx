@@ -21,7 +21,9 @@ export default async function NestBeheer({ params }: { params: Promise<{ id: str
 
   // RLS zorgt dat je alleen je eigen nestjes vindt
   const { data: nest } = await supabase.from('nests').select('*').eq('id', id).maybeSingle<Nest>();
-  if (!nest) notFound();
+  // Zelf verwijderd: doet alsof het niet meer bestaat, ook voor de eigenaar zelf (een oude link of
+  // bladwijzer mag 'm niet weer tevoorschijn toveren).
+  if (!nest || nest.verwijderd_op) notFound();
 
   // Een herplaatsing is geen worp: eigen, lichtere beheerpagina, met maar één kitten en geen wachtlijst.
   if (nest.soort === 'herplaatsing') {

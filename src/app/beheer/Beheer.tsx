@@ -126,19 +126,10 @@ export default function Beheer({
 
   async function verwijderNestje() {
     if (!confirm('Je hele nestje verwijderen? De pagina en alle foto\'s zijn daarna weg.')) return;
-    const paden = [
-      ...[nest.moeder_foto, nest.vader_foto].filter((p): p is string => Boolean(p)),
-      ...nestFotos.map((f) => f.storage_path),
-      ...kittens.flatMap((k) => k.kitten_photos.map((f) => f.storage_path)),
-    ];
-    if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
-    // Uitslagen van gezondheidstesten die nog op controle wachten
-    const uitslagen = [...(nest.moeder_testen ?? []), ...(nest.vader_testen ?? [])]
-      .map((t) => t.bewijs)
-      .filter((p): p is string => Boolean(p));
-    if (uitslagen.length) await supabase.storage.from('testuitslagen').remove(uitslagen);
-    if (nest.stamboom_bewijs) await supabase.storage.from('stamboombewijs').remove([nest.stamboom_bewijs]);
-    const { error } = await supabase.from('nests').delete().eq('id', nest.id);
+    // Niet meteen echt wissen: dit zet het nestje op "verwijderd", waardoor de pagina en het
+    // overzicht het direct niet meer tonen. Pas een week later ruimt Nestje het definitief op
+    // (zie de dagelijkse cron) — zo kan een vergissing zoals deze nog hersteld worden.
+    const { error } = await supabase.from('nests').update({ verwijderd_op: new Date().toISOString() }).eq('id', nest.id);
     if (error) return toast('Verwijderen lukte niet');
     router.push('/beheer');
     router.refresh();

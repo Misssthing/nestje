@@ -57,6 +57,7 @@ export default async function Overzicht() {
   const { data } = await supabase
     .from('nests')
     .select('*, kittens(status), nest_photos(storage_path, volgorde)')
+    .is('verwijderd_op', null)
     .order('afgerond')
     .order('aangemaakt_op', { ascending: false })
     .returns<NestRij[]>();

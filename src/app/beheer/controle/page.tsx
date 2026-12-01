@@ -84,6 +84,7 @@ export default async function Controle() {
     .from('nests')
     .select('*')
     .eq('afgerond', false)
+    .is('verwijderd_op', null)
     .in('controle_status', ['wacht', 'aanpassen'])
     .order('ter_controle_op', { ascending: true })
     .returns<Rij[]>();

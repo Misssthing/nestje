@@ -1,4 +1,4 @@
-import { fotoUrl } from '@/lib/config';
+import { CONFIG, fotoUrl } from '@/lib/config';
 import { aftelling, normaliseerNummer, prijsNL, rasDelen, vandaagISO } from '@/lib/nest';
 import {
   mailAanbod, mailAanmeldingOntvangen, mailDoorgeschoven, mailGeaccepteerdKoper, mailGeboren, mailNestVol,
@@ -144,6 +144,71 @@ export async function toevoegenHandmatig(
     return { fout: 'Toevoegen lukte niet. Probeer het opnieuw.' };
   }
   return { ok: true };
+}
+
+/**
+ * "Ik heb ze al gesproken" (uitbreiding 43): sommige verkopers bellen of appen wachtlijst-mensen
+ * gewoon buiten Nestje om, bijvoorbeeld bij een verwacht nestje waar nog geen kitten te geven valt.
+ * Nestje weet daar niets van en stuurt na een paar dagen alsnog de "mensen wachten op je
+ * reactie"-herinnering. Deze actie zet dezelfde klok die die mail al gebruikt alvast vooruit, zonder
+ * verder iets aan de wachtlijst te wijzigen, zodat de volgende herinnering pas over een paar dagen
+ * weer kan komen.
+ */
+export async function herinneringUitstellen(nestId: string, ownerId: string) {
+  const nest = await haalNest(nestId);
+  if (!nest || nest.owner_id !== ownerId) return { fout: 'Dit nestje hoort niet bij jou.' };
+  const { error } = await db().from('nests').update({ wachtlijst_herinnerd_op: new Date().toISOString() }).eq('id', nest.id);
+  if (error) {
+    console.error(error);
+    return { fout: 'Dat lukte niet. Probeer het opnieuw.' };
+  }
+  return { ok: true };
+}
+
+/**
+ * Dagelijks: nestjes die de verkoper zelf meer dan 7 dagen geleden verwijderde, worden nu pas
+ * echt gewist (foto's uit de opslag, en de rij zelf — on delete cascade ruimt kittens, wachtlijst
+ * en foto-rijen vanzelf mee op). Die week geeft ruimte voor een vergissing: zolang dit niet is
+ * langsgekomen, kan de beheerder het nestje nog terugzetten door verwijderd_op weer op null te
+ * zetten (handmatig, via Supabase — geen knop in de app, dat is bewust zo gekozen).
+ */
+export async function verwijderdeNestjesOpruimen() {
+  const drempel = new Date(Date.now() - 7 * 864e5).toISOString();
+  const d = db();
+  const { data: nesten } = await d
+    .from('nests')
+    .select('id, moeder_foto, vader_foto, stamboom_bewijs, moeder_testen, vader_testen')
+    .not('verwijderd_op', 'is', null)
+    .lt('verwijderd_op', drempel);
+
+  let n = 0;
+  for (const nest of nesten ?? []) {
+    const [{ data: nestFotos }, { data: kittens }] = await Promise.all([
+      d.from('nest_photos').select('storage_path').eq('nest_id', nest.id),
+      d.from('kittens').select('id').eq('nest_id', nest.id),
+    ]);
+    const kittenIds = (kittens ?? []).map((k) => k.id);
+    const { data: kittenFotos } = kittenIds.length
+      ? await d.from('kitten_photos').select('storage_path').in('kitten_id', kittenIds)
+      : { data: [] as { storage_path: string }[] };
+
+    const paden = [
+      ...[nest.moeder_foto, nest.vader_foto].filter((p): p is string => Boolean(p)),
+      ...(nestFotos ?? []).map((f) => f.storage_path),
+      ...(kittenFotos ?? []).map((f) => f.storage_path),
+    ];
+    if (paden.length) await d.storage.from(CONFIG.fotoBucket).remove(paden);
+
+    const uitslagen = [...(nest.moeder_testen ?? []), ...(nest.vader_testen ?? [])]
+      .map((t: { bewijs?: string | null }) => t?.bewijs)
+      .filter((p): p is string => Boolean(p));
+    if (uitslagen.length) await d.storage.from('testuitslagen').remove(uitslagen);
+    if (nest.stamboom_bewijs) await d.storage.from('stamboombewijs').remove([nest.stamboom_bewijs]);
+
+    const { error } = await d.from('nests').delete().eq('id', nest.id);
+    if (!error) n++;
+  }
+  return n;
 }
 
 export async function aanbieden(rijId: string, kittenId: string, ownerId: string) {

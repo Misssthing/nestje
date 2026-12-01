@@ -28,6 +28,10 @@ export interface Nest {
   /** Vingerafdruk (hash) van de moederfoto, om te zien of dezelfde foto ook bij een ander nestje
    *  staat (controlepagina, uitbreiding 41). Nooit getoond, alleen voor Nestje zelf. */
   moeder_foto_hash?: string | null;
+  /** Wanneer de verkoper dit nestje zelf verwijderde (uitbreiding 44). Direct overal offline, maar
+   *  pas na 7 dagen echt gewist (foto's incluis) door de dagelijkse cron — tot die tijd kan de
+   *  beheerder het nog handmatig terugzetten door dit weer op null te zetten. */
+  verwijderd_op?: string | null;
   afgerond: boolean;
   gezondheid_bij_verhuizing: boolean;
   in_overzicht: boolean;
@@ -79,7 +83,7 @@ export interface Nest {
   weergaven?: number;
 }
 
-export type OpenbaarNest = Omit<Nest, 'whatsapp_nummer' | 'stamboom_bewijs' | 'stamboom_bewijs_reden' | 'moeder_chip' | 'moeder_foto_hash'> & {
+export type OpenbaarNest = Omit<Nest, 'whatsapp_nummer' | 'stamboom_bewijs' | 'stamboom_bewijs_reden' | 'moeder_chip' | 'moeder_foto_hash' | 'verwijderd_op'> & {
   heeft_whatsapp: boolean;
   /** Datum van het eerste nestje van deze verkoper op Nestje (“Lid sinds”) */
   lid_sinds?: string | null;
