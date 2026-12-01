@@ -25,9 +25,11 @@ export function rasUitleg(ras: string) {
   const u = PER_RAS[l];
   return {
     tekst1: u
-      ? `Een officiële stamboom geeft inzicht in de afstamming van een kitten en maakt duidelijk tot welk ras het behoort. Ook kun je via de fokker meer informatie krijgen over gezondheidsonderzoeken van de ouderdieren, zoals de ${u.test} (${u.omschrijving}).`
-      : `Een officiële stamboom geeft inzicht in de afstamming van een kitten en maakt duidelijk tot welk ras het behoort. Ook kun je via de fokker meer informatie krijgen over gezondheidsonderzoeken van de ouderdieren.`,
-    tekst2: `Kittens zonder stamboom kunnen een prachtig voorbeeld zijn van een ${ras}, qua uiterlijk en karakter. De afstamming en eventuele gezondheidstesten van de ouderdieren zijn dan alleen niet op dezelfde manier officieel vastgelegd. Daarom maken we op Nestje duidelijk onderscheid tussen beide groepen.`,
+      ? `Een officiële stamboom geeft inzicht in de afstamming van een kitten en bevestigt tot welk ras het behoort. Daarnaast kunnen fokkers informatie delen over gezondheidsonderzoeken van de ouderdieren, zoals een ${u.test} (${u.omschrijving}).`
+      : `Een officiële stamboom geeft inzicht in de afstamming van een kitten en bevestigt tot welk ras het behoort. Daarnaast kunnen fokkers informatie delen over gezondheidsonderzoeken van de ouderdieren.`,
+    tekst2: `Ook zonder stamboom kunnen kittens qua uiterlijk en karakter sterk op een bepaald ras lijken. En ook deze kittens kunnen afkomstig zijn van ouderdieren die zorgvuldig zijn geselecteerd en gezondheidsonderzoeken hebben gehad.`,
+    tekst3: `Het verschil zit vooral in de officieel vastgelegde afstamming. Daarom maken we op Nestje onderscheid tussen kittens met een stamboom en kittens die qua uiterlijk op een bepaald ras lijken. Zo weet je als toekomstige eigenaar precies wat je kunt verwachten.`,
+    tekst4: `Bij Nestje draait het om transparantie, verantwoord grootbrengen en een fijn thuis voor ieder kitten.`,
     anker: u?.anker ?? '',
   };
 }

@@ -233,6 +233,8 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           <h2 id="ras-uitleg-kop">Waarom maken we onderscheid tussen kittens met en zonder stamboom?</h2>
           <p>{uitleg.tekst1}</p>
           <p>{uitleg.tekst2}</p>
+          <p>{uitleg.tekst3}</p>
+          <p>{uitleg.tekst4}</p>
           <div className="ras-uitleg-knoppen">
             <a className="btn primary klein" href={artikelLink} target="_blank" rel="noopener">Lees waarom dit belangrijk is ↗</a>
             <Link className="btn ghost klein" href={provincie ? `/kittens?provincie=${encodeURIComponent(provincie)}` : '/kittens'}>
