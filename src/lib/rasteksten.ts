@@ -6,8 +6,8 @@ export type RasTekst = { kop: string; over: string[]; prijsKop: string; prijs: s
 /** Komen op elke raspagina, onder de tekst over het ras. */
 export const ALGEMENE_VRAGEN: Vraag[] = [
   {
-    v: 'Waarom zie ik op Nestje alleen raskittens met een stamboom?',
-    a: 'Zonder stamboom kun je niet nagaan of een kitten echt van dat ras is. Je weet dan ook niet of de ouders getest zijn op erfelijke ziektes. Daarom tonen we een rasnaam alleen bij kittens met een volledige stamboom.',
+    v: 'Waarom maakt Nestje onderscheid tussen kittens met en zonder stamboom?',
+    a: 'Een officiële stamboom geeft inzicht in de afstamming van een kitten en bevestigt tot welk ras het behoort. Daarnaast kan de fokker informatie geven over gezondheidsonderzoeken van de ouderdieren, bijvoorbeeld op erfelijke ziektes. Ook kittens zonder stamboom kunnen qua uiterlijk sterk op een bepaald ras lijken. Het verschil zit vooral in de officieel vastgelegde afstamming. Dat onderscheid maken we op Nestje duidelijk, zodat je als toekomstige eigenaar weet wat je kunt verwachten.',
   },
   {
     v: 'Hoe oud is een kitten als hij verhuist?',
