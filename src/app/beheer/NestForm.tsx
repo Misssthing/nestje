@@ -375,8 +375,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                 rassen? Vul dan beide in met een “/” ertussen, bijvoorbeeld “Maine Coon/Ragdoll”. Dit is een ander veld
                 dan “Ras” hierboven, dat is alléén voor kittens mét stamboom. We tonen dit aan kopers gewoon als
                 “{v.vermoedelijk_ras.trim() || 'Maine Coon'}”, met daarbij altijd het label “Zonder stamboom” — zo blijft
-                duidelijk dat dit jouw inschatting is en geen bevestigde rasnaam. Het telt niet mee voor het rasfilter
-                en de vaste raspagina’s.
+                duidelijk dat dit jouw inschatting is en geen bevestigde rasnaam. Kopers die naar dit ras zoeken of op
+                de vaste raspagina kijken, zien je nestje wél terug, apart in een eigen blokje “Zonder stamboom”.
               </p>
             </label>
           )}
