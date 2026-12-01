@@ -48,9 +48,10 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
         ras,
       ].filter(Boolean).join(' · '),
       [n.woonplaats, n.provincie].filter(Boolean).join(', '),
-      // Geen "Stamboom"-badge hierboven bij deze kaart (die staat alleen bij n.stamboom === true), dus
-      // hier moet de tekst zelf duidelijk maken dat dit een inschatting is, niet een bevestigd ras.
-      n.vermoedelijk_ras && n.stamboom !== true ? `Lijkt op ${n.vermoedelijk_ras}` : '',
+      // De rasnaam zelf staat hier kaal (geen "-type" of "Lijkt op" ervoor): het onderscheid met een
+      // bevestigd ras zit in de aparte "Zonder stamboom"-regel hieronder, niet in het woord zelf.
+      n.vermoedelijk_ras && n.stamboom !== true ? n.vermoedelijk_ras : '',
+      n.vermoedelijk_ras && n.stamboom !== true ? 'Zonder stamboom' : '',
     ],
     prijs: n.prijs_overleg ? 'In overleg' : n.prijs ? prijsNL(Number(n.prijs)) : null,
     verkoper: n.verkoper ? VERKOPER_LABEL[n.verkoper] : null,
