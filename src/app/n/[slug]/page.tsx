@@ -429,7 +429,9 @@ export default async function NestjesPagina({ params }: Props) {
                   <p className="kmeta">
                     {k.geslacht === 'kater' ? 'Kater' : 'Poes'}
                     {k.vacht ? `, ${k.vacht}` : ''}
-                    {nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
+                    {k.prijs != null
+                      ? ` · ${prijsNL(Number(k.prijs))}`
+                      : nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
                   </p>
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
                   <div className="cta">

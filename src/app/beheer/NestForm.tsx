@@ -431,6 +431,9 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               <input inputMode="decimal" value={v.prijs} onChange={zet('prijs')} />
             </label>
           </div>
+          <p className="hint" style={{ marginTop: -4 }}>
+            Geldt voor alle kittens, tenzij je bij een los kitten (verderop) een eigen prijs invult.
+          </p>
           <label className="veld">
             <span>Woonplaats</span>
             <input value={v.woonplaats} onChange={zet('woonplaats')} maxLength={80} />

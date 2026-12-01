@@ -36,6 +36,7 @@ export default function KittenKaart({
   const toast = useToast();
   const [naam, setNaam] = useState(kitten.naam);
   const [vacht, setVacht] = useState(kitten.vacht ?? '');
+  const [prijs, setPrijs] = useState(kitten.prijs != null ? String(kitten.prijs) : '');
   const [omschrijving, setOmschrijving] = useState(kitten.omschrijving ?? '');
   const [notitie, setNotitie] = useState(kitten.notitie ?? '');
   const toonNotitie = kitten.status !== 'vrij' || Boolean(kitten.notitie);
@@ -50,6 +51,15 @@ export default function KittenKaart({
   function bewaarVacht() {
     const v = vacht.trim();
     if (v !== (kitten.vacht ?? '')) onWijzig({ vacht: v || null }, 'Vacht opgeslagen');
+  }
+
+  function bewaarPrijs() {
+    const p = prijs.trim() ? Number(prijs.trim().replace(',', '.')) : null;
+    if (prijs.trim() && (Number.isNaN(p) || (p as number) < 0)) {
+      setPrijs(kitten.prijs != null ? String(kitten.prijs) : '');
+      return;
+    }
+    if (p !== kitten.prijs) onWijzig({ prijs: p }, 'Prijs opgeslagen');
   }
 
   function bewaarOmschrijving() {
@@ -149,6 +159,17 @@ export default function KittenKaart({
           </datalist>
         </label>
       </div>
+
+      <label className="veld" style={{ margin: 0 }}>
+        <span>Eigen prijs (€) <small className="opt">optioneel, anders de nestjesprijs</small></span>
+        <input
+          inputMode="decimal"
+          value={prijs}
+          placeholder="Bijv. 850"
+          onChange={(e) => setPrijs(e.target.value)}
+          onBlur={bewaarPrijs}
+        />
+      </label>
 
       <label className="veld" style={{ margin: 0 }}>
         <span>Karakter</span>

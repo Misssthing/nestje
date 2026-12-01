@@ -117,6 +117,8 @@ export interface Kitten {
   status: Status;
   volgorde: number;
   omschrijving: string | null;
+  /** Eigen prijs voor dit kitten, overschrijft de nestjesprijs als die is ingevuld (uitbreiding 42). */
+  prijs: number | null;
   /** Alleen voor de verkoper, nooit in de openbare views */
   notitie: string | null;
   gechipt: boolean;
