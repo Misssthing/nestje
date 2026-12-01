@@ -373,9 +373,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               <p className="hint">
                 Voor als je kitten eruitziet als een bepaald ras, maar je geen stamboom hebt. Lijkt de kitten op twee
                 rassen? Vul dan beide in met een “/” ertussen, bijvoorbeeld “Maine Coon/Ragdoll”. Dit is een ander veld
-                dan “Ras” hierboven, dat is alléén voor kittens mét stamboom. We tonen dit aan kopers als
-                “{v.vermoedelijk_ras.trim() || 'Maine Coon'}-type”, duidelijk anders dan een bevestigde rasnaam. Het telt
-                niet mee voor het rasfilter en de vaste raspagina’s.
+                dan “Ras” hierboven, dat is alléén voor kittens mét stamboom. We tonen dit aan kopers gewoon als
+                “{v.vermoedelijk_ras.trim() || 'Maine Coon'}”, met daarbij altijd het label “Zonder stamboom” — zo blijft
+                duidelijk dat dit jouw inschatting is en geen bevestigde rasnaam. Het telt niet mee voor het rasfilter
+                en de vaste raspagina’s.
               </p>
             </label>
           )}

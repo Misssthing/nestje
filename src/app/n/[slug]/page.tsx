@@ -336,10 +336,10 @@ export default async function NestjesPagina({ params }: Props) {
                     Met stamboom
                   </span>
                 )}
-                {nest.stamboom === false && <span className="tag">Zonder stamboom</span>}
+                {nest.stamboom !== true && <span className="tag">Zonder stamboom</span>}
                 {nest.vermoedelijk_ras && nest.stamboom !== true && (
                   <span className="tag vermoeden" title="Inschatting van de verkoper, niet bevestigd met stamboom">
-                    {nest.vermoedelijk_ras}-type
+                    {nest.vermoedelijk_ras}
                   </span>
                 )}
               </p>
