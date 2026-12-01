@@ -10,7 +10,7 @@ import Artikelen from '@/components/Artikelen';
 import { createPublicClient } from '@/lib/supabase/public';
 import type { OverzichtNest } from '@/lib/types';
 import { RASLIJST_RASSEN } from '@/lib/wachtlijst/rassen';
-import { RAS_ARTIKEL_URL, rasUitleg, erfelijkeAandoeningVoorbeeld } from '@/lib/rasuitleg';
+import { RAS_ARTIKEL_URL, rasUitleg } from '@/lib/rasuitleg';
 import { Suspense } from 'react';
 import { OnthoudOverzicht } from '@/components/Overzichtgeheugen';
 import { LANDINGS, POPULAIRE_RASSEN, landingVoor, type Landing } from '@/lib/landing';
@@ -253,12 +253,11 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
 
       {ras && lijktOpNesten.length > 0 && (
         <section className="ras-lijkt-op" aria-labelledby="ras-lijkt-op-kop">
-          <h2 id="ras-lijkt-op-kop">Lijkt op {ras} — zonder stamboom</h2>
+          <h2 id="ras-lijkt-op-kop">Type: {ras}</h2>
           <p>
-            Een rasnaam zegt op zichzelf nog niet alles. Alleen met een officiële stamboom is de afstamming
-            aantoonbaar vastgelegd. Ook is zonder aanvullende informatie niet vast te stellen of de ouderdieren zijn
-            getest op erfelijke aandoeningen{erfelijkeAandoeningVoorbeeld(ras)}. Daarom worden deze kittens apart
-            vermeld van de kittens met stamboom hierboven.
+            De kittens hieronder worden aangeboden als {ras}, maar hebben geen officiële stamboom. Ze kunnen een
+            prachtig voorbeeld zijn van dit geliefde ras qua uiterlijk en karakter. Houd er wel rekening mee dat de
+            afstamming en eventuele gezondheidstesten van de ouderdieren hiermee niet officieel zijn vastgelegd.
           </p>
           <div className="kaart-grid">
             {lijktOpNesten.map((n) => (
