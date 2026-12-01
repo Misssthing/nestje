@@ -38,8 +38,7 @@ export default async function NestBeheer({ params }: { params: Promise<{ id: str
     supabase.from('nest_photos').select('*').eq('nest_id', nest.id).order('volgorde').returns<NestFoto[]>(),
     supabase.from('kittens').select('*, kitten_photos(*)').eq('nest_id', nest.id).order('volgorde').returns<KittenMetFotos[]>(),
     supabase.from('profielen').select('*').eq('owner_id', user.id).maybeSingle<Profiel>(),
-    // Chipnummer is pas verplicht vanaf een tweede nestje (zie NestForm): bij het allereerste
-    // nestje heeft een verkoper het misschien nog niet zo snel bij de hand.
+    // Bij het allereerste nestje van een account gaat de link pas open na controle (zie Checklist).
     supabase.from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', user.id).neq('id', nest.id),
   ]);
   const eersteNestje = (andereNestjes ?? 0) === 0;

@@ -25,6 +25,9 @@ export interface Nest {
   vader_gewicht: number | null;
   moeder_foto: string | null;
   vader_foto: string | null;
+  /** Vingerafdruk (hash) van de moederfoto, om te zien of dezelfde foto ook bij een ander nestje
+   *  staat (controlepagina, uitbreiding 41). Nooit getoond, alleen voor Nestje zelf. */
+  moeder_foto_hash?: string | null;
   afgerond: boolean;
   gezondheid_bij_verhuizing: boolean;
   in_overzicht: boolean;
@@ -76,7 +79,7 @@ export interface Nest {
   weergaven?: number;
 }
 
-export type OpenbaarNest = Omit<Nest, 'whatsapp_nummer' | 'stamboom_bewijs' | 'stamboom_bewijs_reden' | 'moeder_chip'> & {
+export type OpenbaarNest = Omit<Nest, 'whatsapp_nummer' | 'stamboom_bewijs' | 'stamboom_bewijs_reden' | 'moeder_chip' | 'moeder_foto_hash'> & {
   heeft_whatsapp: boolean;
   /** Datum van het eerste nestje van deze verkoper op Nestje (“Lid sinds”) */
   lid_sinds?: string | null;
@@ -92,6 +95,9 @@ export interface FotoRij {
   id: string;
   storage_path: string;
   volgorde: number;
+  /** Vingerafdruk (hash) van het geüploade bestand, om dezelfde foto bij een ander nestje te herkennen
+   *  (controlepagina, uitbreiding 41). Alleen gezet bij foto's die vanaf die uitbreiding zijn geüpload. */
+  hash?: string | null;
 }
 
 export interface Foto extends FotoRij {

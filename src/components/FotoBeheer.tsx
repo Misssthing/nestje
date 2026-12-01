@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { CONFIG, fotoKleinPad, fotoThumbUrl } from '@/lib/config';
-import { verkleinFoto } from '@/lib/foto';
+import { hashBestand, verkleinFoto } from '@/lib/foto';
 import type { FotoRij } from '@/lib/types';
 import SlimmeFoto from '@/components/SlimmeFoto';
 
@@ -41,9 +41,10 @@ export default function FotoBeheer<T extends FotoRij>({ supabase, fotos, max, ta
 
     for (const bestand of lijst) {
       try {
-        const [blob, kleinBlob] = await Promise.all([
+        const [blob, kleinBlob, hash] = await Promise.all([
           verkleinFoto(bestand),
           verkleinFoto(bestand, CONFIG.maxFotoKleinPx),
+          hashBestand(bestand),
         ]);
         const pad = `${map}/${crypto.randomUUID()}.jpg`;
         const { error: upErr } = await supabase.storage
@@ -58,7 +59,7 @@ export default function FotoBeheer<T extends FotoRij>({ supabase, fotos, max, ta
 
         const { data, error } = await supabase
           .from(tabel)
-          .insert({ [ouder.kolom]: ouder.id, storage_path: pad, volgorde: volgorde++ })
+          .insert({ [ouder.kolom]: ouder.id, storage_path: pad, volgorde: volgorde++, hash })
           .select()
           .single<T>();
         if (error || !data) {

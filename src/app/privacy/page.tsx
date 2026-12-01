@@ -29,9 +29,9 @@ export default function Privacy() {
         <li>Wat je zelf over je nestje invult: woonplaats, geboortedatum van de kittens, prijs, en over de ouders naam, ras, gewicht, foto, beschrijving, stamboom en of ze getest zijn.</li>
         <li>Wat je over de kittens invult: namen, geslacht, vacht, karakter, status, gezondheidsgegevens (zoals chip en entingen) en foto’s.</li>
         <li>Je WhatsApp-nummer, zodat kopers contact met je kunnen opnemen.</li>
-        <li>Het chipnummer van de moeder, als je die invult. Dat is niet openbaar en alleen zichtbaar voor jou en de beheerder van
-          Nestje. We gebruiken het uitsluitend om het aantal nestjes per poes bij te houden, zoals de huisregels voorschrijven. We
-          delen het met niemand.</li>
+        <li>Een technische vingerafdruk van elke geüploade foto, en van je WhatsApp-nummer. Die zijn niet openbaar en alleen
+          zichtbaar voor de beheerder van Nestje. We gebruiken ze uitsluitend om te zien of dezelfde foto of hetzelfde
+          nummer ook bij een ander nestje voorkomt, zoals de huisregels voorschrijven. We delen ze met niemand.</li>
         <li>Een bewijs van inschrijving bij de rasvereniging, als Nestje je daarom vraagt en je dat uploadt. Alleen de beheerder van
           Nestje bekijkt dit; het bestand wordt na beoordeling verwijderd.</li>
         <li>Notities die je bij een kitten maakt, bijvoorbeeld voor wie het gereserveerd is. Die zijn alleen voor jou zichtbaar. Noteer over kopers niet meer dan je nodig hebt; je bent zelf verantwoordelijk voor wat je over anderen vastlegt.</li>

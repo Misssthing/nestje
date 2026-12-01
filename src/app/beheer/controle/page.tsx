@@ -19,7 +19,8 @@ type Rij = {
   geboortedatum: string; verhuisleeftijd_weken: number; moeder_foto: string | null; soort: string;
   moeder_ras: string | null; vader_ras: string | null; vader_naam: string | null; stamboom: boolean | null;
   stamboom_organisatie: string | null; cattery: string | null;
-  moeder_chip: string | null; controle_status: string; controle_reden: string | null; ter_controle_op: string | null;
+  whatsapp_nummer: string | null; moeder_foto_hash: string | null;
+  controle_status: string; controle_reden: string | null; ter_controle_op: string | null;
   aangemaakt_op: string; prijs: number | null; in_overzicht: boolean;
   zelf_gemaild_op: string | null; gecontroleerd_op: string | null; aanpassen_genegeerd_op: string | null;
 };
@@ -124,19 +125,48 @@ export default async function Controle() {
     .filter((r) => genegeerdActief(r))
     .sort((a, b) => (a.aanpassen_genegeerd_op ?? '').localeCompare(b.aanpassen_genegeerd_op ?? ''));
 
-  // Extra informatie per nestje: e-mail verkoper, aantal nestjes in 12 maanden, aantal kittens, zelfde chip elders
+  // Extra informatie per nestje: e-mail verkoper, aantal nestjes in 12 maanden, aantal kittens, en of
+  // het WhatsApp-nummer of een foto (moeder of kitten) ook bij een ander nestje voorkomt. Dat laatste
+  // verving het oude chipnummer: een foto of nummer is nooit per ongeluk gelijk, en een chipnummer kon
+  // iedereen toch gewoon verzinnen.
   const jaarGeleden = new Date(Date.now() - 365 * 864e5).toISOString();
   const extra = await Promise.all(
     rijen.map(async (r) => {
-      const [{ count: nestjes }, { count: kittens }, chip, email] = await Promise.all([
+      const [{ count: nestjes }, { data: eigenKittens }, email] = await Promise.all([
         db.from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', r.owner_id).gte('aangemaakt_op', jaarGeleden),
-        db.from('kittens').select('id', { count: 'exact', head: true }).eq('nest_id', r.id),
-        r.moeder_chip
-          ? db.from('nests').select('id', { count: 'exact', head: true }).eq('moeder_chip', r.moeder_chip).gte('aangemaakt_op', jaarGeleden)
-          : Promise.resolve({ count: null }),
+        db.from('kittens').select('id').eq('nest_id', r.id),
         verkoperEmail(r.owner_id),
       ]);
-      return { id: r.id, nestjes: nestjes ?? 0, kittens: kittens ?? 0, chipNestjes: chip.count, email };
+      const kittenIds = (eigenKittens ?? []).map((k) => k.id);
+
+      let hashes: string[] = [];
+      if (kittenIds.length) {
+        const { data: eigenFotos } = await db.from('kitten_photos').select('hash').in('kitten_id', kittenIds).not('hash', 'is', null);
+        hashes = (eigenFotos ?? []).map((f) => f.hash as string);
+      }
+      if (r.moeder_foto_hash) hashes.push(r.moeder_foto_hash);
+      hashes = [...new Set(hashes)];
+
+      let fotoNestjes = 0;
+      if (hashes.length) {
+        const andereNestIds = new Set<string>();
+        const { data: gelijkeKittenFotos } = await db.from('kitten_photos').select('kitten_id').in('hash', hashes);
+        const vreemdeKittenIds = [...new Set((gelijkeKittenFotos ?? []).map((p) => p.kitten_id))].filter((id) => !kittenIds.includes(id));
+        if (vreemdeKittenIds.length) {
+          const { data: vreemdeKittens } = await db.from('kittens').select('nest_id').in('id', vreemdeKittenIds);
+          (vreemdeKittens ?? []).forEach((k) => andereNestIds.add(k.nest_id));
+        }
+        const { data: gelijkeMoederFotos } = await db.from('nests').select('id').in('moeder_foto_hash', hashes).neq('id', r.id);
+        (gelijkeMoederFotos ?? []).forEach((n) => andereNestIds.add(n.id));
+        andereNestIds.delete(r.id);
+        fotoNestjes = andereNestIds.size;
+      }
+
+      const { count: whatsappNestjes } = r.whatsapp_nummer
+        ? await db.from('nests').select('id', { count: 'exact', head: true }).eq('whatsapp_nummer', r.whatsapp_nummer).neq('owner_id', r.owner_id)
+        : { count: null };
+
+      return { id: r.id, nestjes: nestjes ?? 0, kittens: kittenIds.length, fotoNestjes, whatsappNestjes, email };
     }),
   );
   const info = (id: string) => extra.find((e) => e.id === id)!;
@@ -362,7 +392,7 @@ function UitslagKaart({ u }: {
 }
 
 function Kaart({ r, i, gc }: {
-  r: Rij; i: { nestjes: number; kittens: number; chipNestjes: number | null; email: string | null }; gc: boolean;
+  r: Rij; i: { nestjes: number; kittens: number; fotoNestjes: number; whatsappNestjes: number | null; email: string | null }; gc: boolean;
 }) {
   const a = aftelling(r.geboortedatum, r.verhuisleeftijd_weken);
   const ras = rasTekst(r.moeder_ras, r.vader_ras) || 'Geen ras ingevuld';
@@ -386,7 +416,8 @@ function Kaart({ r, i, gc }: {
     r.soort !== 'vondeling' && !r.moeder_foto ? 'Geen foto van de moeder' : '',
     r.verhuisleeftijd_weken < 12 ? `Verhuisleeftijd ${r.verhuisleeftijd_weken} weken` : '',
     i.nestjes > 4 ? `${i.nestjes} nestjes in 12 maanden bij deze verkoper` : '',
-    i.chipNestjes && i.chipNestjes > 2 ? `Zelfde moederchip in ${i.chipNestjes} nestjes (12 mnd)` : '',
+    i.fotoNestjes > 0 ? `Dezelfde foto (moeder of kitten) staat ook bij ${i.fotoNestjes} ander${i.fotoNestjes === 1 ? '' : 'e'} nestje${i.fotoNestjes === 1 ? '' : 's'}` : '',
+    i.whatsappNestjes ? `Dit WhatsApp-nummer staat ook bij ${i.whatsappNestjes} ander${i.whatsappNestjes === 1 ? '' : 'e'} account${i.whatsappNestjes === 1 ? '' : 's'}` : '',
     r.stamboom && !compleet ? 'Stamboom op Ja, maar organisatie, catterynaam of naam vader ontbreekt' : '',
   ].filter(Boolean);
 

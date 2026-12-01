@@ -18,6 +18,17 @@ async function laadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
   }
 }
 
+/**
+ * Vingerafdruk (SHA-256) van het originele, nog niet verkleinde bestand. Gebruikt om te zien of
+ * precies dezelfde foto elders ook is geüpload (controlepagina): twee verschillende browsers maken
+ * bij het verkleinen soms net andere bestanden van dezelfde foto, het origineel niet.
+ */
+export async function hashBestand(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /** Verkleint een foto naar max. 1600px aan de langste kant en maakt er een JPEG van. */
 export async function verkleinFoto(
   file: File,

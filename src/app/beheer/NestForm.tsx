@@ -19,8 +19,7 @@ type Props = {
   supabase: SupabaseClient;
   onOpgeslagen: (n: Nest) => void;
   openStandaard: boolean;
-  /** Bij het allereerste nestje van een account mag het chipnummer nog leeg: dan heeft de check op
-   *  dubbele nestjes toch niets om op terug te vallen. Vanaf een tweede nestje wordt het verplicht. */
+  /** Bij het allereerste nestje van een account gaat je link pas open na controle (zie Checklist). */
   eersteNestje: boolean;
 };
 
@@ -43,7 +42,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     over_vader: nest.over_vader ?? '',
     stamboom_organisatie: nest.stamboom_organisatie ?? '',
     cattery: nest.cattery ?? '',
-    moeder_chip: nest.moeder_chip ?? '',
     bijzonderheden: nest.bijzonderheden ?? '',
     verkoper_naam: nest.verkoper_naam ?? '',
     verkoper_tekst: nest.verkoper_tekst ?? '',
@@ -137,11 +135,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       if (onbekendLijktOp)
         return stop(`“${onbekendLijktOp}” staat niet in onze lijst met rassen. Kies bij “Lijkt op” een ras (of twee, met “/” ertussen) uit de lijst, of laat dit leeg.`);
     }
-    // Vanaf een tweede nestje is het chipnummer nodig om de poes betrouwbaar te herkennen (zie
-    // "Waarom vragen we dit" bij het veld): zonder chip valt de controle terug op de naam, en die
-    // typ je zo net iets anders. Bij het allereerste nestje is er nog niets om te verwarren.
-    if (soort === 'eigen' && !eersteNestje && !v.moeder_chip.trim())
-      return stop('Je hebt al een ander nestje bij Nestje staan. Vanaf je tweede nestje vragen we het chipnummer van de moeder, zodat we betrouwbaar kunnen bijhouden hoeveel nestjes ze heeft. Je vindt het nummer op haar paspoort of bij de dierenarts.');
     // Registerlink, uitslag en de controle door Nestje blijven bewaard (de database bewaakt wie wat mag zetten)
     const schoon = (t: TestMetBewijs[]) =>
       t.filter((x) => x.test.trim()).map((x) => {
@@ -178,7 +171,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       cattery: stamboom ? v.cattery.trim() || null : null,
       stamboom_bewijs: stamboom ? stamboomBewijs || null : null,
       stamboom_bewijs_reden: stamboom ? (stamboomBewijs ? null : stamboomBewijsReden || null) : null,
-      moeder_chip: v.moeder_chip.replace(/\s+/g, '') || null,
       moeder_testen: mT,
       vader_testen: vT,
       moeder_geen_testen: mT.length === 0 ? moederGeenTesten : false,
@@ -391,28 +383,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <span>Gewicht in kg <small className="opt">optioneel</small></span>
             <input inputMode="decimal" value={v.moeder_gewicht} onChange={zet('moeder_gewicht')} placeholder="Bijv. 5,2" />
           </label>
-          {soort === 'eigen' && (
-            <label className="veld">
-              <span>Chipnummer {eersteNestje && <small className="opt">optioneel</small>}</span>
-              <input inputMode="numeric" required={!eersteNestje} value={v.moeder_chip} onChange={zet('moeder_chip')} maxLength={20} placeholder="15 cijfers" />
-              <p className="hint">Wordt nooit getoond. Zo houden we bij hoeveel nestjes een poes heeft.</p>
-              <details className="waarom">
-                <summary>Waarom vragen we dit, en is het veilig?</summary>
-                <p>
-                  Volgens de huisregels heeft een poes maximaal 2 nestjes per jaar. Aan de naam van een poes herken je haar niet
-                  altijd: een naam typ je zo net iets anders. Het chipnummer is uniek, en daarmee houdt Nestje betrouwbaar bij hoeveel
-                  nestjes ze heeft.
-                </p>
-                <p>
-                  Het nummer staat nergens op je pagina of in het overzicht, en we delen het met niemand. Alleen jij en de beheerder van
-                  Nestje kunnen het zien.{' '}
-                  {eersteNestje
-                    ? 'Wil je het liever niet invullen, dan laat je het gewoon leeg.'
-                    : 'Bij een tweede of volgend nestje is dit verplicht, zodat de controle op maximaal 2 nestjes per jaar ook echt werkt. Je vindt het nummer op het paspoort van je kat, of je dierenarts weet het.'}
-                </p>
-              </details>
-            </label>
-          )}
           <label className="veld">
             <span>Over de moeder <small className="opt">optioneel</small></span>
             <textarea value={v.over_moeder} onChange={zet('over_moeder')} maxLength={2000} placeholder="Karakter, gezondheid, hoe de kittens opgroeien…" />
