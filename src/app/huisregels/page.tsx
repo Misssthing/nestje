@@ -50,16 +50,22 @@ export default function Huisregels() {
           daarom niet.
         </p>
 
-        <h2>4. Een rasnaam alleen met stamboom</h2>
+        <h2>4. Een rasnaam en de rol van een stamboom</h2>
         <p>
-          Een rasnaam zoals Maine Coon of Brits korthaar gebruik je alleen als de kittens een stamboom hebben. Je vult dan de
-          organisatie en je catterynaam in. Zonder stamboom is je kitten een huiskat of kruising, hoe mooi hij ook is.
+          Een rasnaam zoals Maine Coon of Brits Korthaar hoort bij kittens waarvan de afstamming met een officiële stamboom is
+          vastgelegd. Bij het aanmelden van je nestje kun je dan ook de stamboomorganisatie en je catterynaam vermelden.
         </p>
         <p>
-          In je beschrijving mag je eerlijk vertellen hoe je kittens eruitzien, bijvoorbeeld: “De moeder heeft het uiterlijk van
-          een Maine Coon, maar heeft geen stamboom.” Woorden als “raszuiver”, “rasecht” of “volbloed” gebruik je alleen met een
-          stamboom. Zo weten kopers precies waar ze aan toe zijn.
+          Heeft je kitten geen stamboom, maar vind je dat het qua uiterlijk of karakter sterk op een bepaald ras lijkt? Dan kun
+          je dit aangeven bij ‘Lijkt op’ wanneer je je nestje aanmeldt. Zo krijgen ook deze kittens een eigen plek op de
+          website, duidelijk onderscheiden van kittens met een bevestigde stamboom.
         </p>
+        <p>
+          Een kitten zonder stamboom kan natuurlijk net zo lief, mooi en bijzonder zijn. Wel is het belangrijk om eerlijk te
+          zijn over wat officieel is vastgelegd. Termen als ‘raszuiver’, ‘rasecht’ en ‘volbloed’ zijn daarom voorbehouden aan
+          kittens met een stamboom.
+        </p>
+        <p>Zo krijgt ieder kitten een eerlijke presentatie en weten toekomstige baasjes precies wat ze mogen verwachten.</p>
         <p>
           Elk nestje krijgt een label. “Fokker” is voor nestjes met stamboom van een cattery die is aangesloten bij een
           stamboomorganisatie; kopers zien dan je catterynaam en de organisatie. Alle andere nestjes krijgen het label
