@@ -45,7 +45,10 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
   let query = supabase.from('openbare_overzicht').select('*').order('aangemaakt_op', { ascending: false }).limit(200);
   if (provincie) query = query.eq('provincie', provincie);
   if (soort === 'stamboom') query = query.eq('stamboom', true);
-  if (soort === 'huiskat') query = query.eq('soort', 'eigen').or('stamboom.is.null,stamboom.eq.false');
+  // Een nestje met een "Lijkt op"-inschatting (bijv. "Lijkt op Brits korthaar") hoort hier niet bij: dat
+  // is geen huiskat, alleen een onbevestigd ras. Zo'n nestje vind je bij het vrij zoeken en bij "Type:
+  // {ras}" op de raspagina zelf, maar telt niet mee bij dit snelfilter.
+  if (soort === 'huiskat') query = query.eq('soort', 'eigen').or('stamboom.is.null,stamboom.eq.false').is('vermoedelijk_ras', null);
   if (soort === 'vondeling') query = query.eq('soort', 'vondeling');
   if (soort === 'herplaatsing') query = query.eq('soort', 'herplaatsing');
     if (zoekterm) {
