@@ -122,9 +122,9 @@ export default function VerkoperStart({
               <dd>Nee. Kopers tikken op een knop en WhatsApp opent; je nummer staat nergens als tekst.</dd>
               <dt>Moet mijn kat een stamboom hebben?</dt>
               <dd>
-                Nee. Ook huiskatten en kruisingen zijn welkom. Een rasnaam zoals Maine Coon gebruik je wel alleen als je ook
-                de stamboomorganisatie, je catterynaam en de naam van de vader invult — anders toont je pagina de kittens
-                als huiskat.
+                Nee. Ook huiskatten en kruisingen zijn welkom. Lijkt je kitten op een bepaald ras, zoals Maine Coon, maar
+                heb je geen stamboom? Ook dat kun je invullen: je pagina toont dan die rasnaam met het label &ldquo;Zonder
+                stamboom&rdquo;.
               </dd>
               <dt>Kan ik Nestje als app-icoon op mijn telefoon zetten?</dt>
               <dd>
