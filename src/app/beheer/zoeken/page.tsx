@@ -24,6 +24,7 @@ type Rij = {
   in_overzicht: boolean;
   controle_status: string;
   verborgen: boolean;
+  kittenfoto_negeren: boolean;
   soort: string;
   kittens: { id: string }[];
 };
@@ -31,14 +32,28 @@ type Rij = {
 export default async function NestjesZoeken({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; verwijderd?: string; verborgen?: string; teruggezet?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    verwijderd?: string;
+    verborgen?: string;
+    teruggezet?: string;
+    'negeer-aan'?: string;
+    'negeer-uit'?: string;
+  }>;
 }) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect('/login');
   if (!isAdmin(auth.user.email)) redirect('/beheer');
 
-  const { q = '', verwijderd, verborgen: netVerborgen, teruggezet } = await searchParams;
+  const {
+    q = '',
+    verwijderd,
+    verborgen: netVerborgen,
+    teruggezet,
+    'negeer-aan': negeerAan,
+    'negeer-uit': negeerUit,
+  } = await searchParams;
   const zoekterm = q.trim().slice(0, 60);
 
   let rijen: Rij[] = [];
@@ -47,7 +62,7 @@ export default async function NestjesZoeken({
     const { data } = await adminClient()
       .from('nests')
       .select(
-        'id, owner_id, slug, moeder_naam, verkoper_naam, woonplaats, provincie, geboortedatum, aangemaakt_op, afgerond, in_overzicht, controle_status, verborgen, soort, kittens(id)',
+        'id, owner_id, slug, moeder_naam, verkoper_naam, woonplaats, provincie, geboortedatum, aangemaakt_op, afgerond, in_overzicht, controle_status, verborgen, kittenfoto_negeren, soort, kittens(id)',
       )
       .or(`slug.ilike.*${veilig}*,moeder_naam.ilike.*${veilig}*`)
       .order('aangemaakt_op', { ascending: false })
@@ -78,6 +93,8 @@ export default async function NestjesZoeken({
       {verwijderd && <p className="hint" style={{ color: 'var(--free)' }}>Nestje verwijderd.</p>}
       {netVerborgen && <p className="hint" style={{ color: 'var(--free)' }}>Nestje verborgen: de pagina is nu offline.</p>}
       {teruggezet && <p className="hint" style={{ color: 'var(--free)' }}>Nestje weer online gezet.</p>}
+      {negeerAan && <p className="hint" style={{ color: 'var(--free)' }}>Nestje verschijnt nu ook in het overzicht zonder kittenfoto.</p>}
+      {negeerUit && <p className="hint" style={{ color: 'var(--free)' }}>Kittenfoto is weer verplicht voor dit nestje.</p>}
 
       <form method="get" className="zoekfilters" style={{ marginBottom: 22 }}>
         <label className="veld breedveld">
@@ -105,6 +122,7 @@ export default async function NestjesZoeken({
                     r.woonplaats || r.provincie ? [r.woonplaats, r.provincie].filter(Boolean).join(', ') : '',
                     r.afgerond ? 'afgerond' : '',
                     r.verborgen ? '⚠ verborgen (offline)' : r.in_overzicht ? `in overzicht · ${r.controle_status}` : 'alleen als link',
+                    r.kittenfoto_negeren ? '📌 kittenfoto genegeerd' : '',
                     emails.get(r.owner_id) ? `account: ${emails.get(r.owner_id)}` : '',
                   ]
                     .filter(Boolean)
@@ -116,7 +134,13 @@ export default async function NestjesZoeken({
                   Bekijk pagina ↗
                 </a>
               )}
-              <VerwijderKnop id={r.id} q={q} moederNaam={r.moeder_naam} verborgen={r.verborgen} />
+              <VerwijderKnop
+                id={r.id}
+                q={q}
+                moederNaam={r.moeder_naam}
+                verborgen={r.verborgen}
+                kittenfotoNegeren={r.kittenfoto_negeren}
+              />
             </li>
           ))}
         </ul>

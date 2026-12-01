@@ -38,3 +38,22 @@ export async function wisselVerborgen(f: FormData) {
   }
   redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&${verborgen ? 'verborgen=1' : 'teruggezet=1'}`);
 }
+
+/**
+ * Handmatige uitzondering: laat een nestje toch in het openbare overzicht verschijnen, ook al
+ * mist er nog een kittenfoto (bijvoorbeeld net geboren, alleen een moederfoto). Omkeerbaar.
+ * Alleen voor de beheerder.
+ */
+export async function wisselKittenfotoNegeren(f: FormData) {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!isAdmin(auth.user?.email)) redirect('/beheer');
+
+  const id = String(f.get('id') ?? '');
+  const q = String(f.get('q') ?? '');
+  const kittenfotoNegeren = f.get('kittenfoto_negeren') === '1';
+  if (isUuid(id)) {
+    await adminClient().from('nests').update({ kittenfoto_negeren: kittenfotoNegeren }).eq('id', id);
+  }
+  redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&${kittenfotoNegeren ? 'negeer-aan=1' : 'negeer-uit=1'}`);
+}

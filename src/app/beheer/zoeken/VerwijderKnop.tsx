@@ -1,6 +1,6 @@
 'use client';
 
-import { verwijderNestje, wisselVerborgen } from './acties';
+import { verwijderNestje, wisselKittenfotoNegeren, wisselVerborgen } from './acties';
 
 /** Losse formuliertjes met bevestiging: dit werkt op een nestje van wie dan ook, direct. */
 export default function VerwijderKnop({
@@ -8,14 +8,32 @@ export default function VerwijderKnop({
   q,
   moederNaam,
   verborgen,
+  kittenfotoNegeren,
 }: {
   id: string;
   q: string;
   moederNaam: string;
   verborgen: boolean;
+  kittenfotoNegeren: boolean;
 }) {
   return (
     <>
+      <form
+        action={wisselKittenfotoNegeren}
+        onSubmit={(e) => {
+          const vraag = kittenfotoNegeren
+            ? `Niet meer negeren: het nestje van ${moederNaam} weer uit het overzicht halen zodra er geen kittenfoto is?`
+            : `Het nestje van ${moederNaam} toch in het overzicht tonen, ook zonder kittenfoto?`;
+          if (!confirm(vraag)) e.preventDefault();
+        }}
+      >
+        <input type="hidden" name="id" value={id} />
+        <input type="hidden" name="q" value={q} />
+        <input type="hidden" name="kittenfoto_negeren" value={kittenfotoNegeren ? '0' : '1'} />
+        <button className="btn ghost klein" type="submit">
+          {kittenfotoNegeren ? 'Kittenfoto weer verplichten' : 'Toon ook zonder kittenfoto'}
+        </button>
+      </form>
       <form
         action={wisselVerborgen}
         onSubmit={(e) => {
