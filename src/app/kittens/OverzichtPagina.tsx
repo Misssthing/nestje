@@ -259,6 +259,26 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
         </p>
       )}
 
+      {/* Zelfde uitleg nog een keer, maar dan onder de nestjeslijst: op mobiel staat 'm daar al (zie de
+          media query hieronder die 'm op volgorde 3 zet), dit stuk laat 'm op desktop ook daar zien. */}
+      {uitleg && (
+        <details className="ras-uitleg ras-uitleg-onder">
+          <summary>Waarom maken we onderscheid tussen kittens met en zonder stamboom?</summary>
+          <div className="ras-uitleg-inhoud">
+            <p>{uitleg.tekst1}</p>
+            <p>{uitleg.tekst2}</p>
+            <p>{uitleg.tekst3}</p>
+            <p>{uitleg.tekst4}</p>
+            <div className="ras-uitleg-knoppen">
+              <a className="btn primary klein" href={artikelLink} target="_blank" rel="noopener">Lees waarom dit belangrijk is ↗</a>
+              <Link className="btn ghost klein" href={provincie ? `/kittens?provincie=${encodeURIComponent(provincie)}` : '/kittens'}>
+                {provincie ? `Bekijk alle kittens in ${provincie}` : 'Bekijk alle kittens'}
+              </Link>
+            </div>
+          </div>
+        </details>
+      )}
+
       {ras && lijktOpNesten.length > 0 && (
         <section className="ras-lijkt-op" aria-label={`Lijkt op ${ras}`}>
           <span className="chip lijkt-op">Zonder stamboom</span>
