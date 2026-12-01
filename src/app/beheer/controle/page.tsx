@@ -414,6 +414,9 @@ function Kaart({ r, i, gc }: {
       : '',
     onbekendRas.length ? `Onbekend ras ingevuld: ${onbekendRas.join(', ')} (misschien een vachtkleur?)` : '',
     r.soort !== 'vondeling' && !r.moeder_foto ? 'Geen foto van de moeder' : '',
+    r.soort === 'eigen' && !r.moeder_ras?.trim()
+      ? 'Geen ras ingevuld (alleen “Lijkt op” telt niet) — dit nestje verschijnt hierdoor niet in het overzicht'
+      : '',
     r.verhuisleeftijd_weken < 12 ? `Verhuisleeftijd ${r.verhuisleeftijd_weken} weken` : '',
     i.nestjes > 4 ? `${i.nestjes} nestjes in 12 maanden bij deze verkoper` : '',
     i.fotoNestjes > 0 ? `Dezelfde foto (moeder of kitten) staat ook bij ${i.fotoNestjes} ander${i.fotoNestjes === 1 ? '' : 'e'} nestje${i.fotoNestjes === 1 ? '' : 's'}` : '',
