@@ -36,6 +36,10 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
         woonplaats: woonplaats.trim() || null,
         verhuisleeftijd_weken: CONFIG.standaardVerhuisleeftijd,
         soort,
+        // Standaard alvast "Huiskat" invullen (bij een gewoon nestje): zonder dit blijft het Ras-veld
+        // op de lege "Kies…" staan als een verkoper het nooit expliciet aanklikt (er is geen
+        // "Opslaan"-knop die dat afdwingt), en zonder ras verschijnt een nestje niet in het overzicht.
+        moeder_ras: soort === 'eigen' ? 'Huiskat' : null,
       })
       .select('id')
       .single<{ id: string }>();
