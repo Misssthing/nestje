@@ -19,7 +19,7 @@ export const ALGEMENE_VRAGEN: Vraag[] = [
   },
   {
     v: 'Mag ik eerst komen kijken?',
-    a: 'Ja, en dat raden we altijd aan. Bekijk de kittens en hun moeder bij de fokker thuis. Mag dat niet? Zoek dan liever verder.',
+    a: 'Ja, en dat raden we altijd aan. Bekijk de kittens en hun moeder bij de fokker thuis. Reserveer je al voordat het nestje geboren is? Vraag dan in ieder geval om een video-oproep met de moeder, en zodra de kittens er zijn ook met hen. Wil de fokker dat niet? Zoek dan liever verder.',
   },
   {
     v: 'Hoe neem ik contact op met een fokker?',
