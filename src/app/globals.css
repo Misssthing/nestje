@@ -943,8 +943,15 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 
 /* Overzicht: uitleg bij een gekozen ras */
 .ras-uitleg { background: var(--free-bg); border-radius: 16px; padding: 16px 18px; margin: 0 0 18px; }
-.ras-uitleg h2 { font-size: 18px; margin: 0 0 6px; color: var(--ink); }
-.ras-uitleg p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.ras-uitleg summary {
+  font-size: 18px; font-weight: 700; color: var(--ink); margin: 0; cursor: pointer; list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.ras-uitleg summary::-webkit-details-marker { display: none; }
+.ras-uitleg summary::after { content: '+'; font-size: 22px; font-weight: 400; line-height: 1; flex-shrink: 0; color: var(--muted); }
+.ras-uitleg[open] summary::after { content: '–'; }
+.ras-uitleg[open] summary { margin-bottom: 10px; }
+.ras-uitleg-inhoud p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--ink); }
 .ras-uitleg-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Los, duidelijk ánders ogend blok (stippellijn, geen gekleurde achtergrond) voor nestjes zonder
    stamboom die er volgens de verkoper op lijken — nooit te verwarren met de bevestigde lijst erboven. */
