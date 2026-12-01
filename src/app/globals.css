@@ -942,7 +942,7 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .mother .testhint { font-size: 13px; margin: 10px 0 0; }
 
 /* Overzicht: uitleg bij een gekozen ras */
-.ras-uitleg { background: var(--free-bg); border-radius: 16px; padding: 16px 18px; margin: 0 0 18px; }
+.ras-uitleg { background: var(--free-bg); border-radius: 16px; padding: 16px 18px; margin: 22px 0 18px; }
 .ras-uitleg summary {
   font-size: 18px; font-weight: 700; color: var(--ink); margin: 0; cursor: pointer; list-style: none;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
