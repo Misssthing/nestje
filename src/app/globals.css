@@ -955,7 +955,7 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
    "1fr"-regel (.kaart-grid hierboven) alle overgebleven ruimte naar zich toe en wordt veel groter dan
    de kaarten in het hoofdoverzicht. Een vaste maximumbreedte per kaart voorkomt dat, ongeacht hoeveel
    nestjes er in dit blokje staan. */
-.ras-lijkt-op .kaart-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 320px)); }
+.ras-lijkt-op .kaart-grid { grid-template-columns: repeat(auto-fill, 250px); }
 
 /* Overzicht: links per ras en provincie */
 .zoeklinks { margin: 32px 0 8px; padding: 20px 20px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
