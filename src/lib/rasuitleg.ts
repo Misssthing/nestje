@@ -18,11 +18,14 @@ const PER_RAS: Record<string, Uitleg> = {
   'siberische kat': { anker: 'siberische-kat', waarom: 'HCM, een hartziekte' },
 };
 
-/** "PKD, een erfelijke nierziekte" (voluit, niet alleen de afkorting — die zegt de meeste mensen niets),
- *  of de algemene vorm als het ras niet in het lijstje staat. Voor in een zin als
- *  "...en ook niet of de ouders zijn getest op PKD, een erfelijke nierziekte." */
-export function erfelijkeTestOmschrijving(ras: string): string {
-  return PER_RAS[ras.trim().toLowerCase()]?.waarom ?? 'erfelijke ziektes';
+/** ", zoals PKD (een erfelijke nierziekte)" — of leeg als het ras niet in het lijstje staat (dan laat de
+ *  zin dit voorbeeld gewoon weg). Voor aan het eind van een zin als "...getest op erfelijke
+ *  aandoeningen, zoals PKD (een erfelijke nierziekte)." */
+export function erfelijkeAandoeningVoorbeeld(ras: string): string {
+  const w = PER_RAS[ras.trim().toLowerCase()]?.waarom;
+  if (!w) return '';
+  const [afk, ...rest] = w.split(',');
+  return `, zoals ${afk.trim()} (${rest.join(',').trim()})`;
 }
 
 /** Uitleg bij een gekozen ras, of null voor Huiskat, Kruising en Europese korthaar. */
