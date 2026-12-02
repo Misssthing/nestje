@@ -171,7 +171,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           <h1>{landing?.kop ?? 'Kittens te koop'}</h1>
           <p>
             {landing?.intro ??
-              'Kittens te koop bij verantwoorde verkopers: raskatten met stamboom, pas verhuizen na 12 weken, gechipt — en de mogelijkheid voor kopers om eerst iets over zichzelf te vertellen. Zo vindt elke kitten zijn juiste toekomstige personeel.'}
+              'Kittens te koop bij verantwoordelijke fokkers en aanbieders. Met aandacht voor gezondheid, verzorging en een goede start. Kittens verhuizen pas vanaf 13 weken, zijn gechipt en ingeënt. En toekomstige baasjes krijgen de ruimte om eerst iets over zichzelf te vertellen. Zo vindt ieder kitten het juiste personeel!'}
           </p>
           <p className="kop-hero-klein">
             <a href={metUtm(CONFIG.kopenArtikelUrl, 'overzicht')} target="_blank" rel="noopener">Waar let je op bij het kopen? ↗</a>
