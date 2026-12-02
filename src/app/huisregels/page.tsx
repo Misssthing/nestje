@@ -57,7 +57,7 @@ export default function Huisregels() {
         </p>
         <p>
           Heeft je kitten geen stamboom, maar vind je dat het qua uiterlijk of karakter sterk op een bepaald ras lijkt? Dan kun
-          je dit aangeven bij ‘Lijkt op’ wanneer je je nestje aanmeldt. Zo krijgen ook deze kittens een eigen plek op de
+          je dit aangeven bij ‘Kittens lijken op’ wanneer je je nestje aanmeldt. Zo krijgen ook deze kittens een eigen plek op de
           website, duidelijk onderscheiden van kittens met een bevestigde stamboom.
         </p>
         <p>

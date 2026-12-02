@@ -130,10 +130,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     const lijktOpDelen = rasDelen(v.vermoedelijk_ras);
     if (lijktOpDelen.length && stamboom !== true) {
       if (lijktOpDelen.length > 2)
-        return stop('Kies bij “Lijkt op” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.');
+        return stop('Kies bij “Kittens lijken op” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.');
       const onbekendLijktOp = lijktOpDelen.find((r) => !RASSEN_STAMBOOM.some((x) => x.toLowerCase() === r.toLowerCase()));
       if (onbekendLijktOp)
-        return stop(`“${onbekendLijktOp}” staat niet in onze lijst met rassen. Kies bij “Lijkt op” een ras (of twee, met “/” ertussen) uit de lijst, of laat dit leeg.`);
+        return stop(`“${onbekendLijktOp}” staat niet in onze lijst met rassen. Kies bij “Kittens lijken op” een ras (of twee, met “/” ertussen) uit de lijst, of laat dit leeg.`);
     }
     // Registerlink, uitslag en de controle door Nestje blijven bewaard (de database bewaakt wie wat mag zetten)
     const schoon = (t: TestMetBewijs[]) =>
@@ -357,11 +357,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <p className="hint" style={{ marginTop: -4, marginBottom: 10 }}>
             {stamboom === true
               ? 'Een rasnaam zoals Maine Coon gebruik je alleen met een stamboom.'
-              : 'Weet je het niet zeker, of is het gewoon een huis-, tuin- en keukenkatje? Kies dan “Huiskat”. Heb je een stamboom? Zet Stamboom hierboven op Ja, dan kun je hier een rasnaam kiezen. Lijkt je kitten op een ras maar heb je geen stamboom, vul dat dan hieronder in bij “Lijkt op”.'}
+              : 'Weet je het niet zeker, of is het gewoon een huis-, tuin- en keukenkatje? Kies dan “Huiskat”. Heb je een stamboom? Zet Stamboom hierboven op Ja, dan kun je hier een rasnaam kiezen. Lijken de kittens op een ras maar heb je geen stamboom, vul dat dan hieronder in bij “Kittens lijken op”.'}
           </p>
           {stamboom !== true && (
             <label className="veld">
-              <span>Lijkt op <small className="opt">optioneel</small></span>
+              <span>Kittens lijken op <small className="opt">optioneel</small></span>
               <input
                 list="rassen-pedigree"
                 value={v.vermoedelijk_ras}
@@ -371,12 +371,14 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                 placeholder="Bijv. Maine Coon, of Maine Coon/Ragdoll"
               />
               <p className="hint">
-                Voor als je kitten eruitziet als een bepaald ras, maar je geen stamboom hebt. Lijkt de kitten op twee
-                rassen? Vul dan beide in met een “/” ertussen, bijvoorbeeld “Maine Coon/Ragdoll”. Dit is een ander veld
-                dan “Ras” hierboven, dat is alléén voor kittens mét stamboom. We tonen dit aan kopers gewoon als
-                “{v.vermoedelijk_ras.trim() || 'Maine Coon'}”, met daarbij altijd het label “Zonder stamboom” — zo blijft
-                duidelijk dat dit jouw inschatting is en geen bevestigde rasnaam. Kopers die naar dit ras zoeken of op
-                de vaste raspagina kijken, zien je nestje wél terug, apart in een eigen blokje “Zonder stamboom”.
+                Dit gaat over het uiterlijk van de kittens zelf (dus niet per se alleen de moeder) — handig als moeder
+                en vader op verschillende rassen lijken. Voor als je kitten eruitziet als een bepaald ras, maar je geen
+                stamboom hebt. Lijkt de kitten op twee rassen? Vul dan beide in met een “/” ertussen, bijvoorbeeld
+                “Maine Coon/Ragdoll”. Dit is een ander veld dan “Ras” hierboven, dat is alléén voor kittens mét
+                stamboom. We tonen dit aan kopers gewoon als “{v.vermoedelijk_ras.trim() || 'Maine Coon'}”, met daarbij
+                altijd het label “Zonder stamboom” — zo blijft duidelijk dat dit jouw inschatting is en geen bevestigde
+                rasnaam. Kopers die naar dit ras zoeken of op de vaste raspagina kijken, zien je nestje wél terug, apart
+                in een eigen blokje “Zonder stamboom”.
               </p>
             </label>
           )}
