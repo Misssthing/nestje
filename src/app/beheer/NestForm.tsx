@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, toonNummer,
+  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
   VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import TestenLijst from './TestenLijst';
@@ -275,6 +275,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         </datalist>
         <datalist id="rassen-pedigree">
           {RASSEN.map((r) => <option key={r} value={r} />)}
+          {/* Veelvoorkomende combinatie als suggestie: een kitten die vooral op een "gewone" huiskat lijkt, */}
+          {/* maar met kenmerken van een specifiek ras, bijvoorbeeld "Brits korthaar/Europese korthaar". */}
+          {RASSEN_STAMBOOM.filter((r) => r !== 'Europese korthaar').map((r) => (
+            <option key={`${r}-eur`} value={`${r}/Europese korthaar`} />
+          ))}
         </datalist>
 
         <fieldset className="formblok">
