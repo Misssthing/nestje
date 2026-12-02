@@ -73,8 +73,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const vrij = kittens.filter((k) => k.status === 'vrij').length;
   const a = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken);
   const titel = nestTitel(nest);
-  // Voor Google: waar mensen op zoeken, zoals "Brits korthaar kittens te koop in Zeist"
-  const rasNaam = rasVan(nest);
+  // Voor Google: waar mensen op zoeken, zoals "Brits korthaar kittens te koop in Zeist". Is er een
+  // "Kittens lijken op"-inschatting zonder stamboom, dan telt die inschatting, niet de generieke
+  // categorie (Huiskat/Kruising/Europese korthaar) bij moeder/vader — anders zou de titel bijvoorbeeld
+  // "Huiskat kittens te koop" zeggen terwijl de verkoper zelf "Savannah" als inschatting heeft ingevuld.
+  const heeftInschatting = Boolean(nest.vermoedelijk_ras) && nest.stamboom !== true;
+  const rasNaam = heeftInschatting ? nest.vermoedelijk_ras : rasVan(nest);
   const plaats = nest.woonplaats ? ` in ${nest.woonplaats}` : '';
   const zoekTitel =
     nest.soort === 'herplaatsing'
