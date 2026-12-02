@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
+  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, toonNummer,
   VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import TestenLijst from './TestenLijst';
@@ -131,7 +131,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (lijktOpDelen.length && stamboom !== true) {
       if (lijktOpDelen.length > 2)
         return stop('Kies bij “Kittens lijken op” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.');
-      const onbekendLijktOp = lijktOpDelen.find((r) => !RASSEN_STAMBOOM.some((x) => x.toLowerCase() === r.toLowerCase()));
+      const onbekendLijktOp = lijktOpDelen.find((r) => !RASSEN.some((x) => x.toLowerCase() === r.toLowerCase()));
       if (onbekendLijktOp)
         return stop(`“${onbekendLijktOp}” staat niet in onze lijst met rassen. Kies bij “Kittens lijken op” een ras (of twee, met “/” ertussen) uit de lijst, of laat dit leeg.`);
     }
@@ -274,7 +274,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           {RASSEN.map((r) => <option key={r} value={r} />)}
         </datalist>
         <datalist id="rassen-pedigree">
-          {RASSEN_STAMBOOM.map((r) => <option key={r} value={r} />)}
+          {RASSEN.map((r) => <option key={r} value={r} />)}
         </datalist>
 
         <fieldset className="formblok">
