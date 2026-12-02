@@ -326,13 +326,20 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
 
         <fieldset className="formblok">
           <legend>De moeder</legend>
+          {stamboom !== true && (
+            <p className="hint" style={{ marginTop: -4 }}>
+              Denk je dat je kat een ander ras is, zoals Savannah, maar heb je geen stamboom? Kies bij “Categorie”
+              hieronder toch “Huiskat” — die keuze zelf komt nergens op je pagina te staan. Je typt je eigen
+              inschatting verderop bij “Kittens lijken op”, en dát zien kopers.
+            </p>
+          )}
           <div className="row stapel">
             <label className="veld">
               <span>Naam</span>
               <input value={v.moeder_naam} onChange={zet('moeder_naam')} maxLength={60} required />
             </label>
             <label className="veld">
-              <span>Ras</span>
+              <span>{stamboom === true ? 'Ras' : 'Categorie'}</span>
               {stamboom === true ? (
                 <input
                   list="rassen"
