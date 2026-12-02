@@ -20,6 +20,7 @@ type Rij = {
   moeder_ras: string | null; vader_ras: string | null; vader_naam: string | null; stamboom: boolean | null;
   stamboom_organisatie: string | null; cattery: string | null;
   whatsapp_nummer: string | null; moeder_foto_hash: string | null;
+  bijzonderheden: string | null; over_moeder: string | null;
   controle_status: string; controle_reden: string | null; ter_controle_op: string | null;
   aangemaakt_op: string; prijs: number | null; in_overzicht: boolean;
   zelf_gemaild_op: string | null; gecontroleerd_op: string | null; aanpassen_genegeerd_op: string | null;
@@ -401,6 +402,9 @@ function Kaart({ r, i, gc }: {
   const rasDelenAlle = [...rasDelen(r.moeder_ras), ...rasDelen(r.vader_ras)];
   const onbekendRas = rasDelenAlle.filter((x) => !RASSEN.some((y) => y.toLowerCase() === x.toLowerCase()));
   const rasZonderStamboom = !compleet && (vraagtStamboom(r.moeder_ras ?? '') || vraagtStamboom(r.vader_ras ?? ''));
+  // Zonder (complete) stamboom mag een verkoper geen raszuiverheid claimen — ook niet in de vrije tekst.
+  const RAS_CLAIM_WOORDEN = /raszuiver|rasecht|rasgehalte|volbloed|100\s*%\s*ras|zuiver\s*ras|puur\s*ras|purebred/i;
+  const rasClaimTekst = !compleet && RAS_CLAIM_WOORDEN.test(`${r.bijzonderheden ?? ''} ${r.over_moeder ?? ''}`);
   const label = r.soort === 'vondeling'
     ? 'Vondelingen'
     : r.soort === 'herplaatsing'
@@ -423,6 +427,7 @@ function Kaart({ r, i, gc }: {
     i.fotoNestjes > 0 ? `Dezelfde foto (moeder of kitten) staat ook bij ${i.fotoNestjes} ander${i.fotoNestjes === 1 ? '' : 'e'} nestje${i.fotoNestjes === 1 ? '' : 's'}` : '',
     i.whatsappNestjes ? `Dit WhatsApp-nummer staat ook bij ${i.whatsappNestjes} ander${i.whatsappNestjes === 1 ? '' : 'e'} account${i.whatsappNestjes === 1 ? '' : 's'}` : '',
     r.stamboom && !compleet ? 'Stamboom op Ja, maar organisatie, catterynaam of naam vader ontbreekt' : '',
+    rasClaimTekst ? '⚠️ Noemt mogelijk raszuiverheid in de vrije tekst, terwijl er geen (complete) stamboom is — check de tekst bij Bijzonderheden/Over de moeder' : '',
   ].filter(Boolean);
 
   // Een "al zelf gemaild"-vinkje telt alleen nog als de verkoper sindsdien niets heeft aangepast.
