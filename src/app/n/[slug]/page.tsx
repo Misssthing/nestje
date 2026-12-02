@@ -358,9 +358,12 @@ export default async function NestjesPagina({ params }: Props) {
             )}
             <Aftelling geboortedatum={nest.geboortedatum} weken={nest.verhuisleeftijd_weken} geschat={nest.geboortedatum_geschat} enkelvoud={kittens.length === 1} />
             {nest.bijzonderheden?.trim() && (
-              <p className="bijzonderheden" role="note">
-                {nest.bijzonderheden.trim()}
-              </p>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                <p className="bijzonderheden" role="note">
+                  {nest.bijzonderheden.trim()}
+                </p>
+                <BewerkIcoon slug={nest.slug} anchor="sectie-gegevens" label="Bijzonderheden aanpassen" />
+              </div>
             )}
             {herplaatsing && nest.herplaatsing_verhaal?.trim() && (
               <p className="bijzonderheden" role="note">
