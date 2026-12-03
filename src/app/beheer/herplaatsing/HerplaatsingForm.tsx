@@ -257,7 +257,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
         </div>
         <label className="veld">
           <span>Waarom zoekt dit kitten een nieuw thuis? <small className="opt">optioneel</small></span>
-          <textarea value={v.herplaatsing_verhaal} onChange={zet('herplaatsing_verhaal')} maxLength={2000} rows={5} />
+          <textarea value={v.herplaatsing_verhaal} onChange={zet('herplaatsing_verhaal')} maxLength={4000} rows={5} />
         </label>
         <p className={`opslagstatus${status === 'fout' ? ' fout' : ''}`} role="status" aria-live="polite">
           {status === 'fout'

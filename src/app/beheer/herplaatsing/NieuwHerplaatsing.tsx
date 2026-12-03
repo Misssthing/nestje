@@ -187,7 +187,7 @@ export default function NieuwHerplaatsing() {
           <textarea
             value={verhaal}
             onChange={(e) => setVerhaal(e.target.value)}
-            maxLength={2000}
+            maxLength={4000}
             rows={5}
             placeholder="Bijv. “Flip is 8 maanden oud en superlief, maar onze andere kat kan niet met hem overweg. Hij is op zoek naar een rustig huis zonder andere katten.”"
           />
