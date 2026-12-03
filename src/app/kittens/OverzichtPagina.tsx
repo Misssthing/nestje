@@ -229,7 +229,12 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
 
         <div className="overzicht-lijst">
           <div className="overzicht-kop">
-            <p className="aantal">{nesten.length === 1 ? '1 nestje' : `${nesten.length} nestjes`}</p>
+            <p className="aantal">
+              {nesten.length === 1 ? '1 nestje' : `${nesten.length} nestjes`}
+              {lijktOpNesten.length > 0 && (
+                <> met stamboom · {lijktOpNesten.length === 1 ? '1 zonder stamboom' : `${lijktOpNesten.length} zonder stamboom`}</>
+              )}
+            </p>
           </div>
       {nesten.length ? (
         <div className="kaart-grid">
