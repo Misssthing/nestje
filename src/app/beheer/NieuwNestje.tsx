@@ -97,6 +97,9 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
         <label className="veld">
           <span>{soort === 'vondeling' ? 'Naam voor het nestje' : 'Naam van de moeder'}</span>
           <input value={moeder} onChange={(e) => setMoeder(e.target.value)} maxLength={60} required />
+          {soort === 'vondeling' && (
+            <p className="hint">Bijvoorbeeld “de vondelingetjes”. Je pagina heet dan “Het nestje van de vondelingetjes”.</p>
+          )}
         </label>
         <label className="veld">
           <span>Jouw naam</span>
@@ -126,9 +129,6 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
           <input value={woonplaats} onChange={(e) => setWoonplaats(e.target.value)} maxLength={80} />
           <p className="hint">Alleen je plaatsnaam, geen adres. Komt op de openbare pagina.</p>
         </label>
-        {soort === 'vondeling' && (
-          <p className="hint">Bijvoorbeeld “de vondelingetjes”. Je pagina heet dan “Het nestje van de vondelingetjes”.</p>
-        )}
         <p className="hint">
           Door een nestje aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>: onder meer chip en enting vóór
           de verhuizing, en verhuizen op zijn vroegst na 12 weken.
