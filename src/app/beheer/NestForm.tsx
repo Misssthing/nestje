@@ -179,7 +179,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       vader_testen: vT,
       moeder_geen_testen: mT.length === 0 ? moederGeenTesten : false,
       vader_geen_testen: vT.length === 0 ? vaderGeenTesten : false,
-      bijzonderheden: v.bijzonderheden.trim().slice(0, CONFIG.maxBijzonderheden) || null,
+      bijzonderheden: v.bijzonderheden.trim() || null,
     };
 
     openstaand.current = false;
@@ -345,22 +345,14 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <textarea
               value={v.bijzonderheden}
               onChange={zet('bijzonderheden')}
-              maxLength={CONFIG.maxBijzonderheden}
               rows={5}
               placeholder="Bijv. “Wat een vrolijk, nieuwsgierig stel! Ze klimmen overal op en spinnen zodra je ze oppakt.” of “Kittens verhuizen gecastreerd, daarom een week later dan de teller aangeeft.”"
             />
           </label>
-          <p
-            className={`hint teller${v.bijzonderheden.length >= CONFIG.maxBijzonderheden * 0.9 ? ' bijna-vol' : ''}`}
-            style={{ marginTop: -4 }}
-            aria-live="polite"
-          >
-            {v.bijzonderheden.length}/{CONFIG.maxBijzonderheden} tekens
-          </p>
           <p className="hint" style={{ marginBottom: 0 }}>
             Komt opvallend bovenaan je nestjespagina te staan, direct onder de titel en de aftelling. Ruimte voor
-            een enthousiast woordje over de kittens, of voor iets wat kopers echt moeten weten. Maximaal{' '}
-            {CONFIG.maxBijzonderheden} tekens. Laat leeg als je niets wilt toevoegen.
+            een enthousiast woordje over de kittens, of voor iets wat kopers echt moeten weten. Laat leeg als je
+            niets wilt toevoegen.
           </p>
         </fieldset>
 
