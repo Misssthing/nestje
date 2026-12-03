@@ -245,6 +245,18 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
         </p>
       )}
 
+      {ras && lijktOpNesten.length > 0 && (
+        <section className="ras-lijkt-op" aria-label={`Lijkt op ${ras}`}>
+          <span className="chip lijkt-op">Zonder stamboom</span>
+          <p>De kittens hieronder worden aangeboden als {ras}, maar hebben geen officiële stamboom.</p>
+          <div className="kaart-grid">
+            {lijktOpNesten.map((n) => (
+              <NestKaart key={n.slug} n={naarKaart(n)} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {uitleg && (
         <details className="ras-uitleg">
           <summary>Waarom maken we onderscheid tussen kittens met en zonder stamboom?</summary>
@@ -261,18 +273,6 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
             </div>
           </div>
         </details>
-      )}
-
-      {ras && lijktOpNesten.length > 0 && (
-        <section className="ras-lijkt-op" aria-label={`Lijkt op ${ras}`}>
-          <span className="chip lijkt-op">Zonder stamboom</span>
-          <p>De kittens hieronder worden aangeboden als {ras}, maar hebben geen officiële stamboom.</p>
-          <div className="kaart-grid">
-            {lijktOpNesten.map((n) => (
-              <NestKaart key={n.slug} n={naarKaart(n)} />
-            ))}
-          </div>
-        </section>
       )}
 
       <section className="panel wl-raspaneel" style={{ marginTop: 26 }}>
