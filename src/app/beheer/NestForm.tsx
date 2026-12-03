@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_STAMBOOM, toonNummer,
+  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
   VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import TestenLijst from './TestenLijst';
@@ -116,16 +116,18 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       return stop('Met dit ras mag in Nederland niet worden gefokt. Naaktkatten en katten met vouworen kunnen daarom niet op Nestje.');
     const rasDelenV = rasDelen(v.ras);
     if (!rasDelenV.length) return stop('Vul het ras van de kittens in (bijv. “Huiskat” als je het niet weet).');
-    // Mét stamboom bevestigt de stamboom één ras per nestje (een enkele uitzondering, zoals bij
-    // Savannah-fokprogramma's, laten we hier bewust nog buiten beschouwing). Zonder stamboom is het
-    // een eigen inschatting, en mag dat best een combinatie van twee rassen zijn.
-    const maxRassen = stamboom === true ? 1 : 2;
-    if (rasDelenV.length > maxRassen)
-      return stop(
-        stamboom === true
-          ? 'Vul bij “Ras van de kitten(s)” maar één ras in — een stamboom bevestigt één ras per nestje. Twijfel je tussen rassen of is het een kruising? Zet Stamboom dan op Nee.'
-          : 'Kies bij “Ras van de kitten(s)” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.',
-      );
+    if (rasDelenV.length > 2)
+      return stop('Kies bij “Ras van de kitten(s)” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.');
+    // Mét stamboom mag je best twee échte rassen combineren (zoals Brits korthaar/Brits langhaar —
+    // zelfde ras, andere vachtlengte), maar niet een erkend ras combineren met een categorie die juist
+    // zonder stamboom bedoeld is (Huiskat/Kruising/Europese korthaar): dat is geen bevestigbare afstamming.
+    if (stamboom === true && rasDelenV.length > 1) {
+      const nietStamboomCategorie = rasDelenV.find((r) => RASSEN_ALGEMEEN.some((x) => x.toLowerCase() === r.toLowerCase()));
+      if (nietStamboomCategorie)
+        return stop(
+          `“${nietStamboomCategorie}” is geen rasnaam maar een categorie zonder stamboom. Combineer dit niet met een ras — twijfel je over het ras? Zet Stamboom dan op Nee.`,
+        );
+    }
     const onbekend = rasDelenV.find((r) => !RASSEN.some((x) => x.toLowerCase() === r.toLowerCase()));
     if (onbekend)
       return stop(
