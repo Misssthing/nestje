@@ -77,6 +77,7 @@ export function aantalKittens(n: number) {
 export const PROVINCIES = [
   'Drenthe', 'Flevoland', 'Friesland', 'Gelderland', 'Groningen', 'Limburg',
   'Noord-Brabant', 'Noord-Holland', 'Overijssel', 'Utrecht', 'Zeeland', 'Zuid-Holland', 'België',
+  'Spanje', 'Overig buitenland',
 ] as const;
 
 /** Zonder stamboom: deze drie mag iedereen kiezen. */
