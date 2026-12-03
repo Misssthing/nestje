@@ -96,7 +96,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       setFout(melding);
       setStatus('fout');
     };
-    if (!v.moeder_naam.trim()) return stop('Vul de naam van de moeder in.');
+    if (!v.moeder_naam.trim())
+      return stop(soort === 'vondeling' ? 'Vul een naam voor het nestje in.' : 'Vul de naam van de moeder in.');
     if (!v.geboortedatum) return stop('Vul de geboortedatum van de kittens in.');
     const uiterlijk = new Date(Date.now() + MAX_DAGEN_VOORUIT * 864e5).toISOString().slice(0, 10);
     if (v.geboortedatum > uiterlijk) return stop(`De uitgerekende datum mag maximaal ${MAX_DAGEN_VOORUIT} dagen vooruit liggen.`);
