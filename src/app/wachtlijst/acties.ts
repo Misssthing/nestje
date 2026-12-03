@@ -25,7 +25,7 @@ const terug = (f: FormData, fout: string): FormStaat => ({
   fout,
   waarden: {
     ...Object.fromEntries(
-      ['naam', 'email', 'woonplaats', 'voorkeur_geslacht', 'voorkeur_vacht', 'motivatie', 'telefoon', 'nieuwsbrief', 'zonder_stamboom']
+      ['naam', 'email', 'woonplaats', 'voorkeur_geslacht', 'voorkeur_vacht', 'motivatie', 'telefoon', 'nieuwsbrief', 'alleen_stamboom']
         .map((k) => [k, String(f.get(k) ?? '')]),
     ),
     rassen: f.getAll('rassen').map(String).join(','),
@@ -109,8 +109,8 @@ export async function meldAanVoorRas(_: FormStaat, f: FormData): Promise<FormSta
   if (rassen.length === 0) return terug(f, 'Kies minstens één ras, of "Alle rassen".');
   const { gegevens, fout } = leesAanmelding(f);
   if (!gegevens) return terug(f, fout!);
-  // Uitbreiding 45: los vinkje "ook zonder stamboom" (Lijkt op/Type: {ras}-nestjes).
-  const zonderStamboom = f.get('zonder_stamboom') === 'ja';
+  // Uitbreiding 45: vinkje "Alleen met stamboom" — standaard aan, uitvinken betekent ook zonder stamboom.
+  const zonderStamboom = f.get('alleen_stamboom') !== 'ja';
 
   const db = adminClient();
   const { data: bestaand } = await db
@@ -140,7 +140,7 @@ export async function meldAanVoorRas(_: FormStaat, f: FormData): Promise<FormSta
   if (wilNieuwsbrief) {
     await nieuwsbriefAanvragen({ email: gegevens.email, naam: gegevens.naam, bron: 'raslijst' }, { stuurBevestiging: false });
   }
-  const m = mailRasBevestigen({ naam: gegevens.naam, rassen, token: token!, nieuwsbrief: wilNieuwsbrief });
+  const m = mailRasBevestigen({ naam: gegevens.naam, rassen, token: token!, nieuwsbrief: wilNieuwsbrief, zonderStamboom });
   await stuurMail(gegevens.email, m.onderwerp, m.html);
   return { klaar };
 }

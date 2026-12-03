@@ -224,15 +224,16 @@ export function mailVerwijderdVanWachtlijst(o: { naam: string; moeder: string })
 
 // ─── Mails aan kopers: raslijst ────────────────────────────────
 
-export function mailRasBevestigen(o: { naam: string; rassen: string[]; token: string; nieuwsbrief?: boolean }) {
+export function mailRasBevestigen(o: { naam: string; rassen: string[]; token: string; nieuwsbrief?: boolean; zonderStamboom?: boolean }) {
   const ras = rassenOpsomming(o.rassen);
+  const metOfZonder = o.zonderStamboom ? 'mét of zonder stamboom' : 'mét stamboom';
   return {
     onderwerp: `Bevestig je aanmelding voor de raslijst ${ras}`,
     html: opmaak(
       `Bevestig je e-mailadres`,
       [
         `Hoi ${esc(o.naam)},`,
-        `Je wilt een mail krijgen als er een nieuw nestje ${esc(ras)} met stamboom op Nestje komt. Bevestig eerst dat dit jouw e-mailadres is.`,
+        `Je wilt een mail krijgen zodra er een nieuw nestje ${esc(ras)} ${metOfZonder} op Nestje verschijnt. Bevestig eerst dat dit jouw e-mailadres is.`,
         ...(o.nieuwsbrief ? ['Je hebt ook aangegeven dat je de Nestje-nieuwsbrief wilt ontvangen. Met dezelfde knop bevestig je die aanmelding.'] : []),
       ],
       { tekst: 'Bevestig mijn aanmelding', href: url(`/wachtlijst/ras/${o.token}`) },

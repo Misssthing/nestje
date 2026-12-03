@@ -11,7 +11,7 @@ type Waarden = {
   naam?: string; email?: string; woonplaats?: string;
   voorkeur_geslacht?: string; voorkeur_vacht?: string | null;
   motivatie?: string | null; telefoon?: string | null; rassen?: string[];
-  zonder_stamboom?: string;
+  alleen_stamboom?: string;
 };
 
 type Props = {
@@ -67,7 +67,7 @@ export default function AanmeldFormulier({ actie, verborgen = {}, knop, rassen, 
               type="checkbox" name="rassen" value={ALLE_RASSEN}
               checked={alleRassen} onChange={(e) => setAlleRassen(e.target.checked)}
             />
-            <span>{ALLE_RASSEN} (geen voorkeur, mail bij elk nieuw nestje met stamboom)</span>
+            <span>{ALLE_RASSEN} (geen voorkeur, mail bij elk nieuw nestje)</span>
           </label>
           <div className="wl-rassen-lijst">
             {rassen.map((r) => (
@@ -83,10 +83,10 @@ export default function AanmeldFormulier({ actie, verborgen = {}, knop, rassen, 
           <p className="hint">Je kunt meerdere rassen aanvinken. Later terugkomen om er nog een toe te voegen mag ook.</p>
           <label className="wl-ras-alle">
             <input
-              type="checkbox" name="zonder_stamboom" value="ja"
-              defaultChecked={staat.waarden?.zonder_stamboom === 'ja'}
+              type="checkbox" name="alleen_stamboom" value="ja"
+              defaultChecked={staat.waarden?.alleen_stamboom === undefined ? true : staat.waarden.alleen_stamboom === 'ja'}
             />
-            <span>Ook kittens zonder stamboom (het ras is dan een inschatting van de verkoper, niet bevestigd)</span>
+            <span>Alleen met stamboom <small className="opt">vink uit voor ook kittens zonder stamboom (het ras is dan een inschatting van de verkoper, niet bevestigd)</small></span>
           </label>
         </fieldset>
       )}

@@ -31,7 +31,7 @@ export default async function MijnRaslijst({ params, searchParams }: Props) {
       <section className="hero">
         <h1>Raslijst {ras}</h1>
         {r.bevestigd_op ? (
-          <p>Je krijgt een mail zodra er een nieuw nestje {ras} met stamboom op Nestje komt. Je aanmelding loopt tot {totTekst}.</p>
+          <p>Je krijgt een mail zodra er een nieuw nestje {ras} {r.zonder_stamboom ? 'mét of zonder stamboom' : 'mét stamboom'} op Nestje komt. Je aanmelding loopt tot {totTekst}.</p>
         ) : (
           <p>Nog één stap: bevestig dat je mails wilt krijgen over nieuwe nestjes {ras}.</p>
         )}
