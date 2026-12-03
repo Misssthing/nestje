@@ -7,6 +7,12 @@ export const metadata: Metadata = { title: 'Hulp' };
 
 const VRAGEN: { v: string; a: React.ReactNode }[] = [
   {
+    v: 'Waar kan ik inloggen?',
+    a: (
+      <p>Op <Link href="/login">nestje.kattenverzorging.com/login</Link>. Vul daar je e-mailadres in en je krijgt een mail met een inloglink — een wachtwoord is niet nodig.</p>
+    ),
+  },
+  {
     v: 'Ik krijg geen inlogmail',
     a: (
       <>
