@@ -1,6 +1,5 @@
 'use client';
 
-import { useToast } from '@/components/Toast';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import FotoBeheer from '@/components/FotoBeheer';
@@ -33,7 +32,6 @@ export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
   onHerplaatsen, herplaatsenBezig,
 }: Props) {
-  const toast = useToast();
   const [naam, setNaam] = useState(kitten.naam);
   const [vacht, setVacht] = useState(kitten.vacht ?? '');
   const [prijs, setPrijs] = useState(kitten.prijs != null ? String(kitten.prijs) : '');
@@ -96,8 +94,16 @@ export default function KittenKaart({
             aria-pressed={kitten.status === s}
             onClick={() => {
               if (kitten.status === s) return;
-              if (s === 'verhuisd' && !magVerhuizen) {
-                toast('Vink eerst Gechipt en 1e enting aan bij “Gezondheid en vertrouwen”. Kittens verhuizen gechipt en ingeënt.');
+              // Geen harde blokkade meer: in de praktijk is chip/1e enting op het moment van verhuizen
+              // vaak nog niet rond (bijv. pas bij de dierenarts op de ophaaldag). Wel een duidelijke
+              // waarschuwing, met de nadruk op dat de verkoper dit met de koper moet afspreken/bespreken.
+              if (
+                s === 'verhuisd' &&
+                !magVerhuizen &&
+                !confirm(
+                  `${kitten.naam} staat bij “Gezondheid en vertrouwen” nog niet als gechipt én 1e enting aangevinkt.\n\nBespreek dit met de koper: wie regelt dit nog, en wanneer (bijvoorbeeld bij de dierenarts op de ophaaldag)? Zo weet de koper waar hij aan toe is.\n\nToch markeren als verhuisd?`,
+                )
+              ) {
                 return;
               }
               onWijzig({ status: s }, `${kitten.naam}: ${STATUS_LABEL[s].toLowerCase()}`);
