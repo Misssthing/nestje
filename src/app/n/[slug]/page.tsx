@@ -196,6 +196,12 @@ export default async function NestjesPagina({ params }: Props) {
   );
   const paginaUrl = `${CONFIG.siteUrl}/n/${nest.slug}`;
   const verkoper = verkoperVan(nest);
+  // "Particulier" is puur een vangnet-label voor "we weten verder niets specifieks over deze
+  // verkoper". Vult iemand zelf een naam in (bijv. een stichtingsnaam), dan vertelt die naam al
+  // wie het is en wordt de generieke badge ernaast overbodig en soms zelfs tegenstrijdig (zie
+  // Esther/Manos Amigas, nov. 2026). "Fokker" is wél een verdiende, geverifieerde status en blijft
+  // altijd gewoon zichtbaar, ook naast een eigen naam.
+  const toonVerkoperChip = verkoper === 'fokker' || (verkoper === 'particulier' && !nest.verkoper_naam?.trim());
   const organisatie = nest.stamboom_organisatie?.replace(/ \(.*\)$/, '');
   // Wachtlijst: open zolang het nestje loopt en er nog kittens vrij of onder optie zijn (of ze nog niet geboren zijn).
   const wachtlijstOpen =
@@ -302,7 +308,7 @@ export default async function NestjesPagina({ params }: Props) {
             {vondeling && <span className="chip optie labelchip">Vondelingen</span>}
             {herplaatsing && <span className="chip optie labelchip">Herplaatsing</span>}
             <h1>{titel}</h1>
-            {verkoper && (
+            {verkoper && toonVerkoperChip && (
               <p className="verkoper-info">
                 <span className="chip verkoper">{VERKOPER_LABEL[verkoper]}</span>
                 {verkoper === 'fokker' && nest.cattery && (
