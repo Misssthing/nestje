@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
+  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_STAMBOOM, toonNummer,
   VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import TestenLijst from './TestenLijst';
@@ -33,9 +33,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     whatsapp: toonNummer(nest.whatsapp_nummer),
     over_moeder: nest.over_moeder ?? '',
     vader_naam: nest.vader_naam ?? '',
-    moeder_ras: nest.moeder_ras ?? '',
-    vader_ras: nest.vader_ras ?? '',
-    vermoedelijk_ras: nest.vermoedelijk_ras ?? '',
+    // Eén ras-veld voor de hele worp. Mét stamboom is dit de bevestigde rasnaam (uit moeder_ras);
+    // zonder stamboom is dit de eigen inschatting (uit vermoedelijk_ras, of anders moeder_ras als
+    // die ooit al iets anders dan "Huiskat" bevatte).
+    ras: nest.stamboom === true ? (nest.moeder_ras ?? '') : (nest.vermoedelijk_ras || nest.moeder_ras || ''),
     ouders_test_info: nest.ouders_test_info ?? '',
     moeder_gewicht: nest.moeder_gewicht != null ? String(nest.moeder_gewicht).replace('.', ',') : '',
     vader_gewicht: nest.vader_gewicht != null ? String(nest.vader_gewicht).replace('.', ',') : '',
@@ -111,30 +112,23 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if ([mg, vg].some((g) => g != null && (Number.isNaN(g) || g < 0.5 || g > 20)))
       return stop('Vul het gewicht in kilo’s in, bijvoorbeeld 5,2.');
 
-    const rassen = `${v.moeder_ras} ${v.vader_ras} ${v.vermoedelijk_ras}`;
-    if (VERBODEN_RAS.test(rassen))
+    if (VERBODEN_RAS.test(v.ras))
       return stop('Met dit ras mag in Nederland niet worden gefokt. Naaktkatten en katten met vouworen kunnen daarom niet op Nestje.');
-    const onbekend = [...rasDelen(v.moeder_ras), ...rasDelen(v.vader_ras)].find(
-      (r) => !RASSEN.some((x) => x.toLowerCase() === r.toLowerCase()),
-    );
+    const rasDelenV = rasDelen(v.ras);
+    if (!rasDelenV.length) return stop('Vul het ras van de kittens in (bijv. “Huiskat” als je het niet weet).');
+    if (rasDelenV.length > 2)
+      return stop('Kies bij “Ras van de kitten(s)” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.');
+    const onbekend = rasDelenV.find((r) => !RASSEN.some((x) => x.toLowerCase() === r.toLowerCase()));
     if (onbekend)
       return stop(
         `“${onbekend}” staat niet in onze lijst met rassen. Kies een ras uit de lijst. Een vachtkleur (zoals black tabby) vul je bij de kittens in, bij Vacht.`,
       );
-    if ((vraagtStamboom(v.moeder_ras) || vraagtStamboom(v.vader_ras)) && stamboom !== true)
+    if (vraagtStamboom(v.ras) && stamboom !== true)
       return stop(
         soort === 'vondeling'
           ? 'Bij vondelingen is de afstamming onbekend. Kies bij het ras “Huiskat” of “Kruising”.'
-          : 'Een rasnaam gebruik je alleen met stamboom. Kies “Huiskat” of “Kruising”, of zet Stamboom op Ja.',
+          : 'Een rasnaam zoals deze gebruik je alleen met stamboom. Vul “Huiskat” of “Kruising” in, of zet Stamboom op Ja.',
       );
-    const lijktOpDelen = rasDelen(v.vermoedelijk_ras);
-    if (lijktOpDelen.length && stamboom !== true) {
-      if (lijktOpDelen.length > 2)
-        return stop('Kies bij “Kittens lijken op” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.');
-      const onbekendLijktOp = lijktOpDelen.find((r) => !RASSEN.some((x) => x.toLowerCase() === r.toLowerCase()));
-      if (onbekendLijktOp)
-        return stop(`“${onbekendLijktOp}” staat niet in onze lijst met rassen. Kies bij “Kittens lijken op” een ras (of twee, met “/” ertussen) uit de lijst, of laat dit leeg.`);
-    }
     // Registerlink, uitslag en de controle door Nestje blijven bewaard (de database bewaakt wie wat mag zetten)
     const schoon = (t: TestMetBewijs[]) =>
       t.filter((x) => x.test.trim()).map((x) => {
@@ -156,9 +150,12 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       verkoper_tekst: v.verkoper_tekst.trim().slice(0, MAX_VERKOPER_TEKST) || null,
       over_moeder: v.over_moeder.trim() || null,
       vader_naam: v.vader_naam.trim() || null,
-      moeder_ras: netjesRas(v.moeder_ras),
-      vader_ras: netjesRas(v.vader_ras),
-      vermoedelijk_ras: stamboom === true ? null : netjesRas(v.vermoedelijk_ras),
+      // Eén ras-veld in het formulier, maar twee kolommen in de database (ongewijzigd, zie
+      // nestje_ras_openbaar/rasVan): mét stamboom staat het bevestigde ras bij moeder én vader
+      // (meestal toch hetzelfde dier qua ras); zonder stamboom is het de eigen inschatting.
+      moeder_ras: stamboom === true ? netjesRas(v.ras) : 'Huiskat',
+      vader_ras: stamboom === true ? netjesRas(v.ras) : null,
+      vermoedelijk_ras: stamboom === true ? null : netjesRas(v.ras),
       stamboom,
       moeder_gewicht: mg,
       vader_gewicht: vg,
@@ -242,10 +239,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
   }, [opslaan]);
 
   /** “bkh” wordt na het typen “Brits korthaar”, zodat de verkoper ziet wat er wordt opgeslagen. */
-  function netjesRasVeld(k: 'moeder_ras' | 'vader_ras' | 'vermoedelijk_ras') {
+  function netjesRasVeld() {
     setV((s) => {
-      const netjes = netjesRas(s[k]) ?? '';
-      return netjes === s[k] ? s : { ...s, [k]: netjes };
+      const netjes = netjesRas(s.ras) ?? '';
+      return netjes === s.ras ? s : { ...s, ras: netjes };
     });
   }
 
@@ -293,12 +290,43 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           )}
         </fieldset>
 
+        <fieldset className="formblok">
+          <legend>Ras</legend>
+          <label className="veld">
+            <span>Ras van de kitten(s)</span>
+            <input
+              list={stamboom === true ? 'rassen' : 'rassen-pedigree'}
+              value={v.ras}
+              onChange={zet('ras')}
+              onBlur={netjesRasVeld}
+              maxLength={60}
+              placeholder="Bijv. Maine Coon, of Huiskat"
+              required
+            />
+          </label>
+          <p className="hint" style={{ marginTop: -4, marginBottom: 0 }}>
+            Gewoon intypen wat je zelf denkt dat het is — dit geldt voor de kittens als geheel. Lijken ze op twee
+            rassen? Vul dan beide in met een “/” ertussen, bijvoorbeeld “Maine Coon/Ragdoll”. Weet je het niet, of is
+            het gewoon een huis-, tuin- en keukenkatje? Vul dan “Huiskat” in.
+            {soort === 'eigen' && ' Hieronder geef je aan of je dit met een stamboom kunt bevestigen.'}
+          </p>
+        </fieldset>
+
         {soort === 'eigen' && (
           <fieldset className="formblok">
             <legend>Stamboom</legend>
             <JaNee label="Hebben de kittens een stamboom?" waarde={stamboom} onChange={setStamboom} />
-            {stamboom !== true && (
-              <p className="hint">Fok je met stamboom, als cattery? Kies Ja: dan krijg je het label “Fokker”. Anders sta je als “Particulier”. Dit bepaalt ook hoe de rasvelden hieronder werken.</p>
+            {stamboom === true ? (
+              <p className="hint">
+                Je rasnaam “{v.ras.trim() || 'Maine Coon'}” tonen we dan als bevestigd ras, zodra je hieronder ook de
+                organisatie, catterynaam en naam van de vader hebt ingevuld.
+              </p>
+            ) : (
+              <p className="hint">
+                We tonen dan “{v.ras.trim() || 'Maine Coon'}” met het label “Zonder stamboom”, zodat duidelijk is dat
+                dit jouw eigen inschatting is. Fok je wél met stamboom, als cattery? Zet dit dan op Ja: dan krijg je
+                het label “Fokker”.
+              </p>
             )}
           </fieldset>
         )}
@@ -331,69 +359,12 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
 
         <fieldset className="formblok">
           <legend>De moeder</legend>
-          {stamboom !== true && (
-            <p className="hint" style={{ marginTop: -4 }}>
-              Denk je dat je kat een ander ras is, zoals Savannah, maar heb je geen stamboom? Kies bij “Categorie”
-              hieronder toch “Huiskat” — die keuze zelf komt nergens op je pagina te staan. Je typt je eigen
-              inschatting verderop bij “Kittens lijken op”, en dát zien kopers.
-            </p>
-          )}
           <div className="row stapel">
             <label className="veld">
               <span>Naam</span>
               <input value={v.moeder_naam} onChange={zet('moeder_naam')} maxLength={60} required />
             </label>
-            <label className="veld">
-              <span>{stamboom === true ? 'Ras' : 'Categorie'}</span>
-              {stamboom === true ? (
-                <input
-                  list="rassen"
-                  value={v.moeder_ras}
-                  onChange={zet('moeder_ras')}
-                  onBlur={() => netjesRasVeld('moeder_ras')}
-                  maxLength={60}
-                  placeholder="Bijv. Huiskat"
-                  required
-                />
-              ) : (
-                <select value={v.moeder_ras} onChange={zet('moeder_ras')} required>
-                  <option value="">Kies…</option>
-                  {RASSEN_ALGEMEEN.map((r) => <option key={r} value={r}>{r}</option>)}
-                  {v.moeder_ras && !RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === v.moeder_ras.toLowerCase()) && (
-                    <option value={v.moeder_ras}>{v.moeder_ras} (vereist stamboom)</option>
-                  )}
-                </select>
-              )}
-            </label>
           </div>
-          <p className="hint" style={{ marginTop: -4, marginBottom: 10 }}>
-            {stamboom === true
-              ? 'Een rasnaam zoals Maine Coon gebruik je alleen met een stamboom.'
-              : 'Weet je het niet zeker, of is het gewoon een huis-, tuin- en keukenkatje? Kies dan “Huiskat”. Heb je een stamboom? Zet Stamboom hierboven op Ja, dan kun je hier een rasnaam kiezen. Lijken de kittens op een ras maar heb je geen stamboom, vul dat dan hieronder in bij “Kittens lijken op”.'}
-          </p>
-          {stamboom !== true && (
-            <label className="veld">
-              <span>Kittens lijken op <small className="opt">optioneel</small></span>
-              <input
-                list="rassen-pedigree"
-                value={v.vermoedelijk_ras}
-                onChange={zet('vermoedelijk_ras')}
-                onBlur={() => netjesRasVeld('vermoedelijk_ras')}
-                maxLength={60}
-                placeholder="Bijv. Maine Coon, of Maine Coon/Ragdoll"
-              />
-              <p className="hint">
-                Dit gaat over het uiterlijk van de kittens zelf (dus niet per se alleen de moeder) — handig als moeder
-                en vader op verschillende rassen lijken. Voor als je kitten eruitziet als een bepaald ras, maar je geen
-                stamboom hebt. Lijkt de kitten op twee rassen? Vul dan beide in met een “/” ertussen, bijvoorbeeld
-                “Maine Coon/Ragdoll”. Dit is een ander veld dan “Ras” hierboven, dat is alléén voor kittens mét
-                stamboom. We tonen dit aan kopers gewoon als “{v.vermoedelijk_ras.trim() || 'Maine Coon'}”, met daarbij
-                altijd het label “Zonder stamboom” — zo blijft duidelijk dat dit jouw inschatting is en geen bevestigde
-                rasnaam. Kopers die naar dit ras zoeken of op de vaste raspagina kijken, zien je nestje wél terug, apart
-                in een eigen blokje “Zonder stamboom”.
-              </p>
-            </label>
-          )}
           <label className="veld">
             <span>Gewicht in kg <small className="opt">optioneel</small></span>
             <input inputMode="decimal" value={v.moeder_gewicht} onChange={zet('moeder_gewicht')} placeholder="Bijv. 5,2" />
@@ -485,38 +456,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         </fieldset>
 
         <fieldset className="formblok">
-          <legend>De vader {!vraagtStamboom(v.moeder_ras) && <small className="opt">optioneel</small>}</legend>
-          {stamboom !== true && (
-            <p className="hint" style={{ marginTop: -4 }}>
-              Denk je dat de vader een ander ras is, zoals Savannah, maar heb je geen stamboom? Kies bij “Categorie”
-              hieronder toch “Huiskat” — die keuze zelf komt nergens op je pagina te staan. Je typt je eigen
-              inschatting bij de moeder hierboven, bij “Kittens lijken op”.
-            </p>
-          )}
+          <legend>De vader {!vraagtStamboom(v.ras) && <small className="opt">optioneel</small>}</legend>
           <div className="row stapel">
             <label className="veld">
               <span>Naam</span>
               <input value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
-            </label>
-            <label className="veld">
-              <span>{stamboom === true ? 'Ras' : 'Categorie'}</span>
-              {stamboom === true ? (
-                <input
-                  list="rassen"
-                  value={v.vader_ras}
-                  onChange={zet('vader_ras')}
-                  onBlur={() => netjesRasVeld('vader_ras')}
-                  maxLength={60}
-                />
-              ) : (
-                <select value={v.vader_ras} onChange={zet('vader_ras')}>
-                  <option value="">Kies…</option>
-                  {RASSEN_ALGEMEEN.map((r) => <option key={r} value={r}>{r}</option>)}
-                  {v.vader_ras && !RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === v.vader_ras.toLowerCase()) && (
-                    <option value={v.vader_ras}>{v.vader_ras} (vereist stamboom)</option>
-                  )}
-                </select>
-              )}
             </label>
           </div>
           <label className="veld">
@@ -596,11 +540,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               </div>
             )}
             <TestenLijst
-              titel={`Testen moeder${vraagtStamboom(v.moeder_ras) ? '' : ' (optioneel)'}`}
-              ras={v.moeder_ras}
+              titel={`Testen moeder${vraagtStamboom(v.ras) ? '' : ' (optioneel)'}`}
+              ras={v.ras}
               testen={mTesten}
               onChange={setMTesten}
-              verplicht={vraagtStamboom(v.moeder_ras)}
+              verplicht={vraagtStamboom(v.ras)}
               geenTesten={moederGeenTesten}
               onGeenTestenChange={setMoederGeenTesten}
               supabase={supabase}
@@ -609,11 +553,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             />
             {(v.vader_naam.trim() || stamboom === true) && (
               <TestenLijst
-                titel={`Testen vader${vraagtStamboom(v.vader_ras || v.moeder_ras) ? '' : ' (optioneel)'}`}
-                ras={v.vader_ras || v.moeder_ras}
+                titel={`Testen vader${vraagtStamboom(v.ras) ? '' : ' (optioneel)'}`}
+                ras={v.ras}
                 testen={vTesten}
                 onChange={setVTesten}
-                verplicht={vraagtStamboom(v.vader_ras || v.moeder_ras)}
+                verplicht={vraagtStamboom(v.ras)}
                 geenTesten={vaderGeenTesten}
                 onGeenTestenChange={setVaderGeenTesten}
                 supabase={supabase}
