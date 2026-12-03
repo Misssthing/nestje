@@ -242,7 +242,9 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
             <NestKaart key={n.slug} n={naarKaart(n)} />
           ))}
         </div>
-      ) : (
+      ) : lijktOpNesten.length ? null : (
+        // Geen "geen nestjes gevonden"-melding als er wél iets gevonden is, maar dan alleen in het
+        // aparte "zonder stamboom"-blok hieronder (lijktOpNesten) — anders lijkt het net of er niks is.
         <p className="hint">
           {filtersActief
             ? 'Geen nestjes gevonden met deze keuze. Probeer een ander filter, of wis de filters.'
