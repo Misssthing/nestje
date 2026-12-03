@@ -25,6 +25,24 @@ export function stamboomCompleet(nest: { soort: string; stamboom_organisatie: st
   return Boolean(nest.stamboom_organisatie && nest.cattery?.trim() && nest.vader_naam?.trim());
 }
 
+/**
+ * Een net aangemaakt, nog kaal nestje (zonder moederfoto, geen vondeling) heeft nog niets om te
+ * controleren en hoeft dus nog niet in de controlelijst te verschijnen. Gebruikt zowel op de
+ * controlepagina zelf als voor het aantal in het "Controle"-blokje op het beheerscherm, zodat die twee
+ * altijd hetzelfde tellen.
+ */
+export const klaarVoorControle = (r: { soort: string; moeder_foto: string | null }) =>
+  r.soort === 'vondeling' || Boolean(r.moeder_foto);
+
+/**
+ * Een "voorlopig negeren" telt alleen nog als de verkoper er sindsdien niets aan heeft veranderd
+ * (anders was het nestje vanzelf al opnieuw "wacht op controle" geworden, met een nieuwere
+ * ter_controle_op). Zelfde reden als hierboven: één plek voor deze regel, zodat de telling op het
+ * beheerscherm nooit uit de pas loopt met wat er echt op de controlepagina staat.
+ */
+export const genegeerdActief = (r: { aanpassen_genegeerd_op: string | null; ter_controle_op: string | null }) =>
+  r.aanpassen_genegeerd_op != null && (!r.ter_controle_op || r.aanpassen_genegeerd_op >= r.ter_controle_op);
+
 /** Waar de checklist naartoe springt in het beheer */
 export type Plek = 'nestfotos' | 'ouders' | 'kittens' | 'gegevens' | 'gezondheid' | 'overzicht' | 'profiel';
 

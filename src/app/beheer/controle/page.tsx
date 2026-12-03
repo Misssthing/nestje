@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { fotoUrl } from '@/lib/config';
-import { isAdmin, stamboomCompleet } from '@/lib/controle';
+import { genegeerdActief, isAdmin, klaarVoorControle, stamboomCompleet } from '@/lib/controle';
 import { aftelling, dagen, datumNL, maandJaarNL, nestTitel, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
 import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
@@ -105,17 +105,7 @@ export default async function Controle() {
       )
     ).filter((x): x is string => Boolean(x)),
   );
-  // Een net aangemaakt, nog kaal nestje (zonder moederfoto, geen vondeling) heeft nog niets om te
-  // controleren — dat hoeft hier dus nog niet te verschijnen. Zodra de verkoper een moederfoto
-  // toevoegt (of het is een vondeling), springt het vanzelf in deze lijst, net als bij de rest van
-  // de regels hierboven.
-  const klaarGenoeg = (r: Rij) => r.soort === 'vondeling' || Boolean(r.moeder_foto);
-  const rijen = kandidaten.filter((r) => (r.in_overzicht || eersteNestjeEigenaren.has(r.owner_id)) && klaarGenoeg(r));
-  // Een "voorlopig negeren" telt alleen nog als de verkoper er sindsdien niets aan heeft veranderd
-  // (anders was het nestje vanzelf al opnieuw "wacht op controle" geworden, met een nieuwere
-  // ter_controle_op) — zo kom je nooit per ongeluk iets kwijt dat net weer in beweging is gekomen.
-  const genegeerdActief = (r: Rij) =>
-    r.aanpassen_genegeerd_op != null && (!r.ter_controle_op || r.aanpassen_genegeerd_op >= r.ter_controle_op);
+  const rijen = kandidaten.filter((r) => (r.in_overzicht || eersteNestjeEigenaren.has(r.owner_id)) && klaarVoorControle(r));
   // Oudste eerst, zodat je ziet welke verkopers het langst niets hebben laten horen. Nestjes die je
   // bewust "voorlopig negeert" staan apart, zodat je hoofdlijsten niet dichtslibben met nestjes waar
   // toch niets meer aan gaat gebeuren.

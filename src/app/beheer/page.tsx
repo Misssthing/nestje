@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { isAdmin } from '@/lib/controle';
+import { genegeerdActief, isAdmin, klaarVoorControle } from '@/lib/controle';
 import { aantalKittens, aftelling, dagen, datumNL, nestTitel } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/server';
 import type { Nest, Profiel } from '@/lib/types';
@@ -67,13 +67,19 @@ export default async function Overzicht() {
     .select('owner_id, slug, naam, foto, intro, zichtbaar, website, facebook, instagram, sinds_jaar, rassen, vereniging')
     .maybeSingle<Profiel>();
 
-  // Alleen voor de beheerder: hoeveel nestjes wachten op controle
+  // Alleen voor de beheerder: hoeveel nestjes wachten op controle. Zelfde regels als de controlepagina
+  // (klaarVoorControle, genegeerdActief) — anders klopt dit aantal niet met wat daar te zien is, en
+  // lijkt het of er nestjes zoekraken terwijl ze alleen nog geen moederfoto hebben of bewust genegeerd zijn.
   const admin = isAdmin(user.email);
-  const { count: teControleren } = admin
-    ? await adminClient()
-        .from('nests').select('id', { count: 'exact', head: true })
-        .eq('controle_status', 'wacht').eq('in_overzicht', true).eq('afgerond', false)
-    : { count: 0 };
+  let teControleren = 0;
+  if (admin) {
+    const { data: wachtRijen } = await adminClient()
+      .from('nests')
+      .select('soort, moeder_foto, aanpassen_genegeerd_op, ter_controle_op')
+      .eq('controle_status', 'wacht').eq('in_overzicht', true).eq('afgerond', false)
+      .returns<{ soort: string; moeder_foto: string | null; aanpassen_genegeerd_op: string | null; ter_controle_op: string | null }[]>();
+    teControleren = (wachtRijen ?? []).filter((r) => klaarVoorControle(r) && !genegeerdActief(r)).length;
+  }
   const uitslagen = admin ? await aantalUitslagen() : 0;
   const { count: nieuwsbriefAantal } = admin
     ? await adminClient()
