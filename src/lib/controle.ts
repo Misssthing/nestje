@@ -32,7 +32,7 @@ export function stamboomCompleet(nest: { soort: string; stamboom_organisatie: st
  * altijd hetzelfde tellen.
  */
 export const klaarVoorControle = (r: { soort: string; moeder_foto: string | null }) =>
-  r.soort === 'vondeling' || Boolean(r.moeder_foto);
+  r.soort === 'vondeling' || r.soort === 'herplaatsing' || Boolean(r.moeder_foto);
 
 /**
  * Een "voorlopig negeren" telt alleen nog als de verkoper er sindsdien niets aan heeft veranderd
