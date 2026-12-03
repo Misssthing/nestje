@@ -123,12 +123,9 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       return stop(
         `“${onbekend}” staat niet in onze lijst met rassen. Kies een ras uit de lijst. Een vachtkleur (zoals black tabby) vul je bij de kittens in, bij Vacht.`,
       );
-    if (vraagtStamboom(v.ras) && stamboom !== true)
-      return stop(
-        soort === 'vondeling'
-          ? 'Bij vondelingen is de afstamming onbekend. Kies bij het ras “Huiskat” of “Kruising”.'
-          : 'Een rasnaam zoals deze gebruik je alleen met stamboom. Vul “Huiskat” of “Kruising” in, of zet Stamboom op Ja.',
-      );
+    // Geen blokkade meer op een "echte" rasnaam zonder stamboom: dat is precies waarvoor dit veld
+    // zonder stamboom bedoeld is (de vroegere "Kittens lijken op"). Het ras verschijnt dan gewoon
+    // met het label "Zonder stamboom" — pas mét stamboom telt het als bevestigd ras.
     // Registerlink, uitslag en de controle door Nestje blijven bewaard (de database bewaakt wie wat mag zetten)
     const schoon = (t: TestMetBewijs[]) =>
       t.filter((x) => x.test.trim()).map((x) => {
