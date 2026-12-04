@@ -269,7 +269,7 @@ export default function ProfielPaneel({ profiel, eersteKeer = false }: { profiel
         </div>
         {fout && <p className="fout" role="alert">{fout}</p>}
         <div className="actions">
-          <button className="btn primary" disabled={bezig}>{bezig ? 'Bezig…' : 'Opslaan'}</button>
+          <button className="btn groen" disabled={bezig}>{bezig ? 'Bezig…' : 'Opslaan'}</button>
         </div>
       </form>
     </details>

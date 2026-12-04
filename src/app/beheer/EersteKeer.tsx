@@ -31,7 +31,7 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
       <ProfielPaneel profiel={profiel} eersteKeer />
 
       <div className="actions" style={{ marginTop: 22 }}>
-        <Link className="btn primary" href="/beheer/nieuw">+ Je eerste nestje aanmaken</Link>
+        <Link className="btn groen" href="/beheer/nieuw">+ Je eerste nestje aanmaken</Link>
       </div>
     </main>
   );
