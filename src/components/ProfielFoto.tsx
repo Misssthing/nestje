@@ -58,13 +58,13 @@ export default function ProfielFoto({ supabase, ownerId, foto, onWijzig }: Props
 
   return (
     <div className="vak rond">
-      <span>Jouw foto</span>
+      <span>Jouw foto of logo</span>
       {bezig ? (
         <div className="thumb bezig">Bezig…</div>
       ) : foto ? (
         <div className="thumb">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={fotoUrl(foto)} alt="Jouw foto" />
+          <img src={fotoUrl(foto)} alt="Jouw foto of logo" />
           <button className="x" onClick={verwijder} aria-label="Foto verwijderen">×</button>
         </div>
       ) : (

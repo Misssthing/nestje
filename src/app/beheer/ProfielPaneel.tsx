@@ -178,7 +178,7 @@ export default function ProfielPaneel({ profiel, eersteKeer = false }: { profiel
         )}
         {!opgeslagen && (
           <p className="hint" style={{ marginTop: -8 }}>
-            Sla eerst je naam op, dan kun je hier ook een foto van jezelf toevoegen.
+            Sla eerst je naam op, dan kun je hier ook een foto van jezelf of je logo toevoegen.
           </p>
         )}
         <label className="veld">
