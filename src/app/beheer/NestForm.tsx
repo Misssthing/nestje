@@ -351,8 +351,14 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <div className="row stapel">
             <label className="veld">
               <span>{soort === 'vondeling' ? 'Naam van het nestje' : 'Naam van de moeder'}</span>
-              {soort === 'vondeling' && <p className="hint">Er is geen moeder bekend — vul hier gewoon een naam voor het nestje zelf in, bijv. “de vondelingetjes”.</p>}
               <input value={v.moeder_naam} onChange={zet('moeder_naam')} maxLength={60} required />
+              {soort === 'vondeling' && (
+                <p className="hint">
+                  Er is geen moeder bekend — geef het nestje een eigen, onderscheidende naam, bijv. de straat of plek
+                  waar ze gevonden zijn (“Vondelingen Kerkstraat”). Zo lopen nestjes niet door elkaar bij meerdere
+                  vondelingen.
+                </p>
+              )}
             </label>
           </div>
           <label className="veld">
