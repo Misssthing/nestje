@@ -283,7 +283,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <button type="button" aria-pressed={soort === 'vondeling'} onClick={() => setSoort('vondeling')}>Vondelingen</button>
           </div>
           {soort === 'vondeling' && (
-            <p className="hint">Is de moeder onbekend? Vul bij de naam bijvoorbeeld “de vondelingetjes” in. Een foto van de moeder is dan niet nodig, en je pagina krijgt het label “Vondelingen”.</p>
+            <p className="hint">Een foto van de moeder is dan niet nodig, en je pagina krijgt het label “Vondelingen”.</p>
           )}
         </fieldset>
 
@@ -347,10 +347,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         </fieldset>
 
         <fieldset className="formblok">
-          <legend>De moeder</legend>
+          <legend>{soort === 'vondeling' ? 'Het nestje' : 'De moeder'}</legend>
           <div className="row stapel">
             <label className="veld">
-              <span>Naam</span>
+              <span>{soort === 'vondeling' ? 'Naam van het nestje' : 'Naam van de moeder'}</span>
+              {soort === 'vondeling' && <p className="hint">Er is geen moeder bekend — vul hier gewoon een naam voor het nestje zelf in, bijv. “de vondelingetjes”.</p>}
               <input value={v.moeder_naam} onChange={zet('moeder_naam')} maxLength={60} required />
             </label>
           </div>
@@ -359,7 +360,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <input inputMode="decimal" value={v.moeder_gewicht} onChange={zet('moeder_gewicht')} placeholder="Bijv. 5,2" />
           </label>
           <label className="veld">
-            <span>Over de moeder <small className="opt">optioneel</small></span>
+            <span>{soort === 'vondeling' ? 'Over het nestje' : 'Over de moeder'} <small className="opt">optioneel</small></span>
             <textarea value={v.over_moeder} onChange={zet('over_moeder')} maxLength={2000} placeholder="Karakter, gezondheid, hoe de kittens opgroeien…" />
           </label>
         </fieldset>
