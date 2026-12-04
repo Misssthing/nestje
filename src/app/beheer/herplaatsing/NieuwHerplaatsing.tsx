@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { nestjeMelding, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
+import RasInput from '@/components/RasInput';
 
 const VERHUISLEEFTIJD_WEKEN = 12;
 const MIN_LEEFTIJD_DAGEN = VERHUISLEEFTIJD_WEKEN * 7;
@@ -130,10 +131,13 @@ export default function NieuwHerplaatsing() {
         <div className="row stapel">
           <label className="veld">
             <span>Ras <small className="opt">optioneel</small></span>
-            <input list="rassen-herplaatsing" value={ras} onChange={(e) => setRas(e.target.value)} maxLength={60} placeholder="Bijv. Huiskat" />
-            <datalist id="rassen-herplaatsing">
-              {RASSEN.map((r) => <option key={r} value={r} />)}
-            </datalist>
+            <RasInput
+              rassen={RASSEN}
+              value={ras}
+              onChange={(e) => setRas(e.target.value)}
+              maxLength={60}
+              placeholder="Bijv. Huiskat"
+            />
           </label>
           <label className="veld">
             <span>Vacht <small className="opt">optioneel</small></span>

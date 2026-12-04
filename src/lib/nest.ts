@@ -115,7 +115,7 @@ export const RAS_ALIASSEN: Record<string, string> = {
 };
 
 /** Scheidingstekens tussen twee rassen in één veld, zoals “BKH x BLH” of “Ragdoll/Maine Coon”. */
-const RAS_SCHEIDING = /\s+(?:x|×|en)\s+|\s*[×/+&]\s*/i;
+export const RAS_SCHEIDING = /\s+(?:x|×|en)\s+|\s*[×/+&]\s*/i;
 
 /** Eén rasnaam netjes: “bkh” → “Brits korthaar”, “maine coon” → “Maine Coon”. Onbekend blijft zoals getypt. */
 function eenRasNetjes(deel: string) {

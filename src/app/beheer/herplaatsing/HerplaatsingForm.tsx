@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
+import RasInput from '@/components/RasInput';
 import StamboomBewijs from '../StamboomBewijs';
 
 type Props = {
@@ -166,9 +167,6 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       </summary>
       <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>Wijzigingen worden vanzelf opgeslagen.</p>
       <form onSubmit={(e) => { e.preventDefault(); void opslaan(); }} onBlur={() => void opslaan()}>
-        <datalist id="rassen-herplaatsing-form">
-          {RASSEN.map((r) => <option key={r} value={r} />)}
-        </datalist>
         <div className="row stapel">
           <label className="veld">
             <span>Geboren op, of ongeveer</span>
@@ -176,7 +174,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
           </label>
           <label className="veld">
             <span>Ras <small className="opt">optioneel</small></span>
-            <input list="rassen-herplaatsing-form" value={v.ras} onChange={zet('ras')} maxLength={60} />
+            <RasInput rassen={RASSEN} value={v.ras} onChange={zet('ras')} maxLength={60} />
           </label>
         </div>
         {vraagtStamboom(v.ras) && (

@@ -190,6 +190,18 @@ img { max-width: 100%; display: block; }
   width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); min-height: 44px; font-size: 16px;
 }
 .veld textarea { min-height: 96px; resize: vertical; }
+.ras-input { position: relative; }
+.ras-suggesties {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 4px;
+  list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .12); max-height: 240px; overflow-y: auto;
+}
+.ras-suggesties li { margin: 0; }
+.ras-suggesties button {
+  display: block; width: 100%; text-align: left; padding: 8px 10px; border: none; border-radius: 7px;
+  background: transparent; color: var(--ink); font-size: 15px; cursor: pointer;
+}
+.ras-suggesties button.actief, .ras-suggesties button:hover { background: var(--bg); }
 .hint { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
 .hint.teller { text-align: right; }
 .hint.teller.bijna-vol { color: var(--opt); font-weight: 600; }

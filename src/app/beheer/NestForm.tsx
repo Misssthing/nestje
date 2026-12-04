@@ -3,9 +3,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
+  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, toonNummer,
   VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
+import RasInput from '@/components/RasInput';
 import TestenLijst from './TestenLijst';
 import StamboomBewijs from './StamboomBewijs';
 import { veiligeLink, type TestMetBewijs } from '@/lib/testen';
@@ -275,18 +276,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         }}
         onBlur={() => void opslaan()}
       >
-        <datalist id="rassen">
-          {RASSEN.map((r) => <option key={r} value={r} />)}
-        </datalist>
-        <datalist id="rassen-pedigree">
-          {RASSEN.map((r) => <option key={r} value={r} />)}
-          {/* Veelvoorkomende combinatie als suggestie: een kitten die vooral op een "gewone" huiskat lijkt, */}
-          {/* maar met kenmerken van een specifiek ras, bijvoorbeeld "Brits korthaar/Europese korthaar". */}
-          {RASSEN_STAMBOOM.filter((r) => r !== 'Europese korthaar').map((r) => (
-            <option key={`${r}-eur`} value={`${r}/Europese korthaar`} />
-          ))}
-        </datalist>
-
         <fieldset className="formblok">
           <legend>Soort nestje</legend>
           <div className="seg" role="group" aria-label="Soort nestje">
@@ -302,8 +291,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <legend>Ras</legend>
           <label className="veld">
             <span>Ras van de kitten(s)</span>
-            <input
-              list={stamboom === true ? 'rassen' : 'rassen-pedigree'}
+            <RasInput
+              rassen={RASSEN}
               value={v.ras}
               onChange={zet('ras')}
               onBlur={netjesRasVeld}
