@@ -1,4 +1,5 @@
 import { CONFIG } from '@/lib/config';
+import { aantalKittens } from '@/lib/nest';
 import { rassenOpsomming } from './rassen';
 
 /**
@@ -243,10 +244,18 @@ export function mailRasBevestigen(o: { naam: string; rassen: string[]; token: st
 }
 
 export function mailNieuwNestRas(o: {
-  naam: string; ras: string; token: string; moeder: string; slug: string; regel: string;
+  naam: string; ras: string; token: string; moeder: string; slug: string;
+  woonplaats: string | null; verwacht: boolean; vrij: number; wekenTeGaan: number;
   /** Dit nestje heeft geen stamboom; het ras is een inschatting van de verkoper, geen bevestigd ras. */
   zonderStamboom?: boolean;
 }) {
+  const link = `<a href="${url(`/n/${o.slug}`)}" style="color:#1F2A24">het nestje van ${esc(o.moeder)}</a>`;
+  const vindZin = o.woonplaats ? `Je vindt ${link} in ${esc(o.woonplaats)}.` : `Bekijk ${link}.`;
+  const kittensZin = o.verwacht
+    ? 'Het nestje wordt nog verwacht.'
+    : `Er ${o.vrij === 1 ? 'is' : 'zijn'} nog ${aantalKittens(o.vrij)} beschikbaar${
+        o.wekenTeGaan > 0 ? ` en ze mogen over ongeveer ${o.wekenTeGaan} ${o.wekenTeGaan === 1 ? 'week' : 'weken'} verhuizen.` : ' en ze mogen verhuizen.'
+      }`;
   return {
     onderwerp: `Nieuw nestje ${o.ras}${o.zonderStamboom ? ' (zonder stamboom)' : ''}: het nestje van ${o.moeder}`,
     html: opmaak(
@@ -254,9 +263,10 @@ export function mailNieuwNestRas(o: {
       [
         `Hoi ${esc(o.naam)},`,
         o.zonderStamboom
-          ? `Er staat een nieuw nestje op Nestje waarvan de verkoper zelf denkt dat het ${esc(o.ras)} is, maar zonder stamboom: <a href="${url(`/n/${o.slug}`)}" style="color:#1F2A24">het nestje van ${esc(o.moeder)}</a>, ${esc(o.regel)}. De afstamming is dus niet officieel vastgelegd.`
-          : `Er staat een nieuw nestje ${esc(o.ras)} met stamboom op Nestje: <a href="${url(`/n/${o.slug}`)}" style="color:#1F2A24">het nestje van ${esc(o.moeder)}</a>, ${esc(o.regel)}.`,
-        'Wil je op de wachtlijst van dit nestje? Met één klik geef je je gegevens door aan de verkoper.',
+          ? `Er is een nieuw nestje aangemeld op Nestje! Het gaat om een nestje ${esc(o.ras)}, aangeboden zonder stamboom.`
+          : `Er is een nieuw nestje ${esc(o.ras)} met stamboom aangemeld op Nestje!`,
+        `${vindZin} ${kittensZin}`,
+        'Heb je interesse in dit nestje? Meld je dan direct aan — met één klik geef je je gegevens door aan de verkoper.',
       ],
       { tekst: 'Meld me aan voor dit nestje', href: url(`/wachtlijst/ras/${o.token}/nestje/${o.slug}`) },
       rasVoet(o.token),
