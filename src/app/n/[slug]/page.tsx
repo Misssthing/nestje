@@ -301,11 +301,18 @@ export default async function NestjesPagina({ params }: Props) {
         </aside>
         <div className="overzicht-lijst">
 
-          {nestFotos.length > 0 && (
+          {nestFotos.length > 0 ? (
             <div className="nestfoto">
               <Fotostrip fotos={nestFotos.map(fotoUrl)} naam={`het nestje van ${nest.moeder_naam}`} vul />
             </div>
-          )}
+          ) : herplaatsing && kittens[0]?.fotos.length > 0 ? (
+            // Herplaatsing heeft geen aparte nestfoto's (het is maar één kitten) — gebruik daarom
+            // bovenaan alvast de eigen foto's van dat kitten, zodat die niet pas helemaal onderin
+            // bij de kittenkaart te zien zijn.
+            <div className="nestfoto">
+              <Fotostrip fotos={kittens[0].fotos.map(fotoUrl)} naam={kittens[0].naam} vul />
+            </div>
+          ) : null}
 
           <section className="hero">
             {profiel && (
