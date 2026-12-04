@@ -157,7 +157,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       whatsapp_nummer: nummer,
       verkoper_naam: v.verkoper_naam.trim() || null,
       verkoper_tekst: v.verkoper_tekst.trim().slice(0, MAX_VERKOPER_TEKST) || null,
-      over_moeder: v.over_moeder.trim() || null,
+      // Bij een vondeling is er geen individuele moeder om over te vertellen of te wegen — dat
+      // staat al bij "Over dit nestje" hierboven — dus die twee velden worden niet getoond en ook
+      // niet opgeslagen, ook niet als ze nog een waarde hadden van vóór het omzetten naar vondeling.
+      over_moeder: soort === 'vondeling' ? null : v.over_moeder.trim() || null,
       vader_naam: v.vader_naam.trim() || null,
       // Eén ras-veld in het formulier, maar twee kolommen in de database (ongewijzigd, zie
       // nestje_ras_openbaar/rasVan): mét stamboom staat het bevestigde ras bij moeder én vader
@@ -166,7 +169,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       vader_ras: stamboom === true ? netjesRas(v.ras) : null,
       vermoedelijk_ras: stamboom === true ? null : netjesRas(v.ras),
       stamboom,
-      moeder_gewicht: mg,
+      moeder_gewicht: soort === 'vondeling' ? null : mg,
       vader_gewicht: vg,
       ouders_getest: mT.length + vT.length > 0 ? true : getest,
       ouders_test_info: getest ? v.ouders_test_info.trim() || null : null,
@@ -361,14 +364,18 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               )}
             </label>
           </div>
-          <label className="veld">
-            <span>Gewicht in kg <small className="opt">optioneel</small></span>
-            <input inputMode="decimal" value={v.moeder_gewicht} onChange={zet('moeder_gewicht')} placeholder="Bijv. 5,2" />
-          </label>
-          <label className="veld">
-            <span>{soort === 'vondeling' ? 'Over de vondelingen' : 'Over de moeder'} <small className="opt">optioneel</small></span>
-            <textarea value={v.over_moeder} onChange={zet('over_moeder')} maxLength={2000} placeholder="Karakter, gezondheid, hoe de kittens opgroeien…" />
-          </label>
+          {soort !== 'vondeling' && (
+            <>
+              <label className="veld">
+                <span>Gewicht in kg <small className="opt">optioneel</small></span>
+                <input inputMode="decimal" value={v.moeder_gewicht} onChange={zet('moeder_gewicht')} placeholder="Bijv. 5,2" />
+              </label>
+              <label className="veld">
+                <span>Over de moeder <small className="opt">optioneel</small></span>
+                <textarea value={v.over_moeder} onChange={zet('over_moeder')} maxLength={2000} placeholder="Karakter, gezondheid, hoe de kittens opgroeien…" />
+              </label>
+            </>
+          )}
         </fieldset>
 
         <fieldset className="formblok">
