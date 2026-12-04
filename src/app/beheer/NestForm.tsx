@@ -161,7 +161,9 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       // staat al bij "Over dit nestje" hierboven — dus die twee velden worden niet getoond en ook
       // niet opgeslagen, ook niet als ze nog een waarde hadden van vóór het omzetten naar vondeling.
       over_moeder: soort === 'vondeling' ? null : v.over_moeder.trim() || null,
-      vader_naam: v.vader_naam.trim() || null,
+      // Bij een vondeling is de vader net zo onbekend als de moeder, dus ook dit hele blok wordt
+      // niet getoond en niet opgeslagen.
+      vader_naam: soort === 'vondeling' ? null : v.vader_naam.trim() || null,
       // Eén ras-veld in het formulier, maar twee kolommen in de database (ongewijzigd, zie
       // nestje_ras_openbaar/rasVan): mét stamboom staat het bevestigde ras bij moeder én vader
       // (meestal toch hetzelfde dier qua ras); zonder stamboom is het de eigen inschatting.
@@ -170,10 +172,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       vermoedelijk_ras: stamboom === true ? null : netjesRas(v.ras),
       stamboom,
       moeder_gewicht: soort === 'vondeling' ? null : mg,
-      vader_gewicht: vg,
+      vader_gewicht: soort === 'vondeling' ? null : vg,
       ouders_getest: mT.length + vT.length > 0 ? true : getest,
       ouders_test_info: getest ? v.ouders_test_info.trim() || null : null,
-      over_vader: v.over_vader.trim() || null,
+      over_vader: soort === 'vondeling' ? null : v.over_vader.trim() || null,
       geboortedatum_geschat: geschat,
       soort,
       stamboom_organisatie: stamboom ? v.stamboom_organisatie || null : null,
@@ -458,24 +460,26 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           </p>
         </fieldset>
 
-        <fieldset className="formblok">
-          <legend>De vader {!vraagtStamboom(v.ras) && <small className="opt">optioneel</small>}</legend>
-          <div className="row stapel">
+        {soort !== 'vondeling' && (
+          <fieldset className="formblok">
+            <legend>De vader {!vraagtStamboom(v.ras) && <small className="opt">optioneel</small>}</legend>
+            <div className="row stapel">
+              <label className="veld">
+                <span>Naam</span>
+                <input value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
+              </label>
+            </div>
             <label className="veld">
-              <span>Naam</span>
-              <input value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
+              <span>Gewicht in kg</span>
+              <input inputMode="decimal" value={v.vader_gewicht} onChange={zet('vader_gewicht')} placeholder="Bijv. 7,5" />
             </label>
-          </div>
-          <label className="veld">
-            <span>Gewicht in kg</span>
-            <input inputMode="decimal" value={v.vader_gewicht} onChange={zet('vader_gewicht')} placeholder="Bijv. 7,5" />
-          </label>
-          <label className="veld">
-            <span>Over de vader</span>
-            <textarea value={v.over_vader} onChange={zet('over_vader')} maxLength={1000} placeholder="Karakter, uiterlijk, hoe groot hij is…" />
-            <p className="hint">Is de vader onbekend? Laat dit blok leeg, dan staat er niets over hem op je pagina.</p>
-          </label>
-        </fieldset>
+            <label className="veld">
+              <span>Over de vader</span>
+              <textarea value={v.over_vader} onChange={zet('over_vader')} maxLength={1000} placeholder="Karakter, uiterlijk, hoe groot hij is…" />
+              <p className="hint">Is de vader onbekend? Laat dit blok leeg, dan staat er niets over hem op je pagina.</p>
+            </label>
+          </fieldset>
+        )}
 
         {soort === 'eigen' && (
           <fieldset className="formblok">
