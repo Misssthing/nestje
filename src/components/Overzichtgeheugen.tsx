@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const SLEUTEL = 'nestje-overzicht';
@@ -23,7 +23,12 @@ export function OnthoudOverzicht() {
 
 /** "← Terug naar Brits korthaar": terug naar het overzicht zoals de koper het had gefilterd. */
 export function TerugNaarOverzicht({ className }: { className?: string }) {
+  const router = useRouter();
   const [doel, setDoel] = useState({ href: '/kittens', tekst: '← Alle kittens' });
+  // Alleen als deze pagina écht vanaf het overzicht is geopend (de browser onthoudt dat zelf via
+  // document.referrer) kunnen we met de "echte" terug-navigatie werken, en dan scrolt de browser
+  // vanzelf terug naar waar je in de kaarten was — in plaats van weer bovenaan te beginnen.
+  const [kanTerugNaviguren, setKanTerugNaviguren] = useState(false);
   useEffect(() => {
     try {
       const href = sessionStorage.getItem(SLEUTEL);
@@ -39,10 +44,19 @@ export function TerugNaarOverzicht({ className }: { className?: string }) {
       else if (provincie) tekst = `← Terug naar ${provincie}`;
       else if ([...params.keys()].length) tekst = '← Terug naar je zoekresultaten';
       setDoel({ href, tekst });
+      const verwijzer = document.referrer ? new URL(document.referrer).pathname : '';
+      setKanTerugNaviguren(verwijzer.startsWith('/kittens'));
     } catch {
       // Geen opslag beschikbaar: standaardlink blijft staan
     }
   }, []);
+  if (kanTerugNaviguren) {
+    return (
+      <a href={doel.href} className={className} onClick={(e) => { e.preventDefault(); router.back(); }}>
+        {doel.tekst}
+      </a>
+    );
+  }
   return (
     <Link href={doel.href} className={className}>
       {doel.tekst}
