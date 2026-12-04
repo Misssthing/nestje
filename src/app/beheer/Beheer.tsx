@@ -241,7 +241,7 @@ export default function Beheer({
       <section className="panel" id="sectie-nestfotos" aria-label="Nestfoto's">
         <h2>Nestfoto&apos;s</h2>
         <p className="hint" style={{ marginTop: -4, marginBottom: 10 }}>
-          Komen bovenaan je pagina en in de deelafbeelding. Bijvoorbeeld het hele nestje samen, of de moeder met haar kittens.
+          Komen bovenaan je pagina en in de deelafbeelding. Bijvoorbeeld het hele nestje samen{nest.soort === 'vondeling' ? '.' : ', of de moeder met haar kittens.'}
         </p>
         <FotoBeheer
           supabase={supabase}
@@ -255,17 +255,19 @@ export default function Beheer({
         />
       </section>
 
-      <section className="panel" id="sectie-ouders" aria-label="Foto's van de ouders">
-        <h2>Foto&apos;s van de ouders</h2>
-        <p className="hint" style={{ marginTop: -4, marginBottom: 10 }}>
-          Komen in het blok “De ouders” op je pagina. Bij de moeder het liefst een foto van haar samen met haar kittens: zo zien
-          kopers dat ze er echt bij is.{nest.soort === 'vondeling' ? ' Bij vondelingen is een foto van de moeder niet nodig.' : ''}
-        </p>
-        <div className="ouderfoto">
-          <OuderFoto supabase={supabase} nest={nest} kolom="moeder_foto" label={`Moeder (${nest.moeder_naam})`} onWijzig={(p) => { setNest((n) => ({ ...n, ...p })); verversControle(); }} />
-          <OuderFoto supabase={supabase} nest={nest} kolom="vader_foto" label={nest.vader_naam ? `Vader (${nest.vader_naam})` : 'Vader'} onWijzig={(p) => setNest((n) => ({ ...n, ...p }))} />
-        </div>
-      </section>
+      {nest.soort !== 'vondeling' && (
+        <section className="panel" id="sectie-ouders" aria-label="Foto's van de ouders">
+          <h2>Foto&apos;s van de ouders</h2>
+          <p className="hint" style={{ marginTop: -4, marginBottom: 10 }}>
+            Komen in het blok “De ouders” op je pagina. Bij de moeder het liefst een foto van haar samen met haar kittens: zo zien
+            kopers dat ze er echt bij is.
+          </p>
+          <div className="ouderfoto">
+            <OuderFoto supabase={supabase} nest={nest} kolom="moeder_foto" label={`Moeder (${nest.moeder_naam})`} onWijzig={(p) => { setNest((n) => ({ ...n, ...p })); verversControle(); }} />
+            <OuderFoto supabase={supabase} nest={nest} kolom="vader_foto" label={nest.vader_naam ? `Vader (${nest.vader_naam})` : 'Vader'} onWijzig={(p) => setNest((n) => ({ ...n, ...p }))} />
+          </div>
+        </section>
+      )}
 
       <h2 className="kop2" id="sectie-kittens">Kittens</h2>
       <div className="lijst">
