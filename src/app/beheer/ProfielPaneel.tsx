@@ -218,7 +218,7 @@ export default function ProfielPaneel({ profiel }: { profiel: Profiel | null }) 
           <input type="checkbox" checked={isOpvang} onChange={(e) => setIsOpvang(e.target.checked)} />
           <span>Dit is een dierenopvang</span>
         </label>
-        <p className="hint" style={{ marginTop: -8 }}>
+        <p className="hint">
           Dan tonen we “Opvang” bij al je nestjes, in plaats van “Fokker” of “Particulier” — ook bij Vondelingen en Herplaatsing.
         </p>
         <div className="paneelkop">
