@@ -2,7 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { nestjeMelding, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 import StamboomBewijs from '../StamboomBewijs';
 
@@ -18,7 +18,9 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   const [v, setV] = useState({
     woonplaats: nest.woonplaats ?? '',
     geboortedatum: nest.geboortedatum,
-    moeder_ras: nest.moeder_ras ?? '',
+    // Eén ras-veld, net als bij een gewoon nestje (NestForm): mét stamboom de bevestigde rasnaam
+    // (moeder_ras), zonder stamboom de eigen inschatting (vermoedelijk_ras).
+    ras: nest.stamboom === true ? (nest.moeder_ras ?? '') : (nest.vermoedelijk_ras || nest.moeder_ras || ''),
     whatsapp: toonNummer(nest.whatsapp_nummer),
     prijs: nest.prijs != null ? String(nest.prijs) : '',
     herplaatsing_verhaal: nest.herplaatsing_verhaal ?? '',
@@ -73,8 +75,8 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       if (dagenOud > 365)
         return stop('Herplaatsing is voor kittens tot 12 maanden oud. Is deze kat ouder, dan kun je Nestje hiervoor helaas niet gebruiken.');
     }
-    if (vraagtStamboom(v.moeder_ras) && !stamboom)
-      return stop('Een rasnaam zoals dit gebruik je alleen met stamboom. Kies “Huiskat” of “Kruising”, of zet Stamboom aan.');
+    // Geen blokkade meer op een "echte" rasnaam zonder stamboom (zie NestForm): zonder stamboom is
+    // dit gewoon de eigen inschatting van de verkoper, en verschijnt met het label "Zonder stamboom".
     const nummer = v.whatsapp.trim() ? normaliseerNummer(v.whatsapp) : null;
     if (v.whatsapp.trim() && !nummer) return stop('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
     const prijs = !prijsOverleg && v.prijs.trim() ? Number(v.prijs.replace(',', '.')) : null;
@@ -85,8 +87,11 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       woonplaats: v.woonplaats.trim() || null,
       geboortedatum: v.geboortedatum,
       geboortedatum_geschat: geschat,
-      moeder_ras: v.moeder_ras.trim() || null,
-      stamboom: v.moeder_ras.trim() ? stamboom : null,
+      // Mét stamboom de bevestigde rasnaam, zonder stamboom alleen de veilige "Huiskat" (de echte
+      // inschatting staat dan in vermoedelijk_ras) — zelfde aanpak als bij een gewoon nestje.
+      moeder_ras: stamboom === true ? netjesRas(v.ras) : v.ras.trim() ? 'Huiskat' : null,
+      vermoedelijk_ras: stamboom === true ? null : netjesRas(v.ras),
+      stamboom: v.ras.trim() ? stamboom : null,
       whatsapp_nummer: nummer,
       prijs,
       prijs_overleg: prijsOverleg,
@@ -171,10 +176,10 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
           </label>
           <label className="veld">
             <span>Ras <small className="opt">optioneel</small></span>
-            <input list="rassen-herplaatsing-form" value={v.moeder_ras} onChange={zet('moeder_ras')} maxLength={60} />
+            <input list="rassen-herplaatsing-form" value={v.ras} onChange={zet('ras')} maxLength={60} />
           </label>
         </div>
-        {vraagtStamboom(v.moeder_ras) && (
+        {vraagtStamboom(v.ras) && (
           <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
             <input type="checkbox" checked={stamboom} onChange={(e) => setStamboom(e.target.checked)} />
             <span>Dit kitten heeft een stamboom (pedigree)</span>

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { nestjeMelding, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { nestjeMelding, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 
 const VERHUISLEEFTIJD_WEKEN = 12;
@@ -37,8 +37,8 @@ export default function NieuwHerplaatsing() {
       );
     if (dagenOud > MAX_LEEFTIJD_DAGEN)
       return setFout('Herplaatsing is voor kittens tot 12 maanden oud. Is deze kat ouder, dan kun je Nestje hiervoor helaas niet gebruiken.');
-    if (vraagtStamboom(ras) && !stamboom)
-      return setFout('Een rasnaam zoals dit gebruik je alleen met stamboom. Kies “Huiskat” of “Kruising”, of zet Stamboom aan.');
+    // Geen blokkade meer op een "echte" rasnaam zonder stamboom (zie NestForm): zonder stamboom is
+    // dit gewoon de eigen inschatting van de verkoper, en verschijnt met het label "Zonder stamboom".
     const nummer = whatsapp.trim() ? normaliseerNummer(whatsapp) : null;
     if (whatsapp.trim() && !nummer) return setFout('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
     const prijsGetal = !prijsOverleg && prijs.trim() ? Number(prijs.replace(',', '.')) : null;
@@ -52,7 +52,10 @@ export default function NieuwHerplaatsing() {
       .from('nests')
       .insert({
         moeder_naam: naam.trim(),
-        moeder_ras: ras.trim() || null,
+        // Mét stamboom de bevestigde rasnaam, zonder stamboom alleen de veilige "Huiskat" (de echte
+        // inschatting staat dan in vermoedelijk_ras) — zelfde aanpak als bij een gewoon nestje.
+        moeder_ras: stamboom ? netjesRas(ras) : ras.trim() ? 'Huiskat' : null,
+        vermoedelijk_ras: stamboom ? null : netjesRas(ras),
         stamboom: ras.trim() ? stamboom : null,
         woonplaats: woonplaats.trim() || null,
         geboortedatum,
@@ -101,9 +104,10 @@ export default function NieuwHerplaatsing() {
         <h1>Kitten herplaatsen</h1>
         <p>
           Voor een kitten dat (opnieuw) een nieuw thuis zoekt — geen nieuwe worp, dus geen aftelling en geen foto van
-          de moeder nodig. Ras en stamboom zijn optioneel, maar een rasnaam gebruik je ook hier alleen met stamboom.
-          Stamboompapieren en gezondheidsgegevens vul je na het aanmaken aan. We bekijken een nieuwe herplaatsing
-          altijd eerst even, net als een nieuw nestje.
+          de moeder nodig. Ras en stamboom zijn optioneel; vul je een ras in zonder stamboom aan te vinken, dan is dat
+          gewoon je eigen inschatting en verschijnt het met het label "Zonder stamboom". Stamboompapieren en
+          gezondheidsgegevens vul je na het aanmaken aan. We bekijken een nieuwe herplaatsing altijd eerst even, net
+          als een nieuw nestje.
         </p>
       </section>
       <form className="panel" onSubmit={maak}>
