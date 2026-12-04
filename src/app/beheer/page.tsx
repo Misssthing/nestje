@@ -184,7 +184,7 @@ export default async function Overzicht() {
       </div>
 
       <div className="actions">
-        <Link className="btn primary" href="/beheer/nieuw">+ Nieuw nestje</Link>
+        <Link className="btn groen" href="/beheer/nieuw">+ Nieuw nestje</Link>
         <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">+ Kitten herplaatsen</Link>
       </div>
 
