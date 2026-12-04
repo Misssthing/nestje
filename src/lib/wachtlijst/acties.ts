@@ -623,7 +623,7 @@ export async function rasMails() {
     const { data: lijst } = await db()
       .from('wachtlijst_ras').select('id, rassen, naam, email, token, zonder_stamboom')
       .not('bevestigd_op', 'is', null).gt('geldig_tot', new Date().toISOString());
-    const regel = regelVoor(o);
+    const a = aftelling(o.geboortedatum, o.verhuisleeftijd_weken);
     const gehad = new Set<string>();
     for (const r of lijst ?? []) {
       if (!metStamboom && !r.zonder_stamboom) continue; // dit vinkje staat uit: alleen bevestigde stamboom
@@ -638,7 +638,8 @@ export async function rasMails() {
       const weergaveRas = rasDelenAlle.join(' × ') || 'raskat';
       gehad.add(sleutel);
       const m = mailNieuwNestRas({
-        naam: r.naam, ras: weergaveRas, token: r.token, moeder: o.moeder_naam, slug: o.slug, regel,
+        naam: r.naam, ras: weergaveRas, token: r.token, moeder: o.moeder_naam, slug: o.slug,
+        woonplaats: o.woonplaats, verwacht: a.verwacht, vrij: o.vrij, wekenTeGaan: a.wekenTeGaan,
         zonderStamboom: !metStamboom,
       });
       await stuurMail(r.email, m.onderwerp, m.html);
