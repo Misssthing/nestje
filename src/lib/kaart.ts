@@ -62,7 +62,7 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
     verkoper: n.is_opvang ? 'Opvang' : n.verkoper ? VERKOPER_LABEL[n.verkoper] : null,
     vondeling: n.soort === 'vondeling',
     herplaatsing: n.soort === 'herplaatsing',
-    stamboom: n.stamboom === true,
+    stamboom: n.stamboom,
     catteryGecontroleerd: n.verkoper === 'fokker' && n.cattery_gecontroleerd === true,
     fotos,
   };

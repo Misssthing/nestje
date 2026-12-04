@@ -16,7 +16,8 @@ export type NestKaartData = {
   verkoper: string | null;
   vondeling: boolean;
   herplaatsing: boolean;
-  stamboom: boolean;
+  /** true = met stamboom, false = expliciet zonder stamboom, null = (nog) niet ingevuld */
+  stamboom: boolean | null;
   /** Fokker + cattery gecontroleerd door Nestje, zelf opgezocht of via een goedgekeurd bewijs (los van het stamboomlabel zelf) */
   catteryGecontroleerd: boolean;
   fotos: string[];
@@ -89,9 +90,9 @@ export default function NestKaart({ n, klein = false }: { n: NestKaartData; klei
         )}
         {n.vondeling && <span className="nkaart-badge">Vondelingen</span>}
         {n.herplaatsing && <span className="nkaart-badge">Herplaatsing</span>}
-        {(n.stamboom || n.catteryGecontroleerd) && (
+        {(n.stamboom !== null || n.catteryGecontroleerd) && (
           <div className="nkaart-badges-rechts">
-            {n.stamboom && (
+            {n.stamboom === true && (
               <span className="nkaart-badge stamboom">
                 <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 3l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
@@ -100,6 +101,7 @@ export default function NestKaart({ n, klein = false }: { n: NestKaartData; klei
                 Stamboom
               </span>
             )}
+            {n.stamboom === false && <span className="nkaart-badge geen-stamboom">Geen stamboom</span>}
             {n.catteryGecontroleerd && (
               <span className="nkaart-badge gekeurd" title="Nestje heeft deze cattery zelf nagekeken, of een bewijs van inschrijving goedgekeurd">
                 <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
