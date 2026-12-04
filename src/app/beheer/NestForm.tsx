@@ -347,10 +347,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         </fieldset>
 
         <fieldset className="formblok">
-          <legend>{soort === 'vondeling' ? 'Het nestje' : 'De moeder'}</legend>
+          <legend>{soort === 'vondeling' ? 'De vondelingen' : 'De moeder'}</legend>
           <div className="row stapel">
             <label className="veld">
-              <span>{soort === 'vondeling' ? 'Naam van het nestje' : 'Naam van de moeder'}</span>
+              <span>Naam</span>
               <input value={v.moeder_naam} onChange={zet('moeder_naam')} maxLength={60} required />
               {soort === 'vondeling' && (
                 <p className="hint">
@@ -366,7 +366,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <input inputMode="decimal" value={v.moeder_gewicht} onChange={zet('moeder_gewicht')} placeholder="Bijv. 5,2" />
           </label>
           <label className="veld">
-            <span>{soort === 'vondeling' ? 'Over het nestje' : 'Over de moeder'} <small className="opt">optioneel</small></span>
+            <span>{soort === 'vondeling' ? 'Over de vondelingen' : 'Over de moeder'} <small className="opt">optioneel</small></span>
             <textarea value={v.over_moeder} onChange={zet('over_moeder')} maxLength={2000} placeholder="Karakter, gezondheid, hoe de kittens opgroeien…" />
           </label>
         </fieldset>
