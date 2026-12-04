@@ -54,7 +54,9 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
       // De rasnaam zelf staat hier kaal (geen "-type" of "Lijkt op" ervoor): het onderscheid met een
       // bevestigd ras zit in de aparte "Zonder stamboom"-regel hieronder, niet in het woord zelf.
       heeftInschatting ? n.vermoedelijk_ras ?? '' : '',
-      heeftInschatting ? 'Zonder stamboom' : '',
+      // Ook tonen bij een expliciet ingevuld "nee" (stamboom === false) zonder raseinschatting —
+      // bijv. bij een herplaatsing of vondeling waarvan de verkoper gewoon "geen stamboom" aangeeft.
+      heeftInschatting || n.stamboom === false ? 'Zonder stamboom' : '',
     ],
     prijs: n.prijs_overleg ? 'In overleg' : n.prijs ? prijsNL(Number(n.prijs)) : null,
     // Op het kaartje altijd het generieke label (Particulier/Fokker/Opvang), nooit de eigen

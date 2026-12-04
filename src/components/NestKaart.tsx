@@ -90,7 +90,7 @@ export default function NestKaart({ n, klein = false }: { n: NestKaartData; klei
         )}
         {n.vondeling && <span className="nkaart-badge">Vondelingen</span>}
         {n.herplaatsing && <span className="nkaart-badge">Herplaatsing</span>}
-        {(n.stamboom !== null || n.catteryGecontroleerd) && (
+        {(n.stamboom === true || n.catteryGecontroleerd) && (
           <div className="nkaart-badges-rechts">
             {n.stamboom === true && (
               <span className="nkaart-badge stamboom">
@@ -101,7 +101,6 @@ export default function NestKaart({ n, klein = false }: { n: NestKaartData; klei
                 Stamboom
               </span>
             )}
-            {n.stamboom === false && <span className="nkaart-badge geen-stamboom">Geen stamboom</span>}
             {n.catteryGecontroleerd && (
               <span className="nkaart-badge gekeurd" title="Nestje heeft deze cattery zelf nagekeken, of een bewijs van inschrijving goedgekeurd">
                 <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
