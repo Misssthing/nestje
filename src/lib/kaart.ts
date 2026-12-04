@@ -57,7 +57,10 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
       heeftInschatting ? 'Zonder stamboom' : '',
     ],
     prijs: n.prijs_overleg ? 'In overleg' : n.prijs ? prijsNL(Number(n.prijs)) : null,
-    verkoper: n.verkoper ? VERKOPER_LABEL[n.verkoper] : null,
+    // Voorrang: 1) een eigen ingevulde naam (bijv. een stichting), 2) "Opvang" als het profiel dat
+    // aangeeft (ook bij Vondelingen/Herplaatsing, waar verkoper zelf altijd null is), 3) anders
+    // gewoon het berekende Fokker/Particulier-label.
+    verkoper: n.verkoper_naam?.trim() || (n.is_opvang ? 'Opvang' : n.verkoper ? VERKOPER_LABEL[n.verkoper] : null),
     vondeling: n.soort === 'vondeling',
     herplaatsing: n.soort === 'herplaatsing',
     stamboom: n.stamboom === true,

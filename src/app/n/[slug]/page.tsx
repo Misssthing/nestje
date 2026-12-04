@@ -33,6 +33,7 @@ type Extra = Partial<Record<VertrouwenVeld, boolean>> & {
     sinds_jaar: number | null;
     rassen: string | null;
     vereniging: string | null;
+    is_opvang: boolean;
   } | null;
 };
 
@@ -46,13 +47,15 @@ async function haalExtra(nest: Extra, profielSlug: string | null): Promise<Extra
   const db = createPublicClient();
   const [p, x] = await Promise.all([
     db.from('openbare_profielen').select('slug, naam, foto, intro').eq('slug', profielSlug).maybeSingle(),
-    db.from('openbare_profiel_extra').select('sinds_jaar, rassen, vereniging').eq('slug', profielSlug).maybeSingle(),
+    db.from('openbare_profiel_extra').select('sinds_jaar, rassen, vereniging, is_opvang').eq('slug', profielSlug).maybeSingle(),
   ]);
   const prof = p.data as { slug: string; naam: string; foto: string | null; intro: string | null } | null;
-  const ext = x.data as { sinds_jaar: number | null; rassen: string | null; vereniging: string | null } | null;
+  const ext = x.data as { sinds_jaar: number | null; rassen: string | null; vereniging: string | null; is_opvang: boolean | null } | null;
   return {
     ...nest,
-    verkoper: prof ? { ...prof, sinds_jaar: ext?.sinds_jaar ?? null, rassen: ext?.rassen ?? null, vereniging: ext?.vereniging ?? null } : null,
+    verkoper: prof
+      ? { ...prof, sinds_jaar: ext?.sinds_jaar ?? null, rassen: ext?.rassen ?? null, vereniging: ext?.vereniging ?? null, is_opvang: ext?.is_opvang ?? false }
+      : null,
   };
 }
 import { RASLIJST_RASSEN } from '@/lib/wachtlijst/rassen';
@@ -196,12 +199,17 @@ export default async function NestjesPagina({ params }: Props) {
   );
   const paginaUrl = `${CONFIG.siteUrl}/n/${nest.slug}`;
   const verkoper = verkoperVan(nest);
+  // "Opvang" komt van het profiel (uitbreiding 49) en geldt voor alle nestjes van die verkoper,
+  // ook Vondelingen/Herplaatsing (waar verkoper zelf altijd null is). Anders dan "Particulier" is
+  // dit geen vangnet-label maar echte info, dus die blijft altijd zichtbaar, ook naast een eigen naam.
+  const isOpvang = Boolean(extra?.verkoper?.is_opvang);
+  const verkoperChipLabel = isOpvang ? 'Opvang' : verkoper ? VERKOPER_LABEL[verkoper] : null;
   // "Particulier" is puur een vangnet-label voor "we weten verder niets specifieks over deze
   // verkoper". Vult iemand zelf een naam in (bijv. een stichtingsnaam), dan vertelt die naam al
   // wie het is en wordt de generieke badge ernaast overbodig en soms zelfs tegenstrijdig (zie
   // Esther/Manos Amigas, nov. 2026). "Fokker" is wél een verdiende, geverifieerde status en blijft
   // altijd gewoon zichtbaar, ook naast een eigen naam.
-  const toonVerkoperChip = verkoper === 'fokker' || (verkoper === 'particulier' && !nest.verkoper_naam?.trim());
+  const toonVerkoperChip = isOpvang || verkoper === 'fokker' || (verkoper === 'particulier' && !nest.verkoper_naam?.trim());
   const organisatie = nest.stamboom_organisatie?.replace(/ \(.*\)$/, '');
   // Wachtlijst: open zolang het nestje loopt en er nog kittens vrij of onder optie zijn (of ze nog niet geboren zijn).
   const wachtlijstOpen =
@@ -228,7 +236,7 @@ export default async function NestjesPagina({ params }: Props) {
   ];
   const rasVoorLijst =
     nest.stamboom === true && rassenNest.length === 1 && RASLIJST_RASSEN.includes(rassenNest[0]) ? rassenNest[0] : null;
-  const verkoperLabel = verkoper ? VERKOPER_LABEL[verkoper] : vondeling ? 'Vondeling' : 'Verkoper';
+  const verkoperLabel = isOpvang ? 'Opvang' : verkoper ? VERKOPER_LABEL[verkoper] : vondeling ? 'Vondeling' : 'Verkoper';
   // Voorrang: wat de verkoper zelf als naam invulde bij dit nestje, dan de catterynaam, dan het
   // profiel (als er een openbare profielpagina is), en anders gewoon "Fokker"/"Particulier".
   const zijbalkNaam =
@@ -308,9 +316,9 @@ export default async function NestjesPagina({ params }: Props) {
             {vondeling && <span className="chip optie labelchip">Vondelingen</span>}
             {herplaatsing && <span className="chip optie labelchip">Herplaatsing</span>}
             <h1>{titel}</h1>
-            {verkoper && toonVerkoperChip && (
+            {verkoperChipLabel && toonVerkoperChip && (
               <p className="verkoper-info">
-                <span className="chip verkoper">{VERKOPER_LABEL[verkoper]}</span>
+                <span className="chip verkoper">{verkoperChipLabel}</span>
                 {verkoper === 'fokker' && nest.cattery && (
                   <span>
                     Cattery {nest.cattery}

@@ -65,6 +65,7 @@ export default function ProfielPaneel({ profiel }: { profiel: Profiel | null }) 
   const [instagram, setInstagram] = useState(profiel?.instagram ?? '');
   const [sinds, setSinds] = useState(profiel?.sinds_jaar ? String(profiel.sinds_jaar) : '');
   const [rassen, setRassen] = useState(profiel?.rassen ?? '');
+  const [isOpvang, setIsOpvang] = useState(profiel?.is_opvang ?? false);
   const [open, setOpen] = useState(Boolean(profiel?.zichtbaar));
   // Via de checklist (#profiel): openklappen en ernaartoe scrollen
   useEffect(() => {
@@ -116,10 +117,11 @@ export default function ProfielPaneel({ profiel }: { profiel: Profiel | null }) 
           instagram: i.url,
           sinds_jaar: jaar,
           rassen: rassen.trim() || null,
+          is_opvang: isOpvang,
         },
         { onConflict: 'owner_id' },
       )
-      .select('owner_id, slug, naam, foto, intro, zichtbaar, website, facebook, instagram, sinds_jaar, rassen, vereniging')
+      .select('owner_id, slug, naam, foto, intro, zichtbaar, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
       .single<Profiel>();
     setBezig(false);
 
@@ -212,6 +214,13 @@ export default function ProfielPaneel({ profiel }: { profiel: Profiel | null }) 
           />
           <p className="hint teller">{intro.length}/{MAX_INTRO}</p>
         </label>
+        <label className="vink">
+          <input type="checkbox" checked={isOpvang} onChange={(e) => setIsOpvang(e.target.checked)} />
+          <span>Dit is een dierenopvang</span>
+        </label>
+        <p className="hint" style={{ marginTop: -8 }}>
+          Dan tonen we “Opvang” bij al je nestjes, in plaats van “Fokker” of “Particulier” — ook bij Vondelingen en Herplaatsing.
+        </p>
         <div className="paneelkop">
           <h3>Fokker of cattery <small className="opt">optioneel</small></h3>
           <p className="hint">

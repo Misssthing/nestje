@@ -154,6 +154,8 @@ export interface Profiel {
   sinds_jaar?: number | null;
   rassen?: string | null;
   vereniging?: string | null;
+  /** Dierenopvang/stichting (uitbreiding 49): toont "Opvang" i.p.v. "Fokker"/"Particulier", op alle nestjes van dit profiel. */
+  is_opvang?: boolean;
 }
 
 /** Nestje zoals het op een openbare profielpagina verschijnt */
@@ -192,6 +194,10 @@ export interface OverzichtNest {
   soort?: 'eigen' | 'vondeling' | 'herplaatsing';
   /** 'fokker', 'particulier' of null (vondelingen) */
   verkoper?: 'fokker' | 'particulier' | null;
+  /** "Jouw naam" van de verkoper, bijv. een stichtingsnaam. Gaat voor op het generieke Fokker/Particulier-label. */
+  verkoper_naam?: string | null;
+  /** Vanaf het profiel (uitbreiding 49): toont "Opvang" i.p.v. "Fokker"/"Particulier". */
+  is_opvang?: boolean | null;
   /** Herplaatsing (uitbreiding 40): prijs mag "in overleg" zijn. */
   prijs_overleg?: boolean;
   lid_sinds?: string | null;
