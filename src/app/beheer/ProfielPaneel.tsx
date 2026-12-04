@@ -49,7 +49,7 @@ function maakSlug(t: string, tijdensTypen = false) {
   return tijdensTypen ? slug : slug.replace(/-+$/, '');
 }
 
-export default function ProfielPaneel({ profiel }: { profiel: Profiel | null }) {
+export default function ProfielPaneel({ profiel, eersteKeer = false }: { profiel: Profiel | null; eersteKeer?: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const toast = useToast();
   const [opgeslagen, setOpgeslagen] = useState<Profiel | null>(profiel);
@@ -66,7 +66,9 @@ export default function ProfielPaneel({ profiel }: { profiel: Profiel | null }) 
   const [sinds, setSinds] = useState(profiel?.sinds_jaar ? String(profiel.sinds_jaar) : '');
   const [rassen, setRassen] = useState(profiel?.rassen ?? '');
   const [isOpvang, setIsOpvang] = useState(profiel?.is_opvang ?? false);
-  const [open, setOpen] = useState(Boolean(profiel?.zichtbaar));
+  // Bij de allereerste keer (nog geen nestje) staat dit paneel standaard open, zodat iemand niet eerst
+  // "Over jou en je profielpagina" hoeft open te klikken om te zien wat er wordt gevraagd.
+  const [open, setOpen] = useState(eersteKeer || Boolean(profiel?.zichtbaar));
   // Via de checklist (#profiel): openklappen en ernaartoe scrollen
   useEffect(() => {
     if (window.location.hash === '#profiel') {

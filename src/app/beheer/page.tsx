@@ -9,7 +9,7 @@ import { adminClient } from '@/lib/wachtlijst/server';
 import AppIcoonTip from '@/components/AppIcoonTip';
 import SlimmeFoto from '@/components/SlimmeFoto';
 import { fotoThumbUrl } from '@/lib/config';
-import NieuwNestje from './NieuwNestje';
+import EersteKeer from './EersteKeer';
 import ProfielPaneel from './ProfielPaneel';
 
 export const metadata: Metadata = { title: 'Je nestjes', robots: { index: false } };
@@ -87,7 +87,7 @@ export default async function Overzicht() {
         .not('bevestigd_op', 'is', null).is('afgemeld_op', null)
     : { count: 0 };
 
-  if (!nesten.length && !admin) return <NieuwNestje eerste />;
+  if (!nesten.length && !admin) return <EersteKeer profiel={profiel ?? null} />;
 
   return (
     <main className="wrap breed">
