@@ -107,10 +107,12 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   lijst.push({
     id: 'namen',
     tekst: 'Namen en kleur van de kittens',
-    uitleg: 'Een naam in plaats van “Kitten 1”, plus geslacht en vacht.',
+    uitleg: verwacht
+      ? 'Kan nog niet: de kittens zijn nog niet geboren.'
+      : 'Een naam in plaats van “Kitten 1”, plus geslacht en vacht. Zonder dit komt je nestje niet in het overzicht.',
     klaar: kittens.length > 0 && kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim())),
     plek: 'kittens',
-    voorOverzicht: false,
+    voorOverzicht: !verwacht,
   });
   lijst.push({
     id: 'nestfoto',
