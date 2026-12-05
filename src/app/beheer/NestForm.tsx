@@ -273,7 +273,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         <span aria-hidden="true">✎</span> Gegevens van je nestje
         <small>De moeder, geboorte, contact en prijs, de vader en de stamboom</small>
       </summary>
-      <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>Wijzigingen worden vanzelf opgeslagen.</p>
+      <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>Vul de gegevens in en klik onderaan op Opslaan.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -578,6 +578,9 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           </fieldset>
         )}
 
+        <button type="submit" className="btn primary" disabled={status === 'bezig'} style={{ marginTop: 14 }}>
+          {status === 'bezig' ? 'Bezig…' : 'Opslaan'}
+        </button>
         <p className={`opslagstatus${status === 'fout' ? ' fout' : ''}`} role="status" aria-live="polite">
           {status === 'fout'
             ? fout

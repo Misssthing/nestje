@@ -165,7 +165,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
         <span aria-hidden="true">✎</span> Gegevens van deze herplaatsing
         <small>Woonplaats, geboorte, ras, contact, prijs en het verhaal</small>
       </summary>
-      <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>Wijzigingen worden vanzelf opgeslagen.</p>
+      <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>Vul de gegevens in en klik onderaan op Opslaan.</p>
       <form onSubmit={(e) => { e.preventDefault(); void opslaan(); }} onBlur={() => void opslaan()}>
         <div className="row stapel">
           <label className="veld">
@@ -262,6 +262,9 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
           <span>Waarom zoekt dit kitten een nieuw thuis? <small className="opt">optioneel</small></span>
           <textarea value={v.herplaatsing_verhaal} onChange={zet('herplaatsing_verhaal')} maxLength={4000} rows={5} />
         </label>
+        <button type="submit" className="btn primary" disabled={status === 'bezig'} style={{ marginTop: 14 }}>
+          {status === 'bezig' ? 'Bezig…' : 'Opslaan'}
+        </button>
         <p className={`opslagstatus${status === 'fout' ? ' fout' : ''}`} role="status" aria-live="polite">
           {status === 'fout'
             ? fout
