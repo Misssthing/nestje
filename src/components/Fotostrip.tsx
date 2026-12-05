@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Lightbox from './Lightbox';
 
 const Poot = () => (
   <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
@@ -15,6 +16,7 @@ const Poot = () => (
 /** vul: toon de hele foto, met een vervaagde versie van dezelfde foto als achtergrond (voor nestfoto's) */
 export default function Fotostrip({ fotos, naam, vul = false }: { fotos: string[]; naam: string; vul?: boolean }) {
   const [actief, setActief] = useState(0);
+  const [groot, setGroot] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   if (!fotos.length) {
@@ -52,16 +54,20 @@ export default function Fotostrip({ fotos, naam, vul = false }: { fotos: string[
         {fotos.map((src, i) => {
           const alt = i === 0 ? `Foto van ${naam}` : `Foto ${i + 1} van ${naam}`;
           const laden = i === 0 ? 'eager' : 'lazy';
+          const openGroot = () => {
+            setActief(i);
+            setGroot(true);
+          };
           return vul ? (
             <div key={src} className="slide">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="achter" src={src} alt="" aria-hidden="true" loading={laden} decoding="async" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="voor" src={src} alt={alt} loading={laden} decoding="async" />
+              <img className="voor" src={src} alt={alt} loading={laden} decoding="async" onClick={openGroot} />
             </div>
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt={alt} loading={laden} decoding="async" />
+            <img key={src} src={src} alt={alt} loading={laden} decoding="async" onClick={openGroot} />
           );
         })}
       </div>
@@ -98,6 +104,18 @@ export default function Fotostrip({ fotos, naam, vul = false }: { fotos: string[
             ))}
           </div>
         </>
+      )}
+      {groot && (
+        <Lightbox
+          fotos={fotos}
+          naam={naam}
+          index={actief}
+          onIndexChange={setActief}
+          onClose={() => {
+            setGroot(false);
+            naar(actief);
+          }}
+        />
       )}
     </>
   );

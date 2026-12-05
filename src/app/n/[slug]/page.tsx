@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Aftelling from '@/components/Aftelling';
 import Fotostrip from '@/components/Fotostrip';
+import KlikbareFoto from '@/components/KlikbareFoto';
 import KopieerLink from '@/components/KopieerLink';
 import AccountKnop from '@/components/AccountKnop';
 import BewerkIcoon from '@/components/BewerkIcoon';
@@ -541,8 +542,7 @@ export default async function NestjesPagina({ params }: Props) {
             <div className={`ouders${heeftVader ? ' twee' : ''}`}>
               <div className="ouder">
                 {nest.moeder_foto && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={fotoUrl(nest.moeder_foto)} alt={`Foto van moeder ${nest.moeder_naam}`} loading="lazy" />
+                  <KlikbareFoto src={fotoUrl(nest.moeder_foto)} alt={`Foto van moeder ${nest.moeder_naam}`} naam={nest.moeder_naam} />
                 )}
                 {(heeftVader || moederLabel !== nest.moeder_naam) && <h3>Moeder: {moederLabel}</h3>}
                 <p>{overMoeder}</p>
@@ -551,8 +551,11 @@ export default async function NestjesPagina({ params }: Props) {
               {heeftVader && (
                 <div className="ouder">
                   {nest.vader_foto && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={fotoUrl(nest.vader_foto)} alt={`Foto van de vader${nest.vader_naam ? ` ${nest.vader_naam}` : ''}`} loading="lazy" />
+                    <KlikbareFoto
+                      src={fotoUrl(nest.vader_foto)}
+                      alt={`Foto van de vader${nest.vader_naam ? ` ${nest.vader_naam}` : ''}`}
+                      naam={nest.vader_naam || 'de vader'}
+                    />
                   )}
                   <h3>Vader{vaderLabel ? `: ${vaderLabel}` : ''}</h3>
                   {nest.over_vader?.trim() && <p>{nest.over_vader.trim()}</p>}
