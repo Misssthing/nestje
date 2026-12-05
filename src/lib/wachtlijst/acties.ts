@@ -14,6 +14,7 @@ type NestRij = {
   moeder_ras: string | null; vader_ras: string | null; stamboom: boolean | null;
   wachtlijst_herinnerd_op?: string | null;
   whatsapp_nummer: string | null;
+  verwijderd_op?: string | null;
 };
 type KittenRij = { id: string; nest_id: string; naam: string; geslacht: 'kater' | 'poes'; vacht: string | null; status: string; notitie?: string | null };
 export type WachtRij = {
@@ -26,7 +27,7 @@ export type WachtRij = {
 };
 
 const NEST_VELDEN =
-  'id, owner_id, slug, moeder_naam, geboortedatum, verhuisleeftijd_weken, afgerond, verborgen, moeder_ras, vader_ras, stamboom, wachtlijst_herinnerd_op, whatsapp_nummer';
+  'id, owner_id, slug, moeder_naam, geboortedatum, verhuisleeftijd_weken, afgerond, verborgen, moeder_ras, vader_ras, stamboom, wachtlijst_herinnerd_op, whatsapp_nummer, verwijderd_op';
 const db = () => adminClient();
 
 const kittenOmschrijving = (k: KittenRij) => `${k.geslacht === 'kater' ? 'kater' : 'poes'}${k.vacht ? `, ${k.vacht}` : ''}`;
@@ -543,6 +544,9 @@ export async function onafgemaakteNestjes() {
     .lt('aangemaakt_op', drempel)
     .eq('afgerond', false)
     .is('onafgemaakt_herinnerd_op', null)
+    // Een (ook zacht) verwijderd nestje is geen "halverwege gestopt" nestje meer — die moet hier niet
+    // meer uitkomen, hoe onvolledig hij ook nog was op het moment van verwijderen.
+    .is('verwijderd_op', null)
     .returns<{ id: string; owner_id: string; slug: string; moeder_naam: string; geboortedatum: string }[]>();
 
   let n = 0;
@@ -586,7 +590,8 @@ export async function wachtlijstHerinneringen() {
   let n = 0;
   for (const [nestId, { aantal, oudste }] of per) {
     const nest = await haalNest(nestId);
-    if (!nest || nest.afgerond) continue;
+    // Een verwijderd nestje (ook een zachte, nog terug te zetten verwijdering) mag geen mail meer krijgen.
+    if (!nest || nest.afgerond || nest.verwijderd_op) continue;
     if (nest.wachtlijst_herinnerd_op && nest.wachtlijst_herinnerd_op > drempel) continue;
     const ve = await verkoperEmail(nest.owner_id);
     if (ve) {
