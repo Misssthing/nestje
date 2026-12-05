@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
@@ -96,6 +97,8 @@ export default function HerplaatsingBeheer({
         {!nest.whatsapp_nummer && (
           <p className="fout">Vul je WhatsApp-nummer in bij Gegevens, anders kunnen kopers je niet bereiken.</p>
         )}
+        <p className="hint" style={{ margin: '14px 0 8px' }}>Ook delen via</p>
+        <DeelKnoppen url={url} deelTekst={`Kijk eens, ${nest.moeder_naam} zoekt een nieuw thuis op Nestje:`} kopieren={false} />
         <p className="hint" style={{ margin: '10px 0 0' }}>
           👁 {nest.weergaven ? `${nest.weergaven} keer bekeken` : 'Nog niet bekeken'}
         </p>

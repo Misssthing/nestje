@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import KopieerLink from './KopieerLink';
-import SocialIcoon from './SocialIcoon';
+import DeelKnoppen from './DeelKnoppen';
 import { fotoUrl } from '@/lib/config';
 
 type Props = {
@@ -35,7 +34,6 @@ export default function NestjeZijbalk({
   toonChip = true,
   lidSinds,
 }: Props) {
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${whatsappDeelTekst} ${paginaUrl}`)}`;
   // Alleen een "Welkom namens ..." met foto tonen als de verkoper echt een eigen naam heeft ingevuld.
   // Is dat niet zo, dan is naam toch al gelijk aan chipTekst ("Fokker"/"Particulier") en zou dat er
   // dubbel op staan.
@@ -78,13 +76,7 @@ export default function NestjeZijbalk({
       </div>
 
       <p className="nzijbalk-kop">Deze pagina delen</p>
-      <div className="nzijbalk-deel">
-        <a className="btn ghost klein" href={whatsappUrl} target="_blank" rel="noopener">
-          <SocialIcoon soort="whatsapp" maat={16} />
-          <span>WhatsApp</span>
-        </a>
-        <KopieerLink url={paginaUrl} className="btn ghost klein" />
-      </div>
+      <DeelKnoppen url={paginaUrl} deelTekst={whatsappDeelTekst} className="nzijbalk-deel" />
     </div>
   );
 }

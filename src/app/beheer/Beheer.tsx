@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import Aftelling from '@/components/Aftelling';
+import DeelKnoppen from '@/components/DeelKnoppen';
 import FotoBeheer from '@/components/FotoBeheer';
 import KopieerLink from '@/components/KopieerLink';
 import OuderFoto from '@/components/OuderFoto';
@@ -207,6 +208,8 @@ export default function Beheer({
         {!nest.whatsapp_nummer && (
           <p className="fout">Vul je WhatsApp-nummer in bij Gegevens, anders kunnen kopers je niet bereiken.</p>
         )}
+        <p className="hint" style={{ margin: '14px 0 8px' }}>Ook delen via</p>
+        <DeelKnoppen url={url} deelTekst={`Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`} kopieren={false} />
         <p className="hint" style={{ margin: '10px 0 0' }}>
           👁 {nest.weergaven ? `${nest.weergaven} keer bekeken` : 'Nog niet bekeken'}
         </p>
