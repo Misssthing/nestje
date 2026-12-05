@@ -2,22 +2,53 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 const SLEUTEL = 'nestje-overzicht';
+const SCROLL_SLEUTEL = 'nestje-overzicht-scroll';
 
-/** Onthoudt het laatst bekeken overzicht (met filters), zodat je vanaf een nestje terug kunt. */
+/**
+ * Onthoudt het laatst bekeken overzicht (met filters) én hoe ver je daarin gescrold had, zodat je
+ * vanaf een nestje terug kunt naar precies je kaarten — niet weer bovenaan bij de hero/kop.
+ */
 export function OnthoudOverzicht() {
   const pad = usePathname();
   const zoek = useSearchParams();
+  const q = zoek.toString();
+  const href = q ? `${pad}?${q}` : pad;
+
+  // Vóór het eerste scherm: als dit precies het overzicht is waar je eerder was, spring meteen naar
+  // die scrollpositie. Dit moet vóór de verf gebeuren (useLayoutEffect), anders flitst de hero/kop nog
+  // even in beeld voordat er teruggescrold wordt. We zetten ook de browser zelf op "manual", anders
+  // probeert die er met zijn eigen (tragere) scrollherstel overheen te schrijven.
+  useLayoutEffect(() => {
+    try {
+      if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+      const opgeslagen = JSON.parse(sessionStorage.getItem(SCROLL_SLEUTEL) || 'null');
+      if (opgeslagen && opgeslagen.href === href && typeof opgeslagen.y === 'number') {
+        window.scrollTo(0, opgeslagen.y);
+      }
+    } catch {
+      // Geen opslag beschikbaar: dan begin je gewoon bovenaan
+    }
+  }, [href]);
+
   useEffect(() => {
     try {
-      const q = zoek.toString();
-      sessionStorage.setItem(SLEUTEL, q ? `${pad}?${q}` : pad);
+      sessionStorage.setItem(SLEUTEL, href);
     } catch {
       // Geen opslag beschikbaar: dan gaat de terugknop gewoon naar alle kittens
     }
-  }, [pad, zoek]);
+    const onthoudScroll = () => {
+      try {
+        sessionStorage.setItem(SCROLL_SLEUTEL, JSON.stringify({ href, y: window.scrollY }));
+      } catch {
+        // Geen opslag beschikbaar: dan begin je bij terugkeer gewoon bovenaan
+      }
+    };
+    window.addEventListener('scroll', onthoudScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onthoudScroll);
+  }, [href]);
   return null;
 }
 
