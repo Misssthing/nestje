@@ -29,11 +29,14 @@ type Props = {
   /** Blok "Nestupdate voor je story" tonen. Tijdens de onboarding van het allereerste nestje staat het
    *  pas op de promotiepagina (stap 5), daarom dan false. */
   toonStory?: boolean;
+  /** Verwacht nestje (geboortedatum ligt nog in de toekomst): naam, geslacht, vacht en prijs zijn dan
+   *  nog niet bekend en dus (nog) niet verplicht — geen rode sterretjes en geen "Kitten 1"-waarschuwing. */
+  verwacht?: boolean;
 };
 
 export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
-  onHerplaatsen, herplaatsenBezig, toonStory = true,
+  onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false,
 }: Props) {
   const [naam, setNaam] = useState(kitten.naam);
   const [vacht, setVacht] = useState(kitten.vacht ?? '');
@@ -76,7 +79,7 @@ export default function KittenKaart({
   return (
     <article className="bkit">
       <label className="bkit-naamlabel" htmlFor={`naam-${kitten.id}`}>
-        Naam <span className="verplicht" aria-hidden="true">*</span>
+        Naam {!verwacht && <span className="verplicht" aria-hidden="true">*</span>}
       </label>
       <div className="bkit-kop">
         <div className="bkit-naamveld">
@@ -94,7 +97,7 @@ export default function KittenKaart({
         <button className="icoonknop" onClick={() => onVerplaats(-1)} disabled={eerste} aria-label={`${kitten.naam} omhoog`}>↑</button>
         <button className="icoonknop" onClick={() => onVerplaats(1)} disabled={laatste} aria-label={`${kitten.naam} omlaag`}>↓</button>
       </div>
-      {/^kitten \d+$/i.test(naam.trim()) && (
+      {!verwacht && /^kitten \d+$/i.test(naam.trim()) && (
         <p className="hint" style={{ marginTop: -8, color: '#b3421f' }}>
           <span className="verplicht" aria-hidden="true">*</span> Geef dit kitten een eigen naam in plaats van “{naam.trim()}”.
         </p>
@@ -155,7 +158,7 @@ export default function KittenKaart({
 
       <div className="row">
         <div className="veld" style={{ margin: 0 }}>
-          <span>Geslacht <span className="verplicht" aria-hidden="true">*</span></span>
+          <span>Geslacht {!verwacht && <span className="verplicht" aria-hidden="true">*</span>}</span>
           <div className="seg" role="group" aria-label="Geslacht">
             {(['kater', 'poes'] as const).map((g) => (
               <button key={g} aria-pressed={kitten.geslacht === g} onClick={() => kitten.geslacht !== g && onWijzig({ geslacht: g })}>
@@ -165,7 +168,7 @@ export default function KittenKaart({
           </div>
         </div>
         <label className="veld" style={{ margin: 0 }}>
-          <span>Vacht <span className="verplicht" aria-hidden="true">*</span></span>
+          <span>Vacht {!verwacht && <span className="verplicht" aria-hidden="true">*</span>}</span>
           <input
             list="vachten"
             value={vacht}
@@ -182,7 +185,7 @@ export default function KittenKaart({
 
       <div className="veld" style={{ margin: 0 }}>
         <span id={`prijslabel-${kitten.id}`}>
-          Prijs (€) {prijsVerplicht(kitten.status) && <span className="verplicht" aria-hidden="true">*</span>}
+          Prijs (€) {!verwacht && prijsVerplicht(kitten.status) && <span className="verplicht" aria-hidden="true">*</span>}
         </span>
         {!kitten.prijs_overleg && (
           <input

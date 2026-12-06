@@ -39,10 +39,9 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
         lng: adres.lng,
         verhuisleeftijd_weken: CONFIG.standaardVerhuisleeftijd,
         soort,
-        // Standaard alvast "Huiskat" invullen (bij een gewoon nestje): zonder dit blijft het Ras-veld
-        // op de lege "Kies…" staan als een verkoper het nooit expliciet aanklikt (er is geen
-        // "Opslaan"-knop die dat afdwingt), en zonder ras verschijnt een nestje niet in het overzicht.
-        moeder_ras: soort === 'eigen' ? 'Huiskat' : null,
+        // Ras bewust leeg laten: de verkoper typt het zelf bij "Ras van de kitten(s)" (verplicht bij
+        // Opslaan). Zonder ras verschijnt een nestje niet in het overzicht en werkt de link nog niet.
+        moeder_ras: null,
       })
       .select('id')
       .single<{ id: string }>();

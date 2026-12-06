@@ -30,9 +30,6 @@ export default function ProfielPaneel({
   const [slug, setSlug] = useState(profiel?.slug ?? '');
   const [slugAangepast, setSlugAangepast] = useState(Boolean(profiel));
   const [intro, setIntro] = useState(profiel?.intro ?? '');
-  // Nieuw profiel: standaard Aan, zodat invullen en opslaan genoeg is om de profielpagina te tonen.
-  // Een al bestaand profiel behoudt gewoon de eerder gekozen stand (ook als die "Uit" is).
-  const [zichtbaar, setZichtbaar] = useState(profiel?.zichtbaar ?? true);
   const [website, setWebsite] = useState(profiel?.website ?? '');
   const [facebook, setFacebook] = useState(profiel?.facebook ?? '');
   const [instagram, setInstagram] = useState(profiel?.instagram ?? '');
@@ -86,7 +83,8 @@ export default function ProfielPaneel({
           slug: schoon,
           naam: naam.trim(),
           intro: intro.trim() || null,
-          zichtbaar,
+          // De profielpagina staat altijd aan (geen keuze Aan/Uit meer); opslaan bij "Over jou" zet hem aan.
+          zichtbaar: true,
           website: w.url,
           facebook: f.url,
           instagram: i.url,
@@ -106,7 +104,7 @@ export default function ProfielPaneel({
     }
     setOpgeslagen(data);
     onOpgeslagen?.(data);
-    toast(data.zichtbaar ? 'Profielpagina staat aan' : 'Profiel opgeslagen');
+    toast('Profiel opgeslagen');
   }
 
   const url = opgeslagen ? `${CONFIG.siteUrl}/van/${opgeslagen.slug}` : '';
@@ -234,13 +232,6 @@ export default function ProfielPaneel({
         <p className="hint" style={{ marginTop: -4 }}>
           Tip: zet op je eigen website ook een link naar je profiel op Nestje.
         </p>
-        <div className="veld paneelscheiding">
-          <span>Profielpagina tonen</span>
-          <div className="seg" role="group" aria-label="Profielpagina aan of uit">
-            <button type="button" aria-pressed={!zichtbaar} onClick={() => setZichtbaar(false)}>Uit</button>
-            <button type="button" aria-pressed={zichtbaar} onClick={() => setZichtbaar(true)}>Aan</button>
-          </div>
-        </div>
         {fout && <p className="fout" role="alert">{fout}</p>}
         <div className="actions">
           <button className="btn groen" disabled={bezig}>{bezig ? 'Bezig…' : 'Opslaan'}</button>

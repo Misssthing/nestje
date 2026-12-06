@@ -10,7 +10,7 @@ import OuderFoto from '@/components/OuderFoto';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
 import { stappen } from '@/lib/controle';
-import { aantalKittens, STATUS_LABEL } from '@/lib/nest';
+import { aantalKittens, aftelling, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
@@ -184,6 +184,8 @@ export default function Beheer({
   const goedgekeurd = nest.controle_status === 'goedgekeurd';
   const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
   const toonStepper = eersteNestje && !nest.afgerond;
+  // Nog niet geboren (uitgerekende datum): naam, geslacht, vacht en prijs zijn dan nog niet verplicht.
+  const kittensVerwacht = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken).verwacht;
 
   // "Opslaan en verder" (onboarding): na het opslaan van de gegevens controleren we alle verplichte
   // onderdelen (dezelfde als voor je eigen link: de stappen met een ster). Mist er iets, dan een
@@ -340,6 +342,7 @@ export default function Beheer({
             onHerplaatsen={nest.soort !== 'herplaatsing' ? () => herplaats(k) : undefined}
             herplaatsenBezig={herplaatsenBezig === k.id}
             toonStory={!toonStepper}
+            verwacht={kittensVerwacht}
           />
         ))}
       </div>

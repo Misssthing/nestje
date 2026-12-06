@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { Profiel } from '@/lib/types';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
 import ProfielBasis from './ProfielBasis';
@@ -13,6 +14,7 @@ import ProfielBasis from './ProfielBasis';
  * stap 4, als het nestje al loopt.
  */
 export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
+  const router = useRouter();
   const [opgeslagen, setOpgeslagen] = useState(profiel);
   const stappen = [
     { label: ONBOARDING_STAPPEN[0], href: null },
@@ -44,13 +46,14 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
 
       <OnboardingStepper huidige={1} stappen={stappen} />
 
-      <ProfielBasis profiel={opgeslagen} onOpgeslagen={setOpgeslagen} />
-
-      {opgeslagen && (
-        <div className="actions" style={{ marginTop: 22 }}>
-          <Link className="btn groen" href="/beheer/nieuw">Volgende: je eerste nestje aanmaken →</Link>
-        </div>
-      )}
+      {/* Opslaan = meteen door naar stap 2 (geen aparte "Volgende"-knop meer). */}
+      <ProfielBasis
+        profiel={opgeslagen}
+        onOpgeslagen={(p) => {
+          setOpgeslagen(p);
+          router.push('/beheer/nieuw');
+        }}
+      />
 
       {/* Bewust een rustig kaartje (wit, dunne rand, ghost-knop): duidelijk zichtbaar als alternatief,
           maar minder nadrukkelijk dan de groene hoofdknop voor een nestje. */}

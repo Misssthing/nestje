@@ -86,7 +86,7 @@ export default function ProfielBasis({ profiel, onOpgeslagen }: { profiel: Profi
       </label>
       {fout && <p className="fout" role="alert">{fout}</p>}
       <div className="actions">
-        <button className="btn groen" disabled={bezig}>{bezig ? 'Bezig…' : profiel ? 'Opslaan' : 'Opslaan en verder'}</button>
+        <button className="btn groen" disabled={bezig}>{bezig ? 'Bezig…' : 'Opslaan en verder'}</button>
       </div>
     </form>
   );

@@ -101,7 +101,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
   const onOpgeslagenRef = useRef(onOpgeslagen);
   onOpgeslagenRef.current = onOpgeslagen;
 
-  const opslaan = useCallback(async () => {
+  const opslaan = useCallback(async (streng = false) => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     if (!openstaand.current) return;
@@ -132,7 +132,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (VERBODEN_RAS.test(v.ras))
       return stop('Met dit ras mag in Nederland niet worden gefokt. Naaktkatten en katten met vouworen kunnen daarom niet op Nestje.');
     const rasDelenV = rasDelen(v.ras);
-    if (!rasDelenV.length) return stop('Vul het ras van de kittens in (bijv. “Huiskat” als je het niet weet).');
+    // Tussentijds (autosave) mag het ras nog leeg zijn: dan slaan we de rest gewoon op en laten we de
+    // ras-kolommen ongemoeid. Pas bij de knop Opslaan (streng) is het ras verplicht.
+    const rasLeeg = !rasDelenV.length;
+    if (rasLeeg && streng) return stop('Vul het ras van de kittens in (bijv. “Huiskat” als je het niet weet).');
     if (rasDelenV.length > 2)
       return stop('Kies bij “Ras van de kitten(s)” maximaal twee rassen, bijvoorbeeld “Maine Coon/Ragdoll”.');
     // Mét stamboom mag je best twee échte rassen combineren (zoals Brits korthaar/Brits langhaar —
@@ -186,9 +189,13 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       // Eén ras-veld in het formulier, maar twee kolommen in de database (ongewijzigd, zie
       // nestje_ras_openbaar/rasVan): mét stamboom staat het bevestigde ras bij moeder én vader
       // (meestal toch hetzelfde dier qua ras); zonder stamboom is het de eigen inschatting.
-      moeder_ras: stamboom === true ? netjesRas(v.ras) : 'Huiskat',
-      vader_ras: stamboom === true ? netjesRas(v.ras) : null,
-      vermoedelijk_ras: stamboom === true ? null : netjesRas(v.ras),
+      ...(rasLeeg
+        ? {}
+        : {
+            moeder_ras: stamboom === true ? netjesRas(v.ras) : 'Huiskat',
+            vader_ras: stamboom === true ? netjesRas(v.ras) : null,
+            vermoedelijk_ras: stamboom === true ? null : netjesRas(v.ras),
+          }),
       stamboom,
       moeder_gewicht: soort === 'vondeling' ? null : mg,
       vader_gewicht: soort === 'vondeling' ? null : vg,
@@ -303,7 +310,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           // controles hierboven draaien en de knop zichtbaar iets doet.
           for (let i = 0; bezig.current && i < 40; i++) await new Promise((r) => setTimeout(r, 150));
           openstaand.current = true;
-          const opgeslagen = await opslaan();
+          const opgeslagen = await opslaan(true);
           if (opgeslagen && onVerder) onVerder(opgeslagen);
         }}
         onBlur={() => void opslaan()}
