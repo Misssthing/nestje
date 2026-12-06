@@ -575,28 +575,36 @@ export async function onafgemaakteNestjes() {
  * Herinnert een verkoper als er al een tijdje kopers op de wachtlijst van een nestje staan
  * zonder dat er een aanbod is gedaan. Stuurt per nestje hooguit één keer per
  * WACHTLIJST_HERINNERING_NA_DAGEN dagen, zolang de situatie niet verandert.
+ *
+ * Vóór de geboorte kan de verkoper sowieso nog geen kitten aanbieden (die zijn er nog niet), dus de
+ * 5-dagen-drempel telt pas vanaf de geboortedatum, niet vanaf de (soms veel eerdere) aanmelddatum. Een
+ * nestje dat nog moet bevallen slaat deze herinnering dus helemaal over.
  */
 export async function wachtlijstHerinneringen() {
   const nu = Date.now();
-  const drempel = new Date(nu - WACHTLIJST_HERINNERING_NA_DAGEN * 864e5).toISOString();
   const { data: wachtend } = await db()
-    .from('wachtlijst').select('nest_id, aangemeld_op').eq('status', 'wachtend').lt('aangemeld_op', drempel);
-  const per = new Map<string, { aantal: number; oudste: string }>();
+    .from('wachtlijst').select('nest_id, aangemeld_op').eq('status', 'wachtend');
+  const per = new Map<string, string[]>();
   for (const r of wachtend ?? []) {
-    const huidig = per.get(r.nest_id);
-    if (!huidig || r.aangemeld_op < huidig.oudste) per.set(r.nest_id, { aantal: (huidig?.aantal ?? 0) + 1, oudste: r.aangemeld_op });
-    else huidig.aantal += 1;
+    const lijst = per.get(r.nest_id);
+    if (lijst) lijst.push(r.aangemeld_op);
+    else per.set(r.nest_id, [r.aangemeld_op]);
   }
   let n = 0;
-  for (const [nestId, { aantal, oudste }] of per) {
+  for (const [nestId, aanmeldingen] of per) {
     const nest = await haalNest(nestId);
     // Een verwijderd nestje (ook een zachte, nog terug te zetten verwijdering) mag geen mail meer krijgen.
     if (!nest || nest.afgerond || nest.verwijderd_op) continue;
+    if (new Date(nest.geboortedatum).getTime() > nu) continue; // nog niet geboren: nog niets aan te bieden
+    const geboorteMs = new Date(nest.geboortedatum).getTime();
+    const oudsteMs = Math.min(...aanmeldingen.map((d) => Math.max(new Date(d).getTime(), geboorteMs)));
+    if (nu - oudsteMs < WACHTLIJST_HERINNERING_NA_DAGEN * 864e5) continue;
+    const drempel = new Date(nu - WACHTLIJST_HERINNERING_NA_DAGEN * 864e5).toISOString();
     if (nest.wachtlijst_herinnerd_op && nest.wachtlijst_herinnerd_op > drempel) continue;
     const ve = await verkoperEmail(nest.owner_id);
     if (ve) {
-      const oudsteDagen = Math.max(1, Math.round((nu - new Date(oudste).getTime()) / 864e5));
-      const m = mailVerkoperWachtlijstHerinnering({ nestId: nest.id, moeder: nest.moeder_naam, aantal, oudsteDagen });
+      const oudsteDagen = Math.max(1, Math.round((nu - oudsteMs) / 864e5));
+      const m = mailVerkoperWachtlijstHerinnering({ nestId: nest.id, moeder: nest.moeder_naam, aantal: aanmeldingen.length, oudsteDagen });
       await stuurMail(ve, m.onderwerp, m.html);
       n++;
     }
