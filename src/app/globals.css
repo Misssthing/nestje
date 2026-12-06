@@ -871,6 +871,16 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .stepper-stap.stap-klaar a:hover .stepper-label { color: var(--free); }
 @media (prefers-reduced-motion: reduce) { .stepper-bol { transition: none; } }
 
+/* Stap 1: alternatief "herplaatsing" — zichtbaar, maar rustiger dan de groene hoofdknop. */
+.herplaats-optie {
+  margin-top: 28px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.herplaats-optie > div { flex: 1 1 320px; min-width: 0; }
+.herplaats-optie h2 { margin: 0 0 4px; font-size: 17px; }
+.herplaats-optie p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+.herplaats-optie .btn { flex: 0 0 auto; }
+
 /* Op een telefoon is vijf bolletjes mét tekst te krap (de tekst gaat lelijk lopen wrappen); daar tonen
    we in plaats daarvan een simpele voortgangsbalk met "Stap X van 5: [naam van de huidige stap]". */
 .stepper-compact { display: none; }

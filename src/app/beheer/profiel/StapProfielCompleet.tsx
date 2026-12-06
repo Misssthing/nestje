@@ -28,6 +28,8 @@ export default function StapProfielCompleet({
     <>
       <ProfielPaneel
         profiel={huidig}
+        // Dit is de stap zelf: het paneel staat dus altijd uitgeklapt, ook als er nog geen profiel is.
+        eersteKeer
         onOpgeslagen={(p) => {
           setHuidig(p);
           if (p.zichtbaar && nestId) router.push(`/beheer/${nestId}/promoten`);

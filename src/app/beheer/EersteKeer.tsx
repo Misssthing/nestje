@@ -52,10 +52,18 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
         </div>
       )}
 
-      <p className="hint" style={{ marginTop: 22 }}>
-        Liever eerst een kitten herplaatsen in plaats van een heel nestje? <Link href="/beheer/herplaatsing/nieuw">Dat kan ook</Link>,
-        buiten deze stappen om.
-      </p>
+      {/* Bewust een rustig kaartje (wit, dunne rand, ghost-knop): duidelijk zichtbaar als alternatief,
+          maar minder nadrukkelijk dan de groene hoofdknop voor een nestje. */}
+      <aside className="herplaats-optie" aria-labelledby="herplaats-optie-kop">
+        <div>
+          <h2 id="herplaats-optie-kop">Eén kitten of kat herplaatsen?</h2>
+          <p>
+            Geen heel nestje, maar zoek je een nieuw thuis voor één kitten of kat? Maak dan een herplaatsing aan. Die staat
+            meteen online, zonder de stappen hierboven.
+          </p>
+        </div>
+        <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">Herplaatsing aanmaken →</Link>
+      </aside>
     </main>
   );
 }
