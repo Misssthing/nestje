@@ -436,6 +436,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               Dan zien kopers op deze nestjespagina bijvoorbeeld “Lisette” in plaats van alleen “Particulier”. In het overzicht met
               alle nestjes blijft gewoon “Fokker” of “Particulier” staan.
             </p>
+            <p className="hint">
+              Let op: dit geldt alleen voor dít nestje. Heb je ook “Over jou en je profielpagina” ingevuld (op “Je nestjes”)?
+              Vul de naam dan het liefst overal precies hetzelfde in, anders kan je naam per nestje net anders geschreven staan.
+            </p>
           </label>
           {v.verkoper_naam.trim() && (
             <label className="veld">
