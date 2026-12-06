@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import FotoBeheer from '@/components/FotoBeheer';
 import { CONFIG } from '@/lib/config';
-import { STATUS_LABEL, STATUSSEN } from '@/lib/nest';
+import { prijsVerplicht, STATUS_LABEL, STATUSSEN } from '@/lib/nest';
 import type { Foto, Kitten, KittenMetFotos } from '@/lib/types';
 
 const VACHTEN = ['zwart', 'zwart/wit', 'rood', 'rood/wit', 'cyperse', 'cyperse/wit', 'schildpad', 'lapjes', 'blauw', 'blauw/wit', 'crème', 'wit'];
@@ -172,7 +172,7 @@ export default function KittenKaart({
       </div>
 
       <label className="veld" style={{ margin: 0 }}>
-        <span>Prijs (€) <span className="verplicht" aria-hidden="true">*</span></span>
+        <span>Prijs (€) {prijsVerplicht(kitten.status) && <span className="verplicht" aria-hidden="true">*</span>}</span>
         <input
           inputMode="decimal"
           value={prijs}

@@ -40,6 +40,11 @@ export const prijsNL = (p: number) =>
     maximumFractionDigits: p % 1 ? 2 : 0,
   }).format(p);
 
+/** Een eigen prijs is alleen verplicht voor kittens die nog te koop zijn (vrij of in optie); voor een
+ *  gereserveerd of verhuisd kitten doet de prijs er voor kopers niet meer toe. Zelfde regel als in de
+ *  SQL-views openbare_overzicht en openbare_nesten. */
+export const prijsVerplicht = (status: string) => status === 'vrij' || status === 'optie';
+
 /** "€850" of, bij verschillende prijzen per kitten, "€850 – €950". Geen van beide ingevuld → null. */
 export function prijsRangeNL(van: number | null | undefined, tot: number | null | undefined): string | null {
   if (van == null && tot == null) return null;
