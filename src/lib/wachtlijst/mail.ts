@@ -365,18 +365,25 @@ export function mailVerkoperReactie(o: { nestId: string; moeder: string; naam: s
 
 // ─── Controle voor het overzicht (uitbreiding 26) ─────────────
 
-export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: string; herplaatsing?: boolean }) {
+export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: string; herplaatsing?: boolean; eersteNestje?: boolean }) {
   const titel = o.herplaatsing ? `${o.moeder} zoekt een nieuw thuis` : `Het nestje van ${o.moeder}`;
+  // Bij het allereerste nestje (en geen herplaatsing) is er een speciale promotiepagina (stap 5 van
+  // het aanmaakproces): deelknoppen, in een scherm dat ook uitlegt waarom delen loont.
+  const promoten = o.eersteNestje && !o.herplaatsing;
   return {
     onderwerp: `${titel} staat in het overzicht`,
     html: opmaak(
       o.herplaatsing ? 'Je herplaatsing staat in het overzicht' : 'Je nestje staat in het overzicht',
       [
         `We hebben ${o.herplaatsing ? `de pagina van ${esc(o.moeder)}` : `het nestje van ${esc(o.moeder)}`} bekeken. ${o.herplaatsing ? 'De pagina staat' : 'Het staat'} nu in het overzicht op Nestje, zodat kopers ${o.herplaatsing ? 'deze ook' : 'het ook'} zonder jouw link kunnen vinden.`,
-        'Tip: maak je pagina zo compleet mogelijk, dat geeft kopers het meeste vertrouwen. Vul bijvoorbeeld de testuitslagen van de ouders zo volledig mogelijk in, vink bij “Gezondheid en vertrouwen” aan wat je al geregeld hebt, en vertel bij “Over jou” in een paar zinnen wie je bent.',
+        promoten
+          ? 'Tip: maak je pagina zo compleet mogelijk, dat geeft kopers het meeste vertrouwen. Vul bijvoorbeeld de testuitslagen van de ouders zo volledig mogelijk in, en vink bij “Gezondheid en vertrouwen” aan wat je al geregeld hebt.'
+          : 'Tip: maak je pagina zo compleet mogelijk, dat geeft kopers het meeste vertrouwen. Vul bijvoorbeeld de testuitslagen van de ouders zo volledig mogelijk in, vink bij “Gezondheid en vertrouwen” aan wat je al geregeld hebt, en vertel bij “Over jou” in een paar zinnen wie je bent.',
         'Deel je link ook zelf, bijvoorbeeld in je WhatsApp-status, of stuur hem naar vrienden en familie die hem verder kunnen delen. Daar komen de meeste kopers vandaan.',
       ],
-      { tekst: 'Bekijk je pagina', href: url(`/n/${o.slug}`) },
+      promoten
+        ? { tekst: 'Je pagina promoten', href: url(`/beheer/${o.nestId}/promoten`) }
+        : { tekst: 'Bekijk je pagina', href: url(`/n/${o.slug}`) },
       `Iets aanpassen? <a href="${url(`/beheer/${o.nestId}`)}" style="color:#1F2A24">Ga naar je beheer</a>.`,
     ),
   };

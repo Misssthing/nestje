@@ -9,9 +9,11 @@ import KopieerLink from '@/components/KopieerLink';
 import OuderFoto from '@/components/OuderFoto';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
+import { stappen } from '@/lib/controle';
 import { aantalKittens, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
+import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
 import Checklist from './Checklist';
 import GezondheidPaneel from './GezondheidPaneel';
 import Zichtbaarheid from './Zichtbaarheid';
@@ -176,6 +178,13 @@ export default function Beheer({
   const vrij = kittens.filter((k) => k.status === 'vrij').length;
   const nogNietGeplaatst = kittens.filter((k) => k.status === 'vrij' || k.status === 'optie');
 
+  // Onboarding-stepper: alleen bij het allereerste (nog lopende) nestje van een account.
+  const stap3Klaar = !stappen(nest, kittens, nestFotos, profiel).some((s) => s.voorOverzicht && !s.klaar);
+  const stap4Klaar = Boolean(profiel?.zichtbaar);
+  const goedgekeurd = nest.controle_status === 'goedgekeurd';
+  const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
+  const toonStepper = eersteNestje && !nest.afgerond;
+
   return (
     <main className="wrap breed">
       <div className="bar">
@@ -187,6 +196,19 @@ export default function Beheer({
           </form>
         </div>
       </div>
+
+      {toonStepper && (
+        <OnboardingStepper
+          huidige={stepperHuidige}
+          stappen={[
+            { label: ONBOARDING_STAPPEN[0], href: '/beheer' },
+            { label: ONBOARDING_STAPPEN[1], href: '/beheer' },
+            { label: ONBOARDING_STAPPEN[2], href: `/beheer/${nest.id}` },
+            { label: ONBOARDING_STAPPEN[3], href: stap3Klaar ? '/beheer/profiel' : null },
+            { label: ONBOARDING_STAPPEN[4], href: goedgekeurd ? `/beheer/${nest.id}/promoten` : null },
+          ]}
+        />
+      )}
 
       <section className="hero">
         <h1>Het nestje van {nest.moeder_naam}</h1>

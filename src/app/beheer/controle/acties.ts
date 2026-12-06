@@ -26,7 +26,12 @@ export async function keurGoed(f: FormData) {
   if (nest) {
     const aan = await verkoperEmail(nest.owner_id);
     if (aan) {
-      const m = mailGoedgekeurd({ moeder: nest.moeder_naam, slug: nest.slug, nestId: nest.id, herplaatsing: nest.soort === 'herplaatsing' });
+      const { count } = await db
+        .from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', nest.owner_id).neq('id', nest.id);
+      const m = mailGoedgekeurd({
+        moeder: nest.moeder_naam, slug: nest.slug, nestId: nest.id,
+        herplaatsing: nest.soort === 'herplaatsing', eersteNestje: (count ?? 0) === 0,
+      });
       await stuurMail(aan, m.onderwerp, m.html);
     }
   }

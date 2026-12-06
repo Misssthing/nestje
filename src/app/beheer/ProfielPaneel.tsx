@@ -13,7 +13,16 @@ import { GERESERVEERD, maakSlug, platformLink } from '@/lib/profielSlug';
 
 const MAX_INTRO = 500;
 
-export default function ProfielPaneel({ profiel, eersteKeer = false }: { profiel: Profiel | null; eersteKeer?: boolean }) {
+export default function ProfielPaneel({
+  profiel,
+  eersteKeer = false,
+  onOpgeslagen,
+}: {
+  profiel: Profiel | null;
+  eersteKeer?: boolean;
+  /** Voor de onboarding-stap "Over jou compleet maken": zo weet die pagina wanneer opslaan is gelukt. */
+  onOpgeslagen?: (p: Profiel) => void;
+}) {
   const supabase = useMemo(() => createClient(), []);
   const toast = useToast();
   const [opgeslagen, setOpgeslagen] = useState<Profiel | null>(profiel);
@@ -96,6 +105,7 @@ export default function ProfielPaneel({ profiel, eersteKeer = false }: { profiel
       return setFout('Opslaan lukte niet. Probeer het nog eens.');
     }
     setOpgeslagen(data);
+    onOpgeslagen?.(data);
     toast(data.zichtbaar ? 'Profielpagina staat aan' : 'Profiel opgeslagen');
   }
 
