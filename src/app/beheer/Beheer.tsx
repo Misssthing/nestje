@@ -179,7 +179,8 @@ export default function Beheer({
   const nogNietGeplaatst = kittens.filter((k) => k.status === 'vrij' || k.status === 'optie');
 
   // Onboarding-stepper: alleen bij het allereerste (nog lopende) nestje van een account.
-  const stap3Klaar = !stappen(nest, kittens, nestFotos, profiel).some((s) => s.voorOverzicht && !s.klaar);
+  const alleStappen = stappen(nest, kittens, nestFotos, profiel);
+  const stap3Klaar = !alleStappen.some((s) => s.voorOverzicht && !s.klaar);
   const stap4Klaar = Boolean(profiel?.zichtbaar);
   const goedgekeurd = nest.controle_status === 'goedgekeurd';
   const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
@@ -187,6 +188,13 @@ export default function Beheer({
   // linkkaart (en het "afsluiten/verwijderen"-blok) weer gewoon op deze pagina te staan, in plaats van
   // voor altijd verborgen te blijven tot het nestje wordt afgerond.
   const toonStepper = eersteNestje && !nest.afgerond && !goedgekeurd;
+  // Maar: de link zelf werkt al zodra de stappen met een ster (voorLink) klaar zijn — los van
+  // goedkeuring, die alleen over het overzicht gaat (zie linkWerkt in Checklist.tsx). Staat de
+  // linkkaart dan nog verborgen door toonStepper, dan vertelt de Checklist de verkoper wel al "je
+  // link werkt, je kunt hem delen", terwijl er nergens een link te vinden is om te kopiëren. Daarom
+  // de linkkaart ook tonen zodra de link al werkt, ook middenin de onboarding.
+  const linkWerkt = !alleStappen.some((s) => s.voorLink && !s.klaar);
+  const toonLinkkaart = !toonStepper || linkWerkt;
 
   return (
     <main className="wrap breed">
@@ -222,8 +230,10 @@ export default function Beheer({
       </section>
 
       {/* Tijdens het onboardingproces van het allereerste nestje staat dit blok (link kopiëren, delen)
-          pas op de promotiepagina (stap 5, na goedkeuring) — hier zou het nog niets om te delen hebben. */}
-      {!toonStepper && (
+          normaal pas op de promotiepagina (stap 5, na goedkeuring) — maar zodra de link al écht werkt
+          (de stappen met een ster zijn klaar, zie linkWerkt hierboven), tonen we 'm hier toch alvast:
+          anders is nergens te vinden wat de Checklist al belooft ("je link werkt, je kunt hem delen"). */}
+      {toonLinkkaart && (
         <section className="linkkaart" aria-label="Je openbare pagina">
           <span className="hint" style={{ margin: 0 }}>Je pagina voor kopers</span>
           <code>{url.replace(/^https?:\/\//, '')}</code>
