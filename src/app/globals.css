@@ -839,7 +839,7 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
   border-radius: 2px; background: var(--line); z-index: 0;
 }
 .stepper-stap:first-child::before { content: none; }
-.stepper-stap.klaar::before, .stepper-stap.huidig::before { background: var(--free); }
+.stepper-stap.stap-klaar::before, .stepper-stap.stap-huidig::before { background: var(--free); }
 .stepper-stap a, .stepper-stap span:not(.stepper-bol):not(.stepper-label) {
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: inherit; position: relative; z-index: 1;
 }
@@ -849,15 +849,15 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
   transition: transform .15s;
 }
 .stepper-label { font-size: 13px; font-weight: 500; color: var(--muted); text-align: center; line-height: 1.25; padding: 0 4px; }
-.stepper-stap.huidig .stepper-bol {
+.stepper-stap.stap-huidig .stepper-bol {
   background: var(--ginger); border-color: var(--ginger); color: var(--ginger-ink);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--ginger) 22%, transparent);
 }
-.stepper-stap.huidig .stepper-label { color: var(--ink); font-weight: 700; }
-.stepper-stap.klaar .stepper-bol { background: var(--free); border-color: var(--free); color: var(--surface); }
-.stepper-stap.klaar .stepper-label { color: var(--ink); }
-.stepper-stap.klaar a:hover .stepper-bol { transform: scale(1.08); }
-.stepper-stap.klaar a:hover .stepper-label { color: var(--free); }
+.stepper-stap.stap-huidig .stepper-label { color: var(--ink); font-weight: 700; }
+.stepper-stap.stap-klaar .stepper-bol { background: var(--free); border-color: var(--free); color: var(--surface); }
+.stepper-stap.stap-klaar .stepper-label { color: var(--ink); }
+.stepper-stap.stap-klaar a:hover .stepper-bol { transform: scale(1.08); }
+.stepper-stap.stap-klaar a:hover .stepper-label { color: var(--free); }
 @media (prefers-reduced-motion: reduce) { .stepper-bol { transition: none; } }
 
 /* Op een telefoon is vijf bolletjes mét tekst te krap (de tekst gaat lelijk lopen wrappen); daar tonen
