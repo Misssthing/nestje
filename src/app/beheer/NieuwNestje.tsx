@@ -6,13 +6,13 @@ import { CONFIG } from '@/lib/config';
 import { MAX_DAGEN_VOORUIT, nestjeMelding } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
+import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 
-export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
+export default function NieuwNestje({ eerste = false, profielNaam = null }: { eerste?: boolean; profielNaam?: string | null }) {
   const router = useRouter();
   const [moeder, setMoeder] = useState('');
   const [geboren, setGeboren] = useState('');
-  const [verkoperNaam, setVerkoperNaam] = useState('');
-  const [woonplaats, setWoonplaats] = useState('');
+  const [adres, setAdres] = useState<AdresWaarde>({ postcode: '', huisnummer: '', woonplaats: '', provincie: '', lat: null, lng: null });
   const [aantal, setAantal] = useState(4);
   const [soort, setSoort] = useState<'eigen' | 'vondeling'>('eigen');
   const [bezig, setBezig] = useState(false);
@@ -21,10 +21,6 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
 
   async function maak(e: React.FormEvent) {
     e.preventDefault();
-    if (!verkoperNaam.trim()) {
-      setFout('Vul je naam in.');
-      return;
-    }
     setBezig(true);
     setFout('');
     const supabase = createClient();
@@ -33,8 +29,14 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
       .insert({
         moeder_naam: moeder.trim(),
         geboortedatum: geboren,
-        verkoper_naam: verkoperNaam.trim(),
-        woonplaats: woonplaats.trim() || null,
+        // "Jouw naam" wordt niet meer apart gevraagd: die staat al bij je profiel (stap 1).
+        verkoper_naam: profielNaam?.trim() || null,
+        postcode: adres.postcode.trim() || null,
+        huisnummer: adres.huisnummer.trim() || null,
+        woonplaats: adres.woonplaats.trim() || null,
+        provincie: adres.provincie.trim() || null,
+        lat: adres.lat,
+        lng: adres.lng,
         verhuisleeftijd_weken: CONFIG.standaardVerhuisleeftijd,
         soort,
         // Standaard alvast "Huiskat" invullen (bij een gewoon nestje): zonder dit blijft het Ras-veld
@@ -111,20 +113,15 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
           </div>
         </div>
         <label className="veld">
-          <span>{soort === 'vondeling' ? 'Naam voor het nestje' : 'Naam van de moeder'}</span>
+          <span>{soort === 'vondeling' ? 'Naam voor het nestje' : 'Naam van de moeder'} <span className="verplicht" aria-hidden="true">*</span></span>
           <input value={moeder} onChange={(e) => setMoeder(e.target.value)} maxLength={60} required />
           {soort === 'vondeling' && (
             <p className="hint">Bijvoorbeeld “de vondelingetjes”. Je pagina heet dan “Het nestje van de vondelingetjes”.</p>
           )}
         </label>
-        <label className="veld">
-          <span>Jouw naam</span>
-          <input value={verkoperNaam} onChange={(e) => setVerkoperNaam(e.target.value)} maxLength={40} placeholder="Bijv. Lisette" required />
-          <p className="hint">Dan zien kopers op je nestjespagina bijvoorbeeld &quot;Lisette&quot; in plaats van alleen &quot;Particulier&quot;.</p>
-        </label>
         <div className="row stapel">
           <label className="veld">
-            <span>Geboren op, of uitgerekende datum</span>
+            <span>Kittens geboren op, of uitgerekende datum <span className="verplicht" aria-hidden="true">*</span></span>
             <input type="date" value={geboren} max={uiterlijk} onChange={(e) => setGeboren(e.target.value)} required />
             <p className="hint">Zijn de kittens er nog niet? Vul de uitgerekende datum in, dan telt je pagina af tot de geboorte.</p>
           </label>
@@ -140,11 +137,7 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
             />
           </label>
         </div>
-        <label className="veld">
-          <span>Woonplaats</span>
-          <input value={woonplaats} onChange={(e) => setWoonplaats(e.target.value)} maxLength={80} />
-          <p className="hint">Alleen je plaatsnaam, geen adres. Komt op de openbare pagina.</p>
-        </label>
+        <PostcodeVeld waarde={adres} onChange={setAdres} />
         <p className="hint">
           Door een nestje aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>: onder meer chip en enting vóór
           de verhuizing, en verhuizen op zijn vroegst na 12 weken.

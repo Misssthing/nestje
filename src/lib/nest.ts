@@ -40,6 +40,13 @@ export const prijsNL = (p: number) =>
     maximumFractionDigits: p % 1 ? 2 : 0,
   }).format(p);
 
+/** "€850" of, bij verschillende prijzen per kitten, "€850 – €950". Geen van beide ingevuld → null. */
+export function prijsRangeNL(van: number | null | undefined, tot: number | null | undefined): string | null {
+  if (van == null && tot == null) return null;
+  if (van == null || tot == null || van === tot) return prijsNL(Number(van ?? tot));
+  return `${prijsNL(Number(van))} – ${prijsNL(Number(tot))}`;
+}
+
 export const STATUS_LABEL: Record<Status, string> = {
   vrij: 'Vrij',
   optie: 'Optie',

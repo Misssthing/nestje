@@ -54,6 +54,9 @@ export type Stap = {
   plek: Plek;
   /** Nodig om in het openbare overzicht te komen (anders alleen aanbevolen) */
   voorOverzicht: boolean;
+  /** Nodig om je eigen nestjespagina/link te laten werken (los van goedkeuring — die gaat alleen over
+   *  het overzicht, zie linkWerkt in Checklist.tsx en de kolom "vrijgegeven" in de database). */
+  voorLink: boolean;
 };
 
 const standaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim());
@@ -64,7 +67,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   // Nog geen geboortedatum gehad? Dan zijn er vanzelfsprekend nog geen kittenfoto's — dat mag dan
   // nog geen eis zijn om in het overzicht te komen.
   const verwacht = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken).verwacht;
-  const lijst: Stap[] = [];
+  const lijst: Omit<Stap, 'voorLink'>[] = [];
 
   if (!vondeling) {
     lijst.push({
@@ -106,11 +109,11 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   });
   lijst.push({
     id: 'namen',
-    tekst: 'Namen en kleur van de kittens',
+    tekst: 'Naam, kleur en prijs van elk kitten',
     uitleg: verwacht
       ? 'Kan nog niet: de kittens zijn nog niet geboren.'
-      : 'Een naam in plaats van “Kitten 1”, plus geslacht en vacht. Zonder dit komt je nestje niet in het overzicht.',
-    klaar: kittens.length > 0 && kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim())),
+      : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs. Zonder dit komt je nestje niet in het overzicht.',
+    klaar: kittens.length > 0 && kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim()) && k.prijs != null),
     plek: 'kittens',
     voorOverzicht: !verwacht,
   });
@@ -160,12 +163,13 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   lijst.push({
     id: 'overzicht',
     tekst: 'In het overzicht van Nestje',
-    uitleg: nest.in_overzicht
-      ? 'Kies bij “Gevonden worden op Nestje” ook je provincie, dan kunnen kopers in de buurt je vinden.'
-      : 'Zet bij “Gevonden worden op Nestje” het overzicht aan en kies je provincie.',
-    klaar: Boolean(nest.in_overzicht && nest.provincie),
+    uitleg: 'Zet bij “Gevonden worden op Nestje” het overzicht aan, dan kunnen kopers je ook zonder jouw eigen link vinden.',
+    klaar: Boolean(nest.in_overzicht),
     plek: 'overzicht',
     voorOverzicht: true,
   });
-  return lijst;
+  // Elke stap die nodig is voor het overzicht is ook nodig voor de eigen link — behalve deze laatste
+  // stap zelf ("In het overzicht van Nestje" aanzetten): dat gaat alleen over de vermelding, niet over
+  // of je pagina al bestaat.
+  return lijst.map((s) => ({ ...s, voorLink: s.voorOverzicht && s.id !== 'overzicht' }));
 }

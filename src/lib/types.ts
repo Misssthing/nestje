@@ -7,6 +7,11 @@ export interface Nest {
   slug: string;
   moeder_naam: string;
   woonplaats: string | null;
+  /** Postcode en huisnummer, alleen voor Nestje zelf (adres opzoeken en straks zoeken op afstand). Nooit openbaar. */
+  postcode?: string | null;
+  huisnummer?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   geboortedatum: string; // yyyy-mm-dd
   verhuisleeftijd_weken: number;
   prijs: number | null;
@@ -121,7 +126,8 @@ export interface Kitten {
   status: Status;
   volgorde: number;
   omschrijving: string | null;
-  /** Eigen prijs voor dit kitten, overschrijft de nestjesprijs als die is ingevuld (uitbreiding 42). */
+  /** Prijs voor dit kitten. Verplicht voor elk kitten (uitbreiding 50; voorheen optioneel met de
+   *  nestjesprijs als terugval — die algemene nestjesprijs wordt niet meer gevraagd). */
   prijs: number | null;
   /** Alleen voor de verkoper, nooit in de openbare views */
   notitie: string | null;
@@ -186,7 +192,9 @@ export interface OverzichtNest {
   stamboom: boolean | null;
   geboortedatum: string;
   verhuisleeftijd_weken: number;
-  prijs: number | null;
+  /** Prijsrange over de kittens van dit nestje (goedkoopste t/m duurste); gelijk als er maar één prijs is. */
+  prijs_van: number | null;
+  prijs_tot: number | null;
   kittens: number;
   vrij: number;
   optie: number;

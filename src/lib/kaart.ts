@@ -1,5 +1,5 @@
 import { fotoThumbUrl } from '@/lib/config';
-import { aantalKittens, aftelling, dagen, nestTitel, prijsNL, rasDelen, VERKOPER_LABEL } from '@/lib/nest';
+import { aantalKittens, aftelling, dagen, nestTitel, prijsRangeNL, rasDelen, VERKOPER_LABEL } from '@/lib/nest';
 import type { OverzichtNest } from '@/lib/types';
 import type { NestKaartData } from '@/components/NestKaart';
 
@@ -58,7 +58,7 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
       // bijv. bij een herplaatsing of vondeling waarvan de verkoper gewoon "geen stamboom" aangeeft.
       heeftInschatting || n.stamboom === false ? 'Zonder stamboom' : '',
     ],
-    prijs: n.prijs_overleg ? 'In overleg' : n.prijs ? prijsNL(Number(n.prijs)) : null,
+    prijs: n.prijs_overleg ? 'In overleg' : prijsRangeNL(n.prijs_van, n.prijs_tot),
     // Op het kaartje altijd het generieke label (Particulier/Fokker/Opvang), nooit de eigen
     // ingevulde naam ("Jouw naam") — die staat al op de nestjespagina zelf.
     verkoper: n.is_opvang ? 'Opvang' : n.verkoper ? VERKOPER_LABEL[n.verkoper] : null,

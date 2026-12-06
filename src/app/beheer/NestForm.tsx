@@ -9,6 +9,7 @@ import {
 import RasInput from '@/components/RasInput';
 import TestenLijst from './TestenLijst';
 import StamboomBewijs from './StamboomBewijs';
+import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 import { veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import type { Nest } from '@/lib/types';
 import { CONFIG } from '@/lib/config';
@@ -29,10 +30,8 @@ type Props = {
 export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, eersteNestje, profielNaam }: Props) {
   const [v, setV] = useState({
     moeder_naam: nest.moeder_naam,
-    woonplaats: nest.woonplaats ?? '',
     geboortedatum: nest.geboortedatum,
     verhuisleeftijd_weken: String(nest.verhuisleeftijd_weken),
-    prijs: nest.prijs != null ? String(nest.prijs) : '',
     whatsapp: toonNummer(nest.whatsapp_nummer),
     over_moeder: nest.over_moeder ?? '',
     vader_naam: nest.vader_naam ?? '',
@@ -52,6 +51,14 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     cattery: nest.cattery ?? '',
     bijzonderheden: nest.bijzonderheden ?? '',
     verkoper_tekst: nest.verkoper_tekst ?? '',
+  });
+  const [adres, setAdres] = useState<AdresWaarde>({
+    postcode: nest.postcode ?? '',
+    huisnummer: nest.huisnummer ?? '',
+    woonplaats: nest.woonplaats ?? '',
+    provincie: nest.provincie ?? '',
+    lat: nest.lat ?? null,
+    lng: nest.lng ?? null,
   });
   const [stamboom, setStamboom] = useState<boolean | null>(nest.stamboom);
   // Organisatie-select toont een bekende naam of "Anders"; bij "Anders" vult de verkoper de naam
@@ -77,8 +84,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     setV((s) => ({ ...s, [k]: e.target.value }));
 
   // Altijd de nieuwste invoer bij de hand, ook in timers en bij het verlaten van de pagina.
-  const laatste = useRef({ v, stamboom, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten });
-  laatste.current = { v, stamboom, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten };
+  const laatste = useRef({ v, adres, stamboom, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten });
+  laatste.current = { v, adres, stamboom, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten };
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openstaand = useRef(false);
   const bezig = useRef(false);
@@ -95,7 +102,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (!openstaand.current) return;
     if (bezig.current) return; // na de lopende opslag volgt vanzelf een nieuwe ronde
 
-    const { v, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten } = laatste.current;
+    const { v, adres, stamboomBewijs, stamboomBewijsReden, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten } = laatste.current;
     // Vondelingen hebben geen bekende afstamming, dus ook geen stamboom.
     const stamboom = soort === 'vondeling' ? null : laatste.current.stamboom;
     const stop = (melding: string) => {
@@ -111,8 +118,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (v.whatsapp.trim() && !nummer) return stop('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
     const weken = Number(v.verhuisleeftijd_weken);
     if (!Number.isInteger(weken) || weken < 12 || weken > 26) return stop('Kittens verhuizen volgens de huisregels op zijn vroegst na 12 weken. Kies tussen 12 en 26 weken. Onder het veld lees je waarom.');
-    const prijs = v.prijs.trim() ? Number(v.prijs.replace(',', '.')) : null;
-    if (prijs != null && (Number.isNaN(prijs) || prijs < 0)) return stop('Vul een geldige prijs in.');
     const kg = (t: string) => (t.trim() ? Number(t.replace(',', '.')) : null);
     const mg = kg(v.moeder_gewicht);
     const vg = kg(v.vader_gewicht);
@@ -155,10 +160,14 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
 
     const patch = {
       moeder_naam: v.moeder_naam.trim(),
-      woonplaats: v.woonplaats.trim() || null,
+      postcode: adres.postcode.trim() || null,
+      huisnummer: adres.huisnummer.trim() || null,
+      woonplaats: adres.woonplaats.trim() || null,
+      provincie: adres.provincie.trim() || null,
+      lat: adres.lat,
+      lng: adres.lng,
       geboortedatum: v.geboortedatum,
       verhuisleeftijd_weken: weken,
-      prijs,
       whatsapp_nummer: nummer,
       verkoper_naam: v.verkoper_naam.trim() || null,
       verkoper_tekst: v.verkoper_tekst.trim().slice(0, MAX_VERKOPER_TEKST) || null,
@@ -238,7 +247,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(opslaan, 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v, stamboom, stamboomBewijs, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten]);
+  }, [v, adres, stamboom, stamboomBewijs, getest, geschat, soort, mTesten, vTesten, moederGeenTesten, vaderGeenTesten]);
 
   // Wie de pagina verlaat of de app wegklikt, verliest niets.
   useEffect(() => {
@@ -300,7 +309,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         <fieldset className="formblok">
           <legend>Ras</legend>
           <label className="veld">
-            <span>Ras van de kitten(s)</span>
+            <span>Ras van de kitten(s) <span className="verplicht" aria-hidden="true">*</span></span>
             <RasInput
               rassen={RASSEN}
               value={v.ras}
@@ -360,7 +369,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <legend>{soort === 'vondeling' ? 'De vondelingen' : 'De moeder'}</legend>
           <div className="row stapel">
             <label className="veld">
-              <span>Naam</span>
+              <span>Naam <span className="verplicht" aria-hidden="true">*</span></span>
               <input value={v.moeder_naam} onChange={zet('moeder_naam')} maxLength={60} required />
               {soort === 'vondeling' && (
                 <p className="hint">
@@ -389,7 +398,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <legend>Geboorte en verhuizen</legend>
           <div className="row stapel">
             <label className="veld">
-              <span>Geboren op, of uitgerekende datum</span>
+              <span>Kittens geboren op, of uitgerekende datum <span className="verplicht" aria-hidden="true">*</span></span>
               <input type="date" value={v.geboortedatum} onChange={zet('geboortedatum')} required />
             </label>
             <label className="veld">
@@ -416,24 +425,15 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         </fieldset>
 
         <fieldset className="formblok">
-          <legend>Contact en prijs</legend>
-          <div className="row stapel">
-            <label className="veld">
-              <span>WhatsApp-nummer</span>
-              <input type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12345678" value={v.whatsapp} onChange={zet('whatsapp')} onBlur={netjesNummer} />
-            </label>
-            <label className="veld">
-              <span>Prijs per kitten (€) <small className="opt">optioneel</small></span>
-              <input inputMode="decimal" value={v.prijs} onChange={zet('prijs')} />
-            </label>
-          </div>
-          <p className="hint" style={{ marginTop: -4 }}>
-            Geldt voor alle kittens, tenzij je bij een los kitten (verderop) een eigen prijs invult.
-          </p>
+          <legend>Contact en adres</legend>
           <label className="veld">
-            <span>Woonplaats</span>
-            <input value={v.woonplaats} onChange={zet('woonplaats')} maxLength={80} />
+            <span>WhatsApp-nummer</span>
+            <input type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12345678" value={v.whatsapp} onChange={zet('whatsapp')} onBlur={netjesNummer} />
           </label>
+          <p className="hint" style={{ marginTop: -4 }}>
+            De prijs per kitten vul je hieronder bij elk kitten apart in.
+          </p>
+          <PostcodeVeld waarde={adres} onChange={setAdres} />
           <label className="veld">
             <span>Jouw naam <small className="opt">optioneel</small></span>
             <input value={v.verkoper_naam} onChange={zet('verkoper_naam')} maxLength={40} placeholder="Bijv. Lisette" />
@@ -461,7 +461,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <p className="hint" style={{ marginTop: -4, marginBottom: 0 }}>
             Je nummer staat nergens als tekst op de pagina. Kopers tikken op “Vraag naar …” en komen dan in WhatsApp bij jou uit.
             Laat je dit leeg, dan kunnen geïnteresseerden zich alleen aanmelden via de aanmeldlijst.
-            Je provincie kies je bovenaan, bij “Gevonden worden op Nestje”.
           </p>
         </fieldset>
 

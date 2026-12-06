@@ -73,7 +73,7 @@ export default function KittenKaart({
   return (
     <article className="bkit">
       <div className="bkit-kop">
-        <label className="sr-only" htmlFor={`naam-${kitten.id}`}>Naam</label>
+        <label className="sr-only" htmlFor={`naam-${kitten.id}`}>Naam (verplicht)</label>
         <input
           id={`naam-${kitten.id}`}
           value={naam}
@@ -85,6 +85,11 @@ export default function KittenKaart({
         <button className="icoonknop" onClick={() => onVerplaats(-1)} disabled={eerste} aria-label={`${kitten.naam} omhoog`}>↑</button>
         <button className="icoonknop" onClick={() => onVerplaats(1)} disabled={laatste} aria-label={`${kitten.naam} omlaag`}>↓</button>
       </div>
+      {/^kitten \d+$/i.test(naam.trim()) && (
+        <p className="hint" style={{ marginTop: -8, color: '#b3421f' }}>
+          <span className="verplicht" aria-hidden="true">*</span> Geef dit kitten een eigen naam in plaats van “{naam.trim()}”.
+        </p>
+      )}
 
       <div className="seg status" role="group" aria-label={`Status van ${kitten.naam}`}>
         {STATUSSEN.map((s) => (
@@ -167,7 +172,7 @@ export default function KittenKaart({
       </div>
 
       <label className="veld" style={{ margin: 0 }}>
-        <span>Eigen prijs (€) <small className="opt">optioneel, anders de nestjesprijs</small></span>
+        <span>Prijs (€) <span className="verplicht" aria-hidden="true">*</span></span>
         <input
           inputMode="decimal"
           value={prijs}

@@ -218,28 +218,32 @@ export default function Beheer({
         <Aftelling geboortedatum={nest.geboortedatum} weken={nest.verhuisleeftijd_weken} enkelvoud={kittens.length === 1} />
       </section>
 
-      <section className="linkkaart" aria-label="Je openbare pagina">
-        <span className="hint" style={{ margin: 0 }}>Je pagina voor kopers</span>
-        <code>{url.replace(/^https?:\/\//, '')}</code>
-        <div className="actions">
-          <KopieerLink url={url} className="btn primary" />
-          <a className="btn ghost" href={`/n/${nest.slug}`} target="_blank" rel="noopener">
-            Bekijk pagina
-          </a>
-        </div>
-        {!nest.whatsapp_nummer && (
-          <p className="fout">Vul je WhatsApp-nummer in bij Gegevens, anders kunnen kopers je niet bereiken.</p>
-        )}
-        <p className="hint" style={{ margin: '14px 0 8px' }}>Ook delen via</p>
-        <DeelKnoppen url={url} deelTekst={`Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`} kopieren={false} />
-        <p className="hint" style={{ margin: '10px 0 0' }}>
-          👁 {nest.weergaven ? `${nest.weergaven} keer bekeken` : 'Nog niet bekeken'}
-        </p>
-        <p className="hint" style={{ margin: '4px 0 0' }}>
-          Let op: Nestje is een eigen, onafhankelijk platform — niet hetzelfde als andere kittensites zoals nestjes.nl.
-          Alleen de link hierboven is jouw pagina.
-        </p>
-      </section>
+      {/* Tijdens het onboardingproces van het allereerste nestje staat dit blok (link kopiëren, delen)
+          pas op de promotiepagina (stap 5, na goedkeuring) — hier zou het nog niets om te delen hebben. */}
+      {!toonStepper && (
+        <section className="linkkaart" aria-label="Je openbare pagina">
+          <span className="hint" style={{ margin: 0 }}>Je pagina voor kopers</span>
+          <code>{url.replace(/^https?:\/\//, '')}</code>
+          <div className="actions">
+            <KopieerLink url={url} className="btn primary" />
+            <a className="btn ghost" href={`/n/${nest.slug}`} target="_blank" rel="noopener">
+              Bekijk pagina
+            </a>
+          </div>
+          {!nest.whatsapp_nummer && (
+            <p className="fout">Vul je WhatsApp-nummer in bij Gegevens, anders kunnen kopers je niet bereiken.</p>
+          )}
+          <p className="hint" style={{ margin: '14px 0 8px' }}>Ook delen via</p>
+          <DeelKnoppen url={url} deelTekst={`Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`} kopieren={false} />
+          <p className="hint" style={{ margin: '10px 0 0' }}>
+            👁 {nest.weergaven ? `${nest.weergaven} keer bekeken` : 'Nog niet bekeken'}
+          </p>
+          <p className="hint" style={{ margin: '4px 0 0' }}>
+            Let op: Nestje is een eigen, onafhankelijk platform — niet hetzelfde als andere kittensites zoals nestjes.nl.
+            Alleen de link hierboven is jouw pagina.
+          </p>
+        </section>
+      )}
 
       <Checklist
         nest={nest}
@@ -327,42 +331,47 @@ export default function Beheer({
         <NestForm nest={nest} supabase={supabase} onOpgeslagen={(n) => { setNest(n); verversControle(); }} openStandaard={!nest.whatsapp_nummer} eersteNestje={eersteNestje} profielNaam={profiel?.naam ?? null} />
       </div>
 
-      <section className="panel" aria-labelledby="afronden-kop">
-        <h2 id="afronden-kop">Nestje afsluiten of verwijderen</h2>
+      {/* Afsluiten/verwijderen past niet in het onboardingproces van het allereerste nestje: dat kan
+          altijd later nog, zodra het nestje af is. */}
+      {!toonStepper && (
+        <section className="panel" aria-labelledby="afronden-kop">
+          <h2 id="afronden-kop">Nestje afsluiten of verwijderen</h2>
 
-        <div className="afrondblok">
-          <h3>{nest.afgerond ? 'Dit nestje is afgesloten' : 'Alle kittens verhuisd?'}</h3>
-          <p className="hint">
-            {nest.afgerond
-              ? 'Je pagina laat zien dat alle kittens een thuis hebben. Je kunt het nestje altijd weer openen.'
-              : 'Sluit je nestje af. Je pagina blijft bestaan en laat zien dat alle kittens een thuis hebben gevonden. Het nestje verdwijnt uit het overzicht.'}
-          </p>
-          {!nest.afgerond && nogNietGeplaatst.length > 0 && (
-            <p className="hint" style={{ color: '#b3421f' }}>
-              Let op: {nogNietGeplaatst.map((k) => k.naam).join(', ')} staat nog op “vrij” of “onder optie”.
+          <div className="afrondblok">
+            <h3>{nest.afgerond ? 'Dit nestje is afgesloten' : 'Alle kittens verhuisd?'}</h3>
+            <p className="hint">
+              {nest.afgerond
+                ? 'Je pagina laat zien dat alle kittens een thuis hebben. Je kunt het nestje altijd weer openen.'
+                : 'Sluit je nestje af. Je pagina blijft bestaan en laat zien dat alle kittens een thuis hebben gevonden. Het nestje verdwijnt uit het overzicht.'}
             </p>
-          )}
-          <button className="btn ghost" onClick={wisselAfgerond}>
-            {nest.afgerond
-              ? 'Nestje weer openen'
-              : nogNietGeplaatst.length > 0
-                ? 'Toch afsluiten'
-                : 'Nestje afsluiten'}
-          </button>
-        </div>
+            {!nest.afgerond && nogNietGeplaatst.length > 0 && (
+              <p className="hint" style={{ color: '#b3421f' }}>
+                Let op: {nogNietGeplaatst.map((k) => k.naam).join(', ')} staat nog op “vrij” of “onder optie”.
+              </p>
+            )}
+            <button className="btn ghost" onClick={wisselAfgerond}>
+              {nest.afgerond
+                ? 'Nestje weer openen'
+                : nogNietGeplaatst.length > 0
+                  ? 'Toch afsluiten'
+                  : 'Nestje afsluiten'}
+            </button>
+          </div>
 
-        <div className="afrondblok">
-          <h3>Nestje helemaal verwijderen</h3>
-          <p className="hint">
-            Je pagina en alle foto’s zijn daarna direct weg, en de link werkt niet meer. Dit kun je niet ongedaan maken.
-          </p>
-          <button className="btn danger" onClick={verwijderNestje}>
-            Nestje verwijderen
-          </button>
-        </div>
+          <div className="afrondblok">
+            <h3>Nestje helemaal verwijderen</h3>
+            <p className="hint">
+              Je pagina en alle foto’s zijn daarna direct weg, en de link werkt niet meer. Dit kun je niet ongedaan maken.
+            </p>
+            <button className="btn danger" onClick={verwijderNestje}>
+              Nestje verwijderen
+            </button>
+          </div>
 
-        <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>
-      </section>
+          <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>
+        </section>
+      )}
+      {toonStepper && <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>}
     </main>
   );
 }

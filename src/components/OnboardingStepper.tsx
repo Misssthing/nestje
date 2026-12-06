@@ -13,26 +13,39 @@ export const ONBOARDING_STAPPEN = ['Profiel', 'Nestje', 'Compleet maken', 'Over 
 
 export default function OnboardingStepper({ huidige, stappen }: { huidige: number; stappen: OnboardingStap[] }) {
   return (
-    <ol className="stepper" aria-label={`Stap ${huidige} van ${stappen.length}`}>
-      {stappen.map((s, i) => {
-        const nr = i + 1;
-        const status = nr === huidige ? 'huidig' : nr < huidige ? 'klaar' : 'toekomst';
-        const inhoud = (
-          <>
-            <span className="stepper-bol" aria-hidden="true">{status === 'klaar' ? '✓' : nr}</span>
-            <span className="stepper-label">{s.label}</span>
-          </>
-        );
-        return (
-          <li key={s.label} className={`stepper-stap ${status}`}>
-            {s.href ? (
-              <a href={s.href}>{inhoud}</a>
-            ) : (
-              <span aria-current={status === 'huidig' ? 'step' : undefined}>{inhoud}</span>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+    <>
+      {/* Volledige bolletjesbalk: vanaf een iets breder scherm (zie .stepper in globals.css). */}
+      <ol className="stepper" aria-label={`Stap ${huidige} van ${stappen.length}`}>
+        {stappen.map((s, i) => {
+          const nr = i + 1;
+          const status = nr === huidige ? 'huidig' : nr < huidige ? 'klaar' : 'toekomst';
+          const inhoud = (
+            <>
+              <span className="stepper-bol" aria-hidden="true">{status === 'klaar' ? '✓' : nr}</span>
+              <span className="stepper-label">{s.label}</span>
+            </>
+          );
+          return (
+            <li key={s.label} className={`stepper-stap ${status}`}>
+              {s.href ? (
+                <a href={s.href}>{inhoud}</a>
+              ) : (
+                <span aria-current={status === 'huidig' ? 'step' : undefined}>{inhoud}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {/* Compacte versie op een smal (telefoon)scherm: vijf bolletjes met tekst erbij passen daar niet
+          netjes. Zie .stepper-compact in globals.css. */}
+      <div className="stepper-compact" role="group" aria-label={`Stap ${huidige} van ${stappen.length}`}>
+        <div className="stepper-compact-balk" aria-hidden="true">
+          <span style={{ width: `${((huidige - 1) / (stappen.length - 1)) * 100}%` }} />
+        </div>
+        <p className="stepper-compact-tekst">
+          Stap {huidige} van {stappen.length}: <strong>{stappen[huidige - 1]?.label}</strong>
+        </p>
+      </div>
+    </>
   );
 }

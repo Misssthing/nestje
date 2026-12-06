@@ -41,8 +41,8 @@ export default function GezondheidPaneel({ nest, supabase, onNest }: Props) {
     <section className="panel" id="sectie-gezondheid" aria-labelledby="gv-kop">
       <h2 id="gv-kop">Gezondheid en vertrouwen</h2>
       <p className="hint" style={{ marginTop: -4 }}>
-        Geldt voor het hele nestje. Vink alleen aan wat klopt; wat je niet aanvinkt, komt niet op je pagina. Kopers kunnen hier
-        straks op zoeken.
+        Vink aan wat geregeld is bij verhuizing. Geldt voor het hele nestje. Wat je niet aanvinkt, komt niet op je pagina.
+        Kopers kunnen hier straks op zoeken.
       </p>
 
       <h3 className="gv-sub">Gezondheid</h3>

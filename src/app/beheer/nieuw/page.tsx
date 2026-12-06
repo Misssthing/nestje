@@ -14,9 +14,11 @@ export default async function NieuwPagina() {
   if (!user) redirect('/login');
 
   // Allereerste nestje van dit account? Dan hoort hier de onboarding-stepper bij (stap 2).
-  const { count } = await supabase
-    .from('nests').select('id', { count: 'exact', head: true }).is('verwijderd_op', null);
+  const [{ count }, { data: profiel }] = await Promise.all([
+    supabase.from('nests').select('id', { count: 'exact', head: true }).is('verwijderd_op', null),
+    supabase.from('profielen').select('naam').eq('owner_id', user.id).maybeSingle<{ naam: string }>(),
+  ]);
   const eerste = (count ?? 0) === 0;
 
-  return <NieuwNestje eerste={eerste} />;
+  return <NieuwNestje eerste={eerste} profielNaam={profiel?.naam ?? null} />;
 }

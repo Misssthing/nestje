@@ -1,5 +1,5 @@
 import { CONFIG, fotoUrl } from '@/lib/config';
-import { aftelling, normaliseerNummer, prijsNL, rasDelen, vandaagISO } from '@/lib/nest';
+import { aftelling, normaliseerNummer, prijsRangeNL, rasDelen, vandaagISO } from '@/lib/nest';
 import {
   mailAanbod, mailAanmeldingOntvangen, mailDoorgeschoven, mailGeaccepteerdKoper, mailGeboren, mailNestVol,
   mailNieuwNestRas, mailRasHerinnering, mailReserveringGeannuleerd, mailVerkoperNieuweAanmelding,
@@ -471,13 +471,13 @@ export async function geborenMails() {
   return n;
 }
 
-function regelVoor(n: { geboortedatum: string; verhuisleeftijd_weken: number; woonplaats?: string | null; vrij?: number; prijs?: number | null }) {
+function regelVoor(n: { geboortedatum: string; verhuisleeftijd_weken: number; woonplaats?: string | null; vrij?: number; prijs_van?: number | null; prijs_tot?: number | null }) {
   const a = aftelling(n.geboortedatum, n.verhuisleeftijd_weken);
   const delen = [
     n.woonplaats,
     a.verwacht ? 'verwacht nestje' : `${n.vrij ?? 0} vrij`,
     a.verwacht ? '' : a.wekenTeGaan > 0 ? `verhuizen over ${a.wekenTeGaan} wk` : 'mogen verhuizen',
-    n.prijs ? prijsNL(Number(n.prijs)) : '',
+    prijsRangeNL(n.prijs_van, n.prijs_tot) ?? '',
   ];
   return delen.filter(Boolean).join(' · ');
 }
@@ -487,7 +487,7 @@ const rassenVan = (n: { moeder_ras: string | null; vader_ras: string | null }) =
 
 type OverzichtRij = {
   slug: string; moeder_naam: string; woonplaats: string | null; moeder_ras: string | null; vader_ras: string | null;
-  stamboom: boolean | null; geboortedatum: string; verhuisleeftijd_weken: number; prijs: number | null; vrij: number;
+  stamboom: boolean | null; geboortedatum: string; verhuisleeftijd_weken: number; prijs_van: number | null; prijs_tot: number | null; vrij: number;
   vermoedelijk_ras?: string | null;
 };
 
@@ -504,7 +504,7 @@ export async function volMails() {
     const rassen = nest.stamboom ? rassenVan(nest) : [];
     const ras = rassen.length === 1 ? rasDelen(nest.moeder_ras || nest.vader_ras)[0] ?? null : null;
     const { data: overzicht } = await db()
-      .from('openbare_overzicht').select('slug, moeder_naam, woonplaats, moeder_ras, vader_ras, stamboom, geboortedatum, verhuisleeftijd_weken, prijs, vrij')
+      .from('openbare_overzicht').select('slug, moeder_naam, woonplaats, moeder_ras, vader_ras, stamboom, geboortedatum, verhuisleeftijd_weken, prijs_van, prijs_tot, vrij')
       .neq('slug', nest.slug).gt('vrij', 0).limit(200).returns<OverzichtRij[]>();
     const alternatieven = (overzicht ?? [])
       .filter((o) => (rassen.length ? o.stamboom && rassenVan(o).some((r) => rassen.includes(r)) : true))
@@ -628,7 +628,7 @@ export async function rasMails() {
   for (const { id, slug, stamboom } of nieuw ?? []) {
     // Alleen als het nestje echt in het openbare overzicht staat (dan voldoet het aan de huisregels).
     const { data: o } = await db()
-      .from('openbare_overzicht').select('slug, moeder_naam, woonplaats, moeder_ras, vader_ras, stamboom, vermoedelijk_ras, geboortedatum, verhuisleeftijd_weken, prijs, vrij')
+      .from('openbare_overzicht').select('slug, moeder_naam, woonplaats, moeder_ras, vader_ras, stamboom, vermoedelijk_ras, geboortedatum, verhuisleeftijd_weken, prijs_van, prijs_tot, vrij')
       .eq('slug', slug).maybeSingle<OverzichtRij>();
     const metStamboom = stamboom === true && o?.stamboom === true; // label "met stamboom" alleen met organisatie, cattery en vader
     if (!o || (!metStamboom && !o.vermoedelijk_ras)) continue;

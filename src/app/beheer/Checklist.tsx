@@ -34,13 +34,13 @@ export default function Checklist({ nest, kittens, nestFotos, supabase, onNest, 
   const klaar = lijst.filter((s) => s.klaar).length;
   const alles = klaar === lijst.length;
   const missendVoorOverzicht = lijst.filter((s) => s.voorOverzicht && !s.klaar);
+  const missendVoorLink = lijst.filter((s) => s.voorLink && !s.klaar);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
 
-  // Je allereerste nestje gaat pas open nadat Nestje het heeft bekeken en de moederfoto erop staat
-  // (of het een vondeling is). Elk volgend nestje van hetzelfde account is meteen te delen.
-  const linkWerkt =
-    !eersteNestje || ((nest.soort === 'vondeling' || Boolean(nest.moeder_foto)) && nest.controle_status === 'goedgekeurd');
+  // Je eigen link werkt zodra je pagina compleet genoeg is (de stappen met een ster), voor élk
+  // nestje, meteen — goedkeuring door Nestje gaat alleen nog over de vermelding in het overzicht.
+  const linkWerkt = missendVoorLink.length === 0;
 
   async function opnieuw() {
     setBezig(true);
@@ -67,16 +67,14 @@ export default function Checklist({ nest, kittens, nestFotos, supabase, onNest, 
       kop: `Nog ${missendVoorOverzicht.length === 1 ? '1 stap' : `${missendVoorOverzicht.length} stappen`} tot het overzicht`,
       tekst: linkWerkt
         ? 'Je link werkt al en je kunt hem delen. Wil je ook gevonden worden op Nestje, maak dan de stappen met een ster af.'
-        : 'Je link werkt nog niet: dit is je eerste nestje, en zo’n nestje bekijkt Nestje eerst (dat duurt meestal niet lang). Maak ook de stappen met een ster af, zoals de moederfoto — die heeft Nestje nodig voordat je pagina open kan.',
+        : 'Je link werkt nog niet: maak eerst de stappen met een ster af, zoals de moederfoto — die heeft je pagina nodig om open te kunnen.',
       knopPlek: missendVoorOverzicht[0].plek,
     };
   } else if (nest.controle_status === 'wacht') {
     stand = {
       soort: 'wacht',
       kop: 'In controle',
-      tekst: linkWerkt
-        ? 'We bekijken je nestje voordat het in het overzicht komt, meestal binnen 24 uur. Je krijgt een mail. Je link werkt al.'
-        : 'We bekijken je allereerste nestje eerst, voordat je link opengaat (meestal binnen 24 uur). Je krijgt een mail zodra dat zover is — verder hoef je niets te doen.',
+      tekst: 'We bekijken je nestje voordat het in het overzicht komt, meestal binnen 24 uur. Je krijgt een mail. Je link werkt al.',
     };
   } else {
     stand = { soort: 'ok', kop: 'Je nestje staat in het overzicht', tekst: 'Kopers vinden je nu ook via Nestje.' };
