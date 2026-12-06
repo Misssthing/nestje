@@ -22,9 +22,11 @@ type Props = {
   openStandaard: boolean;
   /** Bij het allereerste nestje van een account gaat je link pas open na controle (zie Checklist). */
   eersteNestje: boolean;
+  /** Naam uit "Over jou en je profielpagina" (Je nestjes), als die is ingevuld. */
+  profielNaam: string | null;
 };
 
-export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, eersteNestje }: Props) {
+export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, eersteNestje, profielNaam }: Props) {
   const [v, setV] = useState({
     moeder_naam: nest.moeder_naam,
     woonplaats: nest.woonplaats ?? '',
@@ -34,6 +36,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     whatsapp: toonNummer(nest.whatsapp_nummer),
     over_moeder: nest.over_moeder ?? '',
     vader_naam: nest.vader_naam ?? '',
+    // Nog geen eigen naam voor dit nestje ingevuld? Vul 'm dan alvast met de profielnaam, zodat die
+    // nooit per ongeluk anders geschreven wordt (zie Esther/Manos Amigas, nov. 2026). De verkoper kan
+    // dit altijd nog overschrijven voor dit ene nestje.
+    verkoper_naam: nest.verkoper_naam ?? profielNaam ?? '',
     // Eén ras-veld voor de hele worp. Mét stamboom is dit de bevestigde rasnaam (uit moeder_ras);
     // zonder stamboom is dit de eigen inschatting (uit vermoedelijk_ras, of anders moeder_ras als
     // die ooit al iets anders dan "Huiskat" bevatte).
@@ -45,7 +51,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     stamboom_organisatie: nest.stamboom_organisatie ?? '',
     cattery: nest.cattery ?? '',
     bijzonderheden: nest.bijzonderheden ?? '',
-    verkoper_naam: nest.verkoper_naam ?? '',
     verkoper_tekst: nest.verkoper_tekst ?? '',
   });
   const [stamboom, setStamboom] = useState<boolean | null>(nest.stamboom);
@@ -435,10 +440,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <p className="hint">
               Dan zien kopers op deze nestjespagina bijvoorbeeld “Lisette” in plaats van alleen “Particulier”. In het overzicht met
               alle nestjes blijft gewoon “Fokker” of “Particulier” staan.
-            </p>
-            <p className="hint">
-              Let op: dit geldt alleen voor dít nestje. Heb je ook “Over jou en je profielpagina” ingevuld (op “Je nestjes”)?
-              Vul de naam dan het liefst overal precies hetzelfde in, anders kan je naam per nestje net anders geschreven staan.
             </p>
           </label>
           {v.verkoper_naam.trim() && (

@@ -302,7 +302,7 @@ export default function Beheer({
       <GezondheidPaneel nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
 
       <div id="sectie-gegevens">
-        <NestForm nest={nest} supabase={supabase} onOpgeslagen={(n) => { setNest(n); verversControle(); }} openStandaard={!nest.whatsapp_nummer} eersteNestje={eersteNestje} />
+        <NestForm nest={nest} supabase={supabase} onOpgeslagen={(n) => { setNest(n); verversControle(); }} openStandaard={!nest.whatsapp_nummer} eersteNestje={eersteNestje} profielNaam={profiel?.naam ?? null} />
       </div>
 
       <section className="panel" aria-labelledby="afronden-kop">
