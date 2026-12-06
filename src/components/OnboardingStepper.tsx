@@ -14,8 +14,15 @@ export const ONBOARDING_STAPPEN = ['Profiel', 'Nestje', 'Compleet maken', 'Over 
 export default function OnboardingStepper({ huidige, stappen }: { huidige: number; stappen: OnboardingStap[] }) {
   return (
     <>
-      {/* Volledige bolletjesbalk: vanaf een iets breder scherm (zie .stepper in globals.css). */}
-      <ol className="stepper" aria-label={`Stap ${huidige} van ${stappen.length}`}>
+      {/* Volledige bolletjesbalk: vanaf een iets breder scherm (zie .stepper in globals.css). De
+          verbindingslijn is nu één doorlopende lijn achter de bolletjes (via CSS-variabelen hieronder),
+          in plaats van een los lijntje per stap — dat laatste viel soms lelijk uit elkaar op bredere
+          schermen. */}
+      <ol
+        className="stepper"
+        style={{ '--stepper-n': stappen.length, '--stepper-voortgang': (huidige - 1) / (stappen.length - 1) } as React.CSSProperties}
+        aria-label={`Stap ${huidige} van ${stappen.length}`}
+      >
         {stappen.map((s, i) => {
           const nr = i + 1;
           const status = nr === huidige ? 'huidig' : nr < huidige ? 'klaar' : 'toekomst';
