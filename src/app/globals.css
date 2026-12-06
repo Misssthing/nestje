@@ -827,38 +827,38 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 @media (prefers-reduced-motion: reduce) { .cl-balk span { transition: none; } }
 
 /* Onboarding-stepper (allereerste nestje: profiel → nestje → compleet maken → over jou → promoten) */
-/* Eén doorlopende verbindingslijn achter alle bolletjes (i.p.v. een los lijntje per stap, dat op
-   bredere schermen soms uit elkaar leek te vallen tot een losse "box" plus een zwevend bolletje).
-   De grijze lijn (::before) loopt van het midden van het eerste tot het midden van het laatste
-   bolletje; de groene voortgangslijn (::after) erbovenop wordt breder naarmate je verder bent,
-   via de --stepper-voortgang die de component meegeeft. */
+/* Desktop: wit kaartje met bolletjes; huidige stap in ginger met zachte halo, afgeronde stappen groen.
+   De verbindingslijntjes laten rond elk bolletje een klein beetje ruimte (de 24px-correcties hieronder). */
 .stepper {
-  list-style: none; margin: 0 0 28px; padding: 0; display: flex; align-items: flex-start; position: relative;
-}
-.stepper::before, .stepper::after {
-  content: ""; position: absolute; top: 17px; height: 2px;
-  left: calc(50% / var(--stepper-n, 5)); right: calc(50% / var(--stepper-n, 5));
-}
-.stepper::before { background: var(--line); z-index: 0; }
-.stepper::after {
-  background: var(--free); z-index: 0; right: auto;
-  width: calc((100% - (100% / var(--stepper-n, 5))) * var(--stepper-voortgang, 0));
-  transition: width .2s;
+  list-style: none; margin: 0 0 28px; padding: 18px 8px 14px; display: flex; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
 }
 .stepper-stap { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; min-width: 0; }
+.stepper-stap::before {
+  content: ""; position: absolute; top: 16px; left: calc(-50% + 24px); width: calc(100% - 48px); height: 3px;
+  border-radius: 2px; background: var(--line); z-index: 0;
+}
+.stepper-stap:first-child::before { content: none; }
+.stepper-stap.klaar::before, .stepper-stap.huidig::before { background: var(--free); }
 .stepper-stap a, .stepper-stap span:not(.stepper-bol):not(.stepper-label) {
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: inherit; position: relative; z-index: 1;
 }
 .stepper-bol {
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface);
-  border: 2px solid var(--line); color: var(--muted); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums;
-  transition: background .2s, border-color .2s;
+  border: 2px solid var(--line); color: var(--muted); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums;
+  transition: transform .15s;
 }
-.stepper-label { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.3; padding: 0 2px; max-width: 90px; }
-.stepper-stap.huidig .stepper-bol { border-color: var(--ink); color: var(--ink); background: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 10%, transparent); }
+.stepper-label { font-size: 13px; font-weight: 500; color: var(--muted); text-align: center; line-height: 1.25; padding: 0 4px; }
+.stepper-stap.huidig .stepper-bol {
+  background: var(--ginger); border-color: var(--ginger); color: var(--ginger-ink);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ginger) 22%, transparent);
+}
 .stepper-stap.huidig .stepper-label { color: var(--ink); font-weight: 700; }
-.stepper-stap.klaar .stepper-bol { background: var(--free); border-color: var(--free); color: #fff; }
+.stepper-stap.klaar .stepper-bol { background: var(--free); border-color: var(--free); color: var(--surface); }
+.stepper-stap.klaar .stepper-label { color: var(--ink); }
+.stepper-stap.klaar a:hover .stepper-bol { transform: scale(1.08); }
 .stepper-stap.klaar a:hover .stepper-label { color: var(--free); }
+@media (prefers-reduced-motion: reduce) { .stepper-bol { transition: none; } }
 
 /* Op een telefoon is vijf bolletjes mét tekst te krap (de tekst gaat lelijk lopen wrappen); daar tonen
    we in plaats daarvan een simpele voortgangsbalk met "Stap X van 5: [naam van de huidige stap]". */
