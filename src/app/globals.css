@@ -243,9 +243,17 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .seg.status button[aria-pressed="true"][data-s="verhuisd"] { background: var(--sold-bg); color: var(--sold); box-shadow: none; }
 
 .bkit { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+/* Naam van een kitten: altijd zichtbaar als invulveld (rand + achtergrond + potloodje), niet pas bij hover. */
+.bkit-naamlabel { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: -6px; }
 .bkit-kop { display: flex; gap: 8px; align-items: center; }
-.bkit-kop input { flex: 1; font-size: 20px; font-weight: 800; border: 1px solid transparent; background: transparent; padding: 6px 8px; border-radius: 10px; min-width: 0; }
-.bkit-kop input:hover, .bkit-kop input:focus { border-color: var(--line); background: var(--bg); }
+.bkit-naamveld { flex: 1; position: relative; min-width: 0; display: flex; }
+.bkit-kop input {
+  flex: 1; font-size: 20px; font-weight: 800; border: 1px solid var(--line); background: var(--bg);
+  padding: 6px 36px 6px 10px; border-radius: 10px; min-width: 0; cursor: text;
+}
+.bkit-kop input:hover { border-color: var(--muted); }
+.bkit-kop input:focus { border-color: var(--ink); background: var(--surface); }
+.bkit-potlood { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 16px; }
 .icoonknop { border: 1px solid var(--line); background: transparent; border-radius: 10px; width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; }
 .icoonknop[disabled] { opacity: .35; cursor: default; }
 .thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -427,6 +435,9 @@ details.panel[open] summary { margin-bottom: 12px; }
 /* Story-afbeelding per kitten */
 .storyrij { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .storylink { font-size: 14px; color: var(--free); font-weight: 600; }
+.storylijst { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
+.storylijst li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.storylijst li:first-child { border-top: none; }
 
 /* Gemaakt met Nestje: voor andere verkopers die ook een pagina willen */
 .gemaakt-met { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 28px auto 0; padding: 14px 22px; max-width: 360px;

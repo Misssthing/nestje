@@ -129,6 +129,8 @@ export interface Kitten {
   /** Prijs voor dit kitten. Verplicht voor elk kitten (uitbreiding 50; voorheen optioneel met de
    *  nestjesprijs als terugval — die algemene nestjesprijs wordt niet meer gevraagd). */
   prijs: number | null;
+  /** "Prijs in overleg" voor dit kitten: telt als ingevulde prijs (prijs zelf blijft dan leeg). */
+  prijs_overleg?: boolean;
   /** Alleen voor de verkoper, nooit in de openbare views */
   notitie: string | null;
   gechipt: boolean;

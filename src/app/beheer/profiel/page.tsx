@@ -39,7 +39,7 @@ export default async function ProfielPagina() {
 
       {eersteNestje && (
         <OnboardingStepper
-          huidige={eersteNestje.controle_status === 'goedgekeurd' ? 5 : 4}
+          huidige={4}
           stappen={[
             { label: ONBOARDING_STAPPEN[0], href: '/beheer' },
             { label: ONBOARDING_STAPPEN[1], href: '/beheer' },
@@ -47,7 +47,9 @@ export default async function ProfielPagina() {
             { label: ONBOARDING_STAPPEN[3], href: '/beheer/profiel' },
             {
               label: ONBOARDING_STAPPEN[4],
-              href: eersteNestje.controle_status === 'goedgekeurd' ? `/beheer/${eersteNestje.id}/promoten` : null,
+              // De promotiepagina werkt ook al vóór goedkeuring (je link werkt dan al); die pagina stuurt zelf
+              // terug naar het nestje als de link nog niet werkt.
+              href: profiel?.zichtbaar ? `/beheer/${eersteNestje.id}/promoten` : null,
             },
           ]}
         />

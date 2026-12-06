@@ -26,11 +26,14 @@ type Props = {
    *  een nieuwe, losse herplaatsing-pagina. Weggelaten → de knop verschijnt niet. */
   onHerplaatsen?: () => void;
   herplaatsenBezig?: boolean;
+  /** Blok "Nestupdate voor je story" tonen. Tijdens de onboarding van het allereerste nestje staat het
+   *  pas op de promotiepagina (stap 5), daarom dan false. */
+  toonStory?: boolean;
 };
 
 export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
-  onHerplaatsen, herplaatsenBezig,
+  onHerplaatsen, herplaatsenBezig, toonStory = true,
 }: Props) {
   const [naam, setNaam] = useState(kitten.naam);
   const [vacht, setVacht] = useState(kitten.vacht ?? '');
@@ -72,16 +75,22 @@ export default function KittenKaart({
 
   return (
     <article className="bkit">
+      <label className="bkit-naamlabel" htmlFor={`naam-${kitten.id}`}>
+        Naam <span className="verplicht" aria-hidden="true">*</span>
+      </label>
       <div className="bkit-kop">
-        <label className="sr-only" htmlFor={`naam-${kitten.id}`}>Naam (verplicht)</label>
-        <input
-          id={`naam-${kitten.id}`}
-          value={naam}
-          maxLength={40}
-          onChange={(e) => setNaam(e.target.value)}
-          onBlur={bewaarNaam}
-          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-        />
+        <div className="bkit-naamveld">
+          <input
+            id={`naam-${kitten.id}`}
+            value={naam}
+            maxLength={40}
+            required
+            onChange={(e) => setNaam(e.target.value)}
+            onBlur={bewaarNaam}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          />
+          <span className="bkit-potlood" aria-hidden="true">✎</span>
+        </div>
         <button className="icoonknop" onClick={() => onVerplaats(-1)} disabled={eerste} aria-label={`${kitten.naam} omhoog`}>↑</button>
         <button className="icoonknop" onClick={() => onVerplaats(1)} disabled={laatste} aria-label={`${kitten.naam} omlaag`}>↓</button>
       </div>
@@ -156,7 +165,7 @@ export default function KittenKaart({
           </div>
         </div>
         <label className="veld" style={{ margin: 0 }}>
-          <span>Vacht</span>
+          <span>Vacht <span className="verplicht" aria-hidden="true">*</span></span>
           <input
             list="vachten"
             value={vacht}
@@ -171,16 +180,34 @@ export default function KittenKaart({
         </label>
       </div>
 
-      <label className="veld" style={{ margin: 0 }}>
-        <span>Prijs (€) {prijsVerplicht(kitten.status) && <span className="verplicht" aria-hidden="true">*</span>}</span>
-        <input
-          inputMode="decimal"
-          value={prijs}
-          placeholder="Bijv. 850"
-          onChange={(e) => setPrijs(e.target.value)}
-          onBlur={bewaarPrijs}
-        />
-      </label>
+      <div className="veld" style={{ margin: 0 }}>
+        <span id={`prijslabel-${kitten.id}`}>
+          Prijs (€) {prijsVerplicht(kitten.status) && <span className="verplicht" aria-hidden="true">*</span>}
+        </span>
+        {!kitten.prijs_overleg && (
+          <input
+            aria-labelledby={`prijslabel-${kitten.id}`}
+            inputMode="decimal"
+            value={prijs}
+            placeholder="Bijv. 850"
+            onChange={(e) => setPrijs(e.target.value)}
+            onBlur={bewaarPrijs}
+          />
+        )}
+        <label className="vink">
+          <input
+            type="checkbox"
+            checked={Boolean(kitten.prijs_overleg)}
+            onChange={(e) => {
+              const overleg = e.target.checked;
+              // In overleg → een eventueel ingevulde prijs vervalt; kopers zien dan "Prijs in overleg".
+              if (overleg) setPrijs('');
+              onWijzig(overleg ? { prijs_overleg: true, prijs: null } : { prijs_overleg: false }, overleg ? 'Prijs: in overleg' : 'Vul een prijs in');
+            }}
+          />
+          <span>Prijs in overleg (nog geen vaste prijs)</span>
+        </label>
+      </div>
 
       <label className="veld" style={{ margin: 0 }}>
         <span>Karakter</span>
@@ -195,7 +222,7 @@ export default function KittenKaart({
         <p className="hint teller">{omschrijving.length}/{CONFIG.maxOmschrijving}</p>
       </label>
 
-      {kitten.status !== 'verhuisd' && (
+      {toonStory && kitten.status !== 'verhuisd' && (
         <div className="veld" style={{ margin: 0 }}>
           <span>Nestupdate voor je story</span>
           <div className="storyrij">

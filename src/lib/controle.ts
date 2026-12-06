@@ -112,12 +112,12 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
     tekst: 'Naam, kleur en prijs van elk kitten',
     uitleg: verwacht
       ? 'Kan nog niet: de kittens zijn nog niet geboren.'
-      : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs (de prijs alleen bij kittens die vrij of in optie zijn). Zonder dit komt je nestje niet in het overzicht.',
+      : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs of “prijs in overleg” (de prijs alleen bij kittens die vrij of in optie zijn). Zonder dit komt je nestje niet in het overzicht.',
     // Prijs is alleen verplicht zolang een kitten nog te koop is (vrij/optie); voor een gereserveerd of
     // verhuisd kitten doet de prijs er voor kopers niet meer toe. Zelfde regel als in de SQL-views.
     klaar:
       kittens.length > 0 &&
-      kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim()) && (k.prijs != null || !prijsVerplicht(k.status))),
+      kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim()) && (k.prijs != null || k.prijs_overleg || !prijsVerplicht(k.status))),
     plek: 'kittens',
     voorOverzicht: !verwacht,
   });

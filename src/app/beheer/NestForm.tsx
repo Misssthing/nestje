@@ -394,6 +394,27 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           )}
         </fieldset>
 
+        {soort !== 'vondeling' && (
+          <fieldset className="formblok">
+            <legend>De vader {!vraagtStamboom(v.ras) && <small className="opt">optioneel</small>}</legend>
+            <div className="row stapel">
+              <label className="veld">
+                <span>Naam</span>
+                <input value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
+              </label>
+            </div>
+            <label className="veld">
+              <span>Gewicht in kg</span>
+              <input inputMode="decimal" value={v.vader_gewicht} onChange={zet('vader_gewicht')} placeholder="Bijv. 7,5" />
+            </label>
+            <label className="veld">
+              <span>Over de vader</span>
+              <textarea value={v.over_vader} onChange={zet('over_vader')} maxLength={1000} placeholder="Karakter, uiterlijk, hoe groot hij is…" />
+              <p className="hint">Is de vader onbekend? Laat dit blok leeg, dan staat er niets over hem op je pagina.</p>
+            </label>
+          </fieldset>
+        )}
+
         <fieldset className="formblok">
           <legend>Geboorte en verhuizen</legend>
           <div className="row stapel">
@@ -463,27 +484,6 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             Laat je dit leeg, dan kunnen geïnteresseerden zich alleen aanmelden via de aanmeldlijst.
           </p>
         </fieldset>
-
-        {soort !== 'vondeling' && (
-          <fieldset className="formblok">
-            <legend>De vader {!vraagtStamboom(v.ras) && <small className="opt">optioneel</small>}</legend>
-            <div className="row stapel">
-              <label className="veld">
-                <span>Naam</span>
-                <input value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
-              </label>
-            </div>
-            <label className="veld">
-              <span>Gewicht in kg</span>
-              <input inputMode="decimal" value={v.vader_gewicht} onChange={zet('vader_gewicht')} placeholder="Bijv. 7,5" />
-            </label>
-            <label className="veld">
-              <span>Over de vader</span>
-              <textarea value={v.over_vader} onChange={zet('over_vader')} maxLength={1000} placeholder="Karakter, uiterlijk, hoe groot hij is…" />
-              <p className="hint">Is de vader onbekend? Laat dit blok leeg, dan staat er niets over hem op je pagina.</p>
-            </label>
-          </fieldset>
-        )}
 
         {soort === 'eigen' && (
           <fieldset className="formblok">

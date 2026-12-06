@@ -468,7 +468,7 @@ export default async function NestjesPagina({ params }: Props) {
                     {k.vacht ? `, ${k.vacht}` : ''}
                     {k.prijs != null
                       ? ` · ${prijsNL(Number(k.prijs))}`
-                      : nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
+                      : k.prijs_overleg || nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
                   </p>
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
                   <div className="cta">

@@ -2,33 +2,41 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { Profiel } from '@/lib/types';
 import ProfielPaneel from '../ProfielPaneel';
 
 /**
  * Stap 4 van het aanmaakproces: "Over jou compleet maken" (foto, bio, fokkerinfo, social links).
- * Daarna, als je profielpagina aan staat, kun je verder — naar je nestje (als dat nog in controle is)
- * of naar de promotiepagina (als het al is goedgekeurd).
+ * Na opslaan met de profielpagina aan gaat iemand direct door naar stap 5, de promotiepagina. Daar
+ * staat ook de stand van de controle ("In controle" / "staat in het overzicht").
  */
 export default function StapProfielCompleet({
   profiel,
   nestId,
-  goedgekeurd,
 }: {
   profiel: Profiel | null;
   /** Het (enige) nestje van dit account, als dat er al is. */
   nestId: string | null;
-  goedgekeurd: boolean;
+  /** Niet meer gebruikt (de promotiepagina toont zelf de stand van de controle); blijft voor compatibiliteit. */
+  goedgekeurd?: boolean;
 }) {
+  const router = useRouter();
   const [huidig, setHuidig] = useState(profiel);
 
   return (
     <>
-      <ProfielPaneel profiel={huidig} onOpgeslagen={setHuidig} />
+      <ProfielPaneel
+        profiel={huidig}
+        onOpgeslagen={(p) => {
+          setHuidig(p);
+          if (p.zichtbaar && nestId) router.push(`/beheer/${nestId}/promoten`);
+        }}
+      />
       {huidig?.zichtbaar && nestId && (
         <div className="actions" style={{ marginTop: 22 }}>
-          <Link className="btn groen" href={goedgekeurd ? `/beheer/${nestId}/promoten` : `/beheer/${nestId}`}>
-            {goedgekeurd ? 'Volgende: je pagina promoten →' : 'Terug naar je nestje →'}
+          <Link className="btn groen" href={`/beheer/${nestId}/promoten`}>
+            Volgende: je pagina promoten →
           </Link>
         </div>
       )}
