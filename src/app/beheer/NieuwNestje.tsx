@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CONFIG } from '@/lib/config';
 import { MAX_DAGEN_VOORUIT, nestjeMelding } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
+import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
 
 export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
   const router = useRouter();
@@ -73,6 +74,19 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
           </form>
         </div>
       </div>
+      {eerste && (
+        <OnboardingStepper
+          huidige={2}
+          stappen={[
+            { label: ONBOARDING_STAPPEN[0], href: '/beheer' },
+            { label: ONBOARDING_STAPPEN[1], href: null },
+            { label: ONBOARDING_STAPPEN[2], href: null },
+            { label: ONBOARDING_STAPPEN[3], href: null },
+            { label: ONBOARDING_STAPPEN[4], href: null },
+          ]}
+        />
+      )}
+
       <section className="hero">
         <h1>{eerste ? 'Je nestje aanmaken' : 'Nieuw nestje'}</h1>
         <p>
@@ -80,11 +94,13 @@ export default function NieuwNestje({ eerste = false }: { eerste?: boolean }) {
           je de rest aan, zoals foto&apos;s, gezondheidsgegevens en je WhatsApp-nummer, zodat 'm ook echt klaar is om te
           delen. Pas als dat compleet is en wij je nestje hebben bekeken, verschijnt het ook in het openbare overzicht.
         </p>
-        <ol className="mini-stappen" aria-label="Zo gaat het verder">
-          <li className="nu">Nestje aanmaken</li>
-          <li>Foto&apos;s en gegevens aanvullen</li>
-          <li>Delen, en eventueel in het overzicht</li>
-        </ol>
+        {!eerste && (
+          <ol className="mini-stappen" aria-label="Zo gaat het verder">
+            <li className="nu">Nestje aanmaken</li>
+            <li>Foto&apos;s en gegevens aanvullen</li>
+            <li>Delen, en eventueel in het overzicht</li>
+          </ol>
+        )}
       </section>
       <form className="panel" onSubmit={maak}>
         <div className="veld">

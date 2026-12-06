@@ -1,0 +1,93 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { createClient } from '@/lib/supabase/browser';
+import type { Profiel } from '@/lib/types';
+import { GERESERVEERD, maakSlug, platformLink } from '@/lib/profielSlug';
+
+/**
+ * Stap 1 van het aanmaakproces: alleen naam en link. De rest van het profiel (foto, "Over jou",
+ * fokkerinfo, social links) komt pas bij stap 4 ("Over jou compleet maken"), via ProfielPaneel —
+ * dat vraagt op dat moment ook of de profielpagina aan mag (zichtbaar), wat hier bewust nog niet
+ * gebeurt: een net aangemaakt profiel heeft nog niets om te laten zien.
+ */
+export default function ProfielBasis({ profiel, onOpgeslagen }: { profiel: Profiel | null; onOpgeslagen: (p: Profiel) => void }) {
+  const supabase = useMemo(() => createClient(), []);
+  const [naam, setNaam] = useState(profiel?.naam ?? '');
+  const [slug, setSlug] = useState(profiel?.slug ?? '');
+  const [slugAangepast, setSlugAangepast] = useState(Boolean(profiel));
+  const [slugFout, setSlugFout] = useState('');
+  const [fout, setFout] = useState('');
+  const [bezig, setBezig] = useState(false);
+
+  async function bewaar(e: React.FormEvent) {
+    e.preventDefault();
+    setFout('');
+    if (!naam.trim()) return setFout('Vul een naam in, bijvoorbeeld je eigen naam of die van je cattery of opvang.');
+    const schoon = maakSlug(slug);
+    setSlug(schoon);
+    if (GERESERVEERD.has(schoon))
+      return setFout(`“${schoon}” kun je niet als je link op Nestje gebruiken. Kies je eigen naam, bijvoorbeeld je catterynaam.`);
+    if (!/^[a-z0-9][a-z0-9-]{2,39}$/.test(schoon))
+      return setFout('Het webadres moet minstens 3 tekens zijn, met alleen kleine letters, cijfers en streepjes.');
+
+    setBezig(true);
+    const { data, error } = await supabase
+      .from('profielen')
+      .upsert({ slug: schoon, naam: naam.trim() }, { onConflict: 'owner_id' })
+      .select('owner_id, slug, naam, foto, intro, zichtbaar, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
+      .single<Profiel>();
+    setBezig(false);
+    if (error) {
+      if (error.code === '23505') return setFout('Dit webadres is al in gebruik. Kies een ander.');
+      return setFout('Opslaan lukte niet. Probeer het nog eens.');
+    }
+    onOpgeslagen(data);
+  }
+
+  return (
+    <form className="panel" onSubmit={bewaar}>
+      <label className="veld">
+        <span>Jouw naam, of je cattery- of opvangnaam</span>
+        <input
+          value={naam}
+          maxLength={80}
+          placeholder="Bijvoorbeeld Cattery De Spinner"
+          onChange={(e) => {
+            setNaam(e.target.value);
+            if (!slugAangepast) setSlug(maakSlug(e.target.value));
+          }}
+          autoFocus
+        />
+        <p className="hint">Komt straks op al je nestjespagina's te staan, en op je eigen profielpagina.</p>
+      </label>
+      <label className="veld">
+        <span>Je link op Nestje</span>
+        <input
+          value={slug}
+          maxLength={40}
+          inputMode="url"
+          autoCapitalize="none"
+          onChange={(e) => {
+            setSlugAangepast(true);
+            const platform = platformLink(e.target.value);
+            if (platform) {
+              setSlugFout(
+                `Dit is een link naar ${platform}. Vul hier de naam in die je in je Nestje-link wilt, bijvoorbeeld je catterynaam.`,
+              );
+              return;
+            }
+            setSlugFout('');
+            setSlug(maakSlug(e.target.value, true));
+          }}
+        />
+        <p className="hint">Wordt: nestje.kattenverzorging.com/van/{slug || 'jouw-naam'}</p>
+        {slugFout && <p className="fout" role="alert">{slugFout}</p>}
+      </label>
+      {fout && <p className="fout" role="alert">{fout}</p>}
+      <div className="actions">
+        <button className="btn groen" disabled={bezig}>{bezig ? 'Bezig…' : profiel ? 'Opslaan' : 'Opslaan en verder'}</button>
+      </div>
+    </form>
+  );
+}

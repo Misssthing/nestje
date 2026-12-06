@@ -1,0 +1,38 @@
+/**
+ * Bolletjes-balk voor het aanmaakproces van een allereerste nestje (profiel → nestje aanmaken →
+ * nestje compleet maken → profiel compleet maken → promoten). Alleen te zien bij het allereerste
+ * nestje van een account; daarna is iemand al "ingewerkt" en komt deze balk niet meer terug.
+ */
+export type OnboardingStap = {
+  label: string;
+  /** null = nog niet bereikt, dus niet aanklikbaar. */
+  href: string | null;
+};
+
+export const ONBOARDING_STAPPEN = ['Profiel', 'Nestje', 'Compleet maken', 'Over jou', 'Promoten'];
+
+export default function OnboardingStepper({ huidige, stappen }: { huidige: number; stappen: OnboardingStap[] }) {
+  return (
+    <ol className="stepper" aria-label={`Stap ${huidige} van ${stappen.length}`}>
+      {stappen.map((s, i) => {
+        const nr = i + 1;
+        const status = nr === huidige ? 'huidig' : nr < huidige ? 'klaar' : 'toekomst';
+        const inhoud = (
+          <>
+            <span className="stepper-bol" aria-hidden="true">{status === 'klaar' ? '✓' : nr}</span>
+            <span className="stepper-label">{s.label}</span>
+          </>
+        );
+        return (
+          <li key={s.label} className={`stepper-stap ${status}`}>
+            {s.href ? (
+              <a href={s.href}>{inhoud}</a>
+            ) : (
+              <span aria-current={status === 'huidig' ? 'step' : undefined}>{inhoud}</span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
