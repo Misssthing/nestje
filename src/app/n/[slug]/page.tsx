@@ -464,8 +464,7 @@ export default async function NestjesPagina({ params }: Props) {
                 <div className="kbody">
                   <h2 className="kname">{k.naam}</h2>
                   <p className="kmeta">
-                    {k.geslacht === 'kater' ? 'Kater' : 'Poes'}
-                    {k.vacht ? `, ${k.vacht}` : ''}
+                    {[k.geslacht === 'kater' ? 'Kater' : k.geslacht === 'poes' ? 'Poes' : '', k.vacht ?? ''].filter(Boolean).join(', ')}
                     {k.prijs != null
                       ? ` · ${prijsNL(Number(k.prijs))}`
                       : k.prijs_overleg || nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}

@@ -155,7 +155,7 @@ export default function KittenKaart({
 
       <div className="row">
         <div className="veld" style={{ margin: 0 }}>
-          <span>Geslacht</span>
+          <span>Geslacht <span className="verplicht" aria-hidden="true">*</span></span>
           <div className="seg" role="group" aria-label="Geslacht">
             {(['kater', 'poes'] as const).map((g) => (
               <button key={g} aria-pressed={kitten.geslacht === g} onClick={() => kitten.geslacht !== g && onWijzig({ geslacht: g })}>

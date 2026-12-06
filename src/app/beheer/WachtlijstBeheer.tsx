@@ -317,7 +317,7 @@ export default function WachtlijstBeheer({ nestId }: Props) {
                       >
                         <option value="">Kies een kitten</option>
                         {vrij.map((k) => (
-                          <option key={k.id} value={k.id}>{k.naam} ({k.geslacht})</option>
+                          <option key={k.id} value={k.id}>{k.naam}{k.geslacht ? ` (${k.geslacht})` : ''}</option>
                         ))}
                       </select>
                       {r.handmatig ? (

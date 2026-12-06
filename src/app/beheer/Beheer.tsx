@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Aftelling from '@/components/Aftelling';
 import DeelKnoppen from '@/components/DeelKnoppen';
 import FotoBeheer from '@/components/FotoBeheer';
@@ -14,7 +14,7 @@ import { aantalKittens, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
-import Checklist from './Checklist';
+import Checklist, { ganaar } from './Checklist';
 import GezondheidPaneel from './GezondheidPaneel';
 import Zichtbaarheid from './Zichtbaarheid';
 import { magVerhuizen } from '@/lib/vertrouwen';
@@ -185,6 +185,29 @@ export default function Beheer({
   const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
   const toonStepper = eersteNestje && !nest.afgerond;
 
+  // "Opslaan en verder" (onboarding): na het opslaan van de gegevens controleren we alle verplichte
+  // onderdelen (dezelfde als voor je eigen link: de stappen met een ster). Mist er iets, dan een
+  // waarschuwing met "Naar invullen"; anders door naar "Over jou" (of, als dat al klaar is, Promoten).
+  // Via refs, omdat een kitten-veld net vóór de klik (bij blur) nog kan zijn bijgewerkt.
+  const kittensRef = useRef(kittens);
+  kittensRef.current = kittens;
+  const nestFotosRef = useRef(nestFotos);
+  nestFotosRef.current = nestFotos;
+  const [verderGeprobeerd, setVerderGeprobeerd] = useState(0);
+  const mistVoorVerder = stappen(nest, kittens, nestFotos, profiel).filter((s) => s.voorLink && !s.klaar);
+  useEffect(() => {
+    if (verderGeprobeerd) document.getElementById('verder-mist')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [verderGeprobeerd]);
+
+  function verderNaOpslaan(opgeslagen: Nest) {
+    const mist = stappen(opgeslagen, kittensRef.current, nestFotosRef.current, profiel).filter((s) => s.voorLink && !s.klaar);
+    if (mist.length) {
+      setVerderGeprobeerd((x) => x + 1);
+      return;
+    }
+    router.push(profiel?.zichtbaar ? `/beheer/${opgeslagen.id}/promoten` : '/beheer/profiel');
+  }
+
   return (
     <main className="wrap breed">
       <div className="bar">
@@ -329,8 +352,43 @@ export default function Beheer({
       <GezondheidPaneel nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
 
       <div id="sectie-gegevens">
-        <NestForm nest={nest} supabase={supabase} onOpgeslagen={(n) => { setNest(n); verversControle(); }} openStandaard={!nest.whatsapp_nummer} eersteNestje={eersteNestje} profielNaam={profiel?.naam ?? null} />
+        <NestForm
+          nest={nest}
+          supabase={supabase}
+          onOpgeslagen={(n) => { setNest(n); verversControle(); }}
+          openStandaard={toonStepper || !nest.whatsapp_nummer}
+          eersteNestje={eersteNestje}
+          profielNaam={profiel?.naam ?? null}
+          onVerder={toonStepper ? verderNaOpslaan : undefined}
+          knopTekst={toonStepper ? 'Opslaan en verder' : undefined}
+        />
       </div>
+
+      {toonStepper && verderGeprobeerd > 0 && mistVoorVerder.length > 0 && (
+        <section className="panel" id="verder-mist" role="alert" aria-labelledby="verder-mist-kop">
+          <div className="cl-stand actie">
+            <strong id="verder-mist-kop">Nog niet alles is ingevuld</strong>
+            <p>Vul eerst deze verplichte onderdelen in. Klik daarna opnieuw op “Opslaan en verder”.</p>
+          </div>
+          <ol className="cl-lijst" style={{ marginTop: 12 }}>
+            {mistVoorVerder.map((s) => (
+              <li key={s.id}>
+                <span className="cl-vink" aria-hidden="true" />
+                <div>
+                  <strong>
+                    {s.tekst}
+                    <span className="cl-ster"> *</span>
+                  </strong>
+                  <span className="cl-uitleg">{s.uitleg}</span>
+                </div>
+                <button className="linkknop" onClick={() => ganaar(s.plek)}>
+                  Naar invullen
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* Afsluiten/verwijderen past niet in het onboardingproces van het allereerste nestje: dat kan
           altijd later nog, zodra het nestje af is. */}

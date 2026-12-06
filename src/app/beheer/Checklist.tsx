@@ -16,7 +16,7 @@ type Props = {
 };
 
 /** Spring naar een onderdeel van het beheer; klapt "Gegevens" open als dat nodig is. */
-function ganaar(plek: Plek) {
+export function ganaar(plek: Plek) {
   // Het profiel staat op de pagina "Je nestjes"
   if (plek === 'profiel') {
     window.location.href = '/beheer#profiel';

@@ -25,9 +25,14 @@ type Props = {
   eersteNestje: boolean;
   /** Naam uit "Over jou en je profielpagina" (Je nestjes), als die is ingevuld. */
   profielNaam: string | null;
+  /** Onboarding (allereerste nestje): na een geslaagde opslag via de knop wordt dit aangeroepen met het
+   *  opgeslagen nestje; Beheer controleert dan alle verplichte onderdelen en gaat door naar de volgende stap. */
+  onVerder?: (n: Nest) => void;
+  /** Tekst op de knop, bijv. "Opslaan en verder". */
+  knopTekst?: string;
 };
 
-export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, eersteNestje, profielNaam }: Props) {
+export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, eersteNestje, profielNaam, onVerder, knopTekst }: Props) {
   const [v, setV] = useState({
     moeder_naam: nest.moeder_naam,
     geboortedatum: nest.geboortedatum,
@@ -226,7 +231,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (nestRef.current.in_overzicht && soort !== 'vondeling' && !nestRef.current.moeder_foto)
       punten.push('Je nestje verschijnt pas in het overzicht als er een foto van de moeder op staat.');
     setAandacht(punten);
-    onOpgeslagenRef.current({ ...nestRef.current, ...patch });
+    const opgeslagen: Nest = { ...nestRef.current, ...patch };
+    onOpgeslagenRef.current(opgeslagen);
     if (openstaand.current) {
       // Tijdens het opslaan is er alweer iets gewijzigd
       setStatus('wijzigingen');
@@ -234,6 +240,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     } else {
       setStatus('opgeslagen');
     }
+    return opgeslagen;
   }, [supabase]);
 
   // Elke wijziging wordt kort na het typen vanzelf opgeslagen.
@@ -289,9 +296,15 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       </summary>
       <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>Vul de gegevens in en klik onderaan op Opslaan.</p>
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          void opslaan();
+          // Alles wordt tussentijds al vanzelf opgeslagen, dus "openstaand" is vaak al false en zou de knop
+          // niets laten doen. Daarom: wacht een lopende opslag af en sla dan altijd (opnieuw) op, zodat de
+          // controles hierboven draaien en de knop zichtbaar iets doet.
+          for (let i = 0; bezig.current && i < 40; i++) await new Promise((r) => setTimeout(r, 150));
+          openstaand.current = true;
+          const opgeslagen = await opslaan();
+          if (opgeslagen && onVerder) onVerder(opgeslagen);
         }}
         onBlur={() => void opslaan()}
       >
@@ -583,7 +596,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         )}
 
         <button type="submit" className="btn primary" disabled={status === 'bezig'} style={{ marginTop: 14 }}>
-          {status === 'bezig' ? 'Bezig…' : 'Opslaan'}
+          {status === 'bezig' ? 'Bezig…' : knopTekst ?? 'Opslaan'}
         </button>
         <p className={`opslagstatus${status === 'fout' ? ' fout' : ''}`} role="status" aria-live="polite">
           {status === 'fout'

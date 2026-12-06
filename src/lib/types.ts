@@ -121,7 +121,8 @@ export interface Kitten {
   id: string;
   nest_id: string;
   naam: string;
-  geslacht: Geslacht;
+  /** Leeg (null) bij een nieuw kitten tot de verkoper kiest — verplicht voor het overzicht. */
+  geslacht: Geslacht | null;
   vacht: string | null;
   status: Status;
   volgorde: number;

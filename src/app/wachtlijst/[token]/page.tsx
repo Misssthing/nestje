@@ -65,8 +65,7 @@ export default async function MijnAanmelding({ params, searchParams }: Props) {
             </Link>
           )}
           <p>
-            {kitten.geslacht === 'kater' ? 'Kater' : 'Poes'}
-            {kitten.vacht ? `, ${kitten.vacht}` : ''}. Laat vóór {datum(rij.aanbod_verloopt_op!, true)} weten of je {kitten.naam} wilt.
+            {[kitten.geslacht === 'kater' ? 'Kater' : kitten.geslacht === 'poes' ? 'Poes' : '', kitten.vacht ?? ''].filter(Boolean).join(', ') || kitten.naam}. Laat vóór {datum(rij.aanbod_verloopt_op!, true)} weten of je {kitten.naam} wilt.
           </p>
           <p><Link href={kittenLink}>Bekijk {kitten.naam} en de rest van het nestje →</Link></p>
           <p className="hint">Zeg je nee, dan blijf je op de wachtlijst. Kom altijd eerst kijken en betaal nooit vooruit aan iemand die je niet hebt ontmoet.</p>

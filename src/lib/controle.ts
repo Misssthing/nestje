@@ -117,7 +117,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
     // verhuisd kitten doet de prijs er voor kopers niet meer toe. Zelfde regel als in de SQL-views.
     klaar:
       kittens.length > 0 &&
-      kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim()) && (k.prijs != null || k.prijs_overleg || !prijsVerplicht(k.status))),
+      kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.geslacht) && Boolean(k.vacht?.trim()) && (k.prijs != null || k.prijs_overleg || !prijsVerplicht(k.status))),
     plek: 'kittens',
     voorOverzicht: !verwacht,
   });

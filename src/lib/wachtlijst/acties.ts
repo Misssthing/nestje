@@ -16,7 +16,7 @@ type NestRij = {
   whatsapp_nummer: string | null;
   verwijderd_op?: string | null;
 };
-type KittenRij = { id: string; nest_id: string; naam: string; geslacht: 'kater' | 'poes'; vacht: string | null; status: string; notitie?: string | null };
+type KittenRij = { id: string; nest_id: string; naam: string; geslacht: 'kater' | 'poes' | null; vacht: string | null; status: string; notitie?: string | null };
 export type WachtRij = {
   id: string; nest_id: string; naam: string; email: string | null; woonplaats: string;
   voorkeur_geslacht: 'kater' | 'poes' | 'geen'; voorkeur_vacht: string | null;
@@ -30,7 +30,7 @@ const NEST_VELDEN =
   'id, owner_id, slug, moeder_naam, geboortedatum, verhuisleeftijd_weken, afgerond, verborgen, moeder_ras, vader_ras, stamboom, wachtlijst_herinnerd_op, whatsapp_nummer, verwijderd_op';
 const db = () => adminClient();
 
-const kittenOmschrijving = (k: KittenRij) => `${k.geslacht === 'kater' ? 'kater' : 'poes'}${k.vacht ? `, ${k.vacht}` : ''}`;
+const kittenOmschrijving = (k: KittenRij) => [k.geslacht ?? '', k.vacht ?? ''].filter(Boolean).join(', ') || k.naam;
 
 export async function haalNest(id: string) {
   const { data } = await db().from('nests').select(NEST_VELDEN).eq('id', id).maybeSingle<NestRij>();
