@@ -183,7 +183,10 @@ export default function Beheer({
   const stap4Klaar = Boolean(profiel?.zichtbaar);
   const goedgekeurd = nest.controle_status === 'goedgekeurd';
   const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
-  const toonStepper = eersteNestje && !nest.afgerond;
+  // Zodra het nestje is goedgekeurd, is de onboarding voor dit allereerste nestje klaar: dan hoort de
+  // linkkaart (en het "afsluiten/verwijderen"-blok) weer gewoon op deze pagina te staan, in plaats van
+  // voor altijd verborgen te blijven tot het nestje wordt afgerond.
+  const toonStepper = eersteNestje && !nest.afgerond && !goedgekeurd;
 
   return (
     <main className="wrap breed">
