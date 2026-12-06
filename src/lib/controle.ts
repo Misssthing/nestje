@@ -78,7 +78,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   }
   lijst.push({
     id: 'ras',
-    tekst: 'Ras van de moeder',
+    tekst: 'Ras van de kitten(s)',
     uitleg: 'Kies een rasnaam, of “Huiskat” als het een gewone huiskat is (ook bij een vondeling).',
     klaar: Boolean(nest.moeder_ras?.trim()),
     plek: 'gegevens',
@@ -141,8 +141,11 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
     plek: 'gezondheid',
     voorOverzicht: false,
   });
-  if (nest.soort !== 'vondeling') {
-    const fokker = nest.stamboom === true;
+  {
+    // Ook bij vondelingen heeft de verkoper een profiel (zie "Over jou en je profielpagina" op Je
+    // nestjes); alleen het fokker-label hierbij geldt uiteraard niet, want een vondeling heeft geen
+    // stamboom.
+    const fokker = nest.soort !== 'vondeling' && nest.stamboom === true;
     lijst.push({
       id: 'profiel',
       tekst: fokker ? 'Vertel wie je bent als fokker' : 'Vertel wie je bent',
