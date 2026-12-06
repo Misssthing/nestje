@@ -57,3 +57,22 @@ export async function wisselKittenfotoNegeren(f: FormData) {
   }
   redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&${kittenfotoNegeren ? 'negeer-aan=1' : 'negeer-uit=1'}`);
 }
+
+/**
+ * Handmatige uitzondering: laat een nestje toch in het openbare overzicht verschijnen, ook al mist er
+ * nog een prijs bij een kitten. Zelfde patroon als wisselKittenfotoNegeren hierboven. Omkeerbaar.
+ * Alleen voor de beheerder.
+ */
+export async function wisselPrijsNegeren(f: FormData) {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!isAdmin(auth.user?.email)) redirect('/beheer');
+
+  const id = String(f.get('id') ?? '');
+  const q = String(f.get('q') ?? '');
+  const prijsNegeren = f.get('prijs_negeren') === '1';
+  if (isUuid(id)) {
+    await adminClient().from('nests').update({ prijs_negeren: prijsNegeren }).eq('id', id);
+  }
+  redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&${prijsNegeren ? 'prijs-negeer-aan=1' : 'prijs-negeer-uit=1'}`);
+}
