@@ -1,4 +1,4 @@
-import { aftelling, prijsVerplicht } from '@/lib/nest';
+import { datumISONL, geboorteMarge, prijsVerplicht } from '@/lib/nest';
 import type { KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
 import { ALLE_VELDEN } from '@/lib/vertrouwen';
 
@@ -65,8 +65,11 @@ const standaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim());
 export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFoto[], profiel?: Profiel | null): Stap[] {
   const vondeling = nest.soort === 'vondeling';
   // Nog geen geboortedatum gehad? Dan zijn er vanzelfsprekend nog geen kittenfoto's — dat mag dan
-  // nog geen eis zijn om in het overzicht te komen.
-  const verwacht = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken).verwacht;
+  // nog geen eis zijn om in het overzicht te komen. Na de uitgerekende datum geldt nog een marge van
+  // twee weken (zie geboorteMarge): bevallen gaat zelden op de dag, en de eerste weken zijn druk.
+  const marge = geboorteMarge(nest);
+  const verwacht = marge.nogNietVerplicht;
+  const margeUitleg = `Nog niet verplicht: je hebt tot ${datumISONL(marge.tot)} de tijd om dit aan te vullen, wanneer het jou uitkomt.`;
   const lijst: Omit<Stap, 'voorLink'>[] = [];
 
   if (!vondeling) {
@@ -98,9 +101,11 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   lijst.push({
     id: 'kittenfotos',
     tekst: "Foto's van elk kitten",
-    uitleg: verwacht
+    uitleg: marge.verwacht
       ? 'Kan nog niet: de kittens zijn nog niet geboren. Zodra ze er zijn, heeft Nestje hier wel een foto van nodig.'
-      : kittens.length
+      : marge.inMarge
+        ? margeUitleg
+        : kittens.length
         ? 'Minstens één foto per kitten. Zonder dit komt je nestje niet in het overzicht.'
         : 'Voeg eerst je kittens toe.',
     klaar: kittens.length > 0 && kittens.every((k) => k.kitten_photos.length > 0),
@@ -110,9 +115,11 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   lijst.push({
     id: 'namen',
     tekst: 'Naam, kleur en prijs van elk kitten',
-    uitleg: verwacht
+    uitleg: marge.verwacht
       ? 'Kan nog niet: de kittens zijn nog niet geboren.'
-      : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs of “prijs in overleg” (de prijs alleen bij kittens die vrij of in optie zijn). Zonder dit komt je nestje niet in het overzicht.',
+      : marge.inMarge
+        ? margeUitleg
+        : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs of “prijs in overleg” (de prijs alleen bij kittens die vrij of in optie zijn). Zonder dit komt je nestje niet in het overzicht.',
     // Prijs is alleen verplicht zolang een kitten nog te koop is (vrij/optie); voor een gereserveerd of
     // verhuisd kitten doet de prijs er voor kopers niet meer toe. Zelfde regel als in de SQL-views.
     klaar:

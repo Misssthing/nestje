@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ADMIN_EMAIL } from '@/lib/controle';
-import { geborenMails, onafgemaakteNestjes, rasMails, rasOnderhoud, verlopenAanbiedingen, verwijderdeNestjesOpruimen, volMails, wachtlijstHerinneringen } from '@/lib/wachtlijst/acties';
+import { geboorteHerinneringen, geborenMails, onafgemaakteNestjes, rasMails, rasOnderhoud, verlopenAanbiedingen, verwijderdeNestjesOpruimen, volMails, wachtlijstHerinneringen } from '@/lib/wachtlijst/acties';
 import { mailAdminControle, stuurMail } from '@/lib/wachtlijst/mail';
 import { adminClient } from '@/lib/wachtlijst/server';
 
@@ -22,6 +22,8 @@ export async function GET(req: Request) {
   const ras = await rasMails();
   const herinneringen = await rasOnderhoud();
   const verkoperHerinneringen = await wachtlijstHerinneringen();
+  // Eerst de rustige geboortemails (marge na de uitgerekende datum), dan pas "onafgemaakt".
+  const geboorteHerinnerd = await geboorteHerinneringen();
   const onafgemaakt = await onafgemaakteNestjes();
   const opgeruimd = await verwijderdeNestjesOpruimen();
 
@@ -33,5 +35,5 @@ export async function GET(req: Request) {
     const m = mailAdminControle({ aantal: count });
     await stuurMail(ADMIN_EMAIL, m.onderwerp, m.html);
   }
-  return NextResponse.json({ verlopen, geboren, vol, ras, herinneringen, verkoperHerinneringen, onafgemaakt, opgeruimd, controle: count ?? 0 });
+  return NextResponse.json({ verlopen, geboren, vol, ras, herinneringen, verkoperHerinneringen, geboorteHerinnerd, onafgemaakt, opgeruimd, controle: count ?? 0 });
 }

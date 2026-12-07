@@ -10,7 +10,7 @@ import OuderFoto from '@/components/OuderFoto';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
 import { stappen } from '@/lib/controle';
-import { aantalKittens, aftelling, STATUS_LABEL } from '@/lib/nest';
+import { aantalKittens, datumISONL, geboorteMarge, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
@@ -184,8 +184,15 @@ export default function Beheer({
   const goedgekeurd = nest.controle_status === 'goedgekeurd';
   const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
   const toonStepper = eersteNestje && !nest.afgerond;
-  // Nog niet geboren (uitgerekende datum): naam, geslacht, vacht en prijs zijn dan nog niet verplicht.
-  const kittensVerwacht = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken).verwacht;
+  // Nog niet geboren (uitgerekende datum), of nog binnen twee weken daarna: naam, geslacht, vacht en
+  // prijs zijn dan nog niet verplicht (zie geboorteMarge).
+  const marge = geboorteMarge(nest);
+  const kittensVerwacht = marge.nogNietVerplicht;
+  // Melding tijdens de marge: rustig en neutraal (geen "gefeliciteerd": we weten niet hoe het is gegaan).
+  const toonMargeMelding =
+    marge.inMarge &&
+    !nest.afgerond &&
+    stappen(nest, kittens, nestFotos, profiel).some((s) => (s.id === 'namen' || s.id === 'kittenfotos') && !s.klaar);
 
   // "Opslaan en verder" (onboarding): na het opslaan van de gegevens controleren we alle verplichte
   // onderdelen (dezelfde als voor je eigen link: de stappen met een ster). Mist er iets, dan een
@@ -267,6 +274,27 @@ export default function Beheer({
             Let op: Nestje is een eigen, onafhankelijk platform — niet hetzelfde als andere kittensites zoals nestjes.nl.
             Alleen de link hierboven is jouw pagina.
           </p>
+        </section>
+      )}
+
+      {toonMargeMelding && (
+        <section className="panel" aria-labelledby="marge-kop">
+          <div className="cl-stand wacht">
+            <strong id="marge-kop">Hoe staat het met het nestje van {nest.moeder_naam}?</strong>
+            <p>
+              De uitgerekende datum was {datumISONL(nest.geboortedatum)}. Zijn de kittens er? Pas dan de geboortedatum aan en
+              vul per kitten de naam, het geslacht, de vacht en een foto in. Geen haast: tot {datumISONL(marge.tot)} blijft je
+              pagina gewoon online zoals hij nu is.
+            </p>
+            <p>
+              Duurt het nog even, of is het anders gelopen dan je hoopte? Pas dan de datum aan, of sluit je nestje af of
+              verwijder het onderaan deze pagina.
+            </p>
+            <div className="actions" style={{ marginTop: 10 }}>
+              <button type="button" className="btn ghost klein" onClick={() => ganaar('gegevens')}>Geboortedatum aanpassen</button>
+              <button type="button" className="btn ghost klein" onClick={() => ganaar('kittens')}>Naar de kittens</button>
+            </div>
+          </div>
         </section>
       )}
 

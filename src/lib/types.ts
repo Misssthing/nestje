@@ -40,6 +40,8 @@ export interface Nest {
   afgerond: boolean;
   gezondheid_bij_verhuizing: boolean;
   in_overzicht: boolean;
+  /** Wanneer het nestje is aangemaakt (voor de marge na de uitgerekende datum, zie geboorteMarge) */
+  aangemaakt_op?: string;
   provincie: string | null;
   geboortedatum_geschat: boolean;
   soort: 'eigen' | 'vondeling' | 'herplaatsing';

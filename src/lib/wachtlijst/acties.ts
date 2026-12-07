@@ -1,9 +1,12 @@
 import { CONFIG, fotoUrl } from '@/lib/config';
-import { aftelling, normaliseerNummer, prijsRangeNL, rasDelen, vandaagISO } from '@/lib/nest';
+import {
+  aftelling, datumISONL, GEBOORTE_MARGE_DAGEN, geboorteMarge, normaliseerNummer, plusDagenISO, prijsRangeNL, prijsVerplicht,
+  rasDelen, vandaagISO,
+} from '@/lib/nest';
 import {
   mailAanbod, mailAanmeldingOntvangen, mailDoorgeschoven, mailGeaccepteerdKoper, mailGeboren, mailNestVol,
-  mailNieuwNestRas, mailRasHerinnering, mailReserveringGeannuleerd, mailVerkoperNieuweAanmelding,
-  mailVerkoperOnafgemaakteNestje,
+  mailNieuwNestRas, mailRasHerinnering, mailReserveringGeannuleerd, mailVerkoperGeboorteLaatste, mailVerkoperGeboorteVraag,
+  mailVerkoperNieuweAanmelding, mailVerkoperOnafgemaakteNestje,
   mailVerkoperReactie, mailVerkoperWachtlijstHerinnering, mailVerwijderdVanWachtlijst, stuurMail,
 } from './mail';
 import { AANBOD_UREN, adminClient, ALLE_RASSEN, type Aanmelding, verkoperEmail } from './server';
@@ -540,18 +543,20 @@ export async function onafgemaakteNestjes() {
   const drempel = new Date(Date.now() - ONAFGEMAAKT_HERINNERING_NA_UUR * 36e5).toISOString();
   const { data: kandidaten } = await db()
     .from('nests')
-    .select('id, owner_id, slug, moeder_naam, geboortedatum')
+    .select('id, owner_id, slug, moeder_naam, geboortedatum, aangemaakt_op')
     .lt('aangemaakt_op', drempel)
     .eq('afgerond', false)
     .is('onafgemaakt_herinnerd_op', null)
     // Een (ook zacht) verwijderd nestje is geen "halverwege gestopt" nestje meer — die moet hier niet
     // meer uitkomen, hoe onvolledig hij ook nog was op het moment van verwijderen.
     .is('verwijderd_op', null)
-    .returns<{ id: string; owner_id: string; slug: string; moeder_naam: string; geboortedatum: string }[]>();
+    .returns<{ id: string; owner_id: string; slug: string; moeder_naam: string; geboortedatum: string; aangemaakt_op: string }[]>();
 
   let n = 0;
   for (const nest of kandidaten ?? []) {
-    if (new Date(nest.geboortedatum).getTime() > Date.now()) continue; // nog niet geboren: nog geen foto's te verwachten
+    // Nog niet geboren, of nog in de marge van twee weken daarna: dan gaan de rustigere mails van
+    // geboorteHerinneringen voor (die zetten ook onafgemaakt_herinnerd_op, zodat deze niet dubbel komt).
+    if (geboorteMarge(nest).nogNietVerplicht) continue;
 
     const { data: kittens } = await db()
       .from('kittens').select('id, kitten_photos(id)').eq('nest_id', nest.id)
@@ -567,6 +572,91 @@ export async function onafgemaakteNestjes() {
       n++;
     }
     await db().from('nests').update({ onafgemaakt_herinnerd_op: new Date().toISOString() }).eq('id', nest.id);
+  }
+  return n;
+}
+
+/** Vanaf deze datum gelden naam en vacht als verplicht (oudere nestjes zijn vrijgesteld, zie de SQL-views). */
+const NAAM_VACHT_VERPLICHT_VANAF = '2026-12-06T15:40:00Z';
+/** Zoveel dagen vóór het einde van de marge komt de laatste herinnering. */
+const GEBOORTE_LAATSTE_HERINNERING_DAGEN = 3;
+
+type MargeNest = {
+  id: string; owner_id: string; moeder_naam: string; soort: string; geboortedatum: string; aangemaakt_op: string;
+  kittenfoto_negeren: boolean | null; prijs_negeren: boolean | null;
+  geboorte_mail_voor: string | null; geboorte_laatste_mail_voor: string | null;
+};
+type MargeKitten = {
+  naam: string; geslacht: string | null; vacht: string | null; prijs: number | null; prijs_overleg: boolean | null;
+  status: string; kitten_photos: { id: string }[];
+};
+
+/**
+ * Verwachte nestjes na de uitgerekende datum (marge van GEBOORTE_MARGE_DAGEN, zie geboorteMarge).
+ * Zolang de kittens nog niet zijn aangevuld, krijgt de verkoper:
+ *   1. de dag na de uitgerekende datum: een rustige vraag hoe het staat (geen "gefeliciteerd": we
+ *      weten niet hoe het is gegaan), met de datum tot wanneer de pagina online blijft;
+ *   2. GEBOORTE_LAATSTE_HERINNERING_DAGEN dagen vóór het einde van de marge: een laatste herinnering.
+ * Per geboortedatum hooguit één keer elk. Schuift de verkoper de datum later op (nog niet bevallen),
+ * dan kan het opnieuw; zet hij de echte (eerdere) geboortedatum, dan komt de vraag niet nog eens.
+ * Zelfde eisen als de SQL-views (openbare_nesten.vrijgegeven).
+ */
+export async function geboorteHerinneringen() {
+  const vandaag = vandaagISO();
+  const { data } = await db()
+    .from('nests')
+    .select('id, owner_id, moeder_naam, soort, geboortedatum, aangemaakt_op, kittenfoto_negeren, prijs_negeren, geboorte_mail_voor, geboorte_laatste_mail_voor')
+    .lt('geboortedatum', vandaag)
+    .gte('geboortedatum', plusDagenISO(vandaag, -GEBOORTE_MARGE_DAGEN))
+    .eq('afgerond', false)
+    .is('verwijderd_op', null)
+    .neq('soort', 'herplaatsing')
+    .returns<MargeNest[]>();
+
+  let n = 0;
+  for (const nest of data ?? []) {
+    const marge = geboorteMarge(nest);
+    if (!marge.inMarge) continue;
+    const laatste = marge.dagenOver <= GEBOORTE_LAATSTE_HERINNERING_DAGEN;
+    // Al gemaild voor deze (of een latere) geboortedatum? Dan niet nog eens.
+    const alVoor = laatste ? nest.geboorte_laatste_mail_voor : nest.geboorte_mail_voor;
+    if (alVoor && alVoor >= nest.geboortedatum) continue;
+
+    const { data: ks } = await db()
+      .from('kittens').select('naam, geslacht, vacht, prijs, prijs_overleg, status, kitten_photos(id)').eq('nest_id', nest.id)
+      .returns<MargeKitten[]>();
+    const kittens = ks ?? [];
+    const nieuweRegels = nest.aangemaakt_op >= NAAM_VACHT_VERPLICHT_VANAF;
+    const compleet =
+      kittens.length > 0 &&
+      (Boolean(nest.kittenfoto_negeren) || kittens.some((k) => k.kitten_photos.length > 0)) &&
+      kittens.every(
+        (k) =>
+          (nest.soort === 'herplaatsing' || Boolean(k.geslacht)) &&
+          (!nieuweRegels || (!/^kitten \d+$/i.test(k.naam.trim()) && Boolean(k.vacht?.trim()))) &&
+          (k.prijs != null || Boolean(k.prijs_overleg) || !prijsVerplicht(k.status) || Boolean(nest.prijs_negeren)),
+      );
+    if (compleet) continue;
+
+    const ve = await verkoperEmail(nest.owner_id);
+    if (ve) {
+      const m = laatste
+        ? mailVerkoperGeboorteLaatste({ nestId: nest.id, moeder: nest.moeder_naam, tot: datumISONL(marge.tot), dagenOver: marge.dagenOver })
+        : mailVerkoperGeboorteVraag({
+            nestId: nest.id, moeder: nest.moeder_naam, uitgerekend: datumISONL(nest.geboortedatum), tot: datumISONL(marge.tot),
+          });
+      await stuurMail(ve, m.onderwerp, m.html);
+      n++;
+    }
+    await db()
+      .from('nests')
+      .update({
+        geboorte_mail_voor: nest.geboortedatum,
+        ...(laatste ? { geboorte_laatste_mail_voor: nest.geboortedatum } : {}),
+        // De "Je bent er bijna"-mail van onafgemaakteNestjes zou hierna dubbel zijn.
+        onafgemaakt_herinnerd_op: new Date().toISOString(),
+      })
+      .eq('id', nest.id);
   }
   return n;
 }

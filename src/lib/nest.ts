@@ -25,6 +25,35 @@ export function vandaagISO(nu = new Date()) {
   return nu.toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
 }
 
+/**
+ * Marge na de uitgerekende datum. Een poes bevalt zelden precies op de dag, en de eerste weken met
+ * kittens zijn druk. Daarom zijn naam, geslacht, vacht, prijs en kittenfoto's niet alleen vóór de
+ * (uitgerekende) geboortedatum niet verplicht, maar ook nog GEBOORTE_MARGE_DAGEN daarna — mits het
+ * nestje vóór die datum is aangemaakt (dus echt als verwacht nestje begon). Zelfde regel als de
+ * SQL-functie nestje_kittens_nog_niet_verplicht (migratie 20261207010000).
+ */
+export const GEBOORTE_MARGE_DAGEN = 14;
+
+/** JJJJ-MM-DD plus (of min) een aantal dagen */
+export function plusDagenISO(iso: string, n: number) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** 7 december (uit JJJJ-MM-DD) */
+export const datumISONL = (iso: string) => datumNL(new Date(`${iso}T12:00:00Z`));
+
+export function geboorteMarge(nest: { geboortedatum: string; aangemaakt_op?: string | null }, nu = new Date()) {
+  const vandaag = vandaagISO(nu);
+  const tot = plusDagenISO(nest.geboortedatum, GEBOORTE_MARGE_DAGEN);
+  const verwacht = nest.geboortedatum > vandaag;
+  const begonAlsVerwacht = Boolean(nest.aangemaakt_op) && vandaagISO(new Date(nest.aangemaakt_op!)) < nest.geboortedatum;
+  const inMarge = !verwacht && begonAlsVerwacht && vandaag <= tot;
+  const dagenOver = Math.round((Date.parse(`${tot}T00:00:00Z`) - Date.parse(`${vandaag}T00:00:00Z`)) / 864e5);
+  return { verwacht, inMarge, nogNietVerplicht: verwacht || inMarge, tot, dagenOver };
+}
+
 /** Hoe ver vooruit een uitgerekende datum mag liggen */
 export const MAX_DAGEN_VOORUIT = 100;
 
