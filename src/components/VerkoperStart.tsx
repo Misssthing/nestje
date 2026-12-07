@@ -66,19 +66,24 @@ export default function VerkoperStart({
                 <span>Geen wachtwoord: je krijgt een inloglink. Nieuw? Dan maken we meteen je account.</span>
               </li>
               <li>
-                <strong>Nestje aanmaken</strong>
+                <strong>Je naam en je nestje</strong>
                 <span>
-                  Vul de gegevens in aan de hand van een checklist — zoals naam van de moeder, geboortedatum, foto&apos;s
-                  en je WhatsApp-nummer. Reken op ongeveer 10 minuten voor de hele lijst, en dat hoeft niet in één keer.
+                  Je kiest je naam en je eigen link op Nestje. Daarna vul je de moeder, de geboortedatum en het aantal kittens in.
+                </span>
+              </li>
+              <li>
+                <strong>Compleet maken</strong>
+                <span>
+                  Een checklist laat zien wat er nog mist, zoals foto&apos;s, het ras en de gegevens van elk kitten. Reken op
+                  ongeveer een kwartier, en dat hoeft niet in één keer. Zodra de verplichte onderdelen klaar zijn, werkt je
+                  link meteen.
                 </span>
               </li>
               <li>
                 <strong>Delen, en eventueel in het overzicht</strong>
                 <span>
-                  Elk nestje bekijken we voordat het in het overzicht verschijnt, meestal binnen 24 uur. Bij je
-                  allereerste nestje is dat dezelfde controle die ook je link vrijgeeft — je link werkt dan dus pas na
-                  die controle. Vanaf je tweede nestje werkt je link meteen, en wordt alleen de plek in het overzicht
-                  nog apart bekeken.
+                  Deel je link via WhatsApp, Facebook of je story. Wil je ook in het overzicht van Nestje staan? Dan bekijken
+                  we je nestje eerst, meestal binnen 24 uur.
                 </span>
               </li>
               <li>
@@ -91,16 +96,19 @@ export default function VerkoperStart({
           <section className="panel" aria-labelledby="nodig">
             <h2 id="nodig">Wat heb je nodig?</h2>
             <ul className="start-nodig">
-              <li>Een foto van de moeder, het liefst met haar kittens</li>
+              <li>Een foto van de moeder, het liefst met haar kittens (niet nodig bij vondelingen)</li>
               <li>De geboortedatum, of de uitgerekende datum</li>
-              <li>Het ras van de moeder (&ldquo;Huiskat&rdquo; of &ldquo;Kruising&rdquo; mag ook)</li>
-              <li>Foto&apos;s van de kittens (je kunt ze later toevoegen)</li>
-              <li>Je WhatsApp-nummer (staat nooit als tekst op je pagina)</li>
+              <li>Het ras van de kittens (&ldquo;Huiskat&rdquo; of &ldquo;Kruising&rdquo; mag ook)</li>
               <li>
-                Bij een raskat: de stamboomgegevens van beide ouders (soms vragen we achteraf ook een bewijs van
-                lidmaatschap van de rasvereniging)
+                Foto&apos;s van de kittens, en per kitten een naam, geslacht, vacht en prijs. Zijn ze nog niet geboren? Dan vul
+                je dit later aan.
               </li>
-              <li>Bij een raskat: de testuitslagen van de ouders (of aangeven dat die er nog niet zijn)</li>
+              <li>Je postcode: alleen je woonplaats komt op je pagina</li>
+              <li>Je WhatsApp-nummer, als kopers je zo mogen bereiken (staat nooit als tekst op je pagina)</li>
+              <li>
+                Met stamboom: de organisatie, je catterynaam en de naam van de vader, en de testuitslagen van de ouders (of
+                aangeven dat die er nog niet zijn)
+              </li>
             </ul>
           </section>
 
