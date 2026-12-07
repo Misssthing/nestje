@@ -345,12 +345,13 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
 
 
       <section className="panel" style={{ marginTop: 16 }}>
-        <h2>Heb je zelf een nestje?</h2>
+        <h2>Heb je zelf kittens?</h2>
         <p className="hint" style={{ marginTop: -4, marginBottom: 12 }}>
-          Maak gratis een pagina met al je kittens en kies of je nestje hier verschijnt.
+          Plaats ze gratis op Nestje. Geen losse advertentie, maar één eigen pagina voor je hele nestje, en jij kiest of het
+          hier verschijnt.
         </p>
         <div className="actions">
-          <Link className="btn primary" href="/login">Maak je nestjespagina</Link>
+          <Link className="btn primary" href="/verkopen">Plaats gratis je kittens</Link>
           <a className="btn ghost" href={metUtm(CONFIG.starterslijstUrl, 'overzicht')} target="_blank" rel="noopener">Wat heb je nodig voor een kitten? ↗</a>
         </div>
       </section>

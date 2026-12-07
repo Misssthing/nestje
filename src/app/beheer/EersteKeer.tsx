@@ -39,8 +39,9 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
       <section className="hero">
         <h1>Welkom bij Nestje!</h1>
         <p>
-          Zo begin je het beste: vul eerst je naam in — die verschijnt straks op al je nestjes. Daarna maak je je
-          eerste nestje aan.
+          Op Nestje plaats je geen losse advertentie, maar maak je één eigen pagina voor je nestje: met de moeder, alle
+          kittens en wie jij bent. Daarom vragen we iets meer dan bij een advertentie. Zo zien kopers dat het klopt, en
+          vinden je kittens sneller een goed thuis. Begin met je naam: die verschijnt straks op al je nestjes.
         </p>
       </section>
 

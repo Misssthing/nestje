@@ -29,8 +29,8 @@ export default function AccountKnop({ metNieuw = false }: { metNieuw?: boolean }
         Inloggen
       </Link>
       {metNieuw && (
-        <Link href="/login" className="btn ghost klein">
-          Zelf een nestje?
+        <Link href="/verkopen" className="btn ghost klein">
+          Kittens plaatsen
         </Link>
       )}
     </span>

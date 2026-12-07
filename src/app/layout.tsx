@@ -18,7 +18,7 @@ const bricolage = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(CONFIG.siteUrl),
   title: { default: 'Nestje: één pagina voor je nestje kittens', template: '%s | Nestje' },
-  description: 'Maak binnen een minuut je nestjespagina en vul hem daarna rustig verder aan. Gratis, op je telefoon.',
+  description: 'Plaats gratis je kittens op Nestje: één eigen pagina voor je hele nestje, die je overal deelt. Gratis, op je telefoon.',
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Nestje' },
 };

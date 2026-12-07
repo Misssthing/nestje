@@ -3,9 +3,9 @@ import VerkoperStart from '@/components/VerkoperStart';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = {
-  title: 'Kittens verkopen? Maak gratis je nestjespagina',
+  title: 'Kittens plaatsen? Gratis op Nestje',
   description:
-    'Maak binnen een minuut je nestjespagina en vul hem daarna rustig verder aan. Deel via WhatsApp en Facebook. Gratis, zonder wachtwoord.',
+    'Plaats je kittens gratis op Nestje: één eigen pagina voor je hele nestje, met de moeder, alle kittens en wie jij bent. Deel hem via WhatsApp, Facebook en je story. Zonder wachtwoord.',
   alternates: { canonical: '/verkopen' },
 };
 

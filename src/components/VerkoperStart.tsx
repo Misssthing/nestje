@@ -27,10 +27,10 @@ export default function VerkoperStart({
             </>
           ) : (
             <>
-              <h1 id="start-kop">Maak gratis je nestjespagina</h1>
+              <h1 id="start-kop">Plaats gratis je kittens</h1>
               <p className="start-intro">
-                Eén mooie pagina voor al je kittens, die je deelt via WhatsApp en Facebook. Kopers zien meteen welke kittens nog
-                vrij zijn en wanneer ze mogen verhuizen.
+                Geen losse advertentie, maar één eigen pagina voor je hele nestje, die je deelt via WhatsApp, Facebook en je
+                story. Kopers zien meteen de moeder, welke kittens nog vrij zijn en wanneer ze mogen verhuizen.
               </p>
             </>
           )}
@@ -95,6 +95,10 @@ export default function VerkoperStart({
 
           <section className="panel" aria-labelledby="nodig">
             <h2 id="nodig">Wat heb je nodig?</h2>
+            <p className="hint" style={{ marginTop: -4 }}>
+              Iets meer dan voor een advertentie, en daar is een reden voor: zo ziet een koper meteen de moeder, alle kittens en
+              wie jij bent. Dat geeft vertrouwen, en zo vinden je kittens sneller een goed thuis.
+            </p>
             <ul className="start-nodig">
               <li>Een foto van de moeder, het liefst met haar kittens (niet nodig bij vondelingen)</li>
               <li>De geboortedatum, of de uitgerekende datum</li>

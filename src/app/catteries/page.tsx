@@ -148,9 +148,9 @@ export default async function Catteries({ searchParams }: Props) {
       <section className="panel" style={{ marginTop: 28 }}>
         <h2>Ben je zelf fokker?</h2>
         <p className="hint" style={{ marginTop: -4, marginBottom: 12 }}>
-          Maak gratis je nestjespagina. Met volledige stamboomgegevens kom je vanzelf op deze lijst. Met een profielpagina vertel je kopers ook wie je bent.
+          Plaats gratis je kittens op Nestje. Met volledige stamboomgegevens kom je vanzelf op deze lijst. Met een profielpagina vertel je kopers ook wie je bent.
         </p>
-        <Link className="btn primary" href="/verkopen">Zo werkt Nestje voor verkopers</Link>
+        <Link className="btn primary" href="/verkopen">Plaats gratis je kittens</Link>
       </section>
 
       <Voet />
