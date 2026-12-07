@@ -94,7 +94,7 @@ export default function FotoBeheer<T extends FotoRij>({ supabase, fotos, max, ta
   }
 
   return (
-    <div className="thumbs" style={{ gridTemplateColumns: `repeat(${max}, 1fr)` }}>
+    <div className="thumbs fotobeheer">
       {fotos.map((f, i) => (
         <div key={f.id} className={`thumb${i === 0 ? ' eerste' : ''}`}>
           <SlimmeFoto src={fotoThumbUrl(f.storage_path)} alt={`Foto ${i + 1} van ${naam}`} loading="lazy" />
