@@ -75,7 +75,8 @@ create table public.kittens (
   dierenarts boolean default false not null,
   hartjes integer default 0 not null,
   prijs numeric(8,2),
-  prijs_overleg boolean default false not null
+  prijs_overleg boolean default false not null,
+  geboortedatum date
 );
 alter table public.kittens add constraint kittens_pkey PRIMARY KEY (id);
 alter table public.kittens add constraint kittens_geslacht_check CHECK ((geslacht = ANY (ARRAY['kater'::text, 'poes'::text])));
@@ -894,7 +895,8 @@ create or replace view public.openbare_kittens with (security_invoker=false) as
     dierenarts,
     hartjes,
     prijs,
-    prijs_overleg
+    prijs_overleg,
+    geboortedatum
    FROM kittens;
 
 create or replace view public.openbare_fotos with (security_invoker=false) as
