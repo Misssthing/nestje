@@ -106,8 +106,15 @@ export default function FotoBeheer<T extends FotoRij>({ supabase, fotos, max, ta
         <div key={`u${i}`} className="thumb bezig">Bezig…</div>
       ))}
       {ruimte > 0 && (
-        <label className="thumb toevoegen" aria-label={`Foto's toevoegen voor ${naam}`}>
-          +
+        <label
+          className={`thumb toevoegen${fotos.length === 0 && uploads === 0 ? ' leeg' : ''}`}
+          aria-label={`Foto's toevoegen voor ${naam}`}
+        >
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+          <span className="toevoegen-tekst">{fotos.length === 0 && uploads === 0 ? "Foto's toevoegen" : '+ Foto'}</span>
           <input
             type="file"
             accept="image/*"

@@ -145,16 +145,24 @@ export default function KittenKaart({
         </label>
       )}
 
-      <FotoBeheer
-        supabase={supabase}
-        fotos={kitten.kitten_photos}
-        max={CONFIG.maxFotosPerKitten}
-        tabel="kitten_photos"
-        ouder={{ kolom: 'kitten_id', id: kitten.id }}
-        map={`${nestId}/${kitten.id}`}
-        naam={kitten.naam}
-        onFotos={onFotos}
-      />
+      <div className="veld kittenfotos" style={{ margin: 0 }}>
+        <span>Foto&apos;s van {kitten.naam}</span>
+        {!verwacht && kitten.kitten_photos.length === 0 && (
+          <p className="hint" style={{ margin: '-2px 0 8px' }}>
+            Kopers kijken als eerste naar de foto&apos;s. Voeg er een paar toe, uit je fotorol of direct met je camera.
+          </p>
+        )}
+        <FotoBeheer
+          supabase={supabase}
+          fotos={kitten.kitten_photos}
+          max={CONFIG.maxFotosPerKitten}
+          tabel="kitten_photos"
+          ouder={{ kolom: 'kitten_id', id: kitten.id }}
+          map={`${nestId}/${kitten.id}`}
+          naam={kitten.naam}
+          onFotos={onFotos}
+        />
+      </div>
 
       <div className="row">
         <div className="veld" style={{ margin: 0 }}>
