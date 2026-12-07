@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, toonNummer,
-  VERBODEN_RAS, vraagtStamboom,
+  vandaagISO, VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import RasInput from '@/components/RasInput';
 import TestenLijst from './TestenLijst';
@@ -175,6 +175,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
       lat: adres.lat,
       lng: adres.lng,
       geboortedatum: v.geboortedatum,
+      // Geboortedatum aangepast naar vandaag of eerder: dat geldt als bevestiging dat de kittens er zijn
+      // (dan krijgen kopers op de wachtlijst de mail "De kittens zijn geboren", zie geborenMails).
+      ...(v.geboortedatum !== nestRef.current.geboortedatum && v.geboortedatum <= vandaagISO() && !nestRef.current.geboorte_bevestigd_op
+        ? { geboorte_bevestigd_op: new Date().toISOString() }
+        : {}),
       verhuisleeftijd_weken: weken,
       whatsapp_nummer: nummer,
       verkoper_naam: v.verkoper_naam.trim() || null,

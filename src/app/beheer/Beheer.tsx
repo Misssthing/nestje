@@ -155,6 +155,15 @@ export default function Beheer({
     toast(afgerond ? 'Nestje afgesloten' : 'Nestje weer geopend');
   }
 
+  /** "De kittens zijn er": pas daarna krijgen kopers op de wachtlijst de mail dat ze geboren zijn. */
+  async function bevestigGeboorte() {
+    const geboorte_bevestigd_op = new Date().toISOString();
+    const { error } = await supabase.from('nests').update({ geboorte_bevestigd_op }).eq('id', nest.id);
+    if (error) return toast('Opslaan lukte niet');
+    setNest((n) => ({ ...n, geboorte_bevestigd_op }));
+    toast('Opgeslagen');
+  }
+
   /** Na het opslaan kan de controle-status in de database zijn veranderd (bijv. ras of moederfoto gewijzigd). */
   async function verversControle() {
     const { data } = await supabase.from('nests').select('controle_status, controle_reden').eq('id', nest.id).single<Partial<Nest>>();
@@ -279,22 +288,36 @@ export default function Beheer({
 
       {toonMargeMelding && (
         <section className="panel" aria-labelledby="marge-kop">
-          <div className="cl-stand wacht">
-            <strong id="marge-kop">Hoe staat het met het nestje van {nest.moeder_naam}?</strong>
-            <p>
-              De uitgerekende datum was {datumISONL(nest.geboortedatum)}. Zijn de kittens er? Pas dan de geboortedatum aan en
-              vul per kitten de naam, het geslacht, de vacht en een foto in. Geen haast: tot {datumISONL(marge.tot)} blijft je
-              pagina gewoon online zoals hij nu is.
-            </p>
-            <p>
-              Duurt het nog even, of is het anders gelopen dan je hoopte? Pas dan de datum aan, of sluit je nestje af of
-              verwijder het onderaan deze pagina.
-            </p>
-            <div className="actions" style={{ marginTop: 10 }}>
-              <button type="button" className="btn ghost klein" onClick={() => ganaar('gegevens')}>Geboortedatum aanpassen</button>
-              <button type="button" className="btn ghost klein" onClick={() => ganaar('kittens')}>Naar de kittens</button>
+          {nest.geboorte_bevestigd_op ? (
+            <div className="cl-stand wacht">
+              <strong id="marge-kop">Vul de kittens aan wanneer het jou uitkomt</strong>
+              <p>
+                Vul per kitten de naam, het geslacht, de vacht en een foto in. Geen haast: tot {datumISONL(marge.tot)} blijft je
+                pagina gewoon online zoals hij nu is.
+              </p>
+              <div className="actions" style={{ marginTop: 10 }}>
+                <button type="button" className="btn ghost klein" onClick={() => ganaar('kittens')}>Naar de kittens</button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="cl-stand wacht">
+              <strong id="marge-kop">Hoe staat het met het nestje van {nest.moeder_naam}?</strong>
+              <p>
+                De uitgerekende datum was {datumISONL(nest.geboortedatum)}. Zijn de kittens er? Laat het dan hieronder weten:
+                mensen op je wachtlijst krijgen pas daarna bericht. Pas eventueel de geboortedatum aan, en vul per kitten de naam,
+                het geslacht, de vacht en een foto in. Geen haast: tot {datumISONL(marge.tot)} blijft je pagina gewoon online
+                zoals hij nu is.
+              </p>
+              <p>
+                Duurt het nog even, of is het anders gelopen dan je hoopte? Pas dan de datum aan, of sluit je nestje af of
+                verwijder het onderaan deze pagina.
+              </p>
+              <div className="actions" style={{ marginTop: 10 }}>
+                <button type="button" className="btn primary klein" onClick={bevestigGeboorte}>De kittens zijn er</button>
+                <button type="button" className="btn ghost klein" onClick={() => ganaar('gegevens')}>Geboortedatum aanpassen</button>
+              </div>
+            </div>
+          )}
         </section>
       )}
 

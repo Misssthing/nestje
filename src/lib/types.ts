@@ -42,6 +42,9 @@ export interface Nest {
   in_overzicht: boolean;
   /** Wanneer het nestje is aangemaakt (voor de marge na de uitgerekende datum, zie geboorteMarge) */
   aangemaakt_op?: string;
+  /** Wanneer de verkoper liet weten dat de kittens er zijn (knop in beheer, of geboortedatum aangepast naar
+   *  vandaag of eerder). Pas dan krijgen kopers op de wachtlijst de mail "De kittens zijn geboren". */
+  geboorte_bevestigd_op?: string | null;
   provincie: string | null;
   geboortedatum_geschat: boolean;
   soort: 'eigen' | 'vondeling' | 'herplaatsing';

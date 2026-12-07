@@ -336,7 +336,7 @@ export function mailVerkoperGeboorteVraag(o: { nestId: string; moeder: string; u
       `Hoe staat het met ${o.moeder}?`,
       [
         `${esc(o.moeder)} was uitgerekend rond ${esc(o.uitgerekend)}. De eerste dagen met een nestje zijn druk, dus dit heeft geen haast.`,
-        'Zijn de kittens er? Pas dan, wanneer het jou uitkomt, de geboortedatum aan en vul per kitten de naam, het geslacht, de vacht en een foto in.',
+        'Zijn de kittens er? Klik dan in je beheer op “De kittens zijn er”: mensen op je wachtlijst krijgen pas daarna bericht. Vul daarna, wanneer het jou uitkomt, per kitten de naam, het geslacht, de vacht en een foto in.',
         `Tot ${esc(o.tot)} blijft je pagina gewoon online zoals hij nu is. Daarna zijn die gegevens nodig om in het overzicht te blijven en je link te laten werken.`,
         'Duurt het nog even, of is het anders gelopen dan je hoopte? Dan kun je de datum aanpassen, of je nestje afsluiten of verwijderen in je beheer. Vragen? Mail gerust naar nestje@kattenverzorging.com.',
       ],

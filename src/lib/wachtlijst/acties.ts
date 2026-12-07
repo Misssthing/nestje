@@ -18,6 +18,8 @@ type NestRij = {
   wachtlijst_herinnerd_op?: string | null;
   whatsapp_nummer: string | null;
   verwijderd_op?: string | null;
+  aangemaakt_op?: string | null;
+  geboorte_bevestigd_op?: string | null;
 };
 type KittenRij = { id: string; nest_id: string; naam: string; geslacht: 'kater' | 'poes' | null; vacht: string | null; status: string; notitie?: string | null };
 export type WachtRij = {
@@ -30,7 +32,7 @@ export type WachtRij = {
 };
 
 const NEST_VELDEN =
-  'id, owner_id, slug, moeder_naam, geboortedatum, verhuisleeftijd_weken, afgerond, verborgen, moeder_ras, vader_ras, stamboom, wachtlijst_herinnerd_op, whatsapp_nummer, verwijderd_op';
+  'id, owner_id, slug, moeder_naam, geboortedatum, verhuisleeftijd_weken, afgerond, verborgen, moeder_ras, vader_ras, stamboom, wachtlijst_herinnerd_op, whatsapp_nummer, verwijderd_op, aangemaakt_op, geboorte_bevestigd_op';
 const db = () => adminClient();
 
 const kittenOmschrijving = (k: KittenRij) => [k.geslacht ?? '', k.vacht ?? ''].filter(Boolean).join(', ') || k.naam;
@@ -448,21 +450,42 @@ export async function verlopenAanbiedingen(nestIds?: string[]) {
 
 // ─── Dagelijkse taken (cron) ────────────────────────────────────
 
-/** "De kittens zijn geboren" voor wie zich vóór de geboorte aanmeldde. */
+/**
+ * Zijn de kittens echt geboren? Een uitgerekende datum die voorbij is zegt dat nog niet: een poes
+ * bevalt zelden op de dag. Pas als de verkoper het bevestigt telt het:
+ *   - met de knop "De kittens zijn er" in beheer, of door de geboortedatum aan te passen naar vandaag
+ *     of eerder (beide zetten geboorte_bevestigd_op);
+ *   - of doordat er al een kittenfoto of een geslacht is ingevuld (dan zijn ze er duidelijk).
+ * Een nestje dat niet als verwacht nestje begon (aangemaakt op of na de geboortedatum) is altijd geboren.
+ */
+function geboorteBevestigd(nest: NestRij, kittens: { geslacht: string | null; kitten_photos: { id: string }[] }[]) {
+  if (nest.geboorte_bevestigd_op) return true;
+  if (!nest.aangemaakt_op || vandaagISO(new Date(nest.aangemaakt_op)) >= nest.geboortedatum) return true;
+  return kittens.some((k) => k.kitten_photos.length > 0 || Boolean(k.geslacht));
+}
+
+/**
+ * "De kittens zijn geboren" voor wie zich vóór de geboorte aanmeldde. Wacht tot de geboorte is
+ * bevestigd (zie geboorteBevestigd); tot dan blijft de aanmelding ongemarkeerd, zodat de mail
+ * alsnog komt zodra de verkoper het laat weten.
+ */
 export async function geborenMails() {
   const vandaag = vandaagISO();
   const { data } = await db()
     .from('wachtlijst').select('*').eq('status', 'wachtend').is('geboren_mail_op', null).returns<WachtRij[]>();
   let n = 0;
-  const nesten = new Map<string, { nest: NestRij | null; aantal: number }>();
+  const nesten = new Map<string, { nest: NestRij | null; aantal: number; bevestigd: boolean }>();
   for (const rij of data ?? []) {
     if (!nesten.has(rij.nest_id)) {
       const nest = await haalNest(rij.nest_id);
-      const { count } = await db().from('kittens').select('id', { count: 'exact', head: true }).eq('nest_id', rij.nest_id);
-      nesten.set(rij.nest_id, { nest, aantal: count ?? 0 });
+      const { data: ks } = await db()
+        .from('kittens').select('geslacht, kitten_photos(id)').eq('nest_id', rij.nest_id)
+        .returns<{ geslacht: string | null; kitten_photos: { id: string }[] }[]>();
+      const kittens = ks ?? [];
+      nesten.set(rij.nest_id, { nest, aantal: kittens.length, bevestigd: nest ? geboorteBevestigd(nest, kittens) : false });
     }
-    const { nest, aantal } = nesten.get(rij.nest_id)!;
-    if (!nest || nest.geboortedatum > vandaag || aantal === 0) continue;
+    const { nest, aantal, bevestigd } = nesten.get(rij.nest_id)!;
+    if (!nest || nest.geboortedatum > vandaag || aantal === 0 || !bevestigd) continue;
     // Alleen wie zich vóór de geboortedatum aanmeldde; anderen markeren we zonder mail.
     if (rij.aangemeld_op.slice(0, 10) < nest.geboortedatum && rij.email) {
       const m = mailGeboren({ naam: rij.naam, moeder: nest.moeder_naam, slug: nest.slug, token: rij.token, aantal });
