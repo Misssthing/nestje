@@ -60,10 +60,20 @@ export type Stap = {
 };
 
 const standaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim());
+/** Vanaf dit moment zijn naam en vacht verplicht; oudere nestjes zijn vrijgesteld (zelfde als in SQL). */
+const NAAM_VACHT_VERPLICHT_VANAF = '2026-12-06T15:40:00Z';
 
-/** De stappen voor een compleet nestje, met wat al klaar is. */
+/**
+ * De stappen voor een compleet nestje, met wat al klaar is.
+ *
+ * LET OP: de stappen met voorOverzicht zijn een spiegel van de SQL-functies nestje_vrijgegeven en
+ * nestje_kittens_compleet (migratie 20261207040000), die openbare_nesten en openbare_overzicht
+ * gebruiken. Die functies zijn de echte regel; deze kopie is er alleen voor de live checklist in
+ * beheer. Verander je hier iets aan de eisen, pas dan die functies mee aan (en andersom).
+ */
 export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFoto[], profiel?: Profiel | null): Stap[] {
   const vondeling = nest.soort === 'vondeling';
+  const naamVachtVerplicht = !nest.aangemaakt_op || Date.parse(nest.aangemaakt_op) >= Date.parse(NAAM_VACHT_VERPLICHT_VANAF);
   // Nog geen geboortedatum gehad? Dan zijn er vanzelfsprekend nog geen kittenfoto's — dat mag dan
   // nog geen eis zijn om in het overzicht te komen. Na de uitgerekende datum geldt nog een marge van
   // twee weken (zie geboorteMarge): bevallen gaat zelden op de dag, en de eerste weken zijn druk.
@@ -100,15 +110,16 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   });
   lijst.push({
     id: 'kittenfotos',
-    tekst: "Foto's van elk kitten",
+    tekst: "Foto's van je kittens",
     uitleg: marge.verwacht
       ? 'Kan nog niet: de kittens zijn nog niet geboren. Zodra ze er zijn, heeft Nestje hier wel een foto van nodig.'
       : marge.inMarge
         ? margeUitleg
         : kittens.length
-        ? 'Minstens één foto per kitten. Zonder dit komt je nestje niet in het overzicht.'
+        ? 'Minstens één kittenfoto, en het liefst van elk kitten een. Zonder kittenfoto komt je nestje niet in het overzicht.'
         : 'Voeg eerst je kittens toe.',
-    klaar: kittens.length > 0 && kittens.every((k) => k.kitten_photos.length > 0),
+    // Spiegel van nestje_kittens_compleet (SQL): minstens één kittenfoto, tenzij Nestje dit negeert.
+    klaar: kittens.length > 0 && (Boolean(nest.kittenfoto_negeren) || kittens.some((k) => k.kitten_photos.length > 0)),
     plek: 'kittens',
     voorOverzicht: !verwacht,
   });
@@ -120,11 +131,16 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
       : marge.inMarge
         ? margeUitleg
         : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs of “prijs in overleg” (de prijs alleen bij kittens die vrij of in optie zijn). Zonder dit komt je nestje niet in het overzicht.',
-    // Prijs is alleen verplicht zolang een kitten nog te koop is (vrij/optie); voor een gereserveerd of
-    // verhuisd kitten doet de prijs er voor kopers niet meer toe. Zelfde regel als in de SQL-views.
+    // Spiegel van nestje_kittens_compleet (SQL). Prijs is alleen verplicht zolang een kitten nog te koop is
+    // (vrij/optie); naam en vacht alleen bij nestjes van na de invoering; geslacht niet bij een herplaatsing.
     klaar:
       kittens.length > 0 &&
-      kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.geslacht) && Boolean(k.vacht?.trim()) && (k.prijs != null || k.prijs_overleg || !prijsVerplicht(k.status))),
+      kittens.every(
+        (k) =>
+          (!naamVachtVerplicht || (!standaardNaam(k.naam) && Boolean(k.vacht?.trim()))) &&
+          (nest.soort === 'herplaatsing' || Boolean(k.geslacht)) &&
+          (k.prijs != null || Boolean(k.prijs_overleg) || !prijsVerplicht(k.status) || Boolean(nest.prijs_negeren)),
+      ),
     plek: 'kittens',
     voorOverzicht: !verwacht,
   });

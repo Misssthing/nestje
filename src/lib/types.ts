@@ -45,6 +45,9 @@ export interface Nest {
   /** Wanneer de verkoper liet weten dat de kittens er zijn (knop in beheer, of geboortedatum aangepast naar
    *  vandaag of eerder). Pas dan krijgen kopers op de wachtlijst de mail "De kittens zijn geboren". */
   geboorte_bevestigd_op?: string | null;
+  /** Door Nestje gezet bij de controle: kittenfoto respectievelijk prijs niet eisen (zie nestje_kittens_compleet). */
+  kittenfoto_negeren?: boolean;
+  prijs_negeren?: boolean;
   provincie: string | null;
   geboortedatum_geschat: boolean;
   soort: 'eigen' | 'vondeling' | 'herplaatsing';

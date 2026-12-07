@@ -1,6 +1,6 @@
 import { CONFIG, fotoUrl } from '@/lib/config';
 import {
-  aftelling, datumISONL, GEBOORTE_MARGE_DAGEN, geboorteMarge, normaliseerNummer, plusDagenISO, prijsRangeNL, prijsVerplicht,
+  aftelling, datumISONL, GEBOORTE_MARGE_DAGEN, geboorteMarge, normaliseerNummer, plusDagenISO, prijsRangeNL,
   rasDelen, vandaagISO,
 } from '@/lib/nest';
 import {
@@ -599,19 +599,12 @@ export async function onafgemaakteNestjes() {
   return n;
 }
 
-/** Vanaf deze datum gelden naam en vacht als verplicht (oudere nestjes zijn vrijgesteld, zie de SQL-views). */
-const NAAM_VACHT_VERPLICHT_VANAF = '2026-12-06T15:40:00Z';
 /** Zoveel dagen vóór het einde van de marge komt de laatste herinnering. */
 const GEBOORTE_LAATSTE_HERINNERING_DAGEN = 3;
 
 type MargeNest = {
-  id: string; owner_id: string; moeder_naam: string; soort: string; geboortedatum: string; aangemaakt_op: string;
-  kittenfoto_negeren: boolean | null; prijs_negeren: boolean | null;
+  id: string; owner_id: string; moeder_naam: string; geboortedatum: string; aangemaakt_op: string;
   geboorte_mail_voor: string | null; geboorte_laatste_mail_voor: string | null;
-};
-type MargeKitten = {
-  naam: string; geslacht: string | null; vacht: string | null; prijs: number | null; prijs_overleg: boolean | null;
-  status: string; kitten_photos: { id: string }[];
 };
 
 /**
@@ -622,13 +615,13 @@ type MargeKitten = {
  *   2. GEBOORTE_LAATSTE_HERINNERING_DAGEN dagen vóór het einde van de marge: een laatste herinnering.
  * Per geboortedatum hooguit één keer elk. Schuift de verkoper de datum later op (nog niet bevallen),
  * dan kan het opnieuw; zet hij de echte (eerdere) geboortedatum, dan komt de vraag niet nog eens.
- * Zelfde eisen als de SQL-views (openbare_nesten.vrijgegeven).
+ * "Aangevuld" = SQL-functie nestje_kittens_compleet, dezelfde regel als de views.
  */
 export async function geboorteHerinneringen() {
   const vandaag = vandaagISO();
   const { data } = await db()
     .from('nests')
-    .select('id, owner_id, moeder_naam, soort, geboortedatum, aangemaakt_op, kittenfoto_negeren, prijs_negeren, geboorte_mail_voor, geboorte_laatste_mail_voor')
+    .select('id, owner_id, moeder_naam, geboortedatum, aangemaakt_op, geboorte_mail_voor, geboorte_laatste_mail_voor')
     .lt('geboortedatum', vandaag)
     .gte('geboortedatum', plusDagenISO(vandaag, -GEBOORTE_MARGE_DAGEN))
     .eq('afgerond', false)
@@ -645,21 +638,10 @@ export async function geboorteHerinneringen() {
     const alVoor = laatste ? nest.geboorte_laatste_mail_voor : nest.geboorte_mail_voor;
     if (alVoor && alVoor >= nest.geboortedatum) continue;
 
-    const { data: ks } = await db()
-      .from('kittens').select('naam, geslacht, vacht, prijs, prijs_overleg, status, kitten_photos(id)').eq('nest_id', nest.id)
-      .returns<MargeKitten[]>();
-    const kittens = ks ?? [];
-    const nieuweRegels = nest.aangemaakt_op >= NAAM_VACHT_VERPLICHT_VANAF;
-    const compleet =
-      kittens.length > 0 &&
-      (Boolean(nest.kittenfoto_negeren) || kittens.some((k) => k.kitten_photos.length > 0)) &&
-      kittens.every(
-        (k) =>
-          (nest.soort === 'herplaatsing' || Boolean(k.geslacht)) &&
-          (!nieuweRegels || (!/^kitten \d+$/i.test(k.naam.trim()) && Boolean(k.vacht?.trim()))) &&
-          (k.prijs != null || Boolean(k.prijs_overleg) || !prijsVerplicht(k.status) || Boolean(nest.prijs_negeren)),
-      );
-    if (compleet) continue;
+    // Dezelfde regel als de views (SQL-functie nestje_kittens_compleet), dus geen eigen kopie hier.
+    const { data: compleet, error } = await db().rpc('nestje_kittens_compleet', { p_nest: nest.id });
+    if (error || compleet !== false) continue; // bij twijfel geen mail
+
 
     const ve = await verkoperEmail(nest.owner_id);
     if (ve) {
