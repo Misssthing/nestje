@@ -1,5 +1,5 @@
 import { CONFIG } from '@/lib/config';
-import { aantalKittens } from '@/lib/nest';
+import { aantalKittens, zoektThuis } from '@/lib/nest';
 import { rassenOpsomming } from './rassen';
 
 /**
@@ -402,7 +402,7 @@ export function mailVerkoperReactie(o: { nestId: string; moeder: string; naam: s
 // ─── Controle voor het overzicht (uitbreiding 26) ─────────────
 
 export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: string; herplaatsing?: boolean; eersteNestje?: boolean }) {
-  const titel = o.herplaatsing ? `${o.moeder} zoekt een nieuw thuis` : `Het nestje van ${o.moeder}`;
+  const titel = o.herplaatsing ? zoektThuis(o.moeder) : `Het nestje van ${o.moeder}`;
   // Bij het allereerste nestje (en geen herplaatsing) is er een speciale promotiepagina (stap 5 van
   // het aanmaakproces): deelknoppen, in een scherm dat ook uitlegt waarom delen loont.
   const promoten = o.eersteNestje && !o.herplaatsing;

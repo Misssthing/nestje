@@ -32,11 +32,14 @@ type Props = {
   /** Verwacht nestje (geboortedatum ligt nog in de toekomst): naam, geslacht, vacht en prijs zijn dan
    *  nog niet bekend en dus (nog) niet verplicht — geen rode sterretjes en geen "Kitten 1"-waarschuwing. */
   verwacht?: boolean;
+  /** Bij een herplaatsing staat de prijs bij Gegevens (één prijs, ook voor twee kittens samen), en is
+   *  het geslacht niet verplicht. */
+  herplaatsing?: boolean;
 };
 
 export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
-  onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false,
+  onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false, herplaatsing = false,
 }: Props) {
   const [naam, setNaam] = useState(kitten.naam);
   const [vacht, setVacht] = useState(kitten.vacht ?? '');
@@ -166,7 +169,7 @@ export default function KittenKaart({
 
       <div className="row">
         <div className="veld" style={{ margin: 0 }}>
-          <span>Geslacht {!verwacht && <span className="verplicht" aria-hidden="true">*</span>}</span>
+          <span>Geslacht {!verwacht && !herplaatsing && <span className="verplicht" aria-hidden="true">*</span>}</span>
           <div className="seg" role="group" aria-label="Geslacht">
             {(['kater', 'poes'] as const).map((g) => (
               <button key={g} aria-pressed={kitten.geslacht === g} onClick={() => kitten.geslacht !== g && onWijzig({ geslacht: g })}>
@@ -191,6 +194,7 @@ export default function KittenKaart({
         </label>
       </div>
 
+      {!herplaatsing && (
       <div className="veld" style={{ margin: 0 }}>
         <span id={`prijslabel-${kitten.id}`}>
           Prijs (€) {!verwacht && prijsVerplicht(kitten.status) && <span className="verplicht" aria-hidden="true">*</span>}
@@ -219,6 +223,7 @@ export default function KittenKaart({
           <span>Prijs in overleg (nog geen vaste prijs)</span>
         </label>
       </div>
+      )}
 
       <label className="veld" style={{ margin: 0 }}>
         <span>Karakter</span>

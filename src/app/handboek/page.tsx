@@ -375,9 +375,16 @@ export default function Handboek() {
       <p>
         Komt een kitten toch terug, of help je iemand anders een kitten een nieuw thuis te vinden? Dan is dat geen nieuw
         nestje. Gebruik daarvoor <strong>“+ Kitten herplaatsen”</strong> op “Je nestjes”. Dat is een losse pagina voor één
-        kitten, zonder aftelling en zonder foto van de moeder. Ras en stamboom zijn optioneel, maar een rasnaam als bevestigd
-        ras kan ook hier alleen met stamboom. De prijs mag “In overleg” zijn, en er is ruimte voor het verhaal waarom dit
+        kitten, zonder aftelling en zonder foto van de moeder. Vul het ras in (of “Huiskat”); een bevestigd ras kan ook
+        hier alleen met stamboom. De prijs mag “In overleg” zijn, en er is ruimte voor het verhaal waarom dit
         kitten een nieuw thuis zoekt.
+      </p>
+      <p>
+        Moeten twee kittens samen verhuizen, bijvoorbeeld een broertje en zusje die aan elkaar gehecht zijn? Kies dan bij het
+        aanmaken <strong>“Twee, die samen verhuizen”</strong>, of voeg later een tweede kitten toe. Ze staan dan samen op één
+        pagina, met één prijs voor beide, en kopers zien duidelijk dat ze alleen samen weggaan. Zet je er één op
+        “Gereserveerd” of “Verhuisd”, dan gaat de ander vanzelf mee. Mogen ze ook los weg? Maak dan liever twee aparte
+        herplaatsingen.
       </p>
       <figure className="scherm">
         <img src="/handboek/herplaatsing.png" alt="Het formulier “Kitten herplaatsen”, met naam, ras, geboortedatum, prijs en het verhaal" />

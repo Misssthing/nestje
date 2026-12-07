@@ -14,7 +14,7 @@ import Voet from '@/components/Voet';
 import { TerugNaarOverzicht } from '@/components/Overzichtgeheugen';
 import NestjeZijbalk from '@/components/NestjeZijbalk';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalKittens, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
+import { aantalKittens, herplaatsingNaam, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
 import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
@@ -163,6 +163,8 @@ export default async function NestjesPagina({ params }: Props) {
   const testInfo = nest.ouders_test_info?.trim();
   const vondeling = nest.soort === 'vondeling';
   const herplaatsing = nest.soort === 'herplaatsing';
+  // Twee kittens in één herplaatsing: die verhuizen samen (één prijs voor beide).
+  const samenHerplaatst = herplaatsing && kittens.length > 1;
   const titel = nestTitel(nest);
   const mTesten: TestMetBewijs[] = nest.moeder_testen ?? [];
   const vTesten: TestMetBewijs[] = nest.vader_testen ?? [];
@@ -294,7 +296,7 @@ export default async function NestjesPagina({ params }: Props) {
             vrijeKittens={vrijeKittens}
             totaalKittens={kittens.length}
             paginaUrl={paginaUrl}
-            whatsappDeelTekst={`Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`}
+            whatsappDeelTekst={herplaatsing ? `Kijk eens, ${zoektThuis(nest.moeder_naam)} op Nestje:` : `Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`}
             foto={zijbalkFoto}
             tekst={zijbalkTekst}
             lidSinds={nest.lid_sinds ? maandJaarNL(nest.lid_sinds) : null}
@@ -306,12 +308,12 @@ export default async function NestjesPagina({ params }: Props) {
             <div className="nestfoto">
               <Fotostrip fotos={nestFotos.map(fotoUrl)} naam={`het nestje van ${nest.moeder_naam}`} vul />
             </div>
-          ) : herplaatsing && kittens[0]?.fotos.length > 0 ? (
-            // Herplaatsing heeft geen aparte nestfoto's (het is maar één kitten) — gebruik daarom
-            // bovenaan alvast de eigen foto's van dat kitten, zodat die niet pas helemaal onderin
-            // bij de kittenkaart te zien zijn.
+          ) : herplaatsing && kittens.some((k) => k.fotos.length > 0) ? (
+            // Herplaatsing heeft geen aparte nestfoto's — gebruik daarom bovenaan alvast de eigen foto's
+            // van het kitten (of van beide kittens die samen verhuizen), zodat die niet pas helemaal
+            // onderin bij de kittenkaart te zien zijn.
             <div className="nestfoto">
-              <Fotostrip fotos={kittens[0].fotos.map(fotoUrl)} naam={kittens[0].naam} vul />
+              <Fotostrip fotos={kittens.flatMap((k) => k.fotos).map(fotoUrl)} naam={nest.moeder_naam} vul />
             </div>
           ) : null}
 
@@ -387,6 +389,16 @@ export default async function NestjesPagina({ params }: Props) {
                 <BewerkIcoon slug={nest.slug} anchor="sectie-gegevens" label="Bijzonderheden aanpassen" />
               </div>
             )}
+            {samenHerplaatst && (
+              <p className="bijzonderheden samen" role="note">
+                <strong>{herplaatsingNaam(kittens.map((k) => k.naam))} verhuizen alleen samen.</strong>{' '}
+                {nest.prijs_overleg
+                  ? 'Prijs in overleg.'
+                  : nest.prijs != null
+                    ? `${prijsNL(Number(nest.prijs))} voor beide samen.`
+                    : ''}
+              </p>
+            )}
             {herplaatsing && nest.herplaatsing_verhaal?.trim() && (
               <p className="bijzonderheden" role="note">
                 {nest.herplaatsing_verhaal.trim()}
@@ -419,7 +431,7 @@ export default async function NestjesPagina({ params }: Props) {
               vrijeKittens={vrijeKittens}
               totaalKittens={kittens.length}
               paginaUrl={paginaUrl}
-              whatsappDeelTekst={herplaatsing ? `Kijk eens, ${nest.moeder_naam} zoekt een nieuw thuis op Nestje:` : `Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`}
+              whatsappDeelTekst={herplaatsing ? `Kijk eens, ${zoektThuis(nest.moeder_naam)} op Nestje:` : `Kijk eens naar het nestje van ${nest.moeder_naam} op Nestje:`}
               foto={zijbalkFoto}
               tekst={zijbalkTekst}
               toonChip={false}
@@ -465,9 +477,13 @@ export default async function NestjesPagina({ params }: Props) {
                   <h2 className="kname">{k.naam}</h2>
                   <p className="kmeta">
                     {[k.geslacht === 'kater' ? 'Kater' : k.geslacht === 'poes' ? 'Poes' : '', k.vacht ?? ''].filter(Boolean).join(', ')}
-                    {k.prijs != null
-                      ? ` · ${prijsNL(Number(k.prijs))}`
-                      : k.prijs_overleg || nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
+                    {samenHerplaatst
+                      ? ''
+                      : herplaatsing && (nest.prijs != null || nest.prijs_overleg)
+                        ? nest.prijs_overleg ? ' · Prijs in overleg' : ` · ${prijsNL(Number(nest.prijs))}`
+                        : k.prijs != null
+                          ? ` · ${prijsNL(Number(k.prijs))}`
+                          : k.prijs_overleg || nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
                   </p>
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
                   <div className="cta">

@@ -266,11 +266,26 @@ export function nestjeMelding(fout: { message?: string } | null | undefined, sta
 }
 
 /**
+ * Een herplaatsing van twee kittens die samen verhuizen heet "Flip en Floor" (zie
+ * herplaatsingNaam): dan is het meervoud, "zoeken".
+ */
+export const isDuo = (naam: string) => / (en|&) /.test(naam.trim());
+
+/** "Flip zoekt een nieuw thuis" of "Flip en Floor zoeken een nieuw thuis". */
+export const zoektThuis = (naam: string) => `${naam} ${isDuo(naam) ? 'zoeken' : 'zoekt'} een nieuw thuis`;
+
+/** De naam van een herplaatsing: de naam van het kitten, of "Flip en Floor" bij twee die samen verhuizen. */
+export const herplaatsingNaam = (namen: string[]) => {
+  const n = namen.map((x) => x.trim()).filter(Boolean);
+  return n.length <= 1 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} en ${n[n.length - 1]}`;
+};
+
+/**
  * Titel van de pagina: "Het nestje van X" voor een gewoon nestje, maar een herplaatsing is geen
- * worp — daar is "naam" de naam van de kitten zelf, dus die krijgt een eigen titel.
+ * worp — daar is "naam" de naam van de kitten zelf (of van beide kittens), dus die krijgt een eigen titel.
  */
 export function nestTitel(n: { soort?: string | null; moeder_naam: string }) {
-  return n.soort === 'herplaatsing' ? `${n.moeder_naam} zoekt een nieuw thuis` : `Het nestje van ${n.moeder_naam}`;
+  return n.soort === 'herplaatsing' ? zoektThuis(n.moeder_naam) : `Het nestje van ${n.moeder_naam}`;
 }
 
 /** "Ras: Maine Coon" of "Moeder Maine Coon, vader Ragdoll". Leeg als niets is ingevuld. */

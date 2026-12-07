@@ -12,10 +12,12 @@ type Props = {
   supabase: SupabaseClient;
   onOpgeslagen: (n: Nest) => void;
   openStandaard: boolean;
+  /** Twee kittens die samen verhuizen: de prijs geldt dan voor beide samen. */
+  samen?: boolean;
 };
 
 /** Lichte versie van NestForm, voor een herplaatsing: geen moeder/vader, stamboom of testen. */
-export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openStandaard }: Props) {
+export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openStandaard, samen = false }: Props) {
   const [v, setV] = useState({
     woonplaats: nest.woonplaats ?? '',
     geboortedatum: nest.geboortedatum,
@@ -69,6 +71,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       setStatus('fout');
     };
     if (!v.geboortedatum) return stop('Vul de (geschatte) geboortedatum in.');
+    if (!v.ras.trim()) return stop('Vul het ras in. Is het een gewone huiskat, vul dan “Huiskat” in.');
     // Alleen checken als de geboortedatum zelf nu verandert: zo blijft een via "Dit kitten
     // herplaatsen" aangemaakte, oudere herplaatsing gewoon aan te passen op andere velden.
     if (v.geboortedatum !== nestRef.current.geboortedatum) {
@@ -173,14 +176,14 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
             <input type="date" value={v.geboortedatum} onChange={zet('geboortedatum')} required />
           </label>
           <label className="veld">
-            <span>Ras <small className="opt">optioneel</small></span>
-            <RasInput rassen={RASSEN} value={v.ras} onChange={zet('ras')} maxLength={60} />
+            <span>Ras <span className="verplicht" aria-hidden="true">*</span></span>
+            <RasInput rassen={RASSEN} value={v.ras} onChange={zet('ras')} maxLength={60} placeholder="Bijv. Maine Coon, of Huiskat" required />
           </label>
         </div>
         {vraagtStamboom(v.ras) && (
           <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
             <input type="checkbox" checked={stamboom} onChange={(e) => setStamboom(e.target.checked)} />
-            <span>Dit kitten heeft een stamboom (pedigree)</span>
+            <span>{samen ? 'Deze kittens hebben een stamboom (pedigree)' : 'Dit kitten heeft een stamboom (pedigree)'}</span>
           </label>
         )}
         {stamboom && (
@@ -248,7 +251,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
             <input type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12345678" value={v.whatsapp} onChange={zet('whatsapp')} onBlur={netjesNummer} />
           </label>
           <div className="veld">
-            <span>Prijs</span>
+            <span>{samen ? 'Prijs voor beide samen' : 'Prijs'} <span className="verplicht" aria-hidden="true">*</span></span>
             <div className="row stapel">
               <input inputMode="decimal" disabled={prijsOverleg} value={v.prijs} onChange={zet('prijs')} placeholder="In euro's" />
               <label className="vink" style={{ marginTop: 0 }}>
@@ -259,7 +262,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
           </div>
         </div>
         <label className="veld">
-          <span>Waarom zoekt dit kitten een nieuw thuis? <small className="opt">optioneel</small></span>
+          <span>{samen ? 'Waarom zoeken deze kittens' : 'Waarom zoekt dit kitten'} een nieuw thuis? <small className="opt">optioneel</small></span>
           <textarea value={v.herplaatsing_verhaal} onChange={zet('herplaatsing_verhaal')} maxLength={4000} rows={5} />
         </label>
         <button type="submit" className="btn primary" disabled={status === 'bezig'} style={{ marginTop: 14 }}>

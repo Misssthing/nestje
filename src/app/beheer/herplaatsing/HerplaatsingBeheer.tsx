@@ -6,7 +6,7 @@ import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
-import { STATUS_LABEL } from '@/lib/nest';
+import { herplaatsingNaam, STATUS_LABEL, zoektThuis } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
 import KittenKaart from '../KittenKaart';
@@ -17,49 +17,80 @@ import HerplaatsingGezondheid from './HerplaatsingGezondheid';
 
 export default function HerplaatsingBeheer({
   nest: beginNest,
-  kitten: beginKitten,
+  kittens: beginKittens,
   email,
-  eersteNestje,
 }: {
   nest: Nest;
-  kitten: KittenMetFotos;
+  /** Eén kitten, of twee die samen verhuizen. */
+  kittens: KittenMetFotos[];
   email: string;
-  eersteNestje: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const toast = useToast();
   const [nest, setNest] = useState(beginNest);
-  const [kitten, setKitten] = useState(beginKitten);
+  const [kittens, setKittens] = useState(beginKittens);
   const [origin, setOrigin] = useState(CONFIG.siteUrl);
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/n/${nest.slug}`;
+  const samen = kittens.length > 1;
 
-  async function werkKittenBij(patch: Partial<Kitten>, melding?: string) {
-    const vorig = kitten;
-    setKitten((k) => ({ ...k, ...patch }));
-    const { error } = await supabase.from('kittens').update(patch).eq('id', kitten.id);
+  /** De titel van de pagina ("Flip" of "Flip en Floor") volgt de namen van de kittens. */
+  async function werkNaamBij(lijst: KittenMetFotos[]) {
+    const naam = herplaatsingNaam(lijst.map((k) => k.naam)).slice(0, 90);
+    if (!naam || naam === nest.moeder_naam) return;
+    const { error } = await supabase.from('nests').update({ moeder_naam: naam }).eq('id', nest.id);
+    if (!error) setNest((n) => ({ ...n, moeder_naam: naam }));
+  }
+
+  async function werkKittenBij(id: string, patch: Partial<Kitten>, melding?: string) {
+    const vorig = kittens;
+    // Twee kittens die samen verhuizen hebben altijd dezelfde status: reserveer je er één, dan ook de ander.
+    const ids = patch.status && samen ? kittens.map((k) => k.id) : [id];
+    const nieuw = kittens.map((k) => (ids.includes(k.id) ? { ...k, ...patch } : k));
+    setKittens(nieuw);
+    const { error } = await supabase.from('kittens').update(patch).in('id', ids);
     if (error) {
-      setKitten(vorig);
+      setKittens(vorig);
       toast('Opslaan lukte niet');
       return;
     }
-    // De naam van de kitten is ook de titel van de pagina ("Het nestje van" → moeder_naam), dus die
-    // houden we automatisch gelijk — geen apart naamveld om uit de pas te laten lopen.
-    if (patch.naam && patch.naam !== nest.moeder_naam) {
-      const { error: nFout } = await supabase.from('nests').update({ moeder_naam: patch.naam }).eq('id', nest.id);
-      if (!nFout) setNest((n) => ({ ...n, moeder_naam: patch.naam as string }));
-    }
-    if (melding) toast(melding);
+    if (patch.naam) await werkNaamBij(nieuw);
+    if (melding) toast(patch.status && samen ? `${herplaatsingNaam(nieuw.map((k) => k.naam))}: ${STATUS_LABEL[patch.status].toLowerCase()}` : melding);
   }
 
-  function zetFotos(fn: (f: Foto[]) => Foto[]) {
-    setKitten((k) => ({ ...k, kitten_photos: fn(k.kitten_photos) }));
+  function zetFotos(id: string, fn: (f: Foto[]) => Foto[]) {
+    setKittens((ks) => ks.map((k) => (k.id === id ? { ...k, kitten_photos: fn(k.kitten_photos) } : k)));
+  }
+
+  async function voegTweedeToe() {
+    const eerste = kittens[0];
+    const { data, error } = await supabase
+      .from('kittens')
+      .insert({ nest_id: nest.id, naam: 'Kitten 2', volgorde: 1, status: eerste?.status ?? 'vrij' })
+      .select('*, kitten_photos(*)')
+      .single<KittenMetFotos>();
+    if (error || !data) return toast('Toevoegen lukte niet');
+    setKittens((ks) => [...ks, data]);
+    toast('Tweede kitten toegevoegd. Vul de naam, vacht en foto’s in.');
+  }
+
+  async function verwijderKitten(k: KittenMetFotos) {
+    if (!samen) return verwijderHerplaatsing();
+    if (!confirm(`${k.naam} uit deze herplaatsing halen, inclusief foto's? Daarna gaat het om één kitten.`)) return;
+    const paden = k.kitten_photos.map((f) => f.storage_path);
+    if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
+    const { error } = await supabase.from('kittens').delete().eq('id', k.id);
+    if (error) return toast('Verwijderen lukte niet');
+    const rest = kittens.filter((x) => x.id !== k.id);
+    setKittens(rest);
+    await werkNaamBij(rest);
+    toast(`${k.naam} verwijderd`);
   }
 
   async function verwijderHerplaatsing() {
-    if (!confirm(`De herplaatsing van ${kitten.naam} verwijderen, inclusief foto's? Dat kan niet ongedaan worden.`)) return;
-    const paden = kitten.kitten_photos.map((f) => f.storage_path);
+    if (!confirm(`De herplaatsing van ${nest.moeder_naam} verwijderen, inclusief foto's? Dat kan niet ongedaan worden.`)) return;
+    const paden = kittens.flatMap((k) => k.kitten_photos.map((f) => f.storage_path));
     if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
     const { error } = await supabase.from('nests').delete().eq('id', nest.id);
     if (error) return toast('Verwijderen lukte niet');
@@ -81,8 +112,8 @@ export default function HerplaatsingBeheer({
 
       <section className="hero">
         <span className="chip optie labelchip">Herplaatsing</span>
-        <h1>{nest.moeder_naam} zoekt een nieuw thuis</h1>
-        <p>{STATUS_LABEL[kitten.status]}</p>
+        <h1>{zoektThuis(nest.moeder_naam)}</h1>
+        <p>{kittens[0] ? STATUS_LABEL[kittens[0].status] : ''}{samen ? ' · verhuizen samen' : ''}</p>
       </section>
 
       <section className="linkkaart" aria-label="Je openbare pagina">
@@ -98,7 +129,7 @@ export default function HerplaatsingBeheer({
           <p className="fout">Vul je WhatsApp-nummer in bij Gegevens, anders kunnen kopers je niet bereiken.</p>
         )}
         <p className="hint" style={{ margin: '14px 0 8px' }}>Ook delen via</p>
-        <DeelKnoppen url={url} deelTekst={`Kijk eens, ${nest.moeder_naam} zoekt een nieuw thuis op Nestje:`} kopieren={false} />
+        <DeelKnoppen url={url} deelTekst={`Kijk eens, ${zoektThuis(nest.moeder_naam)} op Nestje:`} kopieren={false} />
         <p className="hint" style={{ margin: '10px 0 0' }}>
           👁 {nest.weergaven ? `${nest.weergaven} keer bekeken` : 'Nog niet bekeken'}
         </p>
@@ -106,36 +137,58 @@ export default function HerplaatsingBeheer({
 
       <HerplaatsingChecklist
         nest={nest}
-        kitten={kitten}
+        kittens={kittens}
         supabase={supabase}
         onNest={(patch) => setNest((n) => ({ ...n, ...patch }))}
-        eersteNestje={eersteNestje}
       />
 
-      <HerplaatsingForm nest={nest} supabase={supabase} onOpgeslagen={setNest} openStandaard={!nest.woonplaats} />
+      <HerplaatsingForm
+        nest={nest}
+        supabase={supabase}
+        onOpgeslagen={setNest}
+        openStandaard={!nest.woonplaats || !nest.moeder_ras}
+        samen={samen}
+      />
 
       <Zichtbaarheid nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
 
       <HerplaatsingGezondheid nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
 
-      <h2 className="kop2" id="sectie-kitten">Kitten</h2>
+      <h2 className="kop2" id="sectie-kitten">{samen ? 'Kittens' : 'Kitten'}</h2>
+      {samen && (
+        <p className="hint" style={{ marginTop: -4 }}>
+          Deze kittens verhuizen samen. Zet je er één op Optie, Gereserveerd of Verhuisd, dan gaat de ander vanzelf mee. De
+          prijs voor beide samen staat bij Gegevens.
+        </p>
+      )}
       <div className="lijst">
-        <KittenKaart
-          kitten={kitten}
-          nestId={nest.id}
-          nestSlug={nest.slug}
-          supabase={supabase}
-          eerste
-          laatste
-          onWijzig={(patch, melding) => werkKittenBij(patch, melding)}
-          onFotos={zetFotos}
-          onVerwijder={verwijderHerplaatsing}
-          onVerplaats={() => {}}
-          magVerhuizen
-        />
+        {kittens.map((k, i) => (
+          <KittenKaart
+            key={k.id}
+            kitten={k}
+            nestId={nest.id}
+            nestSlug={nest.slug}
+            supabase={supabase}
+            eerste={i === 0}
+            laatste={i === kittens.length - 1}
+            onWijzig={(patch, melding) => werkKittenBij(k.id, patch, melding)}
+            onFotos={(fn) => zetFotos(k.id, fn)}
+            onVerwijder={() => verwijderKitten(k)}
+            onVerplaats={() => {}}
+            magVerhuizen
+            herplaatsing
+          />
+        ))}
       </div>
-      <p className="hint" style={{ marginTop: -4 }}>
-        “Kitten verwijderen” hierboven verwijdert de hele herplaatsing (er is maar één kitten per herplaatsing).
+      {!samen && (
+        <div className="actions">
+          <button className="btn ghost" onClick={voegTweedeToe}>+ Tweede kitten dat samen verhuist</button>
+        </div>
+      )}
+      <p className="hint" style={{ marginTop: samen ? -4 : 8 }}>
+        {samen
+          ? '“Kitten verwijderen” haalt alleen dat kitten uit deze herplaatsing.'
+          : 'Moet dit kitten samen met een ander kitten verhuizen, bijvoorbeeld een broertje of zusje? Voeg het dan hierboven toe. Mogen ze ook los weg, maak dan liever twee aparte herplaatsingen. “Kitten verwijderen” verwijdert de hele herplaatsing.'}
       </p>
       <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>
     </main>

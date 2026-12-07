@@ -139,7 +139,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
         (k) =>
           (!naamVachtVerplicht || (!standaardNaam(k.naam) && Boolean(k.vacht?.trim()))) &&
           (nest.soort === 'herplaatsing' || Boolean(k.geslacht)) &&
-          (k.prijs != null || Boolean(k.prijs_overleg) || !prijsVerplicht(k.status) || Boolean(nest.prijs_negeren)),
+          (k.prijs != null || Boolean(k.prijs_overleg) || nest.prijs != null || Boolean(nest.prijs_overleg) || !prijsVerplicht(k.status) || Boolean(nest.prijs_negeren)),
       ),
     plek: 'kittens',
     voorOverzicht: !verwacht,

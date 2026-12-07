@@ -7,11 +7,15 @@ import { GEZONDHEID_NEST } from '@/lib/vertrouwen';
 
 type Props = {
   nest: Nest;
-  kitten: KittenMetFotos;
+  /** Eén kitten, of twee die samen verhuizen. */
+  kittens: KittenMetFotos[];
   supabase: SupabaseClient;
   onNest: (patch: Partial<Nest>) => void;
-  eersteNestje: boolean;
 };
+
+const standaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim());
+/** Zelfde datum als in controle.ts en de SQL: vanaf dan zijn naam en vacht verplicht. */
+const NAAM_VACHT_VERPLICHT_VANAF = '2026-12-06T15:40:00Z';
 
 type Stap = {
   id: string;
@@ -33,31 +37,60 @@ function ganaar(plek: string) {
 }
 
 /**
- * Lichte versie van de gewone Checklist (zie ../Checklist.tsx), toegespitst op een herplaatsing: die
- * heeft geen moederfoto of ras nodig om in het overzicht te komen — alleen een foto van het kitten
- * zelf, en "In het overzicht" met een provincie. Stamboomgegevens en gezondheid zijn niet nodig voor
- * het overzicht (zie nestje_stamboom_compleet: "Stamboom: Ja" is bij herplaatsing al genoeg), maar
- * staan er wel aanbevolen bij, zodat een verkoper ziet dat ze er nog zijn om in te vullen.
+ * Lichte versie van de gewone Checklist (zie ../Checklist.tsx), toegespitst op een herplaatsing: geen
+ * moederfoto nodig. De stappen met een ster volgen de SQL-functies nestje_vrijgegeven en
+ * nestje_kittens_compleet: ras, een kittenfoto, per kitten naam en vacht (nieuwe herplaatsingen) en
+ * een prijs of "in overleg". Geslacht is bij een herplaatsing niet verplicht. Je eigen link werkt
+ * zodra die klaar zijn; de controle door Nestje gaat alleen over het overzicht.
  */
-export default function HerplaatsingChecklist({ nest, kitten, supabase, onNest, eersteNestje }: Props) {
+export default function HerplaatsingChecklist({ nest, kittens, supabase, onNest }: Props) {
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
-
-  // Net als bij een gewoon nestje: je allereerste nestje gaat pas open na controle. Een herplaatsing
-  // heeft geen moederfoto nodig (zie de database: soort "herplaatsing" telt daarin altijd mee), dus
-  // anders dan bij een gewoon nestje is er geen extra eis naast de controle zelf.
-  const linkWerkt = !eersteNestje || nest.controle_status === 'goedgekeurd';
+  const samen = kittens.length > 1;
+  const naamVachtVerplicht = !nest.aangemaakt_op || Date.parse(nest.aangemaakt_op) >= Date.parse(NAAM_VACHT_VERPLICHT_VANAF);
+  const prijsNest = nest.prijs != null || Boolean(nest.prijs_overleg);
 
   const lijst: Stap[] = [
     {
+      id: 'ras',
+      tekst: 'Ras',
+      uitleg: 'Vul bij Gegevens het ras in, of “Huiskat” als het een gewone huiskat is.',
+      klaar: Boolean(nest.moeder_ras?.trim()),
+      plek: 'sectie-gegevens',
+      voorOverzicht: true,
+    },
+    {
       id: 'foto',
-      tekst: `Foto van ${kitten.naam}`,
-      uitleg: 'Minstens één foto. Zonder dit komt de herplaatsing niet in het overzicht.',
-      klaar: kitten.kitten_photos.length > 0,
+      tekst: samen ? 'Foto’s van de kittens' : `Foto van ${kittens[0]?.naam ?? 'het kitten'}`,
+      uitleg: samen
+        ? 'Minstens één foto, het liefst van allebei, en ook eentje van ze samen.'
+        : 'Minstens één foto. Zonder foto werkt je link nog niet.',
+      klaar: Boolean(nest.kittenfoto_negeren) || kittens.some((k) => k.kitten_photos.length > 0),
       plek: 'sectie-kitten',
       voorOverzicht: true,
     },
   ];
+  if (naamVachtVerplicht) {
+    lijst.push({
+      id: 'namen',
+      tekst: samen ? 'Naam en vacht van beide kittens' : 'Naam en vacht',
+      uitleg: 'Een echte naam in plaats van “Kitten 2”, en de kleur van de vacht.',
+      klaar: kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim())),
+      plek: 'sectie-kitten',
+      voorOverzicht: true,
+    });
+  }
+  lijst.push({
+    id: 'prijs',
+    tekst: samen ? 'Prijs voor beide samen' : 'Prijs',
+    uitleg: 'Vul bij Gegevens een prijs in, of vink “In overleg” aan.',
+    klaar:
+      prijsNest ||
+      Boolean(nest.prijs_negeren) ||
+      kittens.every((k) => k.prijs != null || Boolean(k.prijs_overleg) || !['vrij', 'optie'].includes(k.status)),
+    plek: 'sectie-gegevens',
+    voorOverzicht: true,
+  });
   if (nest.stamboom === true) {
     lijst.push({
       id: 'stamboom',
@@ -86,6 +119,10 @@ export default function HerplaatsingChecklist({ nest, kitten, supabase, onNest, 
     plek: 'sectie-overzicht',
     voorOverzicht: true,
   });
+
+  // Zelfde regel als bij een gewoon nestje: de link werkt zodra de stappen met een ster klaar zijn
+  // (behalve "In het overzicht" zelf), los van de controle door Nestje.
+  const linkWerkt = !lijst.some((s) => s.voorOverzicht && s.id !== 'overzicht' && !s.klaar);
 
   const klaar = lijst.filter((s) => s.klaar).length;
   const alles = klaar === lijst.length;
@@ -119,7 +156,7 @@ export default function HerplaatsingChecklist({ nest, kitten, supabase, onNest, 
       kop: `Nog ${missendVoorOverzicht.length === 1 ? '1 stap' : `${missendVoorOverzicht.length} stappen`} tot het overzicht`,
       tekst: linkWerkt
         ? 'Je link werkt al en je kunt hem delen. Wil je ook in het overzicht, maak dan de stappen met een ster af.'
-        : 'Je link werkt nog niet: dit is je eerste nestje, en zo’n nestje bekijkt Nestje eerst (dat duurt meestal niet lang). Maak ook de stappen met een ster af.',
+        : 'Je link werkt nog niet. Maak eerst de stappen met een ster af, dan kun je hem delen.',
       knopPlek: missendVoorOverzicht[0].plek,
     };
   } else if (nest.controle_status === 'wacht') {
@@ -128,7 +165,7 @@ export default function HerplaatsingChecklist({ nest, kitten, supabase, onNest, 
       kop: 'In controle',
       tekst: linkWerkt
         ? 'We bekijken deze herplaatsing voordat hij in het overzicht komt, meestal binnen 24 uur. Je krijgt een mail. Je link werkt al.'
-        : 'We bekijken je allereerste nestje eerst, voordat je link opengaat (meestal binnen 24 uur). Je krijgt een mail zodra dat zover is.',
+        : 'We bekijken deze herplaatsing voordat hij in het overzicht komt, meestal binnen 24 uur. Je link werkt pas als de stappen met een ster klaar zijn.',
     };
   } else {
     stand = { soort: 'ok', kop: 'Staat in het overzicht', tekst: 'Kopers vinden deze herplaatsing nu ook via Nestje.' };
