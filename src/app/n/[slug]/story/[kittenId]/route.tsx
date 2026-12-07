@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import { fotoUrl } from '@/lib/config';
-import { aftelling } from '@/lib/nest';
+import { aftelling, herplaatsingNaam } from '@/lib/nest';
 import { haalNestje } from '../../data';
 
 /**
@@ -50,7 +50,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const kenmerken = [kitten.geslacht === 'kater' ? 'Kater' : kitten.geslacht === 'poes' ? 'Poes' : '', kitten.vacht ?? '']
     .filter(Boolean)
     .join(' · ');
-  const nestRegel = `Uit het nestje van ${data.nest.moeder_naam}`;
+  // Een herplaatsing is geen nestje: daar is moeder_naam de naam van het kitten zelf (of "Flip en Floor").
+  const andere = data.kittens.filter((k) => k.id !== kitten.id).map((k) => k.naam);
+  const nestRegel =
+    data.nest.soort === 'herplaatsing'
+      ? andere.length
+        ? `Verhuist samen met ${herplaatsingNaam(andere)}`
+        : 'Zoekt een nieuw thuis'
+      : `Uit het nestje van ${data.nest.moeder_naam}`;
   const fotoPad = kitten.fotos[0] ?? data.nestFotos[0];
   const foto = fotoPad ? fotoUrl(fotoPad) : null;
 

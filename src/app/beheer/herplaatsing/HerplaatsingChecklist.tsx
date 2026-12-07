@@ -37,16 +37,8 @@ function ganaar(plek: string) {
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/**
- * Lichte versie van de gewone Checklist (zie ../Checklist.tsx), toegespitst op een herplaatsing: geen
- * moederfoto nodig. De stappen met een ster volgen de SQL-functies nestje_vrijgegeven en
- * nestje_kittens_compleet: ras, een kittenfoto, per kitten naam en vacht (nieuwe herplaatsingen) en
- * een prijs of "in overleg". Geslacht is bij een herplaatsing niet verplicht. Je eigen link werkt
- * zodra die klaar zijn; de controle door Nestje gaat alleen over het overzicht.
- */
-export default function HerplaatsingChecklist({ nest, kittens, supabase, onNest }: Props) {
-  const [bezig, setBezig] = useState(false);
-  const [fout, setFout] = useState('');
+/** De stappen van de checklist; ook gebruikt door de onboarding (HerplaatsingBeheer) om te weten of de link al werkt. */
+export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap[] {
   const samen = kittens.length > 1;
   const naamVachtVerplicht = !nest.aangemaakt_op || Date.parse(nest.aangemaakt_op) >= Date.parse(NAAM_VACHT_VERPLICHT_VANAF);
   const prijsNest = nest.prijs != null || Boolean(nest.prijs_overleg);
@@ -121,9 +113,26 @@ export default function HerplaatsingChecklist({ nest, kittens, supabase, onNest 
     voorOverzicht: true,
   });
 
-  // Zelfde regel als bij een gewoon nestje: de link werkt zodra de stappen met een ster klaar zijn
-  // (behalve "In het overzicht" zelf), los van de controle door Nestje.
-  const linkWerkt = !lijst.some((s) => s.voorOverzicht && s.id !== 'overzicht' && !s.klaar);
+  return lijst;
+}
+
+/** Zelfde regel als bij een gewoon nestje: de link werkt zodra de stappen met een ster klaar zijn
+ *  (behalve "In het overzicht" zelf), los van de controle door Nestje. */
+export const linkWerktMet = (lijst: Stap[]) => !lijst.some((s) => s.voorOverzicht && s.id !== 'overzicht' && !s.klaar);
+
+/**
+ * Lichte versie van de gewone Checklist (zie ../Checklist.tsx), toegespitst op een herplaatsing: geen
+ * moederfoto nodig. De stappen met een ster volgen de SQL-functies nestje_vrijgegeven en
+ * nestje_kittens_compleet: ras, een kittenfoto, per kitten naam en vacht (nieuwe herplaatsingen) en
+ * een prijs of "in overleg". Geslacht is bij een herplaatsing niet verplicht. Je eigen link werkt
+ * zodra die klaar zijn; de controle door Nestje gaat alleen over het overzicht.
+ */
+export default function HerplaatsingChecklist({ nest, kittens, supabase, onNest }: Props) {
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState('');
+  const lijst = herplaatsingStappen(nest, kittens);
+
+  const linkWerkt = linkWerktMet(lijst);
 
   const klaar = lijst.filter((s) => s.klaar).length;
   const alles = klaar === lijst.length;

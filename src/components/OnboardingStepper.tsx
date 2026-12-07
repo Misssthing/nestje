@@ -11,6 +11,10 @@ export type OnboardingStap = {
 
 export const ONBOARDING_STAPPEN = ['Profiel', 'Nestje', 'Compleet maken', 'Over jou', 'Promoten'];
 
+/** Lichtere versie voor een nieuw account dat begint met een herplaatsing: geen profiellink en geen
+ *  "Over jou" (één kitten herplaatsen is meestal eenmalig), wel compleet maken en delen. */
+export const HERPLAATSING_STAPPEN = ['Herplaatsing', 'Compleet maken', 'Delen'];
+
 export default function OnboardingStepper({ huidige, stappen }: { huidige: number; stappen: OnboardingStap[] }) {
   return (
     <>

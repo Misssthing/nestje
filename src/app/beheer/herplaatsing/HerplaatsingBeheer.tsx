@@ -11,7 +11,8 @@ import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
 import KittenKaart from '../KittenKaart';
 import Zichtbaarheid from '../Zichtbaarheid';
-import HerplaatsingChecklist from './HerplaatsingChecklist';
+import OnboardingStepper, { HERPLAATSING_STAPPEN } from '@/components/OnboardingStepper';
+import HerplaatsingChecklist, { herplaatsingStappen, linkWerktMet } from './HerplaatsingChecklist';
 import HerplaatsingForm from './HerplaatsingForm';
 import HerplaatsingGezondheid from './HerplaatsingGezondheid';
 
@@ -19,11 +20,14 @@ export default function HerplaatsingBeheer({
   nest: beginNest,
   kittens: beginKittens,
   email,
+  eerste = false,
 }: {
   nest: Nest;
   /** Eén kitten, of een paar die samen verhuizen. */
   kittens: KittenMetFotos[];
   email: string;
+  /** Eerste en enige pagina op dit account: stap 2 van de korte onboarding (zie HERPLAATSING_STAPPEN). */
+  eerste?: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -34,6 +38,10 @@ export default function HerplaatsingBeheer({
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/n/${nest.slug}`;
   const samen = kittens.length > 1;
+  const stappen = herplaatsingStappen(nest, kittens);
+  const linkWerkt = linkWerktMet(stappen);
+  const nogTeDoen = stappen.filter((s) => s.voorOverzicht && s.id !== 'overzicht' && !s.klaar);
+  const naarDelen = `/beheer/${nest.id}/promoten`;
 
   /** De titel van de pagina ("Flip" of "Flip en Floor") volgt de namen van de kittens. */
   async function werkNaamBij(lijst: KittenMetFotos[]) {
@@ -169,12 +177,25 @@ export default function HerplaatsingBeheer({
         </div>
       </div>
 
+      {eerste && (
+        <OnboardingStepper
+          huidige={2}
+          stappen={[
+            { label: HERPLAATSING_STAPPEN[0], href: null },
+            { label: HERPLAATSING_STAPPEN[1], href: null },
+            { label: HERPLAATSING_STAPPEN[2], href: linkWerkt ? naarDelen : null },
+          ]}
+        />
+      )}
+
       <section className="hero">
         <span className="chip optie labelchip">Herplaatsing</span>
         <h1>{zoektThuis(nest.moeder_naam)}</h1>
         <p>{kittens[0] ? STATUS_LABEL[kittens[0].status] : ''}{samen ? ' · verhuizen samen' : ''}</p>
       </section>
 
+      {/* Tijdens de onboarding staat het delen in een eigen stap (Delen), net als bij een eerste nestje. */}
+      {!eerste && (
       <section className="linkkaart" aria-label="Je openbare pagina">
         <span className="hint" style={{ margin: 0 }}>Je pagina voor kopers</span>
         <code>{url.replace(/^https?:\/\//, '')}</code>
@@ -193,6 +214,13 @@ export default function HerplaatsingBeheer({
           👁 {nest.weergaven ? `${nest.weergaven} keer bekeken` : 'Nog niet bekeken'}
         </p>
       </section>
+      )}
+      {eerste && (
+        <p className="hint" style={{ marginTop: 0 }}>
+          Vul hieronder alles in. Zijn de onderdelen met een ster klaar, dan werkt je pagina en ga je onderaan verder naar
+          Delen.
+        </p>
+      )}
 
       <HerplaatsingChecklist
         nest={nest}
@@ -252,6 +280,26 @@ export default function HerplaatsingBeheer({
           ? '“Kitten verwijderen” haalt alleen dat kitten uit deze herplaatsing.'
           : `Moet dit kitten samen met een of meer andere kittens verhuizen, bijvoorbeeld broertjes of zusjes? Voeg ze dan hierboven toe (tot ${MAX_SAMEN} in totaal). Mogen ze ook los weg, maak dan liever aparte herplaatsingen. “Kitten verwijderen” verwijdert de hele herplaatsing.`}
       </p>
+      {eerste && (
+        <section className="panel" aria-label="Verder naar delen" style={{ marginTop: 22 }}>
+          {linkWerkt ? (
+            <>
+              <p style={{ marginTop: 0 }}>
+                <strong>Je pagina werkt!</strong> Nu het belangrijkste: je link delen, want daar komen de meeste kopers vandaan.
+              </p>
+              <a className="btn groen" href={naarDelen}>Verder: je pagina delen →</a>
+            </>
+          ) : (
+            <>
+              <p style={{ marginTop: 0 }}>
+                <strong>Nog even invullen:</strong> {nogTeDoen.map((s) => s.tekst.charAt(0).toLowerCase() + s.tekst.slice(1)).join(', ')}. Daarna werkt je
+                pagina en ga je verder naar Delen.
+              </p>
+              <button className="btn groen" disabled>Verder: je pagina delen →</button>
+            </>
+          )}
+        </section>
+      )}
       <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>
     </main>
   );

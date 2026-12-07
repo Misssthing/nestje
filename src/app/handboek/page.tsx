@@ -380,6 +380,12 @@ export default function Handboek() {
         kitten een nieuw thuis zoekt.
       </p>
       <p>
+        <strong>Begin je op Nestje met een herplaatsing?</strong> Kies dan op het welkomstscherm “Herplaatsing aanmaken”.
+        In plaats van de vijf stappen van een nestje loop je drie korte stappen door: <strong>Herplaatsing</strong> (je naam
+        en de gegevens van het kitten), <strong>Compleet maken</strong> (foto&apos;s, ras, prijs) en <strong>Delen</strong>
+        (je link en een afbeelding voor je story). Je naam komt op de pagina, zodat kopers zien bij wie het kitten woont.
+      </p>
+      <p>
         Moeten een paar kittens samen verhuizen, bijvoorbeeld broertjes en zusjes die aan elkaar gehecht zijn? Kies dan bij
         het aanmaken hoeveel (tot 4), of voeg later kittens toe met <strong>“+ Kitten dat samen verhuist”</strong>. Ze staan
         dan samen op één pagina, met één prijs voor allemaal, en kopers zien duidelijk dat ze alleen samen weggaan. Zet je

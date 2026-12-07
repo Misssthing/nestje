@@ -5,11 +5,32 @@ import { useState } from 'react';
 import { HERPLAATSING_MIN_WEKEN, herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, vroegsteDatum, nestjeMelding, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import RasInput from '@/components/RasInput';
+import OnboardingStepper, { HERPLAATSING_STAPPEN } from '@/components/OnboardingStepper';
+import { GERESERVEERD, maakSlug } from '@/lib/profielSlug';
 
 const VERHUISLEEFTIJD_WEKEN = HERPLAATSING_MIN_WEKEN;
 
-export default function NieuwHerplaatsing() {
+/**
+ * Profiel met alleen een naam, voor wie Nestje begint met een herplaatsing: die naam staat dan op de
+ * pagina, zodat kopers zien bij wie het kitten woont. De link (slug) maken we zelf uit de naam; bij een
+ * nestje kies je die in stap 1, maar voor één herplaatsing is dat een overbodige vraag.
+ */
+async function maakProfiel(supabase: ReturnType<typeof createClient>, naam: string) {
+  const basis = maakSlug(naam).slice(0, 34);
+  const bruikbaar = /^[a-z0-9][a-z0-9-]{2,39}$/.test(basis) && !GERESERVEERD.has(basis);
+  for (let poging = 0; poging < 4; poging++) {
+    const extra = Math.random().toString(36).slice(2, 6);
+    const slug = bruikbaar && poging === 0 ? basis : `${basis || 'thuis'}-${extra}`.replace(/^-+/, '');
+    const { error } = await supabase.from('profielen').upsert({ slug, naam, zichtbaar: true }, { onConflict: 'owner_id' });
+    if (!error) return true;
+    if (error.code !== '23505') return false; // alleen bij een bezette link opnieuw proberen
+  }
+  return false;
+}
+
+export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true }: { eerste?: boolean; heeftProfiel?: boolean }) {
   const router = useRouter();
+  const [verkoperNaam, setVerkoperNaam] = useState('');
   // Meerdere kittens die samen moeten verhuizen (bijv. broertjes en zusjes): één herplaatsing, één prijs.
   const [kittens, setKittens] = useState<KittenInvoer[]>([leegKitten()]);
   const samen = kittens.length > 1;
@@ -39,6 +60,8 @@ export default function NieuwHerplaatsing() {
       if (!k.naam.trim()) return setFout(`Vul de naam van ${welk} in.`);
       if (!k.vacht.trim()) return setFout(`Vul de vacht van ${welk} in, bijvoorbeeld zwart/wit.`);
     }
+    if (!heeftProfiel && !verkoperNaam.trim())
+      return setFout('Vul je naam in, of de naam van je opvang. Die zien kopers op je pagina.');
     if (!ras.trim()) return setFout('Vul het ras in. Is het een gewone huiskat, vul dan “Huiskat” in.');
     if (perKitten) {
       for (const k of kittens) {
@@ -62,6 +85,11 @@ export default function NieuwHerplaatsing() {
     setBezig(true);
     setFout('');
     const supabase = createClient();
+    if (!heeftProfiel && !(await maakProfiel(supabase, verkoperNaam.trim()))) {
+      setBezig(false);
+      setFout('Je naam opslaan lukte niet. Probeer het opnieuw.');
+      return;
+    }
     const { data: nest, error } = await supabase
       .from('nests')
       .insert({
@@ -110,7 +138,7 @@ export default function NieuwHerplaatsing() {
   return (
     <main className="wrap breed">
       <div className="bar">
-        <a className="brand" href="/beheer">← Je nestjes</a>
+        <a className="brand" href="/beheer">{eerste ? '← Terug' : '← Je nestjes'}</a>
         <div style={{ display: 'flex', gap: 8 }}>
           <a className="btn ghost klein" href="/hulp">Hulp</a>
           <form action="/auth/uitloggen" method="post">
@@ -118,6 +146,12 @@ export default function NieuwHerplaatsing() {
           </form>
         </div>
       </div>
+      {eerste && (
+        <OnboardingStepper
+          huidige={1}
+          stappen={HERPLAATSING_STAPPEN.map((label) => ({ label, href: null }))}
+        />
+      )}
       <section className="hero">
         <h1>Kitten herplaatsen</h1>
         <p>
@@ -128,6 +162,20 @@ export default function NieuwHerplaatsing() {
         </p>
       </section>
       <form className="panel" onSubmit={maak}>
+        {!heeftProfiel && (
+          <label className="veld">
+            <span>Jouw naam, of de naam van je opvang <span className="verplicht" aria-hidden="true">*</span></span>
+            <input
+              value={verkoperNaam}
+              onChange={(e) => setVerkoperNaam(e.target.value)}
+              maxLength={80}
+              placeholder="Bijvoorbeeld Sanne, of Stichting Kattenthuis"
+              autoComplete="given-name"
+              required
+            />
+            <p className="hint">Komt op je pagina te staan, zodat kopers zien bij wie het kitten woont. Je voornaam is genoeg.</p>
+          </label>
+        )}
         <div className="veld">
           <span>Hoeveel kittens?</span>
           <div className="seg" role="group" aria-label="Hoeveel kittens">

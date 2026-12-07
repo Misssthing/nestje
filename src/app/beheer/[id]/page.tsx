@@ -32,7 +32,18 @@ export default async function NestBeheer({ params }: { params: Promise<{ id: str
       .from('kittens').select('*, kitten_photos(*)').eq('nest_id', nest.id).order('volgorde').returns<KittenMetFotos[]>();
     if (!kittens?.length) notFound();
     const gesorteerd = kittens.map((k) => ({ ...k, kitten_photos: [...k.kitten_photos].sort((x, y) => x.volgorde - y.volgorde) }));
-    return <HerplaatsingBeheer nest={nest} kittens={gesorteerd} email={user.email ?? ''} />;
+    // Enige (niet verwijderde) pagina op dit account? Dan zit iemand nog in de korte onboarding
+    // (Herplaatsing → Compleet maken → Delen).
+    const { count: andere } = await supabase
+      .from('nests').select('id', { count: 'exact', head: true }).is('verwijderd_op', null).neq('id', nest.id);
+    return (
+      <HerplaatsingBeheer
+        nest={nest}
+        kittens={gesorteerd}
+        email={user.email ?? ''}
+        eerste={(andere ?? 0) === 0 && !nest.afgerond}
+      />
+    );
   }
 
   const [{ data: nestFotos }, { data: kittens }, { data: profiel }, { count: andereNestjes }] = await Promise.all([
