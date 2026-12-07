@@ -12,6 +12,7 @@ import { CONFIG } from '@/lib/config';
 import { stappen } from '@/lib/controle';
 import { aantalKittens, datumISONL, geboorteMarge, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
+import { vernieuwPagina } from '@/lib/vernieuw';
 import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
 import Checklist, { ganaar } from './Checklist';
@@ -52,6 +53,16 @@ export default function Beheer({
   const [origin, setOrigin] = useState(CONFIG.siteUrl);
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/n/${nest.slug}`;
+
+  // Iets aangepast? Dan de openbare pagina meteen laten verversen (die wordt anders tot een minuut bewaard).
+  const eersteRender = useRef(true);
+  useEffect(() => {
+    if (eersteRender.current) {
+      eersteRender.current = false;
+      return;
+    }
+    vernieuwPagina(nest.slug);
+  }, [nest, kittens, nestFotos]);
 
   // Kom je hier binnen via een bewerk-icoontje op de openbare pagina (#sectie-...)? Open dan
   // eventueel ingeklapte details en scroll er direct naartoe, net als de Checklist dat doet.

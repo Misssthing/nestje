@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import LoginForm from '@/app/login/LoginForm';
+import AlIngelogd from './AlIngelogd';
 
 /**
  * Startpagina voor verkopers: aanmelden of inloggen, plus uitleg over hoe Nestje werkt.
@@ -40,7 +41,8 @@ export default function VerkoperStart({
               <Link className="btn primary" href="/beheer">Naar je nestjes</Link>
             </div>
           ) : (
-            <>
+            <AlIngelogd>
+              <>
               {!terugkerend && (
                 <p className="start-sub">
                   <strong>Nieuw of al een account?</strong> Vul je e-mailadres in. Je krijgt een mail met een inloglink, geen
@@ -49,7 +51,8 @@ export default function VerkoperStart({
               )}
               {fout && <p className="fout">De inloglink is verlopen of al gebruikt. Vraag hieronder een nieuwe aan.</p>}
               <LoginForm />
-            </>
+              </>
+            </AlIngelogd>
           )}
           <p className="hint">
             Liever hulp? Mail je foto&apos;s, de naam van de moeder en de geboortedatum naar{' '}

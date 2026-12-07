@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import VerkoperStart from '@/components/VerkoperStart';
-import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = {
   title: 'Kittens plaatsen? Gratis op Nestje',
@@ -9,10 +8,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/verkopen' },
 };
 
-export default async function Verkopen() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return <VerkoperStart ingelogd={Boolean(user)} />;
+// Vaste pagina (geen werk op de server per bezoek): of je al bent ingelogd, kijkt de browser zelf (AlIngelogd).
+export const dynamic = 'force-static';
+
+export default function Verkopen() {
+  return <VerkoperStart />;
 }

@@ -295,7 +295,7 @@ function BewijsKaart({ b }: { b: { nestId: string; slug: string; moederNaam: str
       </div>
 
       <div className="actions">
-        <a className="btn ghost klein" href={`/n/${b.slug}`} target="_blank" rel="noopener">Bekijk nestjespagina</a>
+        <a className="btn ghost klein" href={`/n/${b.slug}/voorbeeld`} target="_blank" rel="noopener">Bekijk nestjespagina</a>
         <form action={keurGoedBewijs}>
           <input type="hidden" name="id" value={b.nestId} />
           <input type="hidden" name="pad" value={b.pad} />
@@ -355,7 +355,7 @@ function UitslagKaart({ u }: {
       </div>
 
       <div className="actions">
-        <a className="btn ghost klein" href={`/n/${u.slug}`} target="_blank" rel="noopener">Bekijk nestjespagina</a>
+        <a className="btn ghost klein" href={`/n/${u.slug}/voorbeeld`} target="_blank" rel="noopener">Bekijk nestjespagina</a>
         <form action={beoordeelUitslag}>
           <input type="hidden" name="id" value={u.nestId} />
           <input type="hidden" name="ouder" value={u.ouder} />
@@ -537,7 +537,7 @@ function Kaart({ r, i, gc }: {
       </form>
 
       <div className="actions">
-        <a className="btn ghost klein" href={`/n/${r.slug}`} target="_blank" rel="noopener">Bekijk pagina</a>
+        <a className="btn ghost klein" href={`/n/${r.slug}/voorbeeld`} target="_blank" rel="noopener">Bekijk pagina</a>
         <form action={keurGoed}>
           <input type="hidden" name="id" value={r.id} />
           <button className="btn primary klein" type="submit">Goedkeuren</button>

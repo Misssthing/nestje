@@ -138,7 +138,7 @@ export default async function NestjesZoeken({
                 </span>
               </div>
               {!r.verborgen && (
-                <a className="btn ghost klein" href={`/n/${r.slug}`} target="_blank" rel="noopener noreferrer">
+                <a className="btn ghost klein" href={`/n/${r.slug}/voorbeeld`} target="_blank" rel="noopener noreferrer">
                   Bekijk pagina ↗
                 </a>
               )}

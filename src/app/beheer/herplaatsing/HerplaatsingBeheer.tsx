@@ -1,13 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
 import { herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, samenWoord, STATUS_LABEL, vroegsteDatum, zoektThuis } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
+import { vernieuwPagina } from '@/lib/vernieuw';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
 import KittenKaart from '../KittenKaart';
 import Zichtbaarheid from '../Zichtbaarheid';
@@ -37,6 +38,16 @@ export default function HerplaatsingBeheer({
   const [origin, setOrigin] = useState(CONFIG.siteUrl);
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}/n/${nest.slug}`;
+
+  // Iets aangepast? Dan de openbare pagina meteen laten verversen (die wordt anders tot een minuut bewaard).
+  const eersteRender = useRef(true);
+  useEffect(() => {
+    if (eersteRender.current) {
+      eersteRender.current = false;
+      return;
+    }
+    vernieuwPagina(nest.slug);
+  }, [nest, kittens]);
   const samen = kittens.length > 1;
   const stappen = herplaatsingStappen(nest, kittens);
   const linkWerkt = linkWerktMet(stappen);
