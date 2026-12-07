@@ -35,12 +35,20 @@ type Props = {
   /** Bij een herplaatsing staat de prijs bij Gegevens (één prijs, ook voor twee kittens samen), en is
    *  het geslacht niet verplicht. */
   herplaatsing?: boolean;
+  /** Herplaatsing met meerdere kittens: eigen geboortedatum per kitten (die van het kitten zelf, of
+   *  anders die van de herplaatsing). Weggelaten → geen datumveld in de kaart. */
+  geboortedatum?: string;
+  /** Geeft false terug als de datum niet klopt (melding gaat via de toast); dan zet de kaart hem terug. */
+  onGeboortedatum?: (iso: string) => Promise<boolean>;
 };
 
 export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
   onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false, herplaatsing = false,
+  geboortedatum, onGeboortedatum,
 }: Props) {
+  const [geboren, setGeboren] = useState(geboortedatum ?? '');
+  useEffect(() => setGeboren(geboortedatum ?? ''), [geboortedatum]);
   const [naam, setNaam] = useState(kitten.naam);
   const [vacht, setVacht] = useState(kitten.vacht ?? '');
   const [prijs, setPrijs] = useState(kitten.prijs != null ? String(kitten.prijs) : '');
@@ -193,6 +201,23 @@ export default function KittenKaart({
           </datalist>
         </label>
       </div>
+
+      {onGeboortedatum && (
+        <label className="veld" style={{ margin: 0 }}>
+          <span>Geboren op, of ongeveer <span className="verplicht" aria-hidden="true">*</span></span>
+          <input
+            type="date"
+            value={geboren}
+            max={new Date().toISOString().slice(0, 10)}
+            onChange={(e) => setGeboren(e.target.value)}
+            onBlur={() => {
+              if (!geboren) return setGeboren(geboortedatum ?? '');
+              if (geboren !== geboortedatum)
+                void onGeboortedatum(geboren).then((ok) => { if (!ok) setGeboren(geboortedatum ?? ''); });
+            }}
+          />
+        </label>
+      )}
 
       {!herplaatsing && (
       <div className="veld" style={{ margin: 0 }}>

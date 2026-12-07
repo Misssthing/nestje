@@ -6,7 +6,7 @@ import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
-import { herplaatsingNaam, MAX_SAMEN, samenWoord, STATUS_LABEL, zoektThuis } from '@/lib/nest';
+import { herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, samenWoord, STATUS_LABEL, vroegsteDatum, zoektThuis } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
 import KittenKaart from '../KittenKaart';
@@ -59,6 +59,55 @@ export default function HerplaatsingBeheer({
     if (melding) toast(patch.status && samen ? `${herplaatsingNaam(nieuw.map((k) => k.naam))}: ${STATUS_LABEL[patch.status].toLowerCase()}` : melding);
   }
 
+  /** Geboortedatum van een kitten: die van het kitten zelf, of anders die van de herplaatsing. */
+  const geborenOp = (k: Kitten) => k.geboortedatum || nest.geboortedatum;
+
+  /**
+   * De herplaatsing zelf (nests.geboortedatum) volgt het oudste kitten: daarop rekenen het overzicht en
+   * de leeftijdsgrens. Is er nog maar één kitten, dan staat de datum weer gewoon bij Gegevens.
+   */
+  async function werkNestDatumBij(lijst: Kitten[]) {
+    const datum = vroegsteDatum(lijst.map(geborenOp));
+    if (!datum || datum === nest.geboortedatum) return true;
+    const { error } = await supabase.from('nests').update({ geboortedatum: datum }).eq('id', nest.id);
+    if (error) return false;
+    setNest((n) => ({ ...n, geboortedatum: datum }));
+    return true;
+  }
+
+  async function zetGeboortedatum(k: KittenMetFotos, datum: string) {
+    const fout = herplaatsingLeeftijdFout(datum, k.naam);
+    if (fout) {
+      toast(fout);
+      return false;
+    }
+    // Kittens zonder eigen datum volgen de herplaatsing. Die datum kan zo verschuiven, dus geef ze eerst
+    // vast hun huidige datum mee; anders schuiven ze ongemerkt mee met een ander kitten.
+    const zonder = kittens.filter((x) => x.id !== k.id && !x.geboortedatum).map((x) => x.id);
+    if (zonder.length) {
+      const { error } = await supabase.from('kittens').update({ geboortedatum: nest.geboortedatum }).in('id', zonder);
+      if (error) {
+        toast('Opslaan lukte niet');
+        return false;
+      }
+    }
+    const { error } = await supabase.from('kittens').update({ geboortedatum: datum }).eq('id', k.id);
+    if (error) {
+      toast('Opslaan lukte niet');
+      return false;
+    }
+    const nieuw = kittens.map((x) =>
+      x.id === k.id ? { ...x, geboortedatum: datum } : zonder.includes(x.id) ? { ...x, geboortedatum: nest.geboortedatum } : x,
+    );
+    setKittens(nieuw);
+    if (!(await werkNestDatumBij(nieuw))) {
+      toast('Opslaan lukte niet');
+      return false;
+    }
+    toast('Geboortedatum opgeslagen');
+    return true;
+  }
+
   function zetFotos(id: string, fn: (f: Foto[]) => Foto[]) {
     setKittens((ks) => ks.map((k) => (k.id === id ? { ...k, kitten_photos: fn(k.kitten_photos) } : k)));
   }
@@ -83,7 +132,16 @@ export default function HerplaatsingBeheer({
     if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
     const { error } = await supabase.from('kittens').delete().eq('id', k.id);
     if (error) return toast('Verwijderen lukte niet');
-    const rest = kittens.filter((x) => x.id !== k.id);
+    let rest = kittens.filter((x) => x.id !== k.id);
+    // Was dit het oudste kitten, dan schuift de datum van de herplaatsing op naar het volgende. Blijft er
+    // één kitten over, dan staat zijn datum voortaan weer gewoon bij Gegevens (op de herplaatsing zelf).
+    // Eerst de datum bijwerken en dan pas de lijst: Gegevens wordt bij één kitten opnieuw opgebouwd en
+    // moet dan meteen de goede datum laten zien.
+    if (rest.every((x) => x.geboortedatum)) await werkNestDatumBij(rest);
+    if (rest.length === 1 && rest[0].geboortedatum) {
+      const { error: dFout } = await supabase.from('kittens').update({ geboortedatum: null }).eq('id', rest[0].id);
+      if (!dFout) rest = [{ ...rest[0], geboortedatum: null }];
+    }
     setKittens(rest);
     await werkNaamBij(rest);
     toast(`${k.naam} verwijderd`);
@@ -144,6 +202,8 @@ export default function HerplaatsingBeheer({
       />
 
       <HerplaatsingForm
+        // Opnieuw opbouwen als het aantal van één naar meer gaat (of terug): het datumveld verhuist dan.
+        key={samen ? 'samen' : 'los'}
         nest={nest}
         supabase={supabase}
         onOpgeslagen={setNest}
@@ -178,6 +238,7 @@ export default function HerplaatsingBeheer({
             onVerplaats={() => {}}
             magVerhuizen
             herplaatsing
+            {...(samen ? { geboortedatum: geborenOp(k), onGeboortedatum: (d: string) => zetGeboortedatum(k, d) } : {})}
           />
         ))}
       </div>

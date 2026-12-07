@@ -15,6 +15,9 @@ type Props = {
   /** Aantal kittens; meer dan één verhuizen samen en de prijs geldt dan voor allemaal samen. */
   aantal?: number;
 };
+// Meerdere kittens: de geboortedatum staat dan per kitten (bij de kittens zelf), want kittens die samen
+// verhuizen zijn niet altijd op dezelfde dag geboren. nests.geboortedatum volgt dan het oudste kitten
+// (zie HerplaatsingBeheer) en wordt hier niet opgeslagen.
 
 /** Lichte versie van NestForm, voor een herplaatsing: geen moeder/vader, stamboom of testen. */
 export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openStandaard, aantal = 1 }: Props) {
@@ -57,6 +60,8 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   const eersteKeer = useRef(true);
   const nestRef = useRef(nest);
   nestRef.current = nest;
+  const samenRef = useRef(samen);
+  samenRef.current = samen;
   const onOpgeslagenRef = useRef(onOpgeslagen);
   onOpgeslagenRef.current = onOpgeslagen;
 
@@ -71,11 +76,12 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       setFout(melding);
       setStatus('fout');
     };
-    if (!v.geboortedatum) return stop('Vul de (geschatte) geboortedatum in.');
+    const samen = samenRef.current;
+    if (!samen && !v.geboortedatum) return stop('Vul de (geschatte) geboortedatum in.');
     if (!v.ras.trim()) return stop('Vul het ras in. Is het een gewone huiskat, vul dan “Huiskat” in.');
     // Alleen checken als de geboortedatum zelf nu verandert: zo blijft een via "Dit kitten
     // herplaatsen" aangemaakte, oudere herplaatsing gewoon aan te passen op andere velden.
-    if (v.geboortedatum !== nestRef.current.geboortedatum) {
+    if (!samen && v.geboortedatum !== nestRef.current.geboortedatum) {
       const dagenOud = Math.floor((Date.now() - new Date(v.geboortedatum).getTime()) / 864e5);
       if (dagenOud > 365)
         return stop('Herplaatsing is voor kittens tot 12 maanden oud. Is deze kat ouder, dan kun je Nestje hiervoor helaas niet gebruiken.');
@@ -90,7 +96,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
 
     const patch = {
       woonplaats: v.woonplaats.trim() || null,
-      geboortedatum: v.geboortedatum,
+      ...(samen ? {} : { geboortedatum: v.geboortedatum }),
       geboortedatum_geschat: geschat,
       // Mét stamboom de bevestigde rasnaam, zonder stamboom alleen de veilige "Huiskat" (de echte
       // inschatting staat dan in vermoedelijk_ras) — zelfde aanpak als bij een gewoon nestje.
@@ -172,10 +178,17 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>Vul de gegevens in en klik onderaan op Opslaan.</p>
       <form onSubmit={(e) => { e.preventDefault(); void opslaan(); }} onBlur={() => void opslaan()}>
         <div className="row stapel">
-          <label className="veld">
-            <span>Geboren op, of ongeveer</span>
-            <input type="date" value={v.geboortedatum} onChange={zet('geboortedatum')} required />
-          </label>
+          {samen ? (
+            <div className="veld">
+              <span>Geboren op, of ongeveer</span>
+              <p className="hint" style={{ margin: 0 }}>Vul je per kitten in, onder Kittens.</p>
+            </div>
+          ) : (
+            <label className="veld">
+              <span>Geboren op, of ongeveer</span>
+              <input type="date" value={v.geboortedatum} onChange={zet('geboortedatum')} required />
+            </label>
+          )}
           <label className="veld">
             <span>Ras <span className="verplicht" aria-hidden="true">*</span></span>
             <RasInput rassen={RASSEN} value={v.ras} onChange={zet('ras')} maxLength={60} placeholder="Bijv. Maine Coon, of Huiskat" required />
@@ -240,7 +253,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
         )}
         <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
           <input type="checkbox" checked={geschat} onChange={(e) => setGeschat(e.target.checked)} />
-          <span>De geboortedatum is een schatting</span>
+          <span>{samen ? 'De geboortedata zijn een schatting' : 'De geboortedatum is een schatting'}</span>
         </label>
         <label className="veld">
           <span>Woonplaats</span>

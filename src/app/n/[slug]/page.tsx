@@ -165,6 +165,11 @@ export default async function NestjesPagina({ params }: Props) {
   const herplaatsing = nest.soort === 'herplaatsing';
   // Meerdere kittens in één herplaatsing: die verhuizen samen (één prijs voor allemaal).
   const samenHerplaatst = herplaatsing && kittens.length > 1;
+  // Kittens die samen verhuizen zijn niet altijd op dezelfde dag geboren: dan per kitten een leeftijd.
+  const wekenOud = (k: (typeof kittens)[number]) =>
+    aftelling((samenHerplaatst && k.geboortedatum) || nest.geboortedatum, nest.verhuisleeftijd_weken).leeftijdWeken;
+  const verschillendeLeeftijd = samenHerplaatst && new Set(kittens.map((k) => k.geboortedatum || nest.geboortedatum)).size > 1;
+  const leeftijden = kittens.map(wekenOud);
   const titel = nestTitel(nest);
   const mTesten: TestMetBewijs[] = nest.moeder_testen ?? [];
   const vTesten: TestMetBewijs[] = nest.vader_testen ?? [];
@@ -342,6 +347,11 @@ export default async function NestjesPagina({ params }: Props) {
                 De kittens van {nest.moeder_naam} worden verwacht rond {datumNL(a.geboren)}
                 {nest.woonplaats ? ` in ${nest.woonplaats}` : ''}.
               </p>
+            ) : verschillendeLeeftijd ? (
+              <p className="hero-feiten">
+                {aantalKittens(kittens.length)}{nest.woonplaats ? ` in ${nest.woonplaats}` : ''}, nu{' '}
+                {nest.geboortedatum_geschat ? 'ongeveer ' : ''}{Math.min(...leeftijden)} tot {Math.max(...leeftijden)} weken oud.
+              </p>
             ) : (
               <p className="hero-feiten">
                 {aantalKittens(kittens.length)}, geboren {nest.geboortedatum_geschat ? 'rond' : 'op'} {datumNL(a.geboren)}
@@ -477,6 +487,7 @@ export default async function NestjesPagina({ params }: Props) {
                   <h2 className="kname">{k.naam}</h2>
                   <p className="kmeta">
                     {[k.geslacht === 'kater' ? 'Kater' : k.geslacht === 'poes' ? 'Poes' : '', k.vacht ?? ''].filter(Boolean).join(', ')}
+                    {verschillendeLeeftijd ? ` · ${nest.geboortedatum_geschat ? 'ca. ' : ''}${wekenOud(k)} weken` : ''}
                     {samenHerplaatst
                       ? ''
                       : herplaatsing && (nest.prijs != null || nest.prijs_overleg)

@@ -288,6 +288,27 @@ export const herplaatsingNaam = (namen: string[]) => {
   return vol.length <= 90 ? vol : `${n[0]} en ${n.length - 1} anderen`;
 };
 
+/** Herplaatsing: een kitten moet minstens zo oud zijn (dan kan het direct verhuizen)… */
+export const HERPLAATSING_MIN_WEKEN = 12;
+/** …en hooguit 12 maanden; daarna is het geen kitten meer bij Nestje. */
+export const HERPLAATSING_MAX_DAGEN = 365;
+
+/** Leeftijd in hele dagen op een (ISO-)geboortedatum. */
+export const dagenOud = (iso: string, nu = Date.now()) => Math.floor((nu - new Date(iso).getTime()) / 864e5);
+
+/** Foutmelding als een herplaatst kitten te jong of te oud is, anders null. `wie` bijv. "Flip" of "dit kitten". */
+export function herplaatsingLeeftijdFout(iso: string, wie = 'dit kitten'): string | null {
+  const d = dagenOud(iso);
+  if (d < HERPLAATSING_MIN_WEKEN * 7)
+    return `Herplaatsing is voor kittens die al minstens ${HERPLAATSING_MIN_WEKEN} weken oud zijn en dus direct kunnen verhuizen. Is ${wie} jonger, maak dan een gewoon nestje aan.`;
+  if (d > HERPLAATSING_MAX_DAGEN)
+    return `Herplaatsing is voor kittens tot 12 maanden oud. Is ${wie} ouder, dan kun je Nestje hiervoor helaas niet gebruiken.`;
+  return null;
+}
+
+/** De oudste (vroegste) van een paar ISO-datums: de geboortedatum van een herplaatsing met meerdere kittens. */
+export const vroegsteDatum = (datums: string[]) => [...datums].filter(Boolean).sort()[0] ?? '';
+
 /** "beide", "alle drie", "alle vier": voor "€300 voor beide samen". */
 export const samenWoord = (aantal: number) => (aantal <= 2 ? 'beide' : `alle ${['', '', 'twee', 'drie', 'vier'][aantal] ?? aantal}`);
 

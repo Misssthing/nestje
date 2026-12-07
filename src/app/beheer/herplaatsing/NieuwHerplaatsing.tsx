@@ -2,13 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { herplaatsingNaam, MAX_SAMEN, nestjeMelding, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { HERPLAATSING_MIN_WEKEN, herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, vroegsteDatum, nestjeMelding, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import RasInput from '@/components/RasInput';
 
-const VERHUISLEEFTIJD_WEKEN = 12;
-const MIN_LEEFTIJD_DAGEN = VERHUISLEEFTIJD_WEKEN * 7;
-const MAX_LEEFTIJD_DAGEN = 365; // 12 maanden; "kitten" eindigt daar bij Nestje
+const VERHUISLEEFTIJD_WEKEN = HERPLAATSING_MIN_WEKEN;
 
 export default function NieuwHerplaatsing() {
   const router = useRouter();
@@ -23,6 +21,9 @@ export default function NieuwHerplaatsing() {
   const [stamboom, setStamboom] = useState(false);
   const [woonplaats, setWoonplaats] = useState('');
   const [geboortedatum, setGeboortedatum] = useState('');
+  // Kittens die samen verhuizen zijn niet altijd broertjes en zusjes uit één worp: dan per kitten een datum.
+  const [verschillend, setVerschillend] = useState(false);
+  const perKitten = samen && verschillend;
   const [whatsapp, setWhatsapp] = useState('');
   const [prijs, setPrijs] = useState('');
   const [prijsOverleg, setPrijsOverleg] = useState(false);
@@ -39,14 +40,17 @@ export default function NieuwHerplaatsing() {
       if (!k.vacht.trim()) return setFout(`Vul de vacht van ${welk} in, bijvoorbeeld zwart/wit.`);
     }
     if (!ras.trim()) return setFout('Vul het ras in. Is het een gewone huiskat, vul dan “Huiskat” in.');
-    if (!geboortedatum) return setFout('Vul de (geschatte) geboortedatum in.');
-    const dagenOud = Math.floor((Date.now() - new Date(geboortedatum).getTime()) / 864e5);
-    if (dagenOud < MIN_LEEFTIJD_DAGEN)
-      return setFout(
-        `Herplaatsing is voor een kitten dat al minstens ${VERHUISLEEFTIJD_WEKEN} weken oud is en dus direct kan verhuizen. Is dit kitten jonger, maak dan een gewoon nestje aan.`,
-      );
-    if (dagenOud > MAX_LEEFTIJD_DAGEN)
-      return setFout('Herplaatsing is voor kittens tot 12 maanden oud. Is deze kat ouder, dan kun je Nestje hiervoor helaas niet gebruiken.');
+    if (perKitten) {
+      for (const k of kittens) {
+        if (!k.geboortedatum) return setFout(`Vul de (geschatte) geboortedatum van ${k.naam.trim()} in.`);
+        const leeftijdFout = herplaatsingLeeftijdFout(k.geboortedatum, k.naam.trim());
+        if (leeftijdFout) return setFout(leeftijdFout);
+      }
+    } else {
+      if (!geboortedatum) return setFout('Vul de (geschatte) geboortedatum in.');
+      const leeftijdFout = herplaatsingLeeftijdFout(geboortedatum, samen ? 'een van de kittens' : 'dit kitten');
+      if (leeftijdFout) return setFout(leeftijdFout);
+    }
     // Geen blokkade meer op een "echte" rasnaam zonder stamboom (zie NestForm): zonder stamboom is
     // dit gewoon de eigen inschatting van de verkoper, en verschijnt met het label "Zonder stamboom".
     const nummer = whatsapp.trim() ? normaliseerNummer(whatsapp) : null;
@@ -68,7 +72,8 @@ export default function NieuwHerplaatsing() {
         vermoedelijk_ras: stamboom ? null : netjesRas(ras),
         stamboom: ras.trim() ? stamboom : null,
         woonplaats: woonplaats.trim() || null,
-        geboortedatum,
+        // Verschillende geboortedata: de herplaatsing zelf krijgt die van het oudste kitten.
+        geboortedatum: perKitten ? vroegsteDatum(kittens.map((k) => k.geboortedatum)) : geboortedatum,
         verhuisleeftijd_weken: VERHUISLEEFTIJD_WEKEN,
         soort: 'herplaatsing',
         prijs: prijsGetal,
@@ -86,7 +91,14 @@ export default function NieuwHerplaatsing() {
     }
 
     const { error: kFout } = await supabase.from('kittens').insert(
-      kittens.map((k, i) => ({ nest_id: nest.id, naam: k.naam.trim(), geslacht: k.geslacht || null, vacht: k.vacht.trim() || null, volgorde: i })),
+      kittens.map((k, i) => ({
+        nest_id: nest.id,
+        naam: k.naam.trim(),
+        geslacht: k.geslacht || null,
+        vacht: k.vacht.trim() || null,
+        volgorde: i,
+        geboortedatum: perKitten ? k.geboortedatum : null,
+      })),
     );
     if (kFout) {
       setBezig(false);
@@ -160,13 +172,47 @@ export default function NieuwHerplaatsing() {
             <span>{samen ? 'Deze kittens hebben een stamboom (pedigree)' : 'Dit kitten heeft een stamboom (pedigree)'}</span>
           </label>
         )}
-        <label className="veld">
-          <span>Geboren op, of ongeveer</span>
-          <input type="date" value={geboortedatum} max={vandaag} onChange={(e) => setGeboortedatum(e.target.value)} required />
-          <p className="hint">
-            {samen ? 'De kittens moeten' : 'Het kitten moet'} al minstens {VERHUISLEEFTIJD_WEKEN} weken oud zijn, en hooguit 12 maanden.
-          </p>
-        </label>
+        {perKitten ? (
+          <div className="veld">
+            <span>Geboren op, of ongeveer</span>
+            {kittens.map((k, i) => (
+              <label key={i} className="row" style={{ alignItems: 'center', gap: 10, marginTop: i ? 6 : 0 }}>
+                <span style={{ minWidth: 90 }}>{k.naam.trim() || `${RANG[i].charAt(0).toUpperCase()}${RANG[i].slice(1)} kitten`}</span>
+                <input
+                  type="date"
+                  value={k.geboortedatum}
+                  max={vandaag}
+                  onChange={(e) => wijzigKitten(i, { geboortedatum: e.target.value })}
+                  required
+                />
+              </label>
+            ))}
+          </div>
+        ) : (
+          <label className="veld">
+            <span>Geboren op, of ongeveer</span>
+            <input type="date" value={geboortedatum} max={vandaag} onChange={(e) => setGeboortedatum(e.target.value)} required />
+          </label>
+        )}
+        {samen && (
+          <label className="vink" style={{ marginTop: -4 }}>
+            <input
+              type="checkbox"
+              checked={verschillend}
+              onChange={(e) => {
+                const aan = e.target.checked;
+                setVerschillend(aan);
+                // Al een datum ingevuld? Die alvast bij elk kitten zetten, dan hoef je alleen de afwijkende aan te passen.
+                if (aan && geboortedatum) setKittens((ks) => ks.map((k) => ({ ...k, geboortedatum: k.geboortedatum || geboortedatum })));
+                if (!aan && !geboortedatum) setGeboortedatum(vroegsteDatum(kittens.map((k) => k.geboortedatum)));
+              }}
+            />
+            <span>Ze zijn niet op dezelfde dag geboren</span>
+          </label>
+        )}
+        <p className="hint" style={{ marginTop: samen ? 0 : -6 }}>
+          {samen ? 'Elk kitten moet' : 'Het kitten moet'} al minstens {VERHUISLEEFTIJD_WEKEN} weken oud zijn, en hooguit 12 maanden.
+        </p>
         <label className="veld">
           <span>Woonplaats</span>
           <input value={woonplaats} onChange={(e) => setWoonplaats(e.target.value)} maxLength={80} />
@@ -224,8 +270,8 @@ export default function NieuwHerplaatsing() {
   );
 }
 
-type KittenInvoer = { naam: string; geslacht: 'kater' | 'poes' | ''; vacht: string };
-const leegKitten = (): KittenInvoer => ({ naam: '', geslacht: '', vacht: '' });
+type KittenInvoer = { naam: string; geslacht: 'kater' | 'poes' | ''; vacht: string; geboortedatum: string };
+const leegKitten = (): KittenInvoer => ({ naam: '', geslacht: '', vacht: '', geboortedatum: '' });
 const RANG = ['eerste', 'tweede', 'derde', 'vierde'];
 
 function KittenVelden({

@@ -150,6 +150,9 @@ export interface Kitten {
   dierenarts: boolean;
   /** Aantal hartjes van bezoekers, openbaar zichtbaar (uitbreiding 34). */
   hartjes: number;
+  /** Eigen geboortedatum, alleen bij kittens die samen herplaatst worden en niet op dezelfde dag
+   *  geboren zijn. Leeg (null) = de geboortedatum van de herplaatsing zelf. */
+  geboortedatum?: string | null;
 }
 
 export type KittenMetFotos = Kitten & { kitten_photos: Foto[] };
