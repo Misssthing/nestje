@@ -51,8 +51,8 @@ export default function GezondheidPaneel({ nest, supabase, onNest }: Props) {
         <summary>Waarom gechipt en ingeënt voordat een kitten verhuist?</summary>
         <p>
           Met een chip vindt een kitten dat wegloopt of zoekraakt veel makkelijker zijn weg terug naar huis. De eerste enting
-          beschermt tegen kattenziekte en niesziekte, die voor jonge kittens heel gevaarlijk zijn. Volgens de huisregels zet je een
-          kitten daarom pas op Verhuisd als Gechipt en 1e enting zijn aangevinkt.
+          beschermt tegen kattenziekte en niesziekte, die voor jonge kittens heel gevaarlijk zijn. Verplicht is het niet, maar we raden
+          het van harte aan. En kopers zien het graag op je pagina.
         </p>
       </details>
 

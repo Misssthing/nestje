@@ -21,9 +21,13 @@ export default function Huisregels() {
 
         <h2>1. Gezond op weg</h2>
         <p>
-          Kittens zijn gechipt en hebben minstens hun eerste enting gehad voordat ze verhuizen. In Nestje kun je een kitten pas
-          op “Verhuisd” zetten als dat is aangevinkt. Waarom? Met een chip vindt een kitten dat zoekraakt zijn weg terug naar
-          huis, en de eerste enting beschermt tegen ziektes die voor jonge kittens heel gevaarlijk zijn.
+          We raden je van harte aan om je kittens te laten chippen en minstens hun eerste enting te geven voordat ze verhuizen.
+          Verplicht is het niet. Waarom raden we het aan? Met een chip vindt een kitten dat zoekraakt zijn weg terug naar huis,
+          en de eerste enting beschermt tegen kattenziekte en niesziekte, die voor jonge kittens heel gevaarlijk zijn.
+        </p>
+        <p>
+          Wat je regelt, vink je aan bij “Gezondheid en vertrouwen”. Kopers zien dat op je pagina, en het geeft ze vertrouwen.
+          Is iets nog niet geregeld als een kitten verhuist? Spreek dan met de koper af wie het regelt, en wanneer.
         </p>
 
         <h2>2. Niet te jong</h2>
@@ -31,7 +35,7 @@ export default function Huisregels() {
           Kittens verhuizen op zijn vroegst als ze 12 weken oud zijn. Valt je nestje onder een vereniging met een strengere regel,
           zoals 14 weken bij FIFe, dan volg je die. Waarom? Tussen 8 en 12 weken leert een kitten bij zijn moeder en
           nestgenootjes spelen zonder te bijten en omgaan met andere katten. Kittens die te vroeg weggaan, hebben vaker last van
-          angst of gedragsproblemen. Bovendien hebben ze met 12 weken hun eerste twee entingen gehad.
+          angst of gedragsproblemen. Bovendien kunnen ze met 12 weken hun eerste twee entingen al hebben gehad.
         </p>
 
         <h2>3. De moeder in beeld</h2>
@@ -52,13 +56,14 @@ export default function Huisregels() {
 
         <h2>4. Een rasnaam en de rol van een stamboom</h2>
         <p>
-          Een rasnaam zoals Maine Coon of Brits Korthaar hoort bij kittens waarvan de afstamming met een officiële stamboom is
-          vastgelegd. Bij het aanmelden van je nestje kun je dan ook de stamboomorganisatie en je catterynaam vermelden.
+          Een bevestigd ras, zoals Maine Coon of Brits Korthaar, hoort bij kittens waarvan de afstamming met een officiële
+          stamboom is vastgelegd. Vul dan bij je nestje ook de stamboomorganisatie, je catterynaam en de naam van de vader in.
         </p>
         <p>
-          Heeft je kitten geen stamboom, maar vind je dat het qua uiterlijk of karakter sterk op een bepaald ras lijkt? Dan kun
-          je dit aangeven bij ‘Kittens lijken op’ wanneer je je nestje aanmeldt. Zo krijgen ook deze kittens een eigen plek op de
-          website, duidelijk onderscheiden van kittens met een bevestigde stamboom.
+          Heeft je kitten geen stamboom, maar lijkt het qua uiterlijk of karakter sterk op een bepaald ras? Vul dan gewoon dat ras
+          in bij “Ras van de kitten(s)”, en geef aan dat er geen stamboom is. Je pagina toont de rasnaam dan met het label
+          “Zonder stamboom”, zodat kopers zien dat het jouw eigen inschatting is. Lijkt het op twee rassen, vul dan beide in, en
+          is het een gewone huiskat, vul dan “Huiskat” in.
         </p>
         <p>
           Een kitten zonder stamboom kan natuurlijk net zo lief, mooi en bijzonder zijn. Wel is het belangrijk om eerlijk te
@@ -67,9 +72,10 @@ export default function Huisregels() {
         </p>
         <p>Zo krijgt ieder kitten een eerlijke presentatie en weten toekomstige baasjes precies wat ze mogen verwachten.</p>
         <p>
-          Elk nestje krijgt een label. “Fokker” is voor nestjes met stamboom van een cattery die is aangesloten bij een
-          stamboomorganisatie; kopers zien dan je catterynaam en de organisatie. Alle andere nestjes krijgen het label
-          “Particulier”. Beide labels zijn gelijkwaardig: ze laten alleen zien met wie je te maken hebt. Klopt de catterynaam of
+          Elk nestje krijgt een label. “Fokker · met stamboom” is voor nestjes met stamboom van een cattery die is aangesloten
+          bij een stamboomorganisatie; kopers zien dan je catterynaam en de organisatie. Alle andere nestjes krijgen het label
+          “Particulier”. Beide labels zijn gelijkwaardig: ze laten alleen zien met wie je te maken hebt. Upload je een bewijs van
+          inschrijving bij je rasvereniging en keuren wij dat goed, dan krijg je er het label “Cattery gecontroleerd” bij. Klopt de catterynaam of
           de organisatie niet, dan kan dat leiden tot verwijdering uit het overzicht. Twijfelt Nestje, dan kunnen we vragen om een
           bewijs van inschrijving bij je rasvereniging.
         </p>

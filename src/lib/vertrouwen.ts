@@ -41,5 +41,5 @@ export const VERTROUWEN_HERPLAATSING: [VertrouwenVeld, string][] = [
 
 export const ALLE_VELDEN = [...GEZONDHEID_NEST, ...VERTROUWEN_NEST].map(([v]) => v);
 
-/** Mag een kitten op Verhuisd? Huisregel: gechipt en minstens de 1e enting. */
+/** Gechipt en minstens de 1e enting aangevinkt? Aanbevolen, niet verplicht: zonder krijgt de verkoper bij Verhuisd alleen een vriendelijke vraag. */
 export const magVerhuizen = (n: Pick<Nest, 'gechipt' | 'enting1'>) => Boolean(n.gechipt && n.enting1);

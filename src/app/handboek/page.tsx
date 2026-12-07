@@ -105,8 +105,8 @@ export default function Handboek() {
         </li>
       </ul>
       <p>
-        Met het aanmaken ga je akkoord met de <Link href="/huisregels">huisregels</Link>, zoals chip en enting vóór de
-        verhuizing en verhuizen op zijn vroegst na 12 weken.
+        Met het aanmaken ga je akkoord met de <Link href="/huisregels">huisregels</Link>, zoals verhuizen op zijn
+        vroegst na 12 weken en een echte foto van de moeder.
       </p>
 
       <h2 id="stap-compleet">5. Stap 3: je nestje compleet maken</h2>
@@ -362,9 +362,9 @@ export default function Handboek() {
         bijvoorbeeld voor de naam van de koper en de ophaaldag.
       </p>
       <p>
-        Volgens de huisregels verhuist een kitten pas als het gechipt is en de eerste enting heeft gehad. Staan die twee nog
-        niet aangevinkt bij Gezondheid en vertrouwen, dan vraagt Nestje je even na te denken voordat je een kitten op
-        “Verhuisd” zet: wie regelt het nog, en wanneer?
+        We raden je van harte aan om een kitten te laten chippen en de eerste enting te geven voordat het verhuist. Verplicht
+        is het niet. Staan die twee nog niet aangevinkt bij Gezondheid en vertrouwen, dan vraagt Nestje bij “Verhuisd” of het
+        wel geregeld is. Zo niet, spreek dan met de koper af wie het regelt, en wanneer.
       </p>
       <figure className="scherm">
         <img src="/handboek/kitten-status.png" alt="Een kittenkaart met de statusknoppen Vrij, Optie, Gereserveerd en Verhuisd" />

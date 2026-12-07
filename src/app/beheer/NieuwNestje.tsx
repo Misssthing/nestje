@@ -138,8 +138,8 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
         </div>
         <PostcodeVeld waarde={adres} onChange={setAdres} />
         <p className="hint">
-          Door een nestje aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>: onder meer chip en enting vóór
-          de verhuizing, en verhuizen op zijn vroegst na 12 weken.
+          Door een nestje aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>: onder meer
+          verhuizen op zijn vroegst na 12 weken, en een echte foto van de moeder.
         </p>
         {fout && <p className="fout">{fout}</p>}
         <button className="btn groen" disabled={bezig}>

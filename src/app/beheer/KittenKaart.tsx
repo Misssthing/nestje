@@ -20,7 +20,7 @@ type Props = {
   onFotos: (fn: (f: Foto[]) => Foto[]) => void;
   onVerwijder: () => void;
   onVerplaats: (richting: -1 | 1) => void;
-  /** Huisregel: verhuizen kan pas als het nestje gechipt en ingeënt is (bij Gezondheid en vertrouwen) */
+  /** Gechipt en 1e enting aangevinkt bij Gezondheid en vertrouwen (aanbevolen, niet verplicht): anders een vriendelijke vraag bij Verhuisd */
   magVerhuizen: boolean;
   /** Alleen in een gewoon nestje (niet al een herplaatsing zelf): maak van dit al verhuisde kitten
    *  een nieuwe, losse herplaatsing-pagina. Weggelaten → de knop verschijnt niet. */
@@ -118,7 +118,7 @@ export default function KittenKaart({
                 s === 'verhuisd' &&
                 !magVerhuizen &&
                 !confirm(
-                  `${kitten.naam} staat bij “Gezondheid en vertrouwen” nog niet als gechipt én 1e enting aangevinkt.\n\nBespreek dit met de koper: wie regelt dit nog, en wanneer (bijvoorbeeld bij de dierenarts op de ophaaldag)? Zo weet de koper waar hij aan toe is.\n\nToch markeren als verhuisd?`,
+                  `Bij “Gezondheid en vertrouwen” staan gechipt en 1e enting nog niet aangevinkt.\n\nIs dat wel geregeld? Vink het dan aan, dan zien kopers het ook. Nog niet geregeld? Spreek dan met de koper af wie het regelt, en wanneer (bijvoorbeeld bij de dierenarts na de ophaaldag).\n\n${kitten.naam} op Verhuisd zetten?`,
                 )
               ) {
                 return;

@@ -115,7 +115,7 @@ export default function VerkoperStart({
           <section aria-labelledby="regels">
             <h2 id="regels">Onze huisregels in het kort</h2>
             <p>
-              Kittens verhuizen op zijn vroegst na 12 weken, gechipt en ingeënt. Op je pagina staat de echte moeder. Zonder
+              Kittens verhuizen op zijn vroegst na 12 weken; chippen en enten raden we van harte aan. Op je pagina staat de echte moeder. Zonder
               stamboom mag je best vertellen op welk ras je kitten lijkt — dat krijgt dan het label “Zonder stamboom”. Een
               bevestigd ras kan alleen met stamboom. En we zijn er niet voor broodfok.{' '}
               <Link href="/huisregels">Lees alle huisregels</Link>.
