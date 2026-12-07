@@ -196,7 +196,7 @@ alter table public.nests add constraint nests_slug_key UNIQUE (slug);
 alter table public.nests add constraint nests_pkey PRIMARY KEY (id);
 alter table public.nests add constraint nests_controle_status_check CHECK ((controle_status = ANY (ARRAY['wacht'::text, 'goedgekeurd'::text, 'aanpassen'::text])));
 alter table public.nests add constraint nests_moeder_gewicht_check CHECK (((moeder_gewicht >= 0.5) AND (moeder_gewicht <= (20)::numeric)));
-alter table public.nests add constraint nests_moeder_naam_check CHECK (((char_length(moeder_naam) >= 1) AND (char_length(moeder_naam) <= 60)));
+alter table public.nests add constraint nests_moeder_naam_check CHECK (((char_length(moeder_naam) >= 1) AND (char_length(moeder_naam) <= 90)));
 alter table public.nests add constraint nests_moeder_ras_check CHECK ((char_length(moeder_ras) <= 60));
 alter table public.nests add constraint nests_ouders_test_info_check CHECK ((char_length(ouders_test_info) <= 120));
 alter table public.nests add constraint nests_over_moeder_check CHECK ((char_length(over_moeder) <= 2000));
@@ -621,7 +621,8 @@ AS $function$
            select 1 from kittens k
            where k.nest_id = n.id
              and (
-                  (k.prijs is null and not k.prijs_overleg and k.status in ('vrij', 'optie') and not n.prijs_negeren)
+                  (k.prijs is null and not k.prijs_overleg and n.prijs is null and not n.prijs_overleg
+                   and k.status in ('vrij', 'optie') and not n.prijs_negeren)
                or (n.aangemaakt_op >= '2026-12-06 15:40:00+00'::timestamptz
                    and (k.naam ~* '^kitten [0-9]+$' or nullif(trim(k.vacht), '') is null))
                or (k.geslacht is null and n.soort <> 'herplaatsing')
