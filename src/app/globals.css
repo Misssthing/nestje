@@ -716,6 +716,10 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .nkaart-prijs { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; margin-left: auto; }
 .nkaart.klein .nkaart-titel { font-size: 18px; }
 .nkaart.klein .nkaart-regel { font-size: 14px; }
+/* Alle kittens gereserveerd of verhuisd: grijs onderaan het overzicht */
+.nkaart.verhuisd .nkaart-media { filter: grayscale(1); opacity: .55; }
+.nkaart.verhuisd .nkaart-tekst { color: var(--muted); }
+.nkaart.verhuisd .nkaart-label.rustig { color: var(--muted); }
 
 /* Kopjes boven een blok met een link rechts */
 .blokkop { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }

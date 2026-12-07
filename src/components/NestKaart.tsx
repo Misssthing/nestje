@@ -21,6 +21,8 @@ export type NestKaartData = {
   /** Fokker + cattery gecontroleerd door Nestje, zelf opgezocht of via een goedgekeurd bewijs (los van het stamboomlabel zelf) */
   catteryGecontroleerd: boolean;
   fotos: string[];
+  /** Alle kittens gereserveerd of verhuisd: grijze kaart onderaan het overzicht */
+  verhuisd?: boolean;
 };
 
 /**
@@ -40,7 +42,7 @@ export default function NestKaart({ n, klein = false }: { n: NestKaartData; klei
   }
 
   return (
-    <article className={`nkaart${klein ? ' klein' : ''}`}>
+    <article className={`nkaart${klein ? ' klein' : ''}${n.verhuisd ? ' verhuisd' : ''}`}>
       <div className="nkaart-media">
         {fotos.length ? (
           <div

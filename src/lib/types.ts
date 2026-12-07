@@ -235,4 +235,8 @@ export interface OverzichtNest {
   vrij_poezen?: number;
   katers?: number;
   poezen?: number;
+  /** Alleen uit openbare_overzicht_alles: alle kittens gereserveerd of verhuisd (grijs in het overzicht) */
+  verhuisd?: boolean;
+  /** Elk kitten staat echt op "verhuisd" (anders zijn er nog gereserveerde bij) */
+  alle_verhuisd?: boolean;
 }

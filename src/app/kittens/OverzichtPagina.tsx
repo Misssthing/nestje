@@ -42,45 +42,57 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
   const provincie = provParam && (PROVINCIES as readonly string[]).includes(provParam) ? provParam : '';
 
   const supabase = createPublicClient();
-  let query = supabase.from('openbare_overzicht').select('*').order('aangemaakt_op', { ascending: false }).limit(200);
-  if (provincie) query = query.eq('provincie', provincie);
-  if (soort === 'stamboom') query = query.eq('stamboom', true);
-  // Alle eigen nestjes zonder stamboom: huiskatten/kruisingen én kittens met een "Lijkt op"-inschatting
-  // samen. Breder dan het "huiskat"-filter hieronder, dat de "Lijkt op"-kittens juist uitsluit.
-  if (soort === 'zonderstamboom') query = query.eq('soort', 'eigen').or('stamboom.is.null,stamboom.eq.false');
-  // Een nestje met een "Lijkt op"-inschatting (bijv. "Lijkt op Brits korthaar") hoort hier niet bij: dat
-  // is geen huiskat, alleen een onbevestigd ras. Zo'n nestje vind je bij het vrij zoeken en bij "Type:
-  // {ras}" op de raspagina zelf, maar telt niet mee bij dit snelfilter.
-  if (soort === 'huiskat') query = query.eq('soort', 'eigen').or('stamboom.is.null,stamboom.eq.false').is('vermoedelijk_ras', null);
-  if (soort === 'vondeling') query = query.eq('soort', 'vondeling');
-  if (soort === 'herplaatsing') query = query.eq('soort', 'herplaatsing');
+  // Dezelfde zoekfilters voor de gewone lijst én voor de verhuisde nestjes eronder.
+  function zoek(tabel: 'openbare_overzicht' | 'openbare_overzicht_alles', aantal: number) {
+    let q = supabase.from(tabel).select('*').order('aangemaakt_op', { ascending: false }).limit(aantal);
+    if (provincie) q = q.eq('provincie', provincie);
+    if (soort === 'stamboom') q = q.eq('stamboom', true);
+    // Alle eigen nestjes zonder stamboom: huiskatten/kruisingen én kittens met een "Lijkt op"-inschatting
+    // samen. Breder dan het "huiskat"-filter hieronder, dat de "Lijkt op"-kittens juist uitsluit.
+    if (soort === 'zonderstamboom') q = q.eq('soort', 'eigen').or('stamboom.is.null,stamboom.eq.false');
+    // Een nestje met een "Lijkt op"-inschatting (bijv. "Lijkt op Brits korthaar") hoort hier niet bij: dat
+    // is geen huiskat, alleen een onbevestigd ras. Zo'n nestje vind je bij het vrij zoeken en bij "Type:
+    // {ras}" op de raspagina zelf, maar telt niet mee bij dit snelfilter.
+    if (soort === 'huiskat') q = q.eq('soort', 'eigen').or('stamboom.is.null,stamboom.eq.false').is('vermoedelijk_ras', null);
+    if (soort === 'vondeling') q = q.eq('soort', 'vondeling');
+    if (soort === 'herplaatsing') q = q.eq('soort', 'herplaatsing');
     if (zoekterm) {
-    // Mensen typen vaak woorden als "kittens" of "te koop" erbij, die in geen enkel veld letterlijk voorkomen.
-    // Die woorden negeren we, en van de rest moet elk woord ergens staan (niet per se allemaal in hetzelfde veld).
-    const genegeerd = new Set([
-      'kitten', 'kittens', 'kat', 'katten', 'poes', 'poezen', 'kater', 'katers', 'raskat', 'raskatten',
-      'te', 'koop', 'kopen', 'verkoop', 'verkopen', 'verkocht', 'nestje', 'nestjes', 'van', 'de', 'het', 'een',
-    ]);
-    const woorden = zoekterm.toLowerCase().split(/\s+/).filter((w) => w.length >= 2 && !genegeerd.has(w));
-    for (const w of woorden.length ? woorden : [zoekterm]) {
-      // vermoedelijk_ras telt hier bewust wel mee (vrij zoekwoord), maar niet bij het exacte ras-filter
-      // hieronder of de vaste raspagina's — die beloven expliciet "alleen met stamboom".
-      query = query.or(
-        `moeder_naam.ilike.*${w}*,woonplaats.ilike.*${w}*,moeder_ras.ilike.*${w}*,vader_ras.ilike.*${w}*,vermoedelijk_ras.ilike.*${w}*`,
-      );
+      // Mensen typen vaak woorden als "kittens" of "te koop" erbij, die in geen enkel veld letterlijk voorkomen.
+      // Die woorden negeren we, en van de rest moet elk woord ergens staan (niet per se allemaal in hetzelfde veld).
+      const genegeerd = new Set([
+        'kitten', 'kittens', 'kat', 'katten', 'poes', 'poezen', 'kater', 'katers', 'raskat', 'raskatten',
+        'te', 'koop', 'kopen', 'verkoop', 'verkopen', 'verkocht', 'nestje', 'nestjes', 'van', 'de', 'het', 'een',
+      ]);
+      const woorden = zoekterm.toLowerCase().split(/\s+/).filter((w) => w.length >= 2 && !genegeerd.has(w));
+      for (const w of woorden.length ? woorden : [zoekterm]) {
+        // vermoedelijk_ras telt hier bewust wel mee (vrij zoekwoord), maar niet bij het exacte ras-filter
+        // hieronder of de vaste raspagina's — die beloven expliciet "alleen met stamboom".
+        q = q.or(
+          `moeder_naam.ilike.*${w}*,woonplaats.ilike.*${w}*,moeder_ras.ilike.*${w}*,vader_ras.ilike.*${w}*,vermoedelijk_ras.ilike.*${w}*`,
+        );
+      }
     }
+    if (ras) {
+      // Grove voorfilter in de database, vóór de limit van 200: anders valt een ouder nestje buiten de laatste 200
+      // en wordt het hieronder nooit meer bekeken, ook al past het ras perfect. Hieronder volgt nog de exacte match.
+      const rasVeilig = ras.replace(/[%,()*:]/g, ' ').trim().slice(0, 60);
+      q = q.or(`moeder_ras.ilike.*${rasVeilig}*,vader_ras.ilike.*${rasVeilig}*`);
+    }
+    if (alleenVrij) q = q.gt('vrij', 0);
+    // Kater of poes: alleen nestjes met een vrije kater of poes
+    if (geslacht === 'kater') q = q.gt('vrij_katers', 0);
+    if (geslacht === 'poes') q = q.gt('vrij_poezen', 0);
+    return q;
   }
-  if (ras) {
-    // Grove voorfilter in de database, vóór de limit van 200: anders valt een ouder nestje buiten de laatste 200
-    // en wordt het hieronder nooit meer bekeken, ook al past het ras perfect. Hieronder volgt nog de exacte match.
-    const rasVeilig = ras.replace(/[%,()*:]/g, ' ').trim().slice(0, 60);
-    query = query.or(`moeder_ras.ilike.*${rasVeilig}*,vader_ras.ilike.*${rasVeilig}*`);
-  }
-  if (alleenVrij) query = query.gt('vrij', 0);
-  // Kater of poes: alleen nestjes met een vrije kater of poes
-  if (geslacht === 'kater') query = query.gt('vrij_katers', 0);
-  if (geslacht === 'poes') query = query.gt('vrij_poezen', 0);
-  const { data } = await query.returns<OverzichtNest[]>();
+  // Nestjes waarvan alle kittens gereserveerd of verhuisd zijn: grijs onderaan, zodat het overzicht gevuld blijft.
+  // Niet bij filters die over beschikbaarheid gaan (alleen vrij, kater/poes, binnen 4 weken, verwacht).
+  const verhuisdTonen = !alleenVrij && !geslacht && !binnenVier && !alleenVerwacht;
+  const [{ data }, { data: verhuisdData }] = await Promise.all([
+    zoek('openbare_overzicht', 200).returns<OverzichtNest[]>(),
+    verhuisdTonen
+      ? zoek('openbare_overzicht_alles', 12).eq('verhuisd', true).returns<OverzichtNest[]>()
+      : Promise.resolve({ data: [] as OverzichtNest[] }),
+  ]);
   const rasGezocht = ras.toLowerCase();
   const nesten = (data ?? []).filter((n) => {
     // Ras: zelfde logica als de telling in het filter (afkortingen netjes, een kruising telt bij beide rassen).
@@ -92,6 +104,9 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
     if (binnenVier && !(!a.verwacht && a.wekenTeGaan <= 4)) return false;
     return true;
   });
+  const verhuisdNesten = (verhuisdData ?? []).filter(
+    (n) => !rasGezocht || [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras)].some((r) => r.toLowerCase() === rasGezocht),
+  );
   // Los blok onder de stamboom-lijst: nestjes zonder stamboom waarvan de verkoper zelf denkt dat de
   // kitten op dit ras lijkt ("Lijkt op"). Blijft apart van de hoofdlijst/het rasfilter hierboven, dat
   // alleen bevestigde rassen met stamboom toont — zie de uitleg daarboven ("alleen met stamboom").
@@ -236,12 +251,24 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
               )}
             </p>
           </div>
-      {nesten.length ? (
-        <div className="kaart-grid">
-          {nesten.map((n) => (
-            <NestKaart key={n.slug} n={naarKaart(n)} />
-          ))}
-        </div>
+      {nesten.length || verhuisdNesten.length ? (
+        <>
+          {!nesten.length && !lijktOpNesten.length && (
+            <p className="hint">
+              {filtersActief
+                ? 'Op dit moment geen beschikbare kittens met deze keuze. Hieronder nestjes die al verhuisd of gereserveerd zijn.'
+                : 'Op dit moment zijn er geen kittens beschikbaar. Hieronder nestjes die al verhuisd of gereserveerd zijn.'}
+            </p>
+          )}
+          <div className="kaart-grid">
+            {nesten.map((n) => (
+              <NestKaart key={n.slug} n={naarKaart(n)} />
+            ))}
+            {verhuisdNesten.map((n) => (
+              <NestKaart key={n.slug} n={naarKaart(n)} />
+            ))}
+          </div>
+        </>
       ) : lijktOpNesten.length ? null : (
         // Geen "geen nestjes gevonden"-melding als er wél iets gevonden is, maar dan alleen in het
         // aparte "zonder stamboom"-blok hieronder (lijktOpNesten) — anders lijkt het net of er niks is.

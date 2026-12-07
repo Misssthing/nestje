@@ -28,7 +28,10 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
 
   let label: string;
   let labelSoort: NestKaartData['labelSoort'] = 'vrij';
-  if (a.verwacht) {
+  if (n.verhuisd) {
+    label = n.alle_verhuisd ? 'Verhuisd' : 'Gereserveerd';
+    labelSoort = 'rustig';
+  } else if (a.verwacht) {
     label = `Verwacht over ${dagen(a.dagenTotGeboorte)}`;
     labelSoort = 'optie';
   } else if (n.vrij > 0) {
@@ -58,7 +61,7 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
       // bijv. bij een herplaatsing of vondeling waarvan de verkoper gewoon "geen stamboom" aangeeft.
       heeftInschatting || n.stamboom === false ? 'Zonder stamboom' : '',
     ],
-    prijs: n.prijs_overleg ? 'In overleg' : prijsRangeNL(n.prijs_van, n.prijs_tot),
+    prijs: n.verhuisd ? null : n.prijs_overleg ? 'In overleg' : prijsRangeNL(n.prijs_van, n.prijs_tot),
     // Op het kaartje altijd het generieke label (Particulier/Fokker/Opvang), nooit de eigen
     // ingevulde naam ("Jouw naam") — die staat al op de nestjespagina zelf.
     verkoper: n.is_opvang ? 'Opvang' : n.verkoper ? VERKOPER_LABEL[n.verkoper] : null,
@@ -67,5 +70,6 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
     stamboom: n.stamboom,
     catteryGecontroleerd: n.verkoper === 'fokker' && n.cattery_gecontroleerd === true,
     fotos,
+    verhuisd: n.verhuisd === true,
   };
 }
