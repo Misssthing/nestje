@@ -141,6 +141,8 @@ img { max-width: 100%; display: block; }
 .btn.accent { background: var(--ginger); color: var(--ginger-ink); }
 .btn.groen { background: #3F7A55; color: #fff; }
 .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+/* Inloggen bovenin: wit vlak met donkere rand, zodat hij opvalt naast de groene "Kittens plaatsen". */
+.btn.ghost.opvallend { background: var(--surface); border: 1.5px solid var(--ink); font-weight: 700; }
 .btn.danger { background: transparent; border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); color: var(--danger); }
 .btn.klein { width: auto; min-height: 36px; padding: 6px 12px; font-size: 15px; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }

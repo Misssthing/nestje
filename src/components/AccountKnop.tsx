@@ -18,19 +18,19 @@ export default function AccountKnop({ metNieuw = false }: { metNieuw?: boolean }
 
   if (ingelogd) {
     return (
-      <Link href="/beheer" className="btn ghost klein">
+      <Link href="/beheer" className="btn groen klein">
         Mijn nestjes
       </Link>
     );
   }
   return (
     <span className="accountknoppen">
-      <Link href="/login?terug=1" className="btn ghost klein">
+      <Link href="/login?terug=1" className="btn ghost opvallend klein">
         Inloggen
       </Link>
       {metNieuw && (
-        <Link href="/verkopen" className="btn ghost klein">
-          Kittens plaatsen
+        <Link href="/verkopen" className="btn groen klein">
+          <span aria-hidden="true">+</span> Kittens plaatsen
         </Link>
       )}
     </span>
