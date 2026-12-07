@@ -32,10 +32,10 @@ export default function StapProfielCompleet({
         eersteKeer
         onOpgeslagen={(p) => {
           setHuidig(p);
-          if (p.zichtbaar && nestId) router.push(`/beheer/${nestId}/promoten`);
+          if (p.over_jou_ingevuld && nestId) router.push(`/beheer/${nestId}/promoten`);
         }}
       />
-      {huidig?.zichtbaar && nestId && (
+      {huidig?.over_jou_ingevuld && nestId && (
         <div className="actions" style={{ marginTop: 22 }}>
           <Link className="btn groen" href={`/beheer/${nestId}/promoten`}>
             Volgende: je pagina promoten →

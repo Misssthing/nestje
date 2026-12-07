@@ -49,7 +49,7 @@ export default async function ProfielPagina() {
               label: ONBOARDING_STAPPEN[4],
               // De promotiepagina werkt ook al vóór goedkeuring (je link werkt dan al); die pagina stuurt zelf
               // terug naar het nestje als de link nog niet werkt.
-              href: profiel?.zichtbaar ? `/beheer/${eersteNestje.id}/promoten` : null,
+              href: profiel?.over_jou_ingevuld ? `/beheer/${eersteNestje.id}/promoten` : null,
             },
           ]}
         />

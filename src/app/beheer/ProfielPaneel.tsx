@@ -38,7 +38,7 @@ export default function ProfielPaneel({
   const [isOpvang, setIsOpvang] = useState(profiel?.is_opvang ?? false);
   // Bij de allereerste keer (nog geen nestje) staat dit paneel standaard open, zodat iemand niet eerst
   // "Over jou en je profielpagina" hoeft open te klikken om te zien wat er wordt gevraagd.
-  const [open, setOpen] = useState(eersteKeer || Boolean(profiel?.zichtbaar));
+  const [open, setOpen] = useState(eersteKeer || Boolean(profiel?.over_jou_ingevuld));
   // Via de checklist (#profiel): openklappen en ernaartoe scrollen
   useEffect(() => {
     if (window.location.hash === '#profiel') {
@@ -83,8 +83,10 @@ export default function ProfielPaneel({
           slug: schoon,
           naam: naam.trim(),
           intro: intro.trim() || null,
-          // De profielpagina staat altijd aan (geen keuze Aan/Uit meer); opslaan bij "Over jou" zet hem aan.
+          // De profielpagina staat altijd aan (geen keuze Aan/Uit meer).
           zichtbaar: true,
+          // Stap 4 van de onboarding ("Over jou") is hiermee klaar.
+          over_jou_ingevuld: true,
           website: w.url,
           facebook: f.url,
           instagram: i.url,
@@ -94,7 +96,7 @@ export default function ProfielPaneel({
         },
         { onConflict: 'owner_id' },
       )
-      .select('owner_id, slug, naam, foto, intro, zichtbaar, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
+      .select('owner_id, slug, naam, foto, intro, zichtbaar, over_jou_ingevuld, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
       .single<Profiel>();
     setBezig(false);
 

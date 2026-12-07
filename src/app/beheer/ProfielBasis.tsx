@@ -7,9 +7,9 @@ import { GERESERVEERD, maakSlug, platformLink } from '@/lib/profielSlug';
 
 /**
  * Stap 1 van het aanmaakproces: alleen naam en link. De rest van het profiel (foto, "Over jou",
- * fokkerinfo, social links) komt pas bij stap 4 ("Over jou compleet maken"), via ProfielPaneel —
- * dat vraagt op dat moment ook of de profielpagina aan mag (zichtbaar), wat hier bewust nog niet
- * gebeurt: een net aangemaakt profiel heeft nog niets om te laten zien.
+ * fokkerinfo, social links) komt pas bij stap 4 ("Over jou compleet maken"), via ProfielPaneel.
+ * De profielpagina staat meteen aan (zichtbaar); of stap 4 klaar is, staat daar los van in
+ * over_jou_ingevuld.
  */
 export default function ProfielBasis({ profiel, onOpgeslagen }: { profiel: Profiel | null; onOpgeslagen: (p: Profiel) => void }) {
   const supabase = useMemo(() => createClient(), []);
@@ -34,8 +34,8 @@ export default function ProfielBasis({ profiel, onOpgeslagen }: { profiel: Profi
     setBezig(true);
     const { data, error } = await supabase
       .from('profielen')
-      .upsert({ slug: schoon, naam: naam.trim() }, { onConflict: 'owner_id' })
-      .select('owner_id, slug, naam, foto, intro, zichtbaar, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
+      .upsert({ slug: schoon, naam: naam.trim(), zichtbaar: true }, { onConflict: 'owner_id' })
+      .select('owner_id, slug, naam, foto, intro, zichtbaar, over_jou_ingevuld, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
       .single<Profiel>();
     setBezig(false);
     if (error) {

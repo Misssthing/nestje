@@ -160,7 +160,11 @@ export interface Profiel {
    *  profielpagina en (zodra die aan staat) automatisch bij elk nestje in het zijbalkje. */
   foto: string | null;
   intro: string | null;
+  /** Profielpagina tonen. Staat sinds 7 december altijd aan (geen keuze meer). */
   zichtbaar: boolean;
+  /** "Over jou" (stap 4 van de onboarding) is opgeslagen. Los van zichtbaar, zodat de profielpagina al
+   *  vanaf stap 1 aan kan staan. */
+  over_jou_ingevuld?: boolean;
   website: string | null;
   facebook: string | null;
   instagram: string | null;

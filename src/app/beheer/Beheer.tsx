@@ -189,7 +189,7 @@ export default function Beheer({
 
   // Onboarding-stepper: alleen bij het allereerste (nog lopende) nestje van een account.
   const stap3Klaar = !stappen(nest, kittens, nestFotos, profiel).some((s) => s.voorOverzicht && !s.klaar);
-  const stap4Klaar = Boolean(profiel?.zichtbaar);
+  const stap4Klaar = Boolean(profiel?.over_jou_ingevuld);
   const goedgekeurd = nest.controle_status === 'goedgekeurd';
   const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
   const toonStepper = eersteNestje && !nest.afgerond;
@@ -223,7 +223,7 @@ export default function Beheer({
       setVerderGeprobeerd((x) => x + 1);
       return;
     }
-    router.push(profiel?.zichtbaar ? `/beheer/${opgeslagen.id}/promoten` : '/beheer/profiel');
+    router.push(profiel?.over_jou_ingevuld ? `/beheer/${opgeslagen.id}/promoten` : '/beheer/profiel');
   }
 
   return (

@@ -166,7 +166,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
       uitleg: fokker
         ? 'Je cattery, sinds wanneer je fokt, welke rassen en bij welke vereniging. Komt op je profielpagina en bij je nestjes.'
         : 'Een paar zinnen over jou en je katten. Kopers vertrouwen een verkoper die ze een beetje kennen.',
-      klaar: Boolean(profiel?.zichtbaar && profiel.intro?.trim()),
+      klaar: Boolean(profiel?.intro?.trim()),
       plek: 'profiel',
       voorOverzicht: false,
     });
