@@ -14,7 +14,7 @@ import Voet from '@/components/Voet';
 import { TerugNaarOverzicht } from '@/components/Overzichtgeheugen';
 import NestjeZijbalk from '@/components/NestjeZijbalk';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalKittens, herplaatsingNaam, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
+import { aantalKittens, herplaatsingNaam, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
 import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
@@ -163,7 +163,7 @@ export default async function NestjesPagina({ params }: Props) {
   const testInfo = nest.ouders_test_info?.trim();
   const vondeling = nest.soort === 'vondeling';
   const herplaatsing = nest.soort === 'herplaatsing';
-  // Twee kittens in één herplaatsing: die verhuizen samen (één prijs voor beide).
+  // Meerdere kittens in één herplaatsing: die verhuizen samen (één prijs voor allemaal).
   const samenHerplaatst = herplaatsing && kittens.length > 1;
   const titel = nestTitel(nest);
   const mTesten: TestMetBewijs[] = nest.moeder_testen ?? [];
@@ -395,7 +395,7 @@ export default async function NestjesPagina({ params }: Props) {
                 {nest.prijs_overleg
                   ? 'Prijs in overleg.'
                   : nest.prijs != null
-                    ? `${prijsNL(Number(nest.prijs))} voor beide samen.`
+                    ? `${prijsNL(Number(nest.prijs))} voor ${samenWoord(kittens.length)} samen.`
                     : ''}
               </p>
             )}

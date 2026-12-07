@@ -6,7 +6,7 @@ import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
-import { herplaatsingNaam, STATUS_LABEL, zoektThuis } from '@/lib/nest';
+import { herplaatsingNaam, MAX_SAMEN, samenWoord, STATUS_LABEL, zoektThuis } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
 import KittenKaart from '../KittenKaart';
@@ -21,7 +21,7 @@ export default function HerplaatsingBeheer({
   email,
 }: {
   nest: Nest;
-  /** Eén kitten, of twee die samen verhuizen. */
+  /** Eén kitten, of een paar die samen verhuizen. */
   kittens: KittenMetFotos[];
   email: string;
 }) {
@@ -45,7 +45,7 @@ export default function HerplaatsingBeheer({
 
   async function werkKittenBij(id: string, patch: Partial<Kitten>, melding?: string) {
     const vorig = kittens;
-    // Twee kittens die samen verhuizen hebben altijd dezelfde status: reserveer je er één, dan ook de ander.
+    // Kittens die samen verhuizen hebben altijd dezelfde status: reserveer je er één, dan ook de anderen.
     const ids = patch.status && samen ? kittens.map((k) => k.id) : [id];
     const nieuw = kittens.map((k) => (ids.includes(k.id) ? { ...k, ...patch } : k));
     setKittens(nieuw);
@@ -63,21 +63,22 @@ export default function HerplaatsingBeheer({
     setKittens((ks) => ks.map((k) => (k.id === id ? { ...k, kitten_photos: fn(k.kitten_photos) } : k)));
   }
 
-  async function voegTweedeToe() {
+  async function voegToe() {
     const eerste = kittens[0];
+    const volgorde = kittens.length ? Math.max(...kittens.map((k) => k.volgorde)) + 1 : 0;
     const { data, error } = await supabase
       .from('kittens')
-      .insert({ nest_id: nest.id, naam: 'Kitten 2', volgorde: 1, status: eerste?.status ?? 'vrij' })
+      .insert({ nest_id: nest.id, naam: `Kitten ${kittens.length + 1}`, volgorde, status: eerste?.status ?? 'vrij' })
       .select('*, kitten_photos(*)')
       .single<KittenMetFotos>();
     if (error || !data) return toast('Toevoegen lukte niet');
     setKittens((ks) => [...ks, data]);
-    toast('Tweede kitten toegevoegd. Vul de naam, vacht en foto’s in.');
+    toast('Kitten toegevoegd. Vul de naam, vacht en foto’s in.');
   }
 
   async function verwijderKitten(k: KittenMetFotos) {
     if (!samen) return verwijderHerplaatsing();
-    if (!confirm(`${k.naam} uit deze herplaatsing halen, inclusief foto's? Daarna gaat het om één kitten.`)) return;
+    if (!confirm(`${k.naam} uit deze herplaatsing halen, inclusief foto's?`)) return;
     const paden = k.kitten_photos.map((f) => f.storage_path);
     if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
     const { error } = await supabase.from('kittens').delete().eq('id', k.id);
@@ -147,7 +148,7 @@ export default function HerplaatsingBeheer({
         supabase={supabase}
         onOpgeslagen={setNest}
         openStandaard={!nest.woonplaats || !nest.moeder_ras}
-        samen={samen}
+        aantal={kittens.length}
       />
 
       <Zichtbaarheid nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
@@ -157,8 +158,8 @@ export default function HerplaatsingBeheer({
       <h2 className="kop2" id="sectie-kitten">{samen ? 'Kittens' : 'Kitten'}</h2>
       {samen && (
         <p className="hint" style={{ marginTop: -4 }}>
-          Deze kittens verhuizen samen. Zet je er één op Optie, Gereserveerd of Verhuisd, dan gaat de ander vanzelf mee. De
-          prijs voor beide samen staat bij Gegevens.
+          Deze kittens verhuizen samen. Zet je er één op Optie, Gereserveerd of Verhuisd, dan gaan de anderen vanzelf mee. De
+          prijs voor {samenWoord(kittens.length)} samen staat bij Gegevens.
         </p>
       )}
       <div className="lijst">
@@ -180,15 +181,15 @@ export default function HerplaatsingBeheer({
           />
         ))}
       </div>
-      {!samen && (
+      {kittens.length < MAX_SAMEN && (
         <div className="actions">
-          <button className="btn ghost" onClick={voegTweedeToe}>+ Tweede kitten dat samen verhuist</button>
+          <button className="btn ghost" onClick={voegToe}>+ Kitten dat samen verhuist</button>
         </div>
       )}
       <p className="hint" style={{ marginTop: samen ? -4 : 8 }}>
         {samen
           ? '“Kitten verwijderen” haalt alleen dat kitten uit deze herplaatsing.'
-          : 'Moet dit kitten samen met een ander kitten verhuizen, bijvoorbeeld een broertje of zusje? Voeg het dan hierboven toe. Mogen ze ook los weg, maak dan liever twee aparte herplaatsingen. “Kitten verwijderen” verwijdert de hele herplaatsing.'}
+          : `Moet dit kitten samen met een of meer andere kittens verhuizen, bijvoorbeeld broertjes of zusjes? Voeg ze dan hierboven toe (tot ${MAX_SAMEN} in totaal). Mogen ze ook los weg, maak dan liever aparte herplaatsingen. “Kitten verwijderen” verwijdert de hele herplaatsing.`}
       </p>
       <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>
     </main>

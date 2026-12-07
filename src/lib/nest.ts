@@ -274,11 +274,22 @@ export const isDuo = (naam: string) => / (en|&) /.test(naam.trim());
 /** "Flip zoekt een nieuw thuis" of "Flip en Floor zoeken een nieuw thuis". */
 export const zoektThuis = (naam: string) => `${naam} ${isDuo(naam) ? 'zoeken' : 'zoekt'} een nieuw thuis`;
 
-/** De naam van een herplaatsing: de naam van het kitten, of "Flip en Floor" bij twee die samen verhuizen. */
+/** Zoveel kittens kunnen samen in één herplaatsing; meer is eigenlijk een nestje. */
+export const MAX_SAMEN = 4;
+
+/**
+ * De naam van een herplaatsing: de naam van het kitten, "Flip en Floor", of "Flip, Floor en Fien" bij
+ * kittens die samen verhuizen. Past dat niet in de 90 tekens van moeder_naam, dan "Flip en 2 anderen".
+ */
 export const herplaatsingNaam = (namen: string[]) => {
   const n = namen.map((x) => x.trim()).filter(Boolean);
-  return n.length <= 1 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} en ${n[n.length - 1]}`;
+  if (n.length <= 1) return n[0] ?? '';
+  const vol = `${n.slice(0, -1).join(', ')} en ${n[n.length - 1]}`;
+  return vol.length <= 90 ? vol : `${n[0]} en ${n.length - 1} anderen`;
 };
+
+/** "beide", "alle drie", "alle vier": voor "€300 voor beide samen". */
+export const samenWoord = (aantal: number) => (aantal <= 2 ? 'beide' : `alle ${['', '', 'twee', 'drie', 'vier'][aantal] ?? aantal}`);
 
 /**
  * Titel van de pagina: "Het nestje van X" voor een gewoon nestje, maar een herplaatsing is geen

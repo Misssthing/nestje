@@ -380,11 +380,11 @@ export default function Handboek() {
         kitten een nieuw thuis zoekt.
       </p>
       <p>
-        Moeten twee kittens samen verhuizen, bijvoorbeeld een broertje en zusje die aan elkaar gehecht zijn? Kies dan bij het
-        aanmaken <strong>“Twee, die samen verhuizen”</strong>, of voeg later een tweede kitten toe. Ze staan dan samen op één
-        pagina, met één prijs voor beide, en kopers zien duidelijk dat ze alleen samen weggaan. Zet je er één op
-        “Gereserveerd” of “Verhuisd”, dan gaat de ander vanzelf mee. Mogen ze ook los weg? Maak dan liever twee aparte
-        herplaatsingen.
+        Moeten een paar kittens samen verhuizen, bijvoorbeeld broertjes en zusjes die aan elkaar gehecht zijn? Kies dan bij
+        het aanmaken hoeveel (tot 4), of voeg later kittens toe met <strong>“+ Kitten dat samen verhuist”</strong>. Ze staan
+        dan samen op één pagina, met één prijs voor allemaal, en kopers zien duidelijk dat ze alleen samen weggaan. Zet je
+        er één op “Gereserveerd” of “Verhuisd”, dan gaan de anderen vanzelf mee. Mogen ze ook los weg? Maak dan liever
+        aparte herplaatsingen.
       </p>
       <figure className="scherm">
         <img src="/handboek/herplaatsing.png" alt="Het formulier “Kitten herplaatsen”, met naam, ras, geboortedatum, prijs en het verhaal" />

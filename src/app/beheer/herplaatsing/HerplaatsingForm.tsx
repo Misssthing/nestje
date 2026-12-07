@@ -2,7 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 import RasInput from '@/components/RasInput';
 import StamboomBewijs from '../StamboomBewijs';
@@ -12,12 +12,13 @@ type Props = {
   supabase: SupabaseClient;
   onOpgeslagen: (n: Nest) => void;
   openStandaard: boolean;
-  /** Twee kittens die samen verhuizen: de prijs geldt dan voor beide samen. */
-  samen?: boolean;
+  /** Aantal kittens; meer dan één verhuizen samen en de prijs geldt dan voor allemaal samen. */
+  aantal?: number;
 };
 
 /** Lichte versie van NestForm, voor een herplaatsing: geen moeder/vader, stamboom of testen. */
-export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openStandaard, samen = false }: Props) {
+export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openStandaard, aantal = 1 }: Props) {
+  const samen = aantal > 1;
   const [v, setV] = useState({
     woonplaats: nest.woonplaats ?? '',
     geboortedatum: nest.geboortedatum,
@@ -251,7 +252,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
             <input type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12345678" value={v.whatsapp} onChange={zet('whatsapp')} onBlur={netjesNummer} />
           </label>
           <div className="veld">
-            <span>{samen ? 'Prijs voor beide samen' : 'Prijs'} <span className="verplicht" aria-hidden="true">*</span></span>
+            <span>{samen ? `Prijs voor ${samenWoord(aantal)} samen` : 'Prijs'} <span className="verplicht" aria-hidden="true">*</span></span>
             <div className="row stapel">
               <input inputMode="decimal" disabled={prijsOverleg} value={v.prijs} onChange={zet('prijs')} placeholder="In euro's" />
               <label className="vink" style={{ marginTop: 0 }}>

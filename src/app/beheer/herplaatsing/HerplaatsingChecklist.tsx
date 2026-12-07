@@ -2,12 +2,13 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
+import { samenWoord } from '@/lib/nest';
 import type { KittenMetFotos, Nest } from '@/lib/types';
 import { GEZONDHEID_NEST } from '@/lib/vertrouwen';
 
 type Props = {
   nest: Nest;
-  /** Eén kitten, of twee die samen verhuizen. */
+  /** Eén kitten, of een paar die samen verhuizen. */
   kittens: KittenMetFotos[];
   supabase: SupabaseClient;
   onNest: (patch: Partial<Nest>) => void;
@@ -63,7 +64,7 @@ export default function HerplaatsingChecklist({ nest, kittens, supabase, onNest 
       id: 'foto',
       tekst: samen ? 'Foto’s van de kittens' : `Foto van ${kittens[0]?.naam ?? 'het kitten'}`,
       uitleg: samen
-        ? 'Minstens één foto, het liefst van allebei, en ook eentje van ze samen.'
+        ? 'Minstens één foto, het liefst van elk kitten, en ook eentje van ze samen.'
         : 'Minstens één foto. Zonder foto werkt je link nog niet.',
       klaar: Boolean(nest.kittenfoto_negeren) || kittens.some((k) => k.kitten_photos.length > 0),
       plek: 'sectie-kitten',
@@ -73,7 +74,7 @@ export default function HerplaatsingChecklist({ nest, kittens, supabase, onNest 
   if (naamVachtVerplicht) {
     lijst.push({
       id: 'namen',
-      tekst: samen ? 'Naam en vacht van beide kittens' : 'Naam en vacht',
+      tekst: samen ? `Naam en vacht van ${samenWoord(kittens.length)} kittens` : 'Naam en vacht',
       uitleg: 'Een echte naam in plaats van “Kitten 2”, en de kleur van de vacht.',
       klaar: kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim())),
       plek: 'sectie-kitten',
@@ -82,7 +83,7 @@ export default function HerplaatsingChecklist({ nest, kittens, supabase, onNest 
   }
   lijst.push({
     id: 'prijs',
-    tekst: samen ? 'Prijs voor beide samen' : 'Prijs',
+    tekst: samen ? `Prijs voor ${samenWoord(kittens.length)} samen` : 'Prijs',
     uitleg: 'Vul bij Gegevens een prijs in, of vink “In overleg” aan.',
     klaar:
       prijsNest ||

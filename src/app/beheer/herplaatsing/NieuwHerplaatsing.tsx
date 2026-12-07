@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { herplaatsingNaam, nestjeMelding, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { herplaatsingNaam, MAX_SAMEN, nestjeMelding, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import RasInput from '@/components/RasInput';
 
@@ -12,14 +12,13 @@ const MAX_LEEFTIJD_DAGEN = 365; // 12 maanden; "kitten" eindigt daar bij Nestje
 
 export default function NieuwHerplaatsing() {
   const router = useRouter();
-  // Twee kittens die samen moeten verhuizen (bijv. een broertje en zusje): één herplaatsing, één prijs.
-  const [samen, setSamen] = useState(false);
-  const [naam, setNaam] = useState('');
-  const [geslacht, setGeslacht] = useState<'kater' | 'poes' | ''>('');
-  const [vacht, setVacht] = useState('');
-  const [naam2, setNaam2] = useState('');
-  const [geslacht2, setGeslacht2] = useState<'kater' | 'poes' | ''>('');
-  const [vacht2, setVacht2] = useState('');
+  // Meerdere kittens die samen moeten verhuizen (bijv. broertjes en zusjes): één herplaatsing, één prijs.
+  const [kittens, setKittens] = useState<KittenInvoer[]>([leegKitten()]);
+  const samen = kittens.length > 1;
+  const wijzigKitten = (i: number, deel: Partial<KittenInvoer>) =>
+    setKittens((ks) => ks.map((k, j) => (j === i ? { ...k, ...deel } : k)));
+  const zetAantal = (n: number) =>
+    setKittens((ks) => (n <= ks.length ? ks.slice(0, n) : [...ks, ...Array.from({ length: n - ks.length }, leegKitten)]));
   const [ras, setRas] = useState('');
   const [stamboom, setStamboom] = useState(false);
   const [woonplaats, setWoonplaats] = useState('');
@@ -34,10 +33,11 @@ export default function NieuwHerplaatsing() {
 
   async function maak(e: React.FormEvent) {
     e.preventDefault();
-    if (!naam.trim()) return setFout(samen ? 'Vul de naam van het eerste kitten in.' : 'Vul de naam van de kitten in.');
-    if (!vacht.trim()) return setFout(samen ? 'Vul de vacht van het eerste kitten in.' : 'Vul de vacht van de kitten in, bijvoorbeeld zwart/wit.');
-    if (samen && !naam2.trim()) return setFout('Vul de naam van het tweede kitten in.');
-    if (samen && !vacht2.trim()) return setFout('Vul de vacht van het tweede kitten in.');
+    for (const [i, k] of kittens.entries()) {
+      const welk = samen ? `het ${RANG[i]} kitten` : 'de kitten';
+      if (!k.naam.trim()) return setFout(`Vul de naam van ${welk} in.`);
+      if (!k.vacht.trim()) return setFout(`Vul de vacht van ${welk} in, bijvoorbeeld zwart/wit.`);
+    }
     if (!ras.trim()) return setFout('Vul het ras in. Is het een gewone huiskat, vul dan “Huiskat” in.');
     if (!geboortedatum) return setFout('Vul de (geschatte) geboortedatum in.');
     const dagenOud = Math.floor((Date.now() - new Date(geboortedatum).getTime()) / 864e5);
@@ -61,7 +61,7 @@ export default function NieuwHerplaatsing() {
     const { data: nest, error } = await supabase
       .from('nests')
       .insert({
-        moeder_naam: samen ? herplaatsingNaam([naam, naam2]) : naam.trim(),
+        moeder_naam: herplaatsingNaam(kittens.map((k) => k.naam)),
         // Mét stamboom de bevestigde rasnaam, zonder stamboom alleen de veilige "Huiskat" (de echte
         // inschatting staat dan in vermoedelijk_ras) — zelfde aanpak als bij een gewoon nestje.
         moeder_ras: stamboom ? netjesRas(ras) : ras.trim() ? 'Huiskat' : null,
@@ -85,9 +85,9 @@ export default function NieuwHerplaatsing() {
       return;
     }
 
-    const kittens = [{ nest_id: nest.id, naam: naam.trim(), geslacht: geslacht || null, vacht: vacht.trim() || null, volgorde: 0 }];
-    if (samen) kittens.push({ nest_id: nest.id, naam: naam2.trim(), geslacht: geslacht2 || null, vacht: vacht2.trim() || null, volgorde: 1 });
-    const { error: kFout } = await supabase.from('kittens').insert(kittens);
+    const { error: kFout } = await supabase.from('kittens').insert(
+      kittens.map((k, i) => ({ nest_id: nest.id, naam: k.naam.trim(), geslacht: k.geslacht || null, vacht: k.vacht.trim() || null, volgorde: i })),
+    );
     if (kFout) {
       setBezig(false);
       setFout('Het kitten zelf aanmaken lukte niet. Probeer het opnieuw via Gegevens op de volgende pagina.');
@@ -109,7 +109,7 @@ export default function NieuwHerplaatsing() {
       <section className="hero">
         <h1>Kitten herplaatsen</h1>
         <p>
-          Voor een kitten dat (opnieuw) een nieuw thuis zoekt, of twee kittens die samen moeten verhuizen. Geen nieuwe
+          Voor een kitten dat (opnieuw) een nieuw thuis zoekt, of een paar kittens die samen moeten verhuizen. Geen nieuwe
           worp, dus geen aftelling en geen foto van de moeder nodig. Vul je een ras in zonder stamboom, dan is dat je
           eigen inschatting en verschijnt het met het label “Zonder stamboom”. Foto&apos;s en gezondheidsgegevens vul je
           na het aanmaken aan. Voordat de herplaatsing in het overzicht komt, bekijken we hem eerst even.
@@ -119,30 +119,29 @@ export default function NieuwHerplaatsing() {
         <div className="veld">
           <span>Hoeveel kittens?</span>
           <div className="seg" role="group" aria-label="Hoeveel kittens">
-            <button type="button" aria-pressed={!samen} onClick={() => setSamen(false)}>Eén kitten</button>
-            <button type="button" aria-pressed={samen} onClick={() => setSamen(true)}>Twee, die samen verhuizen</button>
+            {Array.from({ length: MAX_SAMEN }, (_, i) => i + 1).map((n) => (
+              <button key={n} type="button" aria-pressed={kittens.length === n} onClick={() => zetAantal(n)}>
+                {n === 1 ? 'Eén' : n}
+              </button>
+            ))}
           </div>
+          {!samen && <p className="hint">Moeten er een paar kittens samen verhuizen? Kies dan hoeveel.</p>}
           {samen && (
             <p className="hint">
-              Bijvoorbeeld een broertje en zusje die aan elkaar gehecht zijn. Ze komen samen op één pagina, met één prijs voor
-              beide. Mogen ze ook los weg? Maak dan liever twee aparte herplaatsingen.
+              Deze kittens verhuizen samen, bijvoorbeeld broertjes en zusjes die aan elkaar gehecht zijn. Ze komen op één pagina,
+              met één prijs voor {samenWoord(kittens.length)}. Mogen ze ook los weg? Maak dan liever aparte herplaatsingen.
             </p>
           )}
         </div>
-        <KittenVelden
-          kop={samen ? 'Eerste kitten' : null}
-          naam={naam} setNaam={setNaam}
-          geslacht={geslacht} setGeslacht={setGeslacht}
-          vacht={vacht} setVacht={setVacht}
-        />
-        {samen && (
+        {kittens.map((k, i) => (
           <KittenVelden
-            kop="Tweede kitten"
-            naam={naam2} setNaam={setNaam2}
-            geslacht={geslacht2} setGeslacht={setGeslacht2}
-            vacht={vacht2} setVacht={setVacht2}
+            key={i}
+            kop={samen ? `${RANG[i].charAt(0).toUpperCase()}${RANG[i].slice(1)} kitten` : null}
+            naam={k.naam} setNaam={(v) => wijzigKitten(i, { naam: v })}
+            geslacht={k.geslacht} setGeslacht={(v) => wijzigKitten(i, { geslacht: v })}
+            vacht={k.vacht} setVacht={(v) => wijzigKitten(i, { vacht: v })}
           />
-        )}
+        ))}
         <label className="veld">
           <span>Ras <span className="verplicht" aria-hidden="true">*</span></span>
           <RasInput
@@ -188,7 +187,7 @@ export default function NieuwHerplaatsing() {
           />
         </label>
         <div className="veld">
-          <span>{samen ? 'Prijs voor beide samen' : 'Prijs'}</span>
+          <span>{samen ? `Prijs voor ${samenWoord(kittens.length)} samen` : 'Prijs'}</span>
           <div className="row stapel">
             <input
               inputMode="decimal"
@@ -224,6 +223,10 @@ export default function NieuwHerplaatsing() {
     </main>
   );
 }
+
+type KittenInvoer = { naam: string; geslacht: 'kater' | 'poes' | ''; vacht: string };
+const leegKitten = (): KittenInvoer => ({ naam: '', geslacht: '', vacht: '' });
+const RANG = ['eerste', 'tweede', 'derde', 'vierde'];
 
 function KittenVelden({
   kop, naam, setNaam, geslacht, setGeslacht, vacht, setVacht,
