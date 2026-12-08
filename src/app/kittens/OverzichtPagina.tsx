@@ -268,14 +268,13 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
                 : 'Op dit moment zijn er geen kittens beschikbaar. Hieronder nestjes die al verhuisd of gereserveerd zijn.'}
             </p>
           )}
-          <div className="kaart-grid">
-            {nesten.map((n) => (
-              <NestKaart key={n.slug} n={naarKaart(n)} />
-            ))}
-            {verhuisdNesten.map((n) => (
-              <NestKaart key={n.slug} n={naarKaart(n)} />
-            ))}
-          </div>
+          {nesten.length > 0 && (
+            <div className="kaart-grid">
+              {nesten.map((n) => (
+                <NestKaart key={n.slug} n={naarKaart(n)} />
+              ))}
+            </div>
+          )}
         </>
       ) : lijktOpNesten.length ? null : (
         // Geen "geen nestjes gevonden"-melding als er wél iets gevonden is, maar dan alleen in het
@@ -293,6 +292,21 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           <p>Deze kittens hebben het uiterlijk van een {ras}, maar geen officiële stamboom.</p>
           <div className="kaart-grid">
             {lijktOpNesten.map((n) => (
+              <NestKaart key={n.slug} n={naarKaart(n)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Verhuisde en gereserveerde nestjes altijd als laatste: eerst wat er nog te krijgen is
+          (met stamboom, daarna het "type"-blok zonder stamboom), dan pas wat al weg is. */}
+      {verhuisdNesten.length > 0 && (
+        <section className="verhuisd-blok" aria-label="Al verhuisd of gereserveerd">
+          {(nesten.length > 0 || (ras && lijktOpNesten.length > 0)) && (
+            <p className="hint verhuisd-kop">Al verhuisd of gereserveerd</p>
+          )}
+          <div className="kaart-grid">
+            {verhuisdNesten.map((n) => (
               <NestKaart key={n.slug} n={naarKaart(n)} />
             ))}
           </div>

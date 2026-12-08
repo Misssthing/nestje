@@ -1132,3 +1132,7 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .download-blok { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 20px 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .download-blok div { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; }
 .download-blok span { color: var(--muted); font-size: 15px; }
+
+/* Blok met verhuisde/gereserveerde nestjes, onderaan het overzicht */
+.verhuisd-blok { margin-top: 28px; }
+.verhuisd-kop { margin: 0 0 12px; font-weight: 600; }
