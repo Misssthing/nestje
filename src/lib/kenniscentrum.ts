@@ -18,16 +18,16 @@ export const KENNISCENTRUM_ARTIKELEN: KennisArtikel[] = [
     afbeelding: '/kenniscentrum/kitten-reserveren.jpg',
   },
   {
+    titel: 'Een koopovereenkomst voor je kitten',
+    intro: 'Wat hoort erin? Met voorbeeldzinnen voor aanbetaling, gezondheid, niet voor de fok en terugplaatsing.',
+    href: '/koopovereenkomst-kitten',
+    afbeelding: '/kenniscentrum/koopovereenkomst.jpg',
+  },
+  {
     titel: 'Gezondheidstesten bij kittens, uitgelegd',
     intro: 'DNA-test of hartecho? Wat betekent "Drager"? En is een getest ouderdier een garantie voor de kitten zelf?',
     href: '/gezondheidstesten-kittens',
     afbeelding: '/kenniscentrum/gezondheidstesten.jpg',
-  },
-  {
-    titel: 'De eerste dagen met je kitten',
-    intro: 'Zo laat je een kitten rustig wennen in huis: de wenkamer, andere huisdieren, eten en de dierenarts.',
-    href: '/eerste-dagen',
-    afbeelding: '/kenniscentrum/eerste-dagen.jpg',
   },
   {
     titel: 'Kitten niet voor de fok? Dit betekent het',
@@ -36,9 +36,9 @@ export const KENNISCENTRUM_ARTIKELEN: KennisArtikel[] = [
     afbeelding: '/kenniscentrum/niet-voor-de-fok.jpg',
   },
   {
-    titel: 'Een koopovereenkomst voor je kitten',
-    intro: 'Wat hoort erin? Met voorbeeldzinnen voor aanbetaling, gezondheid, niet voor de fok en terugplaatsing.',
-    href: '/koopovereenkomst-kitten',
-    afbeelding: '/kenniscentrum/koopovereenkomst.jpg',
+    titel: 'De eerste dagen met je kitten',
+    intro: 'Zo laat je een kitten rustig wennen in huis: de wenkamer, andere huisdieren, eten en de dierenarts.',
+    href: '/eerste-dagen',
+    afbeelding: '/kenniscentrum/eerste-dagen.jpg',
   },
 ];

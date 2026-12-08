@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Voet from '@/components/Voet';
+import { CONFIG, metUtm } from '@/lib/config';
 import { KENNISCENTRUM_ARTIKELEN } from '@/lib/kenniscentrum';
 
 export const metadata: Metadata = {
-  title: 'Kenniscentrum',
-  description: 'Alles wat je als koper of verkoper wilt weten over kittens: reserveren, gezondheidstesten en de eerste dagen in huis.',
+  title: 'Kopen en verkopen: kenniscentrum',
+  description: 'Alles over het kopen en verkopen van een kitten: reserveren, de koopovereenkomst, gezondheidstesten en niet voor de fok.',
   alternates: { canonical: '/kenniscentrum' },
 };
 
@@ -16,9 +17,9 @@ export default function Kenniscentrum() {
         <Link href="/kittens" className="brand">Nestje</Link>
       </div>
 
-      <h1>Kenniscentrum</h1>
+      <h1>Kopen en verkopen</h1>
       <p>
-        Alles wat je als koper of verkoper wilt weten over kittens, in gewone taal uitgelegd.
+        Alles wat je als koper of verkoper wilt weten over het kopen en verkopen van een kitten, in gewone taal uitgelegd.
       </p>
 
       <div className="artikel-grid" style={{ marginTop: 20, marginBottom: 32 }}>
@@ -32,6 +33,16 @@ export default function Kenniscentrum() {
             </span>
           </Link>
         ))}
+      </div>
+
+      <div className="panel" style={{ marginBottom: 32 }}>
+        <h2 style={{ marginTop: 0 }}>Meer over katten en kittens</h2>
+        <p>
+          Over verzorging, voeding, opvoeding en het wennen in huis schrijven we uitgebreid op Kattenverzorging.com.
+        </p>
+        <a className="btn ghost" href={metUtm(CONFIG.moederSiteUrl, 'kenniscentrum')} target="_blank" rel="noopener">
+          Naar Kattenverzorging.com ↗
+        </a>
       </div>
 
       <Voet />

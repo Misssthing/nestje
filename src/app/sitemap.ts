@@ -25,7 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/kittens'), changeFrequency: 'daily', priority: 1 },
     { url: url('/over'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/catteries'), changeFrequency: 'weekly', priority: 0.7 },
-    { url: url('/eerste-dagen'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/gezondheidstesten-kittens'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/kitten-reserveren'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/koopovereenkomst-kitten'), changeFrequency: 'monthly', priority: 0.6 },

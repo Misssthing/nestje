@@ -55,6 +55,22 @@ export default function KittenReserveren() {
         Een aanbetaling is gebruikelijk om een reservering vast te leggen, meestal pas ná de geboorte, als duidelijk is
         welke kittens er zijn. Een verkoper die vóór de dekking al een aanbetaling vraagt, verdient extra aandacht.
       </p>
+      <p>
+        Wat het verschil is tussen een interesselijst, een optie en een reservering, lees je in{' '}
+        <a href={metUtm(CONFIG.optieArtikelUrl, 'reserveren')} target="_blank" rel="noopener">
+          Kitten op optie of gereserveerd? Het verschil
+        </a>{' '}
+        op Kattenverzorging.com. Leg de afspraken over de aanbetaling ook vast in een{' '}
+        <Link href="/koopovereenkomst-kitten">koopovereenkomst</Link>.
+      </p>
+
+      <p>
+        Meer vragen om te stellen, en waar je verder op let bij het bezoek, staan in{' '}
+        <a href={metUtm(CONFIG.kopenArtikelUrl, 'reserveren-vragen')} target="_blank" rel="noopener">
+          Een kitten kopen? Hier let je op
+        </a>
+        .
+      </p>
 
       <h2>Rode vlaggen</h2>
       <ul className="vlaggen">

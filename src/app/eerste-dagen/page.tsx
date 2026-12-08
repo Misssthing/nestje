@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: EERSTE_DAGEN_TITEL,
   description: 'Zo laat je een kitten rustig wennen in huis: de wenkamer, de eerste dag, andere huisdieren, eten, de kattenbak en de dierenarts.',
   alternates: { canonical: '/eerste-dagen' },
+  // Hulpmiddel voor verkopers (link + PDF voor de koper). Het uitgebreide artikel over wennen staat op
+  // kattenverzorging.com; daarom niet in Google, zodat beide pagina's niet met elkaar concurreren.
+  robots: { index: false, follow: true },
 };
 
 export default function EersteDagen() {
@@ -57,6 +60,17 @@ export default function EersteDagen() {
           )}
         </section>
       ))}
+
+      <div className="panel">
+        <h2 style={{ marginTop: 0 }}>Meer weten over wennen?</h2>
+        <p>
+          Lees het uitgebreide stappenplan op Kattenverzorging.com, met de 3-3-3-regel en tips voor als je al een hond of
+          kat hebt.
+        </p>
+        <a className="btn ghost" href={metUtm(CONFIG.wennenArtikelUrl, 'eerste-dagen')} target="_blank" rel="noopener">
+          Kat laten wennen in huis ↗
+        </a>
+      </div>
 
       <section className="klaar">
         <h2>Nog niet alles in huis?</h2>
