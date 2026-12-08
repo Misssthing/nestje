@@ -36,8 +36,8 @@ export default async function ZoekFilters({
   // Rassen voor het filter: de vaste lijst, aangevuld met wat verkopers zelf hebben ingetypt.
   const { data: rasRijenRuw } = await supabase
     .from('openbare_overzicht')
-    .select('moeder_ras, vader_ras, vermoedelijk_ras, stamboom')
-    .returns<{ moeder_ras: string | null; vader_ras: string | null; vermoedelijk_ras: string | null; stamboom: boolean | null }[]>();
+    .select('moeder_ras, vader_ras, vermoedelijk_ras, stamboom, kitten_rassen')
+    .returns<{ moeder_ras: string | null; vader_ras: string | null; vermoedelijk_ras: string | null; stamboom: boolean | null; kitten_rassen: string[] | null }[]>();
   // Een nestje met een "Lijkt op"-inschatting telt hier nergens mee: zonder stamboom komt
   // moeder_ras/vader_ras hier toch alleen als "Huiskat"/"Kruising"/"Europese korthaar" binnen (zie
   // nestje_ras_openbaar), en dat zou een onbevestigd ras ten onrechte als huiskat laten meetellen. Zo'n
@@ -46,7 +46,13 @@ export default async function ZoekFilters({
   // Elk veld wordt eerst netjes gemaakt (“BKH” → “Brits korthaar”, “BKH x BLH” → twee rassen),
   // zodat afkortingen en kruisingen geen dubbele of losse opties in de lijst geven.
   const rassenPerNest = rasRijen.map(
-    (rij) => new Set([...rasDelen(rij.moeder_ras), ...rasDelen(rij.vader_ras)].map((r) => r.toLowerCase())),
+    // Met stamboom tellen ook de eigen rassen van kittens mee (korthaar/langhaar-paar, zie kittens.ras).
+    (rij) =>
+      new Set(
+        [...rasDelen(rij.moeder_ras), ...rasDelen(rij.vader_ras), ...(rij.stamboom === true ? rij.kitten_rassen ?? [] : [])].map((r) =>
+          r.toLowerCase(),
+        ),
+      ),
   );
   const bekend = new Set(RASSEN.map((r) => r.toLowerCase()));
   const extra = new Map<string, string>();

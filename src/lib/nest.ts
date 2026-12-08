@@ -172,6 +172,45 @@ export function rasDelen(waarde?: string | null): string[] {
   return [...new Map(delen.map((d) => [d.toLowerCase(), d])).values()];
 }
 
+/**
+ * Rassen met een korthaar- en een langhaarvariant die in één nest kunnen voorkomen. Bij zo'n nestje
+ * kiest de verkoper per kitten welk van de twee het is (kolom kittens.ras). Zelfde lijst als de
+ * check op kittens.ras in de database (migratie 20261208020000).
+ */
+export const RAS_PAREN: readonly (readonly [string, string])[] = [
+  ['Brits korthaar', 'Brits langhaar'],
+  ['Exotic', 'Perzisch'],
+  ['Oosterse korthaar', 'Oosterse langhaar'],
+  ['Siamees', 'Balinees'],
+  ['Abessijn', 'Somali'],
+  ['Burmilla', 'Tiffanie'],
+  ['Russisch blauw', 'Nebelung'],
+];
+
+/**
+ * Het rassenpaar voor een nestje, of null als het nestje geen ras met zo'n variant heeft.
+ * `rassen` = de rassen die bij het nestje getoond mogen worden: met (complete) stamboom die van de
+ * ouders, zonder stamboom alleen de "Lijkt op"-inschatting. `standaard` = het ras van het nestje zelf
+ * (geldt voor een kitten zonder eigen keuze).
+ */
+export function rasPaarVoor(rassen: string[]): { paar: readonly [string, string]; standaard: string } | null {
+  const l = rassen.map((r) => r.toLowerCase());
+  for (const paar of RAS_PAREN) {
+    const standaard = rassen.find((r, i) => paar.some((p) => p.toLowerCase() === l[i]));
+    if (standaard) return { paar, standaard: paar.find((p) => p.toLowerCase() === standaard.toLowerCase())! };
+  }
+  return null;
+}
+
+/** De rassen waarop het ras-per-kitten zich baseert (zie rasPaarVoor). `compleet` = stamboom compleet. */
+export function rassenVoorKittens(
+  n: { stamboom: boolean | null; moeder_ras: string | null; vader_ras: string | null; vermoedelijk_ras?: string | null },
+  compleet: boolean,
+): string[] {
+  if (n.stamboom === true) return compleet ? [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras)] : [];
+  return rasDelen(n.vermoedelijk_ras);
+}
+
 /** Het hele veld netjes, met “ × ” tussen twee rassen. Leeg → null. Zo slaan we het op. */
 export function netjesRas(waarde?: string | null): string | null {
   const delen = rasDelen(waarde);

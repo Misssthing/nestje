@@ -40,12 +40,15 @@ type Props = {
   geboortedatum?: string;
   /** Geeft false terug als de datum niet klopt (melding gaat via de toast); dan zet de kaart hem terug. */
   onGeboortedatum?: (iso: string) => Promise<boolean>;
+  /** Nestje van een ras met korthaar- en langhaarvariant (zie rasPaarVoor): kies per kitten welke.
+   *  Weggelaten → geen keuze in de kaart. */
+  rasKeuze?: { paar: readonly [string, string]; standaard: string } | null;
 };
 
 export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
   onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false, herplaatsing = false,
-  geboortedatum, onGeboortedatum,
+  geboortedatum, onGeboortedatum, rasKeuze,
 }: Props) {
   const [geboren, setGeboren] = useState(geboortedatum ?? '');
   useEffect(() => setGeboren(geboortedatum ?? ''), [geboortedatum]);
@@ -201,6 +204,27 @@ export default function KittenKaart({
           </datalist>
         </label>
       </div>
+
+      {rasKeuze && (() => {
+        // Een oude keuze die niet meer bij het ras van het nestje past, telt niet: dan geldt het nestras.
+        const gekozen = kitten.ras && rasKeuze.paar.includes(kitten.ras) ? kitten.ras : rasKeuze.standaard;
+        return (
+          <div className="veld" style={{ margin: 0 }}>
+            <span>Ras</span>
+            <div className="seg" role="group" aria-label="Ras">
+              {rasKeuze.paar.map((r) => (
+                <button
+                  key={r}
+                  aria-pressed={gekozen === r}
+                  onClick={() => gekozen !== r && onWijzig({ ras: r === rasKeuze.standaard ? null : r }, 'Ras opgeslagen')}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       {onGeboortedatum && (
         <label className="veld" style={{ margin: 0 }}>

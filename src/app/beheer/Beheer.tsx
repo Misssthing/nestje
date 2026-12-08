@@ -9,8 +9,8 @@ import KopieerLink from '@/components/KopieerLink';
 import OuderFoto from '@/components/OuderFoto';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
-import { stappen } from '@/lib/controle';
-import { aantalKittens, datumISONL, geboorteMarge, STATUS_LABEL } from '@/lib/nest';
+import { stamboomCompleet, stappen } from '@/lib/controle';
+import { aantalKittens, datumISONL, geboorteMarge, rasPaarVoor, rassenVoorKittens, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import { vernieuwPagina } from '@/lib/vernieuw';
 import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
@@ -403,6 +403,7 @@ export default function Beheer({
             magVerhuizen={magVerhuizen(nest)}
             onHerplaatsen={nest.soort !== 'herplaatsing' ? () => herplaats(k) : undefined}
             herplaatsenBezig={herplaatsenBezig === k.id}
+            rasKeuze={kittens.length > 1 ? rasPaarVoor(rassenVoorKittens(nest, nest.stamboom === true && stamboomCompleet(nest))) : null}
             toonStory={!toonStepper}
             verwacht={kittensVerwacht}
           />

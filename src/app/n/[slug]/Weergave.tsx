@@ -13,7 +13,7 @@ import Voet from '@/components/Voet';
 import { TerugNaarOverzicht } from '@/components/Overzichtgeheugen';
 import NestjeZijbalk from '@/components/NestjeZijbalk';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalKittens, herplaatsingNaam, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
+import { aantalKittens, herplaatsingNaam, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
 import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
@@ -183,6 +183,16 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
   const rassenNest = [
     ...new Map([...rasDelen(nest.moeder_ras), ...rasDelen(nest.vader_ras)].map((r) => [r.toLowerCase(), r])).values(),
   ];
+  // Ras per kitten (korthaar/langhaar-paar, bijv. een Brits korthaar in een nest Brits langhaar). Alleen
+  // in beeld als minstens één kitten afwijkt van het ras van het nestje; dan staat het bij elk kitten.
+  const kittenRas = rasPaarVoor(rassenVoorKittens(nest, true));
+  const eigenRassen = kittenRas
+    ? [...new Set(kittens.map((k) => k.ras).filter((r): r is string => Boolean(r) && kittenRas.paar.includes(r!)))]
+    : [];
+  const afwijkendeRassen = kittenRas ? eigenRassen.filter((r) => r !== kittenRas.standaard) : [];
+  const rasVanKitten = (k: { ras?: string | null }) =>
+    kittenRas && afwijkendeRassen.length ? (k.ras && kittenRas.paar.includes(k.ras) ? k.ras : kittenRas.standaard) : '';
+  const rassenTags = [...rassenNest, ...afwijkendeRassen.filter((r) => !rassenNest.some((x) => x.toLowerCase() === r.toLowerCase()))];
   const rasVoorLijst =
     nest.stamboom === true && rassenNest.length === 1 && RASLIJST_RASSEN.includes(rassenNest[0]) ? rassenNest[0] : null;
   const verkoperLabel = isOpvang ? 'Opvang' : verkoper ? VERKOPER_LABEL[verkoper] : vondeling ? 'Vondeling' : 'Verkoper';
@@ -306,7 +316,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                 {/* Is er een inschatting ("Lijkt op") zonder stamboom? Dan voegt het generieke Ras-label
                     (Huiskat/Kruising/Europese korthaar) niets toe naast die inschatting en laten we het
                     hier weg — het blijft intern wel gewoon het Ras-veld, alleen niet in beeld. */}
-                {!(nest.vermoedelijk_ras && nest.stamboom !== true) && rassenNest.map((r) => {
+                {!(nest.vermoedelijk_ras && nest.stamboom !== true) && rassenTags.map((r) => {
                   const l = landingVoor('ras', r);
                   return (
                     <span key={r} className="tag">
@@ -329,6 +339,14 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                     {nest.vermoedelijk_ras}
                   </span>
                 )}
+                {nest.vermoedelijk_ras && nest.stamboom !== true &&
+                  afwijkendeRassen
+                    .filter((r) => !rasDelen(nest.vermoedelijk_ras).some((x) => x.toLowerCase() === r.toLowerCase()))
+                    .map((r) => (
+                      <span key={r} className="tag vermoeden" title="Inschatting van de verkoper, niet bevestigd met stamboom">
+                        {r}
+                      </span>
+                    ))}
               </p>
             )}
             <Aftelling geboortedatum={nest.geboortedatum} weken={nest.verhuisleeftijd_weken} geschat={nest.geboortedatum_geschat} enkelvoud={kittens.length === 1} />
@@ -427,6 +445,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                 <div className="kbody">
                   <h2 className="kname">{k.naam}</h2>
                   <p className="kmeta">
+                    {rasVanKitten(k) ? `${rasVanKitten(k)} · ` : ''}
                     {[k.geslacht === 'kater' ? 'Kater' : k.geslacht === 'poes' ? 'Poes' : '', k.vacht ?? ''].filter(Boolean).join(', ')}
                     {verschillendeLeeftijd ? ` · ${nest.geboortedatum_geschat ? 'ca. ' : ''}${wekenOud(k)} weken` : ''}
                     {samenHerplaatst

@@ -6,7 +6,8 @@ import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
-import { herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, samenWoord, STATUS_LABEL, vroegsteDatum, zoektThuis } from '@/lib/nest';
+import { herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, rasPaarVoor, rassenVoorKittens, samenWoord, STATUS_LABEL, vroegsteDatum, zoektThuis } from '@/lib/nest';
+import { stamboomCompleet } from '@/lib/controle';
 import { createClient } from '@/lib/supabase/browser';
 import { vernieuwPagina } from '@/lib/vernieuw';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
@@ -277,6 +278,7 @@ export default function HerplaatsingBeheer({
             onVerplaats={() => {}}
             magVerhuizen
             herplaatsing
+            rasKeuze={kittens.length > 1 ? rasPaarVoor(rassenVoorKittens(nest, nest.stamboom === true && stamboomCompleet(nest))) : null}
             {...(samen ? { geboortedatum: geborenOp(k), onGeboortedatum: (d: string) => zetGeboortedatum(k, d) } : {})}
           />
         ))}

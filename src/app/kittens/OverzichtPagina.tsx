@@ -29,6 +29,12 @@ export type Zoek = {
 };
 
 
+/** Rassen waaronder een nestje in de hoofdlijst (met stamboom) valt: de ouders, plus de eigen rassen
+ *  van kittens (korthaar/langhaar-paar) als het nestje een stamboom heeft. */
+function rassenMetStamboom(n: OverzichtNest) {
+  return [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras), ...(n.stamboom === true ? n.kitten_rassen ?? [] : [])];
+}
+
 /** Het overzicht. Wordt ook gebruikt door de vaste pagina's per ras en per provincie (/kittens/maine-coon). */
 export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landing?: Landing }) {
   const { ras: rasParam, provincie: provParam, soort: soortParam } = sp;
@@ -76,7 +82,8 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
       // Grove voorfilter in de database, vóór de limit van 200: anders valt een ouder nestje buiten de laatste 200
       // en wordt het hieronder nooit meer bekeken, ook al past het ras perfect. Hieronder volgt nog de exacte match.
       const rasVeilig = ras.replace(/[%,()*:]/g, ' ').trim().slice(0, 60);
-      q = q.or(`moeder_ras.ilike.*${rasVeilig}*,vader_ras.ilike.*${rasVeilig}*`);
+      // Ook nestjes met een kitten van dit ras (korthaar/langhaar-paar, zie kittens.ras).
+      q = q.or(`moeder_ras.ilike.*${rasVeilig}*,vader_ras.ilike.*${rasVeilig}*,kitten_rassen.cs.{"${rasVeilig}"}`);
     }
     if (alleenVrij) q = q.gt('vrij', 0);
     // Kater of poes: alleen nestjes met een vrije kater of poes
@@ -96,8 +103,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
   const rasGezocht = ras.toLowerCase();
   const nesten = (data ?? []).filter((n) => {
     // Ras: zelfde logica als de telling in het filter (afkortingen netjes, een kruising telt bij beide rassen).
-    if (rasGezocht && ![...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras)].some((r) => r.toLowerCase() === rasGezocht))
-      return false;
+    if (rasGezocht && !rassenMetStamboom(n).some((r) => r.toLowerCase() === rasGezocht)) return false;
     if (!binnenVier && !alleenVerwacht) return true;
     const a = aftelling(n.geboortedatum, n.verhuisleeftijd_weken);
     if (alleenVerwacht && !a.verwacht) return false;
@@ -105,7 +111,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
     return true;
   });
   const verhuisdNesten = (verhuisdData ?? []).filter(
-    (n) => !rasGezocht || [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras)].some((r) => r.toLowerCase() === rasGezocht),
+    (n) => !rasGezocht || rassenMetStamboom(n).some((r) => r.toLowerCase() === rasGezocht),
   );
   // Los blok onder de stamboom-lijst: nestjes zonder stamboom waarvan de verkoper zelf denkt dat de
   // kitten op dit ras lijkt ("Lijkt op"). Blijft apart van de hoofdlijst/het rasfilter hierboven, dat
@@ -118,13 +124,15 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
       .select('*')
       .order('aangemaakt_op', { ascending: false })
       .limit(60)
-      .ilike('vermoedelijk_ras', `*${rasVeilig}*`)
+      .or(`vermoedelijk_ras.ilike.*${rasVeilig}*,kitten_rassen.cs.{"${rasVeilig}"}`)
       .or('stamboom.is.null,stamboom.eq.false');
     if (provincie) lijktOpQuery = lijktOpQuery.eq('provincie', provincie);
     const { data: lijktOpData } = await lijktOpQuery.returns<OverzichtNest[]>();
     const nestenSlugs = new Set(nesten.map((n) => n.slug));
     lijktOpNesten = (lijktOpData ?? []).filter(
-      (n) => !nestenSlugs.has(n.slug) && rasDelen(n.vermoedelijk_ras).some((r) => r.toLowerCase() === rasGezocht),
+      (n) =>
+        !nestenSlugs.has(n.slug) &&
+        [...rasDelen(n.vermoedelijk_ras), ...(n.kitten_rassen ?? [])].some((r) => r.toLowerCase() === rasGezocht),
     );
   }
   const filtersActief = Boolean(zoekterm || ras || provincie || soort || alleenVrij || binnenVier || alleenVerwacht || geslacht);

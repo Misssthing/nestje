@@ -15,11 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!l) return { title: 'Pagina niet gevonden', robots: { index: false } };
   // Een lege pagina (nu geen nestjes) niet in Google; zodra er nestjes zijn wel.
   const db = createPublicClient();
-  const { data } = await db.from('openbare_overzicht').select('moeder_ras, vader_ras, provincie').limit(300);
+  const { data } = await db.from('openbare_overzicht').select('moeder_ras, vader_ras, provincie, stamboom, kitten_rassen').limit(300);
   const heeft = (data ?? []).some((n) =>
     l.soort === 'provincie'
       ? n.provincie === l.naam
-      : [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras)].some((r) => r.toLowerCase() === l.naam.toLowerCase()),
+      : [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras), ...(n.stamboom === true ? (n.kitten_rassen as string[] | null) ?? [] : [])].some(
+          (r) => r.toLowerCase() === l.naam.toLowerCase(),
+        ),
   );
   return {
     title: l.titel,

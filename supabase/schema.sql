@@ -76,10 +76,12 @@ create table public.kittens (
   hartjes integer default 0 not null,
   prijs numeric(8,2),
   prijs_overleg boolean default false not null,
-  geboortedatum date
+  geboortedatum date,
+  ras text
 );
 alter table public.kittens add constraint kittens_pkey PRIMARY KEY (id);
 alter table public.kittens add constraint kittens_geslacht_check CHECK ((geslacht = ANY (ARRAY['kater'::text, 'poes'::text])));
+alter table public.kittens add constraint kittens_ras_check CHECK ((ras IS NULL OR ras = ANY (ARRAY['Brits korthaar'::text, 'Brits langhaar'::text, 'Exotic'::text, 'Perzisch'::text, 'Oosterse korthaar'::text, 'Oosterse langhaar'::text, 'Siamees'::text, 'Balinees'::text, 'Abessijn'::text, 'Somali'::text, 'Burmilla'::text, 'Tiffanie'::text, 'Russisch blauw'::text, 'Nebelung'::text])));
 alter table public.kittens add constraint kittens_naam_check CHECK (((char_length(naam) >= 1) AND (char_length(naam) <= 40)));
 alter table public.kittens add constraint kittens_notitie_check CHECK ((char_length(notitie) <= 500));
 alter table public.kittens add constraint kittens_omschrijving_check CHECK ((char_length(omschrijving) <= 300));
@@ -879,26 +881,34 @@ $function$
 
 -- ─── Views (in volgorde van aanmaken) ────────────────────────────────────────────────
 
-create or replace view public.openbare_kittens with (security_invoker=false) as
- SELECT id,
-    nest_id,
-    naam,
-    geslacht,
-    vacht,
-    status,
-    volgorde,
-    omschrijving,
-    gechipt,
-    enting1,
-    enting2,
-    ontwormd,
-    ontvlooid,
-    dierenarts,
-    hartjes,
-    prijs,
-    prijs_overleg,
-    geboortedatum
-   FROM kittens;
+create or replace view public.openbare_kittens with (security_invoker = false) as
+ SELECT k.id,
+    k.nest_id,
+    k.naam,
+    k.geslacht,
+    k.vacht,
+    k.status,
+    k.volgorde,
+    k.omschrijving,
+    k.gechipt,
+    k.enting1,
+    k.enting2,
+    k.ontwormd,
+    k.ontvlooid,
+    k.dierenarts,
+    k.hartjes,
+    k.prijs,
+    k.prijs_overleg,
+    k.geboortedatum,
+        CASE
+            WHEN k.ras IS NOT NULL AND (
+                 (n.stamboom IS TRUE AND nestje_stamboom_compleet(n.soort, n.stamboom_organisatie, n.cattery, n.vader_naam))
+              OR (n.stamboom IS NOT TRUE AND NULLIF(TRIM(BOTH FROM n.vermoedelijk_ras), ''::text) IS NOT NULL))
+            THEN k.ras
+            ELSE NULL::text
+        END AS ras
+   FROM kittens k
+     JOIN nests n ON n.id = k.nest_id;
 
 create or replace view public.openbare_fotos with (security_invoker=false) as
  SELECT id,
@@ -1142,7 +1152,11 @@ create or replace view public.openbare_overzicht_alles with (security_invoker = 
           WHERE k.nest_id = n.id AND (k.status = ANY (ARRAY['vrij'::text, 'optie'::text]))))) AS verhuisd,
     NOT (EXISTS ( SELECT 1
            FROM kittens k
-          WHERE k.nest_id = n.id AND k.status <> 'verhuisd'::text)) AS alle_verhuisd
+          WHERE k.nest_id = n.id AND k.status <> 'verhuisd'::text)) AS alle_verhuisd,
+    ARRAY( SELECT DISTINCT ok.ras
+           FROM openbare_kittens ok
+          WHERE ok.nest_id = n.id AND ok.ras IS NOT NULL
+          ORDER BY ok.ras) AS kitten_rassen
    FROM nests n
   WHERE in_overzicht AND verwijderd_op IS NULL AND controle_status = 'goedgekeurd'::text AND NOT verborgen AND NOT afgerond
     AND nestje_vrijgegeven(id)
@@ -1159,7 +1173,7 @@ create or replace view public.openbare_overzicht with (security_invoker = false)
  SELECT slug, moeder_naam, woonplaats, provincie, moeder_ras, vader_ras, vermoedelijk_ras, stamboom,
     geboortedatum, verhuisleeftijd_weken, prijs_van, prijs_tot, prijs_overleg, aangemaakt_op,
     kittens, vrij, optie, foto, soort, verkoper, verkoper_naam, is_opvang, lid_sinds, fotos,
-    cattery_gecontroleerd, vrij_katers, vrij_poezen, katers, poezen
+    cattery_gecontroleerd, vrij_katers, vrij_poezen, katers, poezen, kitten_rassen
    FROM openbare_overzicht_alles
   WHERE NOT verhuisd;
 

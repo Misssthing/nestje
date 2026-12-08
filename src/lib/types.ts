@@ -153,6 +153,9 @@ export interface Kitten {
   /** Eigen geboortedatum, alleen bij kittens die samen herplaatst worden en niet op dezelfde dag
    *  geboren zijn. Leeg (null) = de geboortedatum van de herplaatsing zelf. */
   geboortedatum?: string | null;
+  /** Eigen ras bij een nestje met een korthaar/langhaar-paar (zie RAS_PAREN), bijv. een Brits korthaar
+   *  in een nest Brits langhaar. Leeg (null) = het ras van het nestje. */
+  ras?: string | null;
 }
 
 export type KittenMetFotos = Kitten & { kitten_photos: Foto[] };
@@ -235,6 +238,8 @@ export interface OverzichtNest {
   vrij_poezen?: number;
   katers?: number;
   poezen?: number;
+  /** Eigen rassen van kittens (korthaar/langhaar-paar), bijv. ["Brits korthaar"] in een nest Brits langhaar */
+  kitten_rassen?: string[] | null;
   /** Alleen uit openbare_overzicht_alles: alle kittens gereserveerd of verhuisd (grijs in het overzicht) */
   verhuisd?: boolean;
   /** Elk kitten staat echt op "verhuisd" (anders zijn er nog gereserveerde bij) */

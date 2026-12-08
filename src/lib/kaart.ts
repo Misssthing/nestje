@@ -19,7 +19,12 @@ export function geslachtTekst(n: Pick<OverzichtNest, 'vrij' | 'vrij_katers' | 'v
 /** Van een rij uit het openbare overzicht naar de gegevens voor een fotokaart. */
 export function naarKaart(n: OverzichtNest): NestKaartData {
   const a = aftelling(n.geboortedatum, n.verhuisleeftijd_weken);
-  const ras = rasVan(n);
+  // Kittens van het andere ras uit een korthaar/langhaar-paar komen erbij: "Brits langhaar · Brits korthaar"
+  const ouderRassen = [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras)].map((r) => r.toLowerCase());
+  const extraRassen = n.stamboom === true ? (n.kitten_rassen ?? []).filter((r) => !ouderRassen.includes(r.toLowerCase())) : [];
+  const ras = [rasVan(n), ...extraRassen].filter(Boolean).join(' · ') || null;
+  const inschatting = [...rasDelen(n.vermoedelijk_ras), ...(n.stamboom === true ? [] : n.kitten_rassen ?? [])];
+  const inschattingTekst = [...new Map(inschatting.map((r) => [r.toLowerCase(), r])).values()].join(' · ');
   // Is er een inschatting ("Lijkt op") zonder stamboom? Dan voegt het generieke Ras-woord
   // (Huiskat/Kruising/Europese korthaar) niets toe naast die inschatting en laten we het hier weg.
   const heeftInschatting = Boolean(n.vermoedelijk_ras) && n.stamboom !== true;
@@ -56,7 +61,7 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
       [n.woonplaats, n.provincie].filter(Boolean).join(', '),
       // De rasnaam zelf staat hier kaal (geen "-type" of "Lijkt op" ervoor): het onderscheid met een
       // bevestigd ras zit in de aparte "Zonder stamboom"-regel hieronder, niet in het woord zelf.
-      heeftInschatting ? n.vermoedelijk_ras ?? '' : '',
+      heeftInschatting ? inschattingTekst : '',
       // Ook tonen bij een expliciet ingevuld "nee" (stamboom === false) zonder raseinschatting —
       // bijv. bij een herplaatsing of vondeling waarvan de verkoper gewoon "geen stamboom" aangeeft.
       heeftInschatting || n.stamboom === false ? 'Zonder stamboom' : '',
