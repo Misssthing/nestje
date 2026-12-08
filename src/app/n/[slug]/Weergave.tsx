@@ -333,20 +333,23 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                     Met stamboom
                   </span>
                 )}
-                {nest.stamboom !== true && <span className="tag">Zonder stamboom</span>}
-                {nest.vermoedelijk_ras && nest.stamboom !== true && (
-                  <span className="tag vermoeden" title="Inschatting van de verkoper, niet bevestigd met stamboom">
-                    {nest.vermoedelijk_ras}
-                  </span>
-                )}
+                {/* Zonder stamboom maar mét rasinschatting: één label "Brits Korthaar type" (per ras), dat zegt
+                    zowel het uiterlijk als dat er geen stamboom is. Alleen zonder inschatting blijft het losse
+                    label "Zonder stamboom" staan. */}
+                {nest.stamboom !== true && !nest.vermoedelijk_ras && <span className="tag">Zonder stamboom</span>}
                 {nest.vermoedelijk_ras && nest.stamboom !== true &&
-                  afwijkendeRassen
-                    .filter((r) => !rasDelen(nest.vermoedelijk_ras).some((x) => x.toLowerCase() === r.toLowerCase()))
-                    .map((r) => (
-                      <span key={r} className="tag vermoeden" title="Inschatting van de verkoper, niet bevestigd met stamboom">
-                        {r}
+                  [
+                    ...new Map(
+                      [...rasDelen(nest.vermoedelijk_ras), ...afwijkendeRassen].map((r) => [r.toLowerCase(), r]),
+                    ).values(),
+                  ].map((r) => {
+                    const l = landingVoor('ras', r);
+                    return (
+                      <span key={r} className="tag" title="Uiterlijk van dit ras, zonder officiële stamboom">
+                        {l ? <Link href={`/kittens/${l.slug}`}>{r} type</Link> : `${r} type`}
                       </span>
-                    ))}
+                    );
+                  })}
               </p>
             )}
             <Aftelling geboortedatum={nest.geboortedatum} weken={nest.verhuisleeftijd_weken} geschat={nest.geboortedatum_geschat} enkelvoud={kittens.length === 1} />
@@ -445,7 +448,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                 <div className="kbody">
                   <h2 className="kname">{k.naam}</h2>
                   <p className="kmeta">
-                    {rasVanKitten(k) ? `${rasVanKitten(k)} · ` : ''}
+                    {rasVanKitten(k) ? `${rasVanKitten(k)}${nest.stamboom !== true ? ' type' : ''} · ` : ''}
                     {[k.geslacht === 'kater' ? 'Kater' : k.geslacht === 'poes' ? 'Poes' : '', k.vacht ?? ''].filter(Boolean).join(', ')}
                     {verschillendeLeeftijd ? ` · ${nest.geboortedatum_geschat ? 'ca. ' : ''}${wekenOud(k)} weken` : ''}
                     {samenHerplaatst

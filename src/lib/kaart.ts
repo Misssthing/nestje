@@ -24,7 +24,7 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
   const extraRassen = n.stamboom === true ? (n.kitten_rassen ?? []).filter((r) => !ouderRassen.includes(r.toLowerCase())) : [];
   const ras = [rasVan(n), ...extraRassen].filter(Boolean).join(' · ') || null;
   const inschatting = [...rasDelen(n.vermoedelijk_ras), ...(n.stamboom === true ? [] : n.kitten_rassen ?? [])];
-  const inschattingTekst = [...new Map(inschatting.map((r) => [r.toLowerCase(), r])).values()].join(' · ');
+  const inschattingTekst = [...new Map(inschatting.map((r) => [r.toLowerCase(), `${r} type`])).values()].join(' · ');
   // Is er een inschatting ("Lijkt op") zonder stamboom? Dan voegt het generieke Ras-woord
   // (Huiskat/Kruising/Europese korthaar) niets toe naast die inschatting en laten we het hier weg.
   const heeftInschatting = Boolean(n.vermoedelijk_ras) && n.stamboom !== true;
@@ -59,12 +59,12 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
         heeftInschatting ? '' : ras,
       ].filter(Boolean).join(' · '),
       [n.woonplaats, n.provincie].filter(Boolean).join(', '),
-      // De rasnaam zelf staat hier kaal (geen "-type" of "Lijkt op" ervoor): het onderscheid met een
-      // bevestigd ras zit in de aparte "Zonder stamboom"-regel hieronder, niet in het woord zelf.
+      // Zonder stamboom met rasinschatting: "Brits Korthaar type". Het woord "type" zegt al dat er geen
+      // stamboom is, dus dan geen aparte "Zonder stamboom"-regel meer.
       heeftInschatting ? inschattingTekst : '',
-      // Ook tonen bij een expliciet ingevuld "nee" (stamboom === false) zonder raseinschatting —
+      // Wel tonen bij een expliciet ingevuld "nee" (stamboom === false) zonder raseinschatting —
       // bijv. bij een herplaatsing of vondeling waarvan de verkoper gewoon "geen stamboom" aangeeft.
-      heeftInschatting || n.stamboom === false ? 'Zonder stamboom' : '',
+      !heeftInschatting && n.stamboom === false ? 'Zonder stamboom' : '',
     ],
     prijs: n.verhuisd ? null : n.prijs_overleg ? 'In overleg' : prijsRangeNL(n.prijs_van, n.prijs_tot),
     // Op het kaartje altijd het generieke label (Particulier/Fokker/Opvang), nooit de eigen
