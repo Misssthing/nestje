@@ -1099,7 +1099,7 @@ create or replace view public.openbare_overzicht_alles with (security_invoker = 
          LIMIT 1), moeder_foto) AS foto,
     soort,
         CASE
-            WHEN soort = ANY (ARRAY['vondeling'::text, 'herplaatsing'::text]) THEN NULL::text
+            WHEN soort = 'vondeling'::text THEN NULL::text
             WHEN stamboom IS TRUE AND NULLIF(TRIM(BOTH FROM stamboom_organisatie), ''::text) IS NOT NULL AND NULLIF(TRIM(BOTH FROM cattery), ''::text) IS NOT NULL AND NULLIF(TRIM(BOTH FROM vader_naam), ''::text) IS NOT NULL THEN 'fokker'::text
             ELSE 'particulier'::text
         END AS verkoper,
