@@ -1,4 +1,4 @@
-import { aftelling } from '@/lib/nest';
+import { datumISONL, geboorteMarge, prijsVerplicht } from '@/lib/nest';
 import type { KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
 import { ALLE_VELDEN } from '@/lib/vertrouwen';
 
@@ -43,6 +43,16 @@ export const klaarVoorControle = (r: { soort: string; moeder_foto: string | null
 export const genegeerdActief = (r: { aanpassen_genegeerd_op: string | null; ter_controle_op: string | null }) =>
   r.aanpassen_genegeerd_op != null && (!r.ter_controle_op || r.aanpassen_genegeerd_op >= r.ter_controle_op);
 
+/**
+ * In het controle-archief: genegeerd en daarna (met de hand, of vanzelf na ARCHIEF_NA_DAGEN) opgeborgen.
+ * Zelfde regel als genegeerdActief: past de verkoper iets aan, dan telt het archief niet meer.
+ */
+export const gearchiveerdActief = (r: { controle_gearchiveerd_op?: string | null; ter_controle_op: string | null }) =>
+  r.controle_gearchiveerd_op != null && (!r.ter_controle_op || r.controle_gearchiveerd_op >= r.ter_controle_op);
+
+/** Na zoveel dagen "voorlopig negeren" zonder aanpassing gaat een nestje vanzelf naar het archief. */
+export const ARCHIEF_NA_DAGEN = 30;
+
 /** Waar de checklist naartoe springt in het beheer */
 export type Plek = 'nestfotos' | 'ouders' | 'kittens' | 'gegevens' | 'gezondheid' | 'overzicht' | 'profiel';
 
@@ -60,13 +70,26 @@ export type Stap = {
 };
 
 const standaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim());
+/** Vanaf dit moment zijn naam en vacht verplicht; oudere nestjes zijn vrijgesteld (zelfde als in SQL). */
+const NAAM_VACHT_VERPLICHT_VANAF = '2026-12-06T15:40:00Z';
 
-/** De stappen voor een compleet nestje, met wat al klaar is. */
+/**
+ * De stappen voor een compleet nestje, met wat al klaar is.
+ *
+ * LET OP: de stappen met voorOverzicht zijn een spiegel van de SQL-functies nestje_vrijgegeven en
+ * nestje_kittens_compleet (migratie 20261207040000), die openbare_nesten en openbare_overzicht
+ * gebruiken. Die functies zijn de echte regel; deze kopie is er alleen voor de live checklist in
+ * beheer. Verander je hier iets aan de eisen, pas dan die functies mee aan (en andersom).
+ */
 export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFoto[], profiel?: Profiel | null): Stap[] {
   const vondeling = nest.soort === 'vondeling';
+  const naamVachtVerplicht = !nest.aangemaakt_op || Date.parse(nest.aangemaakt_op) >= Date.parse(NAAM_VACHT_VERPLICHT_VANAF);
   // Nog geen geboortedatum gehad? Dan zijn er vanzelfsprekend nog geen kittenfoto's — dat mag dan
-  // nog geen eis zijn om in het overzicht te komen.
-  const verwacht = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken).verwacht;
+  // nog geen eis zijn om in het overzicht te komen. Na de uitgerekende datum geldt nog een marge van
+  // twee weken (zie geboorteMarge): bevallen gaat zelden op de dag, en de eerste weken zijn druk.
+  const marge = geboorteMarge(nest);
+  const verwacht = marge.nogNietVerplicht;
+  const margeUitleg = `Nog niet verplicht: je hebt tot ${datumISONL(marge.tot)} de tijd om dit aan te vullen, wanneer het jou uitkomt.`;
   const lijst: Omit<Stap, 'voorLink'>[] = [];
 
   if (!vondeling) {
@@ -97,27 +120,37 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   });
   lijst.push({
     id: 'kittenfotos',
-    tekst: "Foto's van elk kitten",
-    uitleg: verwacht
+    tekst: "Foto's van je kittens",
+    uitleg: marge.verwacht
       ? 'Kan nog niet: de kittens zijn nog niet geboren. Zodra ze er zijn, heeft Nestje hier wel een foto van nodig.'
-      : kittens.length
-        ? 'Minstens één foto per kitten. Zonder dit komt je nestje niet in het overzicht.'
+      : marge.inMarge
+        ? margeUitleg
+        : kittens.length
+        ? 'Minstens één kittenfoto, en het liefst van elk kitten een. Zonder kittenfoto komt je nestje niet in het overzicht.'
         : 'Voeg eerst je kittens toe.',
-    klaar: kittens.length > 0 && kittens.every((k) => k.kitten_photos.length > 0),
+    // Spiegel van nestje_kittens_compleet (SQL): minstens één kittenfoto, tenzij Nestje dit negeert.
+    klaar: kittens.length > 0 && (Boolean(nest.kittenfoto_negeren) || kittens.some((k) => k.kitten_photos.length > 0)),
     plek: 'kittens',
     voorOverzicht: !verwacht,
   });
   lijst.push({
     id: 'namen',
     tekst: 'Naam, kleur en prijs van elk kitten',
-    uitleg: verwacht
+    uitleg: marge.verwacht
       ? 'Kan nog niet: de kittens zijn nog niet geboren.'
-      : nest.prijs_overleg
-        ? 'Een naam in plaats van “Kitten 1”, plus geslacht en vacht. Zonder dit komt je nestje niet in het overzicht.'
-        : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs. Zonder dit komt je nestje niet in het overzicht.',
-    // Kies je "In overleg" (geen vaste prijs), dan vullen kopers die sowieso nooit in — dan mag een
-    // ontbrekende prijs per kitten dit nestje niet blokkeren.
-    klaar: kittens.length > 0 && kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim()) && (k.prijs != null || nest.prijs_overleg)),
+      : marge.inMarge
+        ? margeUitleg
+        : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs of “prijs in overleg” (de prijs alleen bij kittens die vrij of in optie zijn). Zonder dit komt je nestje niet in het overzicht.',
+    // Spiegel van nestje_kittens_compleet (SQL). Prijs is alleen verplicht zolang een kitten nog te koop is
+    // (vrij/optie); naam en vacht alleen bij nestjes van na de invoering; geslacht niet bij een herplaatsing.
+    klaar:
+      kittens.length > 0 &&
+      kittens.every(
+        (k) =>
+          (!naamVachtVerplicht || (!standaardNaam(k.naam) && Boolean(k.vacht?.trim()))) &&
+          (nest.soort === 'herplaatsing' || Boolean(k.geslacht)) &&
+          (k.prijs != null || Boolean(k.prijs_overleg) || nest.prijs != null || Boolean(nest.prijs_overleg) || !prijsVerplicht(k.status) || Boolean(nest.prijs_negeren)),
+      ),
     plek: 'kittens',
     voorOverzicht: !verwacht,
   });
@@ -159,7 +192,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
       uitleg: fokker
         ? 'Je cattery, sinds wanneer je fokt, welke rassen en bij welke vereniging. Komt op je profielpagina en bij je nestjes.'
         : 'Een paar zinnen over jou en je katten. Kopers vertrouwen een verkoper die ze een beetje kennen.',
-      klaar: Boolean(profiel?.zichtbaar && profiel.intro?.trim()),
+      klaar: Boolean(profiel?.intro?.trim()),
       plek: 'profiel',
       voorOverzicht: false,
     });
