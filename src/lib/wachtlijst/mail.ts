@@ -329,7 +329,7 @@ export function mailVerkoperOnafgemaakteNestje(o: { nestId: string; moeder: stri
  * Herinneringen rond de uitgerekende datum (zie geboorteHerinneringen). Bewust neutraal: geen
  * "gefeliciteerd", want we weten niet of de bevalling goed is gegaan — en geen haast.
  */
-export function mailVerkoperGeboorteVraag(o: { nestId: string; moeder: string; uitgerekend: string; tot: string }) {
+export function mailVerkoperGeboorteVraag(o: { nestId: string; moeder: string; uitgerekend: string; tot: string; online: boolean }) {
   return {
     onderwerp: `Hoe staat het met het nestje van ${o.moeder}?`,
     html: opmaak(
@@ -337,7 +337,9 @@ export function mailVerkoperGeboorteVraag(o: { nestId: string; moeder: string; u
       [
         `${esc(o.moeder)} was uitgerekend rond ${esc(o.uitgerekend)}. De eerste dagen met een nestje zijn druk, dus dit heeft geen haast.`,
         'Zijn de kittens er? Klik dan in je beheer op “De kittens zijn er”: mensen op je wachtlijst krijgen pas daarna bericht. Vul daarna, wanneer het jou uitkomt, per kitten de naam, het geslacht, de vacht en een foto in.',
-        `Tot ${esc(o.tot)} blijft je pagina gewoon online zoals hij nu is. Daarna zijn die gegevens nodig om in het overzicht te blijven en je link te laten werken.`,
+        o.online
+          ? `Tot ${esc(o.tot)} blijft je pagina gewoon online zoals hij nu is. Daarna zijn die gegevens nodig om in het overzicht te blijven en je link te laten werken.`
+          : `Let op: je pagina staat nog niet online, want er ontbreekt nog iets, zoals de foto van de moeder. In je beheer zie je wat er nog nodig is (de stappen met een ster). Vul je dat aan, dan werkt je link meteen. De kittengegevens hebben tot ${esc(o.tot)} de tijd.`,
         'Duurt het nog even, of is het anders gelopen dan je hoopte? Dan kun je de datum aanpassen, of je nestje afsluiten of verwijderen in je beheer. Vragen? Mail gerust naar nestje@kattenverzorging.com.',
       ],
       { tekst: 'Naar je nestje', href: url(`/beheer/${o.nestId}`) },
@@ -345,15 +347,19 @@ export function mailVerkoperGeboorteVraag(o: { nestId: string; moeder: string; u
   };
 }
 
-export function mailVerkoperGeboorteLaatste(o: { nestId: string; moeder: string; tot: string; dagenOver: number }) {
+export function mailVerkoperGeboorteLaatste(o: { nestId: string; moeder: string; tot: string; dagenOver: number; online: boolean }) {
   const termijn = o.dagenOver <= 0 ? 'vandaag' : o.dagenOver === 1 ? 'morgen' : `over ${o.dagenOver} dagen`;
   return {
-    onderwerp: `Vul de kittens van ${o.moeder} aan, dan blijft je pagina online`,
+    onderwerp: o.online
+      ? `Vul de kittens van ${o.moeder} aan, dan blijft je pagina online`
+      : `Vul het nestje van ${o.moeder} aan, dan komt je pagina online`,
     html: opmaak(
-      'Nog even de kittens aanvullen',
+      o.online ? 'Nog even de kittens aanvullen' : 'Je pagina staat nog niet online',
       [
-        `Je pagina van het nestje van ${esc(o.moeder)} staat online tot en met ${esc(o.tot)} (${termijn}). Daarna verdwijnt hij uit het overzicht, en werkt je link pas weer als de kittens zijn ingevuld.`,
-        'Wat er nog nodig is: per kitten een naam, het geslacht, de vacht en een foto, en een prijs (of “prijs in overleg”) voor kittens die nog vrij zijn.',
+        o.online
+          ? `Je pagina van het nestje van ${esc(o.moeder)} staat online tot en met ${esc(o.tot)} (${termijn}). Daarna verdwijnt hij uit het overzicht, en werkt je link pas weer als de kittens zijn ingevuld.`
+          : `Je pagina van het nestje van ${esc(o.moeder)} staat nog niet online: er ontbreekt nog iets, zoals de foto van de moeder. In je beheer zie je wat er nog nodig is (de stappen met een ster). Na ${esc(o.tot)} (${termijn}) zijn daarnaast de kittens nodig.`,
+        'Wat er voor de kittens nodig is: per kitten een naam, het geslacht, de vacht en een foto, en een prijs (of “prijs in overleg”) voor kittens die nog vrij zijn.',
         'Duurt het langer, of is het anders gelopen? Pas dan de geboortedatum aan, of sluit je nestje af of verwijder het in je beheer. Vragen? Mail gerust naar nestje@kattenverzorging.com.',
       ],
       { tekst: 'Kittens aanvullen', href: url(`/beheer/${o.nestId}`) },

@@ -213,6 +213,11 @@ export default function Beheer({
     marge.inMarge &&
     !nest.afgerond &&
     stappen(nest, kittens, nestFotos, profiel).some((s) => (s.id === 'namen' || s.id === 'kittenfotos') && !s.klaar);
+  // Werkt de link nu al? Zo niet (bijv. nog geen moederfoto), dan niet beloven dat de pagina "online blijft".
+  const linkWerktNu = !stappen(nest, kittens, nestFotos, profiel).some((s) => s.voorLink && !s.klaar);
+  const margeOnline = linkWerktNu
+    ? ` Geen haast: tot ${datumISONL(marge.tot)} blijft je pagina gewoon online zoals hij nu is.`
+    : ` Je pagina staat nog niet online: maak eerst de stappen met een ster hieronder af, zoals de moederfoto. De kittens hebben tot ${datumISONL(marge.tot)} de tijd.`;
 
   // "Opslaan en verder" (onboarding): na het opslaan van de gegevens controleren we alle verplichte
   // onderdelen (dezelfde als voor je eigen link: de stappen met een ster). Mist er iets, dan een
@@ -303,8 +308,7 @@ export default function Beheer({
             <div className="cl-stand wacht">
               <strong id="marge-kop">Vul de kittens aan wanneer het jou uitkomt</strong>
               <p>
-                Vul per kitten de naam, het geslacht, de vacht en een foto in. Geen haast: tot {datumISONL(marge.tot)} blijft je
-                pagina gewoon online zoals hij nu is.
+                Vul per kitten de naam, het geslacht, de vacht en een foto in.{margeOnline}
               </p>
               <div className="actions" style={{ marginTop: 10 }}>
                 <button type="button" className="btn ghost klein" onClick={() => ganaar('kittens')}>Naar de kittens</button>
@@ -316,8 +320,7 @@ export default function Beheer({
               <p>
                 De uitgerekende datum was {datumISONL(nest.geboortedatum)}. Zijn de kittens er? Laat het dan hieronder weten:
                 mensen op je wachtlijst krijgen pas daarna bericht. Pas eventueel de geboortedatum aan, en vul per kitten de naam,
-                het geslacht, de vacht en een foto in. Geen haast: tot {datumISONL(marge.tot)} blijft je pagina gewoon online
-                zoals hij nu is.
+                het geslacht, de vacht en een foto in.{margeOnline}
               </p>
               <p>
                 Duurt het nog even, of is het anders gelopen dan je hoopte? Pas dan de datum aan, of sluit je nestje af of

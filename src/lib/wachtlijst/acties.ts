@@ -642,13 +642,17 @@ export async function geboorteHerinneringen() {
     const { data: compleet, error } = await db().rpc('nestje_kittens_compleet', { p_nest: nest.id });
     if (error || compleet !== false) continue; // bij twijfel geen mail
 
+    // Staat de pagina nu al online (werkt de link)? Dezelfde SQL-functie als de views. Mist er nog
+    // iets als de moederfoto, dan mag de mail niet zeggen dat de pagina "gewoon online blijft".
+    const { data: vrijgegeven, error: fout } = await db().rpc('nestje_vrijgegeven', { p_nest: nest.id });
+    const online = !fout && vrijgegeven === true;
 
     const ve = await verkoperEmail(nest.owner_id);
     if (ve) {
       const m = laatste
-        ? mailVerkoperGeboorteLaatste({ nestId: nest.id, moeder: nest.moeder_naam, tot: datumISONL(marge.tot), dagenOver: marge.dagenOver })
+        ? mailVerkoperGeboorteLaatste({ nestId: nest.id, moeder: nest.moeder_naam, tot: datumISONL(marge.tot), dagenOver: marge.dagenOver, online })
         : mailVerkoperGeboorteVraag({
-            nestId: nest.id, moeder: nest.moeder_naam, uitgerekend: datumISONL(nest.geboortedatum), tot: datumISONL(marge.tot),
+            nestId: nest.id, moeder: nest.moeder_naam, uitgerekend: datumISONL(nest.geboortedatum), tot: datumISONL(marge.tot), online,
           });
       await stuurMail(ve, m.onderwerp, m.html);
       n++;
