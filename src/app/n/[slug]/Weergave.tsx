@@ -340,7 +340,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                 {nest.vermoedelijk_ras && nest.stamboom !== true && (() => {
                   // Eén label: "Bengaal × Europese korthaar type" of "Brits korthaar · Brits langhaar type",
                   // elke rasnaam los klikbaar naar zijn raspagina, "type" één keer aan het eind.
-                  const { kruising, extra } = typeRassen(nest.vermoedelijk_ras, afwijkendeRassen);
+                  const { kruising, extra, metType } = typeRassen(nest.vermoedelijk_ras, afwijkendeRassen);
                   const naam = (r: string) => {
                     const l = landingVoor('ras', r);
                     return l ? <Link key={r} href={`/kittens/${l.slug}`}>{r}</Link> : <span key={r}>{r}</span>;
@@ -356,7 +356,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                           ))}
                         </span>
                       ))}
-                      &nbsp;type
+                      {metType && <>&nbsp;type</>}
                     </span>
                   );
                 })()}

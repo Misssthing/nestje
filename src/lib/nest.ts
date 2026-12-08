@@ -429,12 +429,16 @@ export function typeRassen(vermoedelijk: string | null | undefined, kittenRassen
   const uniek = (l: string[]) => [...new Map(l.map((r) => [r.toLowerCase(), r])).values()];
   const kruising = uniek(rasDelen(vermoedelijk));
   const extra = uniek(kittenRassen).filter((r) => !kruising.some((k) => k.toLowerCase() === r.toLowerCase()));
-  return { kruising, extra };
+  // "type" alleen als het om echte rassen gaat. Zit er een huiskat, kruising of Europese korthaar
+  // tussen, dan is het een mix en zegt "type" niets: "Bengaal × Europese korthaar", zonder "type".
+  const algemeen = (r: string) => RASSEN_ALGEMEEN.some((a) => a.toLowerCase() === r.toLowerCase());
+  const metType = [...kruising, ...extra].length > 0 && ![...kruising, ...extra].some(algemeen);
+  return { kruising, extra, metType };
 }
 
-/** "Bengaal × Europese korthaar type", "Brits korthaar · Brits langhaar type" */
+/** "Brits korthaar type", "Brits korthaar · Brits langhaar type", "Bengaal × Europese korthaar" (mix, geen "type") */
 export function typeTekst(vermoedelijk: string | null | undefined, kittenRassen: string[] = []) {
-  const { kruising, extra } = typeRassen(vermoedelijk, kittenRassen);
+  const { kruising, extra, metType } = typeRassen(vermoedelijk, kittenRassen);
   const delen = [kruising.join(' × '), ...extra].filter(Boolean);
-  return delen.length ? `${delen.join(' · ')} type` : '';
+  return delen.length ? `${delen.join(' · ')}${metType ? ' type' : ''}` : '';
 }

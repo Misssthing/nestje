@@ -3,7 +3,7 @@ import AccountKnop from '@/components/AccountKnop';
 import Voet from '@/components/Voet';
 import ZoekFilters, { SOORTEN } from '@/components/ZoekFilters';
 import { CONFIG, metUtm } from '@/lib/config';
-import { aftelling, PROVINCIES, rasDelen } from '@/lib/nest';
+import { aftelling, PROVINCIES, RASSEN_ALGEMEEN, rasDelen } from '@/lib/nest';
 import { naarKaart } from '@/lib/kaart';
 import NestKaart from '@/components/NestKaart';
 import Artikelen from '@/components/Artikelen';
@@ -287,9 +287,18 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
       )}
 
       {ras && lijktOpNesten.length > 0 && (
-        <section className="ras-lijkt-op" aria-label={`${ras} type`}>
-          <span className="chip lijkt-op">{ras} type</span>
-          <p>Deze kittens hebben het uiterlijk van een {ras}, maar geen officiële stamboom.</p>
+        <section className="ras-lijkt-op" aria-label={`${ras} zonder stamboom`}>
+          {RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === ras.toLowerCase()) ? (
+            <>
+              <span className="chip lijkt-op">Zonder stamboom</span>
+              <p>Deze kittens worden aangeboden als {ras.toLowerCase()}, zonder officiële stamboom.</p>
+            </>
+          ) : (
+            <>
+              <span className="chip lijkt-op">{ras} type</span>
+              <p>Deze kittens hebben het uiterlijk van een {ras}, maar geen officiële stamboom.</p>
+            </>
+          )}
           <div className="kaart-grid">
             {lijktOpNesten.map((n) => (
               <NestKaart key={n.slug} n={naarKaart(n)} />
