@@ -25,11 +25,11 @@ export function rasUitleg(ras: string) {
   const u = PER_RAS[l];
   return {
     tekst1: u
-      ? `Een officiële stamboom geeft inzicht in de afstamming van een kitten en bevestigt tot welk ras het behoort. Daarnaast kunnen fokkers informatie delen over gezondheidsonderzoeken van de ouderdieren, zoals een ${u.test} (${u.omschrijving}).`
-      : `Een officiële stamboom geeft inzicht in de afstamming van een kitten en bevestigt tot welk ras het behoort. Daarnaast kunnen fokkers informatie delen over gezondheidsonderzoeken van de ouderdieren.`,
-    tekst2: `Ook zonder stamboom kunnen kittens qua uiterlijk en karakter sterk op een bepaald ras lijken. En ook deze kittens kunnen afkomstig zijn van ouderdieren die zorgvuldig zijn geselecteerd en gezondheidsonderzoeken hebben gehad.`,
-    tekst3: `Het verschil zit vooral in de officieel vastgelegde afstamming. Daarom maken we op Nestje onderscheid tussen kittens met een stamboom en kittens die qua uiterlijk op een bepaald ras lijken. Zo weet je als toekomstige eigenaar precies wat je kunt verwachten.`,
-    tekst4: `Bij Nestje draait het om transparantie, verantwoord grootbrengen en een fijn thuis voor ieder kitten.`,
+      ? `Een ras is jarenlang gericht gefokt op bepaalde kenmerken, zoals vacht, bouw en karakter. Een officiële stamboom legt vast van welke ouders en voorouders een kitten afstamt, en bevestigt zo tot welk ras het behoort. Fokkers laten de ouderdieren daarnaast vaak testen, bijvoorbeeld met een ${u.test} (${u.omschrijving}).`
+      : `Een ras is jarenlang gericht gefokt op bepaalde kenmerken, zoals vacht, bouw en karakter. Een officiële stamboom legt vast van welke ouders en voorouders een kitten afstamt, en bevestigt zo tot welk ras het behoort. Fokkers laten de ouderdieren daarnaast vaak testen op erfelijke aandoeningen.`,
+    tekst2: `Ook zonder stamboom kan een kitten sterk op een ras lijken, en van zorgvuldig gekozen, gezonde ouders komen. Alleen is de afstamming dan niet vastgelegd. Zeker als de vader onbekend is, blijft het een verrassing hoe het kitten opgroeit.`,
+    tekst3: `Daarom maken we op Nestje onderscheid tussen kittens met een stamboom en kittens die op een ras lijken. Zo weet je als toekomstige eigenaar precies wat je kunt verwachten.`,
+    tekst4: `Wat voor allebei geldt: op Nestje verhuizen kittens pas vanaf 12 weken. Tot die leeftijd leren ze van hun moeder, broertjes en zusjes hoe ze met mensen en andere dieren omgaan. Bij Nestje draait het om transparantie, verantwoord grootbrengen en een fijn thuis voor ieder kitten.`,
     anker: u?.anker ?? '',
   };
 }
