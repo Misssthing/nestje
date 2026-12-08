@@ -1127,3 +1127,8 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .voorbeeldzin { margin: 12px 0 18px; padding: 12px 16px 14px; border-left: 4px solid var(--free); background: var(--free-bg); border-radius: 0 14px 14px 0; font-style: italic; }
 .voorbeeldzin-label { display: block; font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--free); margin-bottom: 4px; }
 .klein-grijs { font-size: 14px; color: var(--muted, #6b7280); margin-top: 24px; }
+
+/* Downloadblok (model koopovereenkomst) */
+.download-blok { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 20px 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.download-blok div { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; }
+.download-blok span { color: var(--muted); font-size: 15px; }

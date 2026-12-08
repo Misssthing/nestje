@@ -20,6 +20,21 @@ function Voorbeeld({ children }: { children: React.ReactNode }) {
   );
 }
 
+const MODEL = '/downloads/koopovereenkomst-kitten-nestje.docx';
+
+/** Opvallend blok met de downloadknop voor het Word-model. */
+function Download() {
+  return (
+    <div className="download-blok">
+      <div>
+        <strong>Gratis model koopovereenkomst</strong>
+        <span>Word-bestand met alle onderdelen uit dit artikel, invulvelden en keuzevakjes. Pas het aan naar jouw afspraken.</span>
+      </div>
+      <a className="btn primary" href={MODEL} download>Download (Word)</a>
+    </div>
+  );
+}
+
 export default function KoopovereenkomstKitten() {
   return (
     <main className="wrap tekst">
@@ -37,8 +52,10 @@ export default function KoopovereenkomstKitten() {
         Een kitten koop je niet zomaar. Een koopovereenkomst legt vast wat koper en verkoper met elkaar afspreken: over
         gezondheid, papieren, betaling en wat er gebeurt als het toch niet lukt. Dat voorkomt misverstanden, en het laat
         zien dat beide kanten het serieus nemen. In dit artikel lees je wat erin hoort, met voorbeeldzinnen die je kunt
-        gebruiken.
+        gebruiken. Of download meteen ons gratis model.
       </p>
+
+      <Download />
 
       <h2>Waarom een koopovereenkomst?</h2>
       <ul>
@@ -164,6 +181,8 @@ export default function KoopovereenkomstKitten() {
         <li>Is er een afspraak voor als de kitten kort na verhuizing ziek blijkt?</li>
         <li>Snap je elke afspraak, en is die voor jou haalbaar?</li>
       </ul>
+
+      <Download />
 
       <h2>Rode vlaggen</h2>
       <ul className="vlaggen">

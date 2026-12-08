@@ -155,6 +155,8 @@ export default function Handboek() {
           <strong>Gezondheid en vertrouwen.</strong> Vink aan wat bij de verhuizing geregeld is, zoals de check bij de
           dierenarts, de entingen, ontworming en de chip. En of kopers eerst mogen komen kijken, of de moeder te zien is en
           of er een koopovereenkomst is. Wat je niet aanvinkt, komt niet op je pagina. Dit geldt voor het hele nestje.
+          {' '}Nog geen koopovereenkomst? <a href="/downloads/koopovereenkomst-kitten-nestje.docx" download>Download ons gratis model (Word)</a>{' '}
+          of lees eerst <Link href="/koopovereenkomst-kitten">wat erin hoort</Link>.
         </li>
         <li><strong>Stamboomgegevens</strong>, als je kittens een stamboom hebben (zie hieronder).</li>
       </ul>
