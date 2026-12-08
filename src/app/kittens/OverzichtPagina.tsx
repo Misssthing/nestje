@@ -296,7 +296,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           ) : (
             <>
               <span className="chip lijkt-op">{ras} type</span>
-              <p>Deze kittens hebben het uiterlijk van een {ras}, maar geen officiële stamboom.</p>
+              <p>Deze kittens hebben geen officiële stamboom.</p>
             </>
           )}
           <div className="kaart-grid">
