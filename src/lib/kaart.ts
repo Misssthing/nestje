@@ -59,9 +59,8 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
         heeftInschatting ? '' : ras,
       ].filter(Boolean).join(' · '),
       [n.woonplaats, n.provincie].filter(Boolean).join(', '),
-      // Zonder stamboom met rasinschatting: "Brits Korthaar type". Het woord "type" zegt al dat er geen
-      // stamboom is, dus dan geen aparte "Zonder stamboom"-regel meer.
-      heeftInschatting ? inschattingTekst : '',
+      // Zonder stamboom met rasinschatting: "Brits Korthaar type · zonder stamboom", op één regel.
+      heeftInschatting ? `${inschattingTekst} · zonder stamboom` : '',
       // Wel tonen bij een expliciet ingevuld "nee" (stamboom === false) zonder raseinschatting —
       // bijv. bij een herplaatsing of vondeling waarvan de verkoper gewoon "geen stamboom" aangeeft.
       !heeftInschatting && n.stamboom === false ? 'Zonder stamboom' : '',

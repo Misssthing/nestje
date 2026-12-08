@@ -350,6 +350,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                       </span>
                     );
                   })}
+                {nest.vermoedelijk_ras && nest.stamboom !== true && <span className="zonder-stamboom">zonder stamboom</span>}
               </p>
             )}
             <Aftelling geboortedatum={nest.geboortedatum} weken={nest.verhuisleeftijd_weken} geschat={nest.geboortedatum_geschat} enkelvoud={kittens.length === 1} />

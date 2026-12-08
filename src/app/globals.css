@@ -1136,3 +1136,6 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 /* Blok met verhuisde/gereserveerde nestjes, onderaan het overzicht */
 .verhuisd-blok { margin-top: 28px; }
 .verhuisd-kop { margin: 0 0 12px; font-weight: 600; }
+
+/* Kleine toevoeging achter het "… type"-label op de nestpagina */
+.kenmerken .zonder-stamboom { align-self: center; font-size: 14px; color: var(--muted); }
