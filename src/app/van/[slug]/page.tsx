@@ -77,14 +77,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const data = await haalProfiel(slug);
   if (!data) return { title: 'Pagina niet gevonden', robots: { index: false } };
-  const titel = `Nestjes van ${data.profiel.naam}`;
-  const beschrijving = data.nesten.length
+  // Catteries (fokkers met stamboom) staan in de sitemap en mogen gevonden worden op hun naam.
+  // Profielen van hobbyverkopers blijven buiten Google.
+  const { cattery } = data;
+  const rassen = cattery?.rassen.length ? cattery.rassen.join(', ') : '';
+  const titel = cattery
+    ? `${data.profiel.naam}${rassen ? ` · ${rassen} kittens` : ''}`
+    : `Nestjes van ${data.profiel.naam}`;
+  const aantal = data.nesten.length
     ? `${data.nesten.length} ${data.nesten.length === 1 ? 'nestje' : 'nestjes'} kittens. Bekijk wie er nog vrij is.`
     : 'Op dit moment geen nestjes.';
+  const beschrijving = cattery
+    ? `${rassen ? `${rassen} kittens met stamboom van ${data.profiel.naam}. ` : ''}${aantal}`
+    : aantal;
   return {
     title: titel,
     description: beschrijving,
-    robots: { index: false, follow: true },
+    alternates: { canonical: `/van/${slug}` },
+    robots: cattery ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: { title: titel, description: beschrijving, type: 'website', locale: 'nl_NL', siteName: 'Nestje', url: `/van/${slug}` },
   };
 }
