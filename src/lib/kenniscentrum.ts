@@ -35,4 +35,10 @@ export const KENNISCENTRUM_ARTIKELEN: KennisArtikel[] = [
     href: '/niet-voor-de-fok',
     afbeelding: '/kenniscentrum/niet-voor-de-fok.jpg',
   },
+  {
+    titel: 'Een koopovereenkomst voor je kitten',
+    intro: 'Wat hoort erin? Met voorbeeldzinnen voor aanbetaling, gezondheid, niet voor de fok en terugplaatsing.',
+    href: '/koopovereenkomst-kitten',
+    afbeelding: '/kenniscentrum/koopovereenkomst.jpg',
+  },
 ];
