@@ -419,3 +419,22 @@ export function maandJaarNL(iso?: string | null) {
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
 }
+
+/**
+ * Rassen voor het "type"-label zonder stamboom, in volgorde en zonder dubbele. `kruising` = de rassen
+ * die de verkoper als inschatting gaf (bij twee: een mix, getoond met ×), `extra` = afwijkende rassen
+ * per kitten uit een korthaar/langhaar-paar (getoond met ·). "type" komt er één keer achter.
+ */
+export function typeRassen(vermoedelijk: string | null | undefined, kittenRassen: string[] = []) {
+  const uniek = (l: string[]) => [...new Map(l.map((r) => [r.toLowerCase(), r])).values()];
+  const kruising = uniek(rasDelen(vermoedelijk));
+  const extra = uniek(kittenRassen).filter((r) => !kruising.some((k) => k.toLowerCase() === r.toLowerCase()));
+  return { kruising, extra };
+}
+
+/** "Bengaal × Europese korthaar type", "Brits korthaar · Brits langhaar type" */
+export function typeTekst(vermoedelijk: string | null | undefined, kittenRassen: string[] = []) {
+  const { kruising, extra } = typeRassen(vermoedelijk, kittenRassen);
+  const delen = [kruising.join(' × '), ...extra].filter(Boolean);
+  return delen.length ? `${delen.join(' · ')} type` : '';
+}

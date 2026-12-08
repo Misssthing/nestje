@@ -13,7 +13,7 @@ import Voet from '@/components/Voet';
 import { TerugNaarOverzicht } from '@/components/Overzichtgeheugen';
 import NestjeZijbalk from '@/components/NestjeZijbalk';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalKittens, herplaatsingNaam, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
+import { aantalKittens, herplaatsingNaam, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, typeRassen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
 import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
@@ -337,19 +337,29 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                     zowel het uiterlijk als dat er geen stamboom is. Alleen zonder inschatting blijft het losse
                     label "Zonder stamboom" staan. */}
                 {nest.stamboom !== true && !nest.vermoedelijk_ras && <span className="tag">Zonder stamboom</span>}
-                {nest.vermoedelijk_ras && nest.stamboom !== true &&
-                  [
-                    ...new Map(
-                      [...rasDelen(nest.vermoedelijk_ras), ...afwijkendeRassen].map((r) => [r.toLowerCase(), r]),
-                    ).values(),
-                  ].map((r) => {
+                {nest.vermoedelijk_ras && nest.stamboom !== true && (() => {
+                  // Eén label: "Bengaal × Europese korthaar type" of "Brits korthaar · Brits langhaar type",
+                  // elke rasnaam los klikbaar naar zijn raspagina, "type" één keer aan het eind.
+                  const { kruising, extra } = typeRassen(nest.vermoedelijk_ras, afwijkendeRassen);
+                  const naam = (r: string) => {
                     const l = landingVoor('ras', r);
-                    return (
-                      <span key={r} className="tag" title="Uiterlijk van dit ras, zonder officiële stamboom">
-                        {l ? <Link href={`/kittens/${l.slug}`}>{r} type</Link> : `${r} type`}
-                      </span>
-                    );
-                  })}
+                    return l ? <Link key={r} href={`/kittens/${l.slug}`}>{r}</Link> : <span key={r}>{r}</span>;
+                  };
+                  const groepen = [kruising, ...extra.map((r) => [r])].filter((g) => g.length);
+                  return (
+                    <span className="tag" title="Uiterlijk van dit ras, zonder officiële stamboom">
+                      {groepen.map((g, gi) => (
+                        <span key={gi}>
+                          {gi > 0 && ' · '}
+                          {g.map((r, ri) => (
+                            <span key={r}>{ri > 0 && ' × '}{naam(r)}</span>
+                          ))}
+                        </span>
+                      ))}
+                      &nbsp;type
+                    </span>
+                  );
+                })()}
                 {nest.vermoedelijk_ras && nest.stamboom !== true && <span className="zonder-stamboom">zonder stamboom</span>}
               </p>
             )}

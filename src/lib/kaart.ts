@@ -1,5 +1,5 @@
 import { fotoThumbUrl } from '@/lib/config';
-import { aantalKittens, aftelling, dagen, nestTitel, prijsRangeNL, rasDelen, VERKOPER_LABEL } from '@/lib/nest';
+import { aantalKittens, aftelling, dagen, nestTitel, prijsRangeNL, rasDelen, VERKOPER_LABEL, typeTekst } from '@/lib/nest';
 import type { OverzichtNest } from '@/lib/types';
 import type { NestKaartData } from '@/components/NestKaart';
 
@@ -23,8 +23,7 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
   const ouderRassen = [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras)].map((r) => r.toLowerCase());
   const extraRassen = n.stamboom === true ? (n.kitten_rassen ?? []).filter((r) => !ouderRassen.includes(r.toLowerCase())) : [];
   const ras = [rasVan(n), ...extraRassen].filter(Boolean).join(' · ') || null;
-  const inschatting = [...rasDelen(n.vermoedelijk_ras), ...(n.stamboom === true ? [] : n.kitten_rassen ?? [])];
-  const inschattingTekst = [...new Map(inschatting.map((r) => [r.toLowerCase(), `${r} type`])).values()].join(' · ');
+  const inschattingTekst = typeTekst(n.vermoedelijk_ras, n.stamboom === true ? [] : n.kitten_rassen ?? []);
   // Is er een inschatting ("Lijkt op") zonder stamboom? Dan voegt het generieke Ras-woord
   // (Huiskat/Kruising/Europese korthaar) niets toe naast die inschatting en laten we het hier weg.
   const heeftInschatting = Boolean(n.vermoedelijk_ras) && n.stamboom !== true;
