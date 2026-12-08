@@ -7,7 +7,7 @@ export type RasTekst = { kop: string; over: string[]; prijsKop: string; prijs: s
 export const ALGEMENE_VRAGEN: Vraag[] = [
   {
     v: 'Waarom maakt Nestje onderscheid tussen kittens met en zonder stamboom?',
-    a: 'Een officiële stamboom geeft inzicht in de afstamming van een kitten en bevestigt tot welk ras het behoort. Daarnaast kan de fokker informatie geven over gezondheidsonderzoeken van de ouderdieren, bijvoorbeeld op erfelijke ziektes. Ook kittens zonder stamboom kunnen qua uiterlijk sterk op een bepaald ras lijken. Het verschil zit vooral in de officieel vastgelegde afstamming. Dat onderscheid maken we op Nestje duidelijk, zodat je als toekomstige eigenaar weet wat je kunt verwachten.',
+    a: 'Een officiële stamboom legt vast van welke ouders en voorouders een kitten afstamt, en bevestigt zo tot welk ras het behoort. Een kitten met stamboom koop je altijd bij een geregistreerde cattery: een fokker die lid is van een kattenvereniging en een eigen catterynaam heeft. Ook zonder stamboom kan een kitten sterk op een ras lijken, alleen is de afstamming dan niet vastgelegd. Dat onderscheid maken we op Nestje duidelijk, zodat je weet wat je kunt verwachten.',
   },
   {
     v: 'Hoe oud is een kitten als hij verhuist?',
