@@ -179,6 +179,7 @@ create table public.nests (
   stamboom_bewijs_reden text,
   zelf_gemaild_op timestamp with time zone,
   aanpassen_genegeerd_op timestamp with time zone,
+  controle_gearchiveerd_op timestamp with time zone,
   prijs_overleg boolean default false not null,
   herplaatsing_verhaal text,
   moeder_foto_hash text,

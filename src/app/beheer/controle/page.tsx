@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { fotoUrl } from '@/lib/config';
-import { genegeerdActief, isAdmin, klaarVoorControle, stamboomCompleet } from '@/lib/controle';
+import { ARCHIEF_NA_DAGEN, genegeerdActief, isAdmin, stamboomCompleet } from '@/lib/controle';
+import { controleLijsten, dagenGeleden, laatsteWijziging } from '@/lib/controleLijst';
 import { aftelling, dagen, datumNL, maandJaarNL, nestTitel, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
 import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
-import { beoordeelUitslag, keurAf, keurAfBewijs, keurGoed, keurGoedBewijs, zetAanpassenGenegeerd, zetCattery, zetZelfGemaild } from './acties';
+import { beoordeelUitslag, keurAf, keurAfBewijs, keurGoed, keurGoedBewijs, zetAanpassenGenegeerd, zetArchief, zetCattery, zetZelfGemaild } from './acties';
 import RedenVeld from './RedenVeld';
 
 export const metadata: Metadata = { title: 'Controle', robots: { index: false } };
@@ -24,6 +25,7 @@ type Rij = {
   controle_status: string; controle_reden: string | null; ter_controle_op: string | null;
   aangemaakt_op: string; prijs: number | null; in_overzicht: boolean;
   zelf_gemaild_op: string | null; gecontroleerd_op: string | null; aanpassen_genegeerd_op: string | null;
+  controle_gearchiveerd_op: string | null;
 };
 
 const SNELLE_REDENEN = [
@@ -81,41 +83,8 @@ export default async function Controle() {
   }
 
   const db = adminClient();
-  const { data } = await db
-    .from('nests')
-    .select('*')
-    .eq('afgerond', false)
-    .is('verwijderd_op', null)
-    .in('controle_status', ['wacht', 'aanpassen'])
-    .order('ter_controle_op', { ascending: true })
-    .returns<Rij[]>();
-  const kandidaten = data ?? [];
-
-  // Normaal gesproken alleen nestjes die voor het overzicht kiezen. Een nestje dat alleen een
-  // deelbare link is (niet in het overzicht) hoeft normaal geen controle — behalve als het het
-  // allereerste nestje van die verkoper is: dan staat de pagina zelf pas online na goedkeuring.
-  const linkEigenaren = [...new Set(kandidaten.filter((r) => !r.in_overzicht).map((r) => r.owner_id))];
-  const eersteNestjeEigenaren = new Set(
-    (
-      await Promise.all(
-        linkEigenaren.map(async (owner_id) => {
-          const { count } = await db.from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', owner_id);
-          return count === 1 ? owner_id : null;
-        }),
-      )
-    ).filter((x): x is string => Boolean(x)),
-  );
-  const rijen = kandidaten.filter((r) => (r.in_overzicht || eersteNestjeEigenaren.has(r.owner_id)) && klaarVoorControle(r));
-  // Oudste eerst, zodat je ziet welke verkopers het langst niets hebben laten horen. Nestjes die je
-  // bewust "voorlopig negeert" staan apart, zodat je hoofdlijsten niet dichtslibben met nestjes waar
-  // toch niets meer aan gaat gebeuren.
-  const wachtend = rijen.filter((r) => r.controle_status === 'wacht' && !genegeerdActief(r));
-  const afgekeurd = rijen
-    .filter((r) => r.controle_status === 'aanpassen' && !genegeerdActief(r))
-    .sort((a, b) => (a.gecontroleerd_op ?? '').localeCompare(b.gecontroleerd_op ?? ''));
-  const genegeerd = rijen
-    .filter((r) => genegeerdActief(r))
-    .sort((a, b) => (a.aanpassen_genegeerd_op ?? '').localeCompare(b.aanpassen_genegeerd_op ?? ''));
+  const { wachtend, afgekeurd, genegeerd, archief } = await controleLijsten<Rij>(db);
+  const rijen = [...wachtend, ...afgekeurd, ...genegeerd];
 
   // Extra informatie per nestje: e-mail verkoper, aantal nestjes in 12 maanden, aantal kittens, en of
   // het WhatsApp-nummer of een foto (moeder of kitten) ook bij een ander nestje voorkomt. Dat laatste
@@ -240,14 +209,41 @@ export default async function Controle() {
         <details className="panel" style={{ marginTop: 16 }}>
           <summary className="aanpassen">Voorlopig genegeerd ({genegeerd.length})</summary>
           <p className="hint" style={{ margin: '8px 0' }}>
-            Jij hebt besloten hier voorlopig niet meer achteraan te gaan. Verandert er iets aan het nestje (de
-            verkoper past het aan), dan springt het vanzelf terug naar "Wacht op controle" of "Wacht op aanpassing".
+            Jij hebt besloten hier voorlopig niet meer achteraan te gaan. Wie het langst niets heeft aangepast staat
+            bovenaan. Na {ARCHIEF_NA_DAGEN} dagen zonder aanpassing gaat een nestje vanzelf naar het archief. Past de
+            verkoper iets aan, dan springt het vanzelf terug naar "Wacht op controle".
           </p>
           <div className="lijst" style={{ marginTop: 12 }}>
             {genegeerd.map((r) => (
               <Kaart key={r.id} r={r} i={info(r.id)} gc={gecontroleerd(r)} />
             ))}
           </div>
+        </details>
+      )}
+
+      {archief.length > 0 && (
+        <details className="panel" style={{ marginTop: 16 }}>
+          <summary>Archief ({archief.length})</summary>
+          <p className="hint" style={{ margin: '8px 0' }}>
+            Nestjes waar de verkoper niets meer mee doet. Ze tellen nergens meer mee en je krijgt er geen mail over.
+            Past de verkoper toch iets aan, dan komen ze vanzelf terug in "Wacht op controle".
+          </p>
+          <ul className="archief-lijst">
+            {archief.map((r) => (
+              <li key={r.id}>
+                <span>
+                  <a href={`/n/${r.slug}/voorbeeld`} target="_blank" rel="noopener">{nestTitel(r)}</a>
+                  {r.woonplaats ? ` · ${r.woonplaats}` : ''}
+                  <span className="hint"> · in archief sinds {datumNL(new Date(r.controle_gearchiveerd_op!))} · verkoper al {dagen(dagenGeleden(laatsteWijziging(r)))} niets aangepast</span>
+                </span>
+                <form action={zetArchief}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="aan" value="0" />
+                  <button className="btn ghost klein" type="submit">Terug in de lijst</button>
+                </form>
+              </li>
+            ))}
+          </ul>
         </details>
       )}
 
@@ -388,6 +384,8 @@ function Kaart({ r, i, gc }: {
 }) {
   const a = aftelling(r.geboortedatum, r.verhuisleeftijd_weken);
   const ras = rasTekst(r.moeder_ras, r.vader_ras) || 'Geen ras ingevuld';
+  const genegeerdNu = genegeerdActief(r);
+  const archiefOver = ARCHIEF_NA_DAGEN - dagenGeleden(r.aanpassen_genegeerd_op);
   const compleet = Boolean(r.stamboom && stamboomCompleet(r));
   const rasDelenAlle = [...rasDelen(r.moeder_ras), ...rasDelen(r.vader_ras)];
   const onbekendRas = rasDelenAlle.filter((x) => !RASSEN.some((y) => y.toLowerCase() === x.toLowerCase()));
@@ -528,13 +526,28 @@ function Kaart({ r, i, gc }: {
           </p>
         );
       })()}
-      <form action={zetAanpassenGenegeerd} style={{ margin: '6px 0' }}>
-        <input type="hidden" name="id" value={r.id} />
-        <input type="hidden" name="aan" value={r.aanpassen_genegeerd_op ? '0' : '1'} />
-        <button className="btn ghost klein" type="submit">
-          {r.aanpassen_genegeerd_op ? 'Zet terug in de lijst' : 'Voorlopig negeren (dit komt er toch niet meer)'}
-        </button>
-      </form>
+      {genegeerdNu && r.aanpassen_genegeerd_op && (
+        <p className="hint">
+          Genegeerd sinds {datumNL(new Date(r.aanpassen_genegeerd_op))} · verkoper al {dagen(dagenGeleden(laatsteWijziging(r)))} niets aangepast
+          {' '}· gaat {archiefOver > 0 ? `over ${dagen(archiefOver)}` : 'morgen'} vanzelf naar het archief
+        </p>
+      )}
+      <div className="actions" style={{ margin: '6px 0' }}>
+        <form action={zetAanpassenGenegeerd}>
+          <input type="hidden" name="id" value={r.id} />
+          <input type="hidden" name="aan" value={genegeerdNu ? '0' : '1'} />
+          <button className="btn ghost klein" type="submit">
+            {genegeerdNu ? 'Zet terug in de lijst' : 'Voorlopig negeren (dit komt er toch niet meer)'}
+          </button>
+        </form>
+        {genegeerdNu && (
+          <form action={zetArchief}>
+            <input type="hidden" name="id" value={r.id} />
+            <input type="hidden" name="aan" value="1" />
+            <button className="btn ghost klein" type="submit">Naar archief</button>
+          </form>
+        )}
+      </div>
 
       <div className="actions">
         <a className="btn ghost klein" href={`/n/${r.slug}/voorbeeld`} target="_blank" rel="noopener">Bekijk pagina</a>

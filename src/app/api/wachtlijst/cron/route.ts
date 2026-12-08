@@ -3,6 +3,8 @@ import { ADMIN_EMAIL } from '@/lib/controle';
 import { geboorteHerinneringen, geborenMails, onafgemaakteNestjes, rasMails, rasOnderhoud, verlopenAanbiedingen, verwijderdeNestjesOpruimen, volMails, wachtlijstHerinneringen } from '@/lib/wachtlijst/acties';
 import { mailAdminControle, stuurMail } from '@/lib/wachtlijst/mail';
 import { adminClient } from '@/lib/wachtlijst/server';
+import { controleLijsten, dagenGeleden, genegeerdeNaarArchief } from '@/lib/controleLijst';
+import { nestTitel } from '@/lib/nest';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -27,13 +29,24 @@ export async function GET(req: Request) {
   const onafgemaakt = await onafgemaakteNestjes();
   const opgeruimd = await verwijderdeNestjesOpruimen();
 
-  // Overzicht voor de beheerder: hoeveel nestjes wachten op controle
-  const { count } = await adminClient()
-    .from('nests').select('id', { count: 'exact', head: true })
-    .eq('controle_status', 'wacht').eq('in_overzicht', true).eq('afgerond', false);
+  // Genegeerde nestjes waar al ARCHIEF_NA_DAGEN niets aan gebeurde: naar het archief.
+  const db = adminClient();
+  const gearchiveerd = await genegeerdeNaarArchief(db);
+
+  // Overzicht voor de beheerder: alleen wat echt op controle wacht (zelfde telling als de controlepagina,
+  // dus zonder genegeerde, gearchiveerde, verwijderde of nog onvolledige nestjes). Niets? Dan geen mail.
+  const { wachtend } = await controleLijsten(db);
+  const count = wachtend.length;
   if (count) {
-    const m = mailAdminControle({ aantal: count });
+    const m = mailAdminControle({
+      aantal: count,
+      nestjes: wachtend.map((r) => ({
+        titel: nestTitel(r),
+        plaats: [r.woonplaats, r.provincie].filter(Boolean).join(', '),
+        dagen: dagenGeleden(r.ter_controle_op),
+      })),
+    });
     await stuurMail(ADMIN_EMAIL, m.onderwerp, m.html);
   }
-  return NextResponse.json({ verlopen, geboren, vol, ras, herinneringen, verkoperHerinneringen, geboorteHerinnerd, onafgemaakt, opgeruimd, controle: count ?? 0 });
+  return NextResponse.json({ verlopen, geboren, vol, ras, herinneringen, verkoperHerinneringen, geboorteHerinnerd, onafgemaakt, opgeruimd, controle: count, gearchiveerd });
 }

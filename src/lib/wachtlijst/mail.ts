@@ -441,12 +441,21 @@ export function mailAanpassen(o: { moeder: string; nestId: string; reden: string
   };
 }
 
-export function mailAdminControle(o: { aantal: number }) {
+export function mailAdminControle(o: { aantal: number; nestjes?: { titel: string; plaats: string; dagen: number }[] }) {
+  const lijst = (o.nestjes ?? [])
+    .map(
+      (n) =>
+        `<li style="margin:0 0 6px">${esc(n.titel)}${n.plaats ? ` · ${esc(n.plaats)}` : ''} <span style="color:#5E6B63">(${n.dagen === 0 ? 'vandaag' : n.dagen === 1 ? 'sinds gisteren' : `al ${n.dagen} dagen`})</span></li>`,
+    )
+    .join('');
   return {
     onderwerp: `${o.aantal} ${o.aantal === 1 ? 'nestje wacht' : 'nestjes wachten'} op controle`,
     html: opmaak(
       'Nestjes wachten op controle',
-      [`Er ${o.aantal === 1 ? 'wacht 1 nestje' : `wachten ${o.aantal} nestjes`} op je controle voor het overzicht.`],
+      [
+        `Er ${o.aantal === 1 ? 'wacht 1 nestje' : `wachten ${o.aantal} nestjes`} op je controle voor het overzicht.`,
+        ...(lijst ? [`<ul style="margin:0;padding-left:18px">${lijst}</ul>`] : []),
+      ],
       { tekst: 'Naar de controle', href: url('/beheer/controle') },
     ),
   };

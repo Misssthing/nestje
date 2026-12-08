@@ -84,7 +84,28 @@ export async function zetAanpassenGenegeerd(f: FormData) {
   const aan = f.get('aan') === '1';
   if (!isUuid(id) || !(await magControleren())) return;
   const db = adminClient();
-  await db.from('nests').update({ aanpassen_genegeerd_op: aan ? new Date().toISOString() : null }).eq('id', id);
+  // Terugzetten haalt het nestje ook uit het archief.
+  await db
+    .from('nests')
+    .update(aan ? { aanpassen_genegeerd_op: new Date().toISOString() } : { aanpassen_genegeerd_op: null, controle_gearchiveerd_op: null })
+    .eq('id', id);
+  revalidatePath('/beheer/controle');
+}
+
+/**
+ * Genegeerd nestje naar het archief (of terug in de lijst). Het archief telt nergens meer mee, ook
+ * niet in de ochtendmail. Past de verkoper iets aan, dan telt het archief vanzelf niet meer
+ * (zie gearchiveerdActief). Terug in de lijst = ook niet meer genegeerd.
+ */
+export async function zetArchief(f: FormData) {
+  const id = String(f.get('id') ?? '');
+  const aan = f.get('aan') === '1';
+  if (!isUuid(id) || !(await magControleren())) return;
+  const nu = new Date().toISOString();
+  await adminClient()
+    .from('nests')
+    .update(aan ? { controle_gearchiveerd_op: nu } : { controle_gearchiveerd_op: null, aanpassen_genegeerd_op: null })
+    .eq('id', id);
   revalidatePath('/beheer/controle');
 }
 

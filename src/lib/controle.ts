@@ -43,6 +43,16 @@ export const klaarVoorControle = (r: { soort: string; moeder_foto: string | null
 export const genegeerdActief = (r: { aanpassen_genegeerd_op: string | null; ter_controle_op: string | null }) =>
   r.aanpassen_genegeerd_op != null && (!r.ter_controle_op || r.aanpassen_genegeerd_op >= r.ter_controle_op);
 
+/**
+ * In het controle-archief: genegeerd en daarna (met de hand, of vanzelf na ARCHIEF_NA_DAGEN) opgeborgen.
+ * Zelfde regel als genegeerdActief: past de verkoper iets aan, dan telt het archief niet meer.
+ */
+export const gearchiveerdActief = (r: { controle_gearchiveerd_op?: string | null; ter_controle_op: string | null }) =>
+  r.controle_gearchiveerd_op != null && (!r.ter_controle_op || r.controle_gearchiveerd_op >= r.ter_controle_op);
+
+/** Na zoveel dagen "voorlopig negeren" zonder aanpassing gaat een nestje vanzelf naar het archief. */
+export const ARCHIEF_NA_DAGEN = 30;
+
 /** Waar de checklist naartoe springt in het beheer */
 export type Plek = 'nestfotos' | 'ouders' | 'kittens' | 'gegevens' | 'gezondheid' | 'overzicht' | 'profiel';
 
