@@ -7,6 +7,7 @@ import { MAX_DAGEN_VOORUIT, nestjeMelding } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
 import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
+import { maakSlug } from '@/lib/profielSlug';
 
 export default function NieuwNestje({ eerste = false, profielNaam = null }: { eerste?: boolean; profielNaam?: string | null }) {
   const router = useRouter();
@@ -15,22 +16,40 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
   const [adres, setAdres] = useState<AdresWaarde>({ postcode: '', huisnummer: '', woonplaats: '', provincie: '', lat: null, lng: null });
   const [aantal, setAantal] = useState(4);
   const [soort, setSoort] = useState<'eigen' | 'vondeling'>('eigen');
+  // Val-terug voor wie hier komt zonder al een profiel te hebben (bijv. eerst een kitten
+  // herplaatst, of deze pagina rechtstreeks geopend): dan staat er nog geen naam, en moet die
+  // hier alsnog gevraagd worden — anders is er nergens meer een plek om 'm in te vullen.
+  const [naamInvoer, setNaamInvoer] = useState('');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
   const uiterlijk = new Date(Date.now() + MAX_DAGEN_VOORUIT * 864e5).toISOString().slice(0, 10);
 
   async function maak(e: React.FormEvent) {
     e.preventDefault();
+    const eigenNaam = profielNaam?.trim() || naamInvoer.trim();
+    if (!profielNaam && !naamInvoer.trim()) return setFout('Vul je naam in.');
     setBezig(true);
     setFout('');
     const supabase = createClient();
+    if (!profielNaam && naamInvoer.trim()) {
+      // Best-effort: ook meteen het profiel aanmaken, zodat "Over jou" (stap 4) al een naam en link
+      // heeft. "slug" moet uniek zijn in de hele database (zie profielen-tabel) — zonder staartje zou
+      // dit bij een naam die (verschoond tot webadres) al door iemand anders gebruikt wordt, stil
+      // mislukken: geen foutmelding, en gewoon geen profiel/link voor deze verkoper. Daarom hier altijd
+      // een kort willekeurig staartje, zodat een botsing vrijwel nooit voorkomt. Lukt het alsnog niet
+      // (extreem zeldzaam), dan gaat het aanmaken van het nestje hieronder gewoon door — de verkoper
+      // kan de naam en link altijd nog navullen bij "Over jou", inclusief een nettere eigen link.
+      const basisSlug = `${maakSlug(naamInvoer) || 'verkoper'}-${Math.random().toString(36).slice(2, 7)}`;
+      await supabase
+        .from('profielen')
+        .upsert({ slug: basisSlug, naam: naamInvoer.trim() }, { onConflict: 'owner_id' });
+    }
     const { data: nest, error } = await supabase
       .from('nests')
       .insert({
         moeder_naam: moeder.trim(),
         geboortedatum: geboren,
-        // "Jouw naam" wordt niet meer apart gevraagd: die staat al bij je profiel (stap 1).
-        verkoper_naam: profielNaam?.trim() || null,
+        verkoper_naam: eigenNaam || null,
         postcode: adres.postcode.trim() || null,
         huisnummer: adres.huisnummer.trim() || null,
         woonplaats: adres.woonplaats.trim() || null,
@@ -39,9 +58,10 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
         lng: adres.lng,
         verhuisleeftijd_weken: CONFIG.standaardVerhuisleeftijd,
         soort,
-        // Ras bewust leeg laten: de verkoper typt het zelf bij "Ras van de kitten(s)" (verplicht bij
-        // Opslaan). Zonder ras verschijnt een nestje niet in het overzicht en werkt de link nog niet.
-        moeder_ras: null,
+        // Standaard alvast "Huiskat" invullen (bij een gewoon nestje): zonder dit blijft het Ras-veld
+        // op de lege "Kies…" staan als een verkoper het nooit expliciet aanklikt (er is geen
+        // "Opslaan"-knop die dat afdwingt), en zonder ras verschijnt een nestje niet in het overzicht.
+        moeder_ras: soort === 'eigen' ? 'Huiskat' : null,
       })
       .select('id')
       .single<{ id: string }>();
@@ -104,6 +124,13 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
         )}
       </section>
       <form className="panel" onSubmit={maak}>
+        {!profielNaam && (
+          <label className="veld">
+            <span>Jouw naam <span className="verplicht" aria-hidden="true">*</span></span>
+            <input value={naamInvoer} onChange={(e) => setNaamInvoer(e.target.value)} maxLength={80} required />
+            <p className="hint">Komt op al je nestjespagina's te staan. Volgende keer hoeven we dit niet meer te vragen.</p>
+          </label>
+        )}
         <div className="veld">
           <span>Soort nestje</span>
           <div className="seg" role="group" aria-label="Soort nestje">
@@ -138,8 +165,8 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
         </div>
         <PostcodeVeld waarde={adres} onChange={setAdres} />
         <p className="hint">
-          Door een nestje aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>: onder meer
-          verhuizen op zijn vroegst na 12 weken, en een echte foto van de moeder.
+          Door een nestje aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>: onder meer chip en enting vóór
+          de verhuizing, en verhuizen op zijn vroegst na 12 weken.
         </p>
         {fout && <p className="fout">{fout}</p>}
         <button className="btn groen" disabled={bezig}>
