@@ -218,10 +218,10 @@ export default async function ProfielPagina({ params }: Props) {
         <p className="hint" style={{ marginTop: 18 }}>Er zijn op dit moment geen nestjes. Kijk later nog eens.</p>
       )}
 
-      <a className="gemaakt-met" href={metUtm(CONFIG.promoUrl, 'gemaakt-met-nestje', `profiel-${profiel.slug}`)}>
+      <Link className="gemaakt-met" href="/login">
         <span>Ook een nestpagina voor jouw kittens?</span>
         <strong>Gemaakt met Nestje</strong>
-      </a>
+      </Link>
 
       <Voet />
     </main>

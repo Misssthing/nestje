@@ -671,10 +671,10 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             <Link href={`/n/${nest.slug}/melden`}>Klopt er iets niet? Meld dit nestje</Link>
           </p>
 
-          <a className="gemaakt-met" href={metUtm(CONFIG.promoUrl, 'gemaakt-met-nestje', nest.slug)}>
+          <Link className="gemaakt-met" href="/login">
             <span>Ook een nestpagina voor jouw kittens?</span>
             <strong>Gemaakt met Nestje</strong>
-          </a>
+          </Link>
         </div>
       </div>
 
