@@ -29,7 +29,7 @@ export function rasUitleg(ras: string) {
       : `Een ras is jarenlang gericht gefokt op bepaalde kenmerken, zoals vacht, bouw en karakter. Een officiële stamboom legt vast van welke ouders en voorouders een kitten afstamt, en bevestigt zo tot welk ras het behoort. Een kitten met stamboom koop je daarom altijd bij een geregistreerde cattery: een fokker die lid is van een kattenvereniging en een eigen, vastgelegde catterynaam heeft. Die fokkers laten de ouderdieren daarnaast vaak testen op erfelijke aandoeningen.`,
     tekst2: `Ook zonder stamboom kan een kitten sterk op een ras lijken, en van zorgvuldig gekozen, gezonde ouders komen. Alleen is de afstamming dan niet vastgelegd. Zeker als de vader onbekend is, blijft het een verrassing hoe het kitten opgroeit.`,
     tekst3: `Daarom maken we op Nestje onderscheid tussen kittens met een stamboom en kittens die op een ras lijken. Zo weet je als toekomstige eigenaar precies wat je kunt verwachten.`,
-    tekst4: `Wat voor allebei geldt: op Nestje verhuizen kittens pas vanaf 12 weken. Tot die leeftijd leren ze van hun moeder, broertjes en zusjes hoe ze met mensen en andere dieren omgaan. Bij Nestje draait het om transparantie, verantwoord grootbrengen en een fijn thuis voor ieder kitten.`,
+    tekst4: `Wat voor allebei geldt: op Nestje verhuizen kittens pas vanaf 12 weken. Tot die leeftijd leren ze van hun moeder, broertjes en zusjes hoe ze met mensen en andere dieren omgaan. En een moederpoes mag niet te vaak een nestje krijgen: hooguit 2 keer per jaar en 3 keer per twee jaar. Bij Nestje draait het om transparantie, verantwoord grootbrengen en een fijn thuis voor ieder kitten.`,
     anker: u?.anker ?? '',
   };
 }
