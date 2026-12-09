@@ -533,6 +533,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             </ul>
           </details>
 
+          {/* Bij een herplaatsing is er geen moeder: moeder_naam is daar de naam van de kat zelf. */}
+          {!herplaatsing && (
           <section className="mother">
             <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               {heeftVader ? 'De ouders' : `Over ${nest.moeder_naam}`}
@@ -604,6 +606,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               </>
             )}
           </section>
+          )}
 
           {(stamboomRegel || (extra?.verkoper && (extra.verkoper.intro || extra.verkoper.sinds_jaar || extra.verkoper.rassen))) && (
             <section className="panel verkoper-blok" aria-labelledby="verkoper-kop">
@@ -647,7 +650,9 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               </dl>
               {stamboomRegel && (
                 <p className="hint" style={{ margin: '10px 0 0' }}>
-                  Vraag bij je bezoek naar de stamboompapieren van beide ouders, en wanneer je de stamboom van je kitten krijgt.
+                  {herplaatsing
+                    ? 'Vraag bij je bezoek naar het stamboombewijs van dit kitten.'
+                    : 'Vraag bij je bezoek naar de stamboompapieren van beide ouders, en wanneer je de stamboom van je kitten krijgt.'}
                 </p>
               )}
             </section>
@@ -656,8 +661,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
           <section className="panel letop">
             <h2>Waar let je op?</h2>
             <ul>
-              <li>Kom altijd eerst kijken{vondeling ? '' : ', bij de kittens én hun moeder'}.</li>
-              <li>Kan dat nog niet? Vraag dan om een video-oproep met de kittens{vondeling ? '' : ' én de moeder'}, zodat je zeker weet dat het klopt.</li>
+              <li>Kom altijd eerst kijken{vondeling || herplaatsing ? '' : ', bij de kittens én hun moeder'}.</li>
+              <li>Kan dat nog niet? Vraag dan om een video-oproep met de kittens{vondeling || herplaatsing ? '' : ' én de moeder'}, zodat je zeker weet dat het klopt.</li>
               <li>Een kitten verhuist op zijn vroegst na 12 weken. Vraag of het gechipt en ingeënt is, en vraag naar het vaccinatieboekje.</li>
               {nest.stamboom === true && !herplaatsing && <li>Vraag naar de stamboompapieren van beide ouders, en wanneer je de stamboom van je kitten krijgt.</li>}
               {nest.stamboom === true && herplaatsing && <li>Vraag naar het stamboombewijs van dit kitten.</li>}
