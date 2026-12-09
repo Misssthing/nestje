@@ -65,6 +65,7 @@ export default function Voet() {
         </span>
         <Link href="/privacy">Privacy</Link>
         <Link href="/voorwaarden">Voorwaarden</Link>
+        <a href="https://www.instagram.com/nestjespagina/" target="_blank" rel="noopener noreferrer">Instagram @nestjespagina</a>
       </div>
     </footer>
   );

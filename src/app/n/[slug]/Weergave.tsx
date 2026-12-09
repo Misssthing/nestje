@@ -4,7 +4,6 @@ import Aftelling from '@/components/Aftelling';
 import Fotostrip from '@/components/Fotostrip';
 import KlikbareFoto from '@/components/KlikbareFoto';
 import KopieerLink from '@/components/KopieerLink';
-import AccountKnop from '@/components/AccountKnop';
 import BewerkIcoon from '@/components/BewerkIcoon';
 import EigenaarBalk from '@/components/EigenaarBalk';
 import Hartknop from '@/components/Hartknop';
@@ -226,7 +225,6 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
           </Link>
         )}
         <span className="balkrechts">
-          <AccountKnop />
           <KopieerLink url={paginaUrl} className="btn ghost klein" />
         </span>
       </div>

@@ -1,24 +1,39 @@
-/* Bovenbalk met logo (uitbreiding 35). Wordt geladen vanuit layout.tsx. */
+/* Bovenbalk (uitbreiding 35, vernieuwd dec. 2026). Wordt geladen vanuit layout.tsx.
+   Desktop: logo · tabbladen · knoppen op één regel. Mobiel: logo + knoppen, daaronder de tabbladen als
+   veegbare rij (zoals bij veel app-achtige sites). */
 .sitekop { background: var(--surface); border-bottom: 1px solid var(--line); }
-.sitekop-binnen { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 12px;
-  padding-block: 10px; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
-.sitekop-merk { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; min-width: 0; }
-.sitekop-logo { display: flex; align-items: center; flex: none; }
+.sitekop-binnen { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 24px;
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.sitekop-logo { display: flex; align-items: center; padding-block: 12px; }
 .sitekop-logo img { height: 32px; width: auto; display: block; }
-.sitekop-moeder { font-size: 13px; color: var(--muted); text-decoration: none; line-height: 1.2; }
-.sitekop-moeder strong { font-weight: 600; color: var(--ink); }
-.sitekop-moeder:hover strong { text-decoration: underline; }
-.sitekop-insta { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); }
-.sitekop-insta:hover { background: var(--bg); }
-@media (max-width: 520px) {
-  .sitekop-logo img { height: 28px; }
-  .sitekop-insta span { display: none; }
-  .sitekop-insta { padding: 7px; }
-  .sitekop-moeder { font-size: 12px; }
-  .sitekop-merk { flex-direction: column; align-items: flex-start; }
+
+.sitekop-tabs { position: relative; display: flex; gap: 4px; align-self: stretch; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sitekop-tabs::-webkit-scrollbar { display: none; }
+.sitekop-tabs a { display: flex; align-items: center; padding: 0 12px; white-space: nowrap; text-decoration: none; color: var(--muted);
+  font-weight: 600; font-size: 15px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+.sitekop-tabs a:hover { color: var(--ink); }
+.sitekop-tabs a.actief { color: var(--ink); border-bottom-color: var(--free); }
+
+.sitekop-acties { display: flex; align-items: center; gap: 8px; justify-self: end; }
+.sitekop-acties .btn { white-space: nowrap; }
+
+/* Mobiel en tablet: tabbladen als tweede regel over de volle breedte */
+@media (max-width: 1023.98px) {
+  .sitekop-binnen { grid-template-columns: auto 1fr; padding-right: 0; padding-left: 0; }
+  .sitekop-logo { grid-column: 1; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-block: 10px; }
+  .sitekop-acties { grid-column: 2; grid-row: 1; padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 6px; }
+  .sitekop-tabs { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--line); padding: 0 max(6px, env(safe-area-inset-left, 0px)); }
+  .sitekop-tabs a { padding: 11px 10px 8px; }
 }
+@media (max-width: 400px) {
+  .sitekop-logo img { height: 26px; }
+  .sitekop-acties .btn.klein { padding: 6px 10px; font-size: 14px; }
+}
+
 /* Het woord "Nestje" in de kleine balk van de pagina's is nu dubbel: verbergen. Terug-links ("← Je nestjes") blijven. */
 .sitekop ~ main .bar > span.brand,
 .sitekop ~ main .bar > a.brand[href="/"],
+.sitekop ~ main .bar > a.brand[href="/kittens"],
 .sitekop ~ * main .bar > span.brand,
-.sitekop ~ * main .bar > a.brand[href="/"] { visibility: hidden; }
+.sitekop ~ * main .bar > a.brand[href="/"],
+.sitekop ~ * main .bar > a.brand[href="/kittens"] { visibility: hidden; }

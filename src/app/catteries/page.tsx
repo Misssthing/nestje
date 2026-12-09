@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import AccountKnop from '@/components/AccountKnop';
 import Voet from '@/components/Voet';
 import { fotoThumbUrl } from '@/lib/config';
 import SlimmeFoto from '@/components/SlimmeFoto';
@@ -69,7 +68,6 @@ export default async function Catteries({ searchParams }: Props) {
     <main className="wrap breed">
       <div className="bar">
         <Link href="/kittens" className="brand">← Alle kittens</Link>
-        <AccountKnop />
       </div>
 
       <div className="cat-kop">

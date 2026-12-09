@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import AccountKnop from '@/components/AccountKnop';
 import Voet from '@/components/Voet';
 import ZoekFilters, { SOORTEN } from '@/components/ZoekFilters';
 import { CONFIG, metUtm } from '@/lib/config';
@@ -135,6 +134,13 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
         [...rasDelen(n.vermoedelijk_ras), ...(n.kitten_rassen ?? [])].some((r) => r.toLowerCase() === rasGezocht),
     );
   }
+  // Eigen kop voor de tabbladen Herplaatsing en Vondelingen in de bovenbalk (/kittens?soort=…).
+  const soortKop =
+    !landing && soort === 'herplaatsing'
+      ? { kop: 'Herplaatsing', intro: 'Kittens en jonge katten die om een andere reden een nieuw thuis zoeken. Vaak al gewend aan een huishouden, en ze zoeken een plek waar ze kunnen blijven.' }
+      : !landing && soort === 'vondeling'
+        ? { kop: 'Vondelingen', intro: 'Kittens die gevonden zijn en via een opvang of particulier een thuis zoeken. Er is meestal niets bekend over de ouders.' }
+        : null;
   const filtersActief = Boolean(zoekterm || ras || provincie || soort || alleenVrij || binnenVier || alleenVerwacht || geslacht);
   const uitleg = ras ? rasUitleg(ras) : null;
   const artikel = metUtm(RAS_ARTIKEL_URL, 'ras-uitleg');
@@ -174,10 +180,6 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
       <Suspense fallback={null}>
         <OnthoudOverzicht />
       </Suspense>
-      <div className="bar">
-        <span className="brand" aria-hidden="true" />
-        <AccountKnop metNieuw />
-      </div>
 
       {landing && (
         <nav className="kruimel" aria-label="Kruimelpad">
@@ -191,9 +193,9 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           <img src="/kittens-header.jpg" alt="" fetchPriority="high" />
         </picture>
         <div className="kop-hero-tekst">
-          <h1>{landing?.kop ?? 'Kittens te koop'}</h1>
+          <h1>{landing?.kop ?? soortKop?.kop ?? 'Kittens te koop'}</h1>
           <p>
-            {landing?.intro ??
+            {landing?.intro ?? soortKop?.intro ??
               'Kittens te koop bij verantwoordelijke fokkers en aanbieders. Met aandacht voor gezondheid, verzorging en een goede start. Kittens verhuizen vanaf 13 weken en toekomstige personeelsleden krijgen de ruimte om eerst iets over zichzelf te vertellen. Zo vinden kittens een fijn mandje.'}
           </p>
           <p className="kop-hero-klein">

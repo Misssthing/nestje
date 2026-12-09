@@ -6,7 +6,6 @@ export default function Start() {
     <main className="wrap start breed">
       <div className="bar">
         <span className="brand">Nestje</span>
-        <Link href="/login?terug=1" className="btn ghost opvallend klein">Inloggen</Link>
       </div>
       <h1>Een goede match voor je kitten</h1>
       <p className="lead">

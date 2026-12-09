@@ -1,14 +1,17 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { KopAccount, KopTabs } from './SiteKopDelen';
 
-const INSTAGRAM = 'https://www.instagram.com/nestjespagina/';
-const MOEDERSITE = 'https://www.kattenverzorging.com/?utm_source=nestje&utm_medium=kop';
-
-/** Bovenbalk op elke pagina: logo, "onderdeel van kattenverzorging.com" en Instagram. */
+/**
+ * Bovenbalk op elke pagina (uitbreiding 35, vernieuwd dec. 2026): logo, tabbladen naar de onderdelen van
+ * Nestje, en rechts "Plaats je nestje" + "Inloggen" (of "Mijn nestjes" als je bent ingelogd).
+ * Desktop: alles op één regel. Mobiel: de tabbladen als tweede, veegbare regel.
+ * Instagram en "onderdeel van kattenverzorging.com" staan sindsdien in de voet.
+ */
 export default function SiteKop() {
   return (
     <header className="sitekop">
       <div className="sitekop-binnen">
-        <div className="sitekop-merk">
         <Link href="/kittens" className="sitekop-logo" aria-label="Nestje, naar alle kittens">
           <picture>
             <source srcSet="/logo-nestje-donker.png" media="(prefers-color-scheme: dark)" />
@@ -16,18 +19,11 @@ export default function SiteKop() {
             <img src="/logo-nestje.png" alt="Nestje" width={115} height={32} />
           </picture>
         </Link>
-        <a className="sitekop-moeder" href={MOEDERSITE}>
-          onderdeel van <strong>kattenverzorging.com</strong>
-        </a>
-        </div>
-        <a className="sitekop-insta" href={INSTAGRAM} target="_blank" rel="noopener noreferrer" aria-label="Nestje op Instagram (@nestjespagina)">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <rect x="3" y="3" width="18" height="18" rx="5" />
-            <circle cx="12" cy="12" r="4.2" />
-            <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none" />
-          </svg>
-          <span>@nestjespagina</span>
-        </a>
+        {/* useSearchParams (voor Herplaatsing/Vondelingen) vraagt om Suspense; zonder actief tabblad als terugval. */}
+        <Suspense fallback={<KopTabs vast />}>
+          <KopTabs />
+        </Suspense>
+        <KopAccount />
       </div>
     </header>
   );
