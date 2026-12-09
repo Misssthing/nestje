@@ -146,6 +146,12 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
   const telling = STATUSSEN.map((s) => [s, kittens.filter((k) => k.status === s).length] as const).filter(
     ([, n]) => n > 0,
   );
+  // Herplaatsing van meerdere kittens die alleen samen verhuizen: één knop voor het hele duo (of trio),
+  // en op elke kaart alleen een regel "Verhuist samen met …". Hebben ze allemaal dezelfde status, dan
+  // ook bovenaan één label ("Samen vrij") in plaats van "2 vrij", wat als twee losse kansen leest.
+  const samenNamen = herplaatsingNaam(kittens.map((k) => k.naam));
+  const samenBeschikbaar = samenHerplaatst ? kittens.find((k) => k.status === 'vrij' || k.status === 'optie') : undefined;
+  const samenStatus = samenHerplaatst && telling.length === 1 ? telling[0][0] : null;
   const paginaUrl = `${CONFIG.siteUrl}/n/${nest.slug}`;
   const verkoper = verkoperVan(nest);
   // "Opvang" komt van het profiel (uitbreiding 49) en geldt voor alle nestjes van die verkoper,
@@ -437,7 +443,9 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
 
           {telling.length > 0 && (
             <div className="sum">
-              {telling.map(([s, n]) => (
+              {samenStatus ? (
+                <span className={`chip ${samenStatus}`}>Samen {STATUS_PUBLIEK[samenStatus].toLowerCase()}</span>
+              ) : telling.map(([s, n]) => (
                 <span key={s} className={`chip ${s}`}>
                   {n} {STATUS_PUBLIEK[s].toLowerCase()}
                 </span>
@@ -472,7 +480,11 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                   </p>
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
                   <div className="cta">
-                    {(k.status === 'vrij' || k.status === 'optie') && nest.heeft_whatsapp ? (
+                    {samenHerplaatst ? (
+                      <p className="hint" style={{ margin: 0 }}>
+                        Verhuist samen met {herplaatsingNaam(kittens.filter((x) => x.id !== k.id).map((x) => x.naam))}
+                      </p>
+                    ) : (k.status === 'vrij' || k.status === 'optie') && nest.heeft_whatsapp ? (
                       <a
                         className="btn groen"
                         href={`/n/${nest.slug}/vraag/${k.id}`}
@@ -491,6 +503,19 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               </article>
             ))}
           </div>
+
+          {samenBeschikbaar && nest.heeft_whatsapp && (
+            <div className="cta" style={{ marginTop: 14 }}>
+              <a
+                className="btn groen"
+                href={`/n/${nest.slug}/vraag/${samenBeschikbaar.id}`}
+                target="_blank"
+                rel="noopener nofollow"
+              >
+                Vraag naar {samenNamen}
+              </a>
+            </div>
+          )}
 
           {wachtlijstOpen && whatsappPerKitten && (
             <p className="interesse-link">

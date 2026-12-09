@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/public';
+import { herplaatsingNaam } from '@/lib/nest';
+import { haalNestje } from '../../../data';
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -27,7 +29,16 @@ export async function GET(
   if (!data?.nummer) return NextResponse.redirect(terug);
 
   const toelichting = request.nextUrl.searchParams.get('toelichting')?.trim().slice(0, 300) ?? '';
-  const basis = `Hoi! Ik zag het nestje van ${data.moeder_naam} op Nestje. Is ${data.kitten_naam} nog beschikbaar?`;
+  // Herplaatsing: er is geen nestje en geen moeder. Bij meerdere kittens vraag je naar allemaal samen.
+  const nestje = await haalNestje(slug);
+  const herplaatsing = nestje?.nest.soort === 'herplaatsing';
+  const samen = herplaatsing && nestje.kittens.length > 1;
+  const namen = samen ? herplaatsingNaam(nestje.kittens.map((k) => k.naam)) : data.kitten_naam;
+  const basis = herplaatsing
+    ? samen
+      ? `Hoi! Ik zag op Nestje dat ${namen} samen een nieuw thuis zoeken. Zijn ze nog beschikbaar?`
+      : `Hoi! Ik zag op Nestje dat ${namen} een nieuw thuis zoekt. Is ${namen} nog beschikbaar?`
+    : `Hoi! Ik zag het nestje van ${data.moeder_naam} op Nestje. Is ${data.kitten_naam} nog beschikbaar?`;
   const tekst = toelichting ? `${basis} ${toelichting}` : basis;
   const res = NextResponse.redirect(`https://wa.me/${data.nummer}?text=${encodeURIComponent(tekst)}`, 302);
   res.headers.set('X-Robots-Tag', 'noindex, nofollow');

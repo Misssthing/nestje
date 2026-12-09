@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Voet from '@/components/Voet';
+import { herplaatsingNaam } from '@/lib/nest';
 import { haalNestje } from '../../data';
 
 export const metadata: Metadata = {
@@ -27,6 +28,11 @@ export default async function VraagPagina({ params }: Props) {
   if (!kitten) redirect(`/n/${slug}`);
 
   const actie = `/n/${slug}/vraag/${kittenId}/verstuur`;
+  // Herplaatsing van meerdere kittens: die verhuizen alleen samen, dus je vraagt naar allemaal.
+  const naam =
+    data.nest.soort === 'herplaatsing' && data.kittens.length > 1
+      ? herplaatsingNaam(data.kittens.map((k) => k.naam))
+      : kitten.naam;
 
   return (
     <main className="wrap tekst">
@@ -34,7 +40,7 @@ export default async function VraagPagina({ params }: Props) {
         <Link href={`/n/${slug}`} className="brand">Nestje</Link>
       </div>
 
-      <h1>Vraag naar {kitten.naam}</h1>
+      <h1>Vraag naar {naam}</h1>
       <p>
         Vertel in een paar woorden iets over jezelf — bijvoorbeeld je woonsituatie en ervaring met
         katten. Dit komt in je eerste bericht aan de verkoper mee.
