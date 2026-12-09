@@ -9,9 +9,9 @@ type Tab = { id: string; label: string; href: string };
 
 const TABS: Tab[] = [
   { id: 'kittens', label: 'Kittens', href: '/kittens' },
-  { id: 'catteries', label: 'Catteries', href: '/catteries' },
   { id: 'herplaatsing', label: 'Herplaatsing', href: '/kittens?soort=herplaatsing' },
   { id: 'vondeling', label: 'Vondelingen', href: '/kittens?soort=vondeling' },
+  { id: 'catteries', label: 'Catteries', href: '/catteries' },
   { id: 'kennis', label: 'Kenniscentrum', href: '/kenniscentrum' },
 ];
 
