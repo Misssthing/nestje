@@ -1164,7 +1164,13 @@ create or replace view public.openbare_overzicht_alles with (security_invoker = 
     ARRAY( SELECT DISTINCT ok.ras
            FROM openbare_kittens ok
           WHERE ok.nest_id = n.id AND ok.ras IS NOT NULL
-          ORDER BY ok.ras) AS kitten_rassen
+          ORDER BY ok.ras) AS kitten_rassen,
+    (( SELECT count(*) AS count
+           FROM kittens k
+          WHERE k.nest_id = n.id AND k.status = 'vrij'::text AND k.samen_soort = 'alleen'::text
+            AND (EXISTS ( SELECT 1
+                   FROM kittens m
+                  WHERE m.nest_id = n.id AND m.samen_groep = k.samen_groep AND m.id <> k.id))))::integer AS samen_vrij
    FROM nests n
   WHERE in_overzicht AND verwijderd_op IS NULL AND controle_status = 'goedgekeurd'::text AND NOT verborgen AND NOT afgerond
     AND nestje_vrijgegeven(id)
@@ -1181,7 +1187,7 @@ create or replace view public.openbare_overzicht with (security_invoker = false)
  SELECT slug, moeder_naam, woonplaats, provincie, moeder_ras, vader_ras, vermoedelijk_ras, stamboom,
     geboortedatum, verhuisleeftijd_weken, prijs_van, prijs_tot, prijs_overleg, aangemaakt_op,
     kittens, vrij, optie, foto, soort, verkoper, verkoper_naam, is_opvang, lid_sinds, fotos,
-    cattery_gecontroleerd, vrij_katers, vrij_poezen, katers, poezen, kitten_rassen
+    cattery_gecontroleerd, vrij_katers, vrij_poezen, katers, poezen, kitten_rassen, samen_vrij
    FROM openbare_overzicht_alles
   WHERE NOT verhuisd;
 

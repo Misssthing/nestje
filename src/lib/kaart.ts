@@ -74,5 +74,11 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
     catteryGecontroleerd: n.verkoper === 'fokker' && n.cattery_gecontroleerd === true,
     fotos,
     verhuisd: n.verhuisd === true,
+    // Herplaatsing van meer kittens: die verhuizen altijd samen. Anders: kittens die alleen samen gaan.
+    samen: n.verhuisd || a.verwacht
+      ? null
+      : n.soort === 'herplaatsing'
+        ? n.kittens > 1 && n.vrij > 0 ? 'Verhuizen samen' : null
+        : (n.samen_vrij ?? 0) >= 2 ? `${n.samen_vrij} verhuizen samen` : null,
   };
 }

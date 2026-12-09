@@ -247,6 +247,8 @@ export interface OverzichtNest {
   poezen?: number;
   /** Eigen rassen van kittens (korthaar/langhaar-paar), bijv. ["Brits korthaar"] in een nest Brits langhaar */
   kitten_rassen?: string[] | null;
+  /** Vrije kittens die alleen samen verhuizen (gewoon nestje of vondelingen), voor "2 verhuizen samen" */
+  samen_vrij?: number;
   /** Alleen uit openbare_overzicht_alles: alle kittens gereserveerd of verhuisd (grijs in het overzicht) */
   verhuisd?: boolean;
   /** Elk kitten staat echt op "verhuisd" (anders zijn er nog gereserveerde bij) */

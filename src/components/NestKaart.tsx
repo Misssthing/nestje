@@ -23,6 +23,8 @@ export type NestKaartData = {
   fotos: string[];
   /** Alle kittens gereserveerd of verhuisd: grijze kaart onderaan het overzicht */
   verhuisd?: boolean;
+  /** Bijv. "2 verhuizen samen": vrije kittens die alleen samen een nieuw thuis zoeken */
+  samen?: string | null;
 };
 
 /**
@@ -120,6 +122,15 @@ export default function NestKaart({ n, klein = false }: { n: NestKaartData; klei
       <Link href={href} className="nkaart-tekst">
         <span className={`nkaart-label ${n.labelSoort}`}>{n.label}</span>
         <strong className="nkaart-titel">{n.titel}</strong>
+        {n.samen && (
+          <span className="nkaart-samen">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+              <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+            </svg>
+            {n.samen}
+          </span>
+        )}
         {n.regels.filter(Boolean).map((r) => (
           <span key={r} className="nkaart-regel">{r}</span>
         ))}

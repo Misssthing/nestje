@@ -724,6 +724,10 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .nkaart-label.rustig { color: var(--muted); }
 .nkaart-titel { font-size: 21px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
 .nkaart-regel { font-size: 15px; color: var(--muted); }
+/* "2 verhuizen samen": klein groen labeltje onder de titel */
+.nkaart-samen { display: inline-flex; align-self: flex-start; align-items: center; gap: 5px; margin: 2px 0 2px; padding: 2px 9px 2px 7px;
+  border-radius: 999px; background: var(--free-bg); color: var(--free); font-size: 13px; font-weight: 700; }
+.nkaart-samen svg { flex: none; }
 .nkaart-voet { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 12px; }
 .nkaart-verkoper { font-size: 13px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
 .nkaart-verkoper::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ginger); }
