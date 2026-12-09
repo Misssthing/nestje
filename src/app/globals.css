@@ -8,7 +8,6 @@
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -19,11 +18,15 @@
     color-scheme: dark;
   }
 }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; }
+/* iOS 26 Safari kleurt de strook achter klok en batterij naar de achtergrondkleur van de pagina (html), niet naar
+   een vaste strook. Daarom is html wit, zoals de bovenbalk; de grijsgroene achtergrond zit op body. De ruimte onder
+   (thuisbalk) hoort bij body, zodat het grijsgroen tot de onderrand doorloopt. */
+html { background: var(--surface); scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; }
 /* Expliciet border-box (niet inherit): inhoud van <details> erft anders content-box van de browser */
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
+  min-height: calc(100vh - env(safe-area-inset-top, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
   font-family: var(--font-bricolage), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 17px; line-height: 1.5;
 }
