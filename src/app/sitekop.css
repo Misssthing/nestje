@@ -4,8 +4,10 @@
 .sitekop { background: var(--surface); border-bottom: 1px solid var(--line); }
 .sitekop-binnen { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 24px;
   padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
-.sitekop-logo { display: flex; align-items: center; padding-block: 12px; }
-.sitekop-logo img { height: 32px; width: auto; display: block; }
+.sitekop-logo { --logo-h: 32px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 10px; text-decoration: none; }
+.sitekop-logo img { height: var(--logo-h); width: auto; display: block; }
+/* "van kattenverzorging.com": klein, onder het woord "Nestje" (het icoon is ongeveer even breed als het logo hoog is). */
+.sitekop-van { margin: 1px 0 0 calc(var(--logo-h) * 1.17); font-size: 11.5px; line-height: 1.1; font-weight: 600; color: var(--muted); white-space: nowrap; letter-spacing: .01em; }
 
 .sitekop-tabs { position: relative; display: flex; gap: 4px; align-self: stretch; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .sitekop-tabs::-webkit-scrollbar { display: none; }
@@ -20,13 +22,23 @@
 /* Mobiel en tablet: tabbladen als tweede regel over de volle breedte */
 @media (max-width: 1023.98px) {
   .sitekop-binnen { grid-template-columns: auto 1fr; padding-right: 0; padding-left: 0; }
-  .sitekop-logo { grid-column: 1; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-block: 10px; }
+  .sitekop-logo { --logo-h: 28px; grid-column: 1; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-block: 8px; }
+  .sitekop-van { font-size: 10.5px; }
   .sitekop-acties { grid-column: 2; grid-row: 1; padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 6px; }
   .sitekop-tabs { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--line); padding: 0 max(6px, env(safe-area-inset-left, 0px)); }
   .sitekop-tabs a { padding: 11px 10px 8px; }
 }
+/* Inloggen: op brede schermen alleen tekst, op smalle telefoons alleen het poppetje */
+.sitekop-login svg { display: none; }
+@media (max-width: 520px) {
+  .sitekop-binnen { column-gap: 10px; }
+  .sitekop-van { margin-left: 0; font-size: 10px; }
+  .sitekop-login { padding-inline: 10px; }
+  .sitekop-login svg { display: block; }
+  .sitekop-login-tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 @media (max-width: 400px) {
-  .sitekop-logo img { height: 26px; }
+  .sitekop-logo { --logo-h: 26px; }
   .sitekop-acties .btn.klein { padding: 6px 10px; font-size: 14px; }
 }
 

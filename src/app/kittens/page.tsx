@@ -24,7 +24,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     alternates: { canonical: vast ? `/kittens/${vast.slug}` : '/kittens' },
     // Gefilterde varianten niet apart in Google; de hoofdpagina wel.
     robots: gefilterd ? { index: false, follow: true } : { index: true, follow: true },
-    openGraph: { title: 'Kittens te koop | Nestje', type: 'website', locale: 'nl_NL', siteName: 'Nestje', url: '/kittens' },
+    openGraph: { title: 'Kittens te koop | Nestje · kattenverzorging.com', type: 'website', locale: 'nl_NL', siteName: 'Nestje van kattenverzorging.com', url: '/kittens' },
   };
 }
 

@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: l.beschrijving,
     alternates: { canonical: `/kittens/${l.slug}` },
     robots: heeft ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: `${l.titel} | Nestje`, description: l.beschrijving, type: 'website', locale: 'nl_NL', siteName: 'Nestje', url: `/kittens/${l.slug}` },
+    openGraph: { title: `${l.titel} | Nestje · kattenverzorging.com`, description: l.beschrijving, type: 'website', locale: 'nl_NL', siteName: 'Nestje van kattenverzorging.com', url: `/kittens/${l.slug}` },
   };
 }
 

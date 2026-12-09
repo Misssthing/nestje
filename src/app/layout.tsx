@@ -17,7 +17,9 @@ const bricolage = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(CONFIG.siteUrl),
-  title: { default: 'Nestje: één pagina voor je nestje kittens', template: '%s | Nestje' },
+  // Sitenaam met "kattenverzorging.com": onderscheid in Google en tabbladen met sites met een vergelijkbare naam.
+  title: { default: 'Nestje: één pagina voor je nestje kittens | kattenverzorging.com', template: '%s | Nestje · kattenverzorging.com' },
+  openGraph: { siteName: 'Nestje van kattenverzorging.com', locale: 'nl_NL', type: 'website' },
   description: 'Plaats gratis je kittens op Nestje: één eigen pagina voor je hele nestje, die je overal deelt. Gratis, op je telefoon.',
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Nestje' },

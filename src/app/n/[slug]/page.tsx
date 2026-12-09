@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: beschrijving,
       type: 'website',
       locale: 'nl_NL',
-      siteName: 'Nestje',
+      siteName: 'Nestje van kattenverzorging.com',
       url: `/n/${nest.slug}`,
     },
     twitter: { card: 'summary_large_image', title: titel, description: beschrijving },

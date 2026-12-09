@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: titel,
     description: beschrijving,
     robots: { index: false, follow: true },
-    openGraph: { title: titel, description: beschrijving, type: 'website', locale: 'nl_NL', siteName: 'Nestje', url: `/v/${slug}` },
+    openGraph: { title: titel, description: beschrijving, type: 'website', locale: 'nl_NL', siteName: 'Nestje van kattenverzorging.com', url: `/v/${slug}` },
   };
 }
 
