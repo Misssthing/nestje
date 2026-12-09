@@ -149,8 +149,13 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
   // en op elke kaart alleen een regel "Verhuist samen met …". Hebben ze allemaal dezelfde status, dan
   // ook bovenaan één label ("Samen vrij") in plaats van "2 vrij", wat als twee losse kansen leest.
   const samenNamen = herplaatsingNaam(kittens.map((k) => k.naam));
-  const samenBeschikbaar = samenHerplaatst ? kittens.find((k) => k.status === 'vrij' || k.status === 'optie') : undefined;
-  const samenStatus = samenHerplaatst && telling.length === 1 ? telling[0][0] : null;
+  // Gewoon nestje of vondelingen waarvan álle kittens één groepje "alleen samen" vormen: dezelfde weergave
+  // als een herplaatsing (één label, één knop onder de kaartjes), maar met de prijs per kitten.
+  const heelNestSamen = !herplaatsing && kittens.length > 1 &&
+    kittens.every((k) => k.samen_soort === 'alleen' && k.samen_groep && k.samen_groep === kittens[0].samen_groep);
+  const alleSamen = samenHerplaatst || heelNestSamen;
+  const samenBeschikbaar = alleSamen ? kittens.find((k) => k.status === 'vrij' || k.status === 'optie') : undefined;
+  const samenStatus = alleSamen && telling.length === 1 ? telling[0][0] : null;
   const paginaUrl = `${CONFIG.siteUrl}/n/${nest.slug}`;
   const verkoper = verkoperVan(nest);
   // "Opvang" komt van het profiel (uitbreiding 49) en geldt voor alle nestjes van die verkoper,
@@ -460,7 +465,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
           <div className="kittens">
             {kittens.map((k) => {
               // Gewoon nestje of vondelingen: kittens die samen verhuizen (alleen samen = één gezamenlijke vraag).
-              const sg = herplaatsing ? null : samenGroep(k, kittens);
+              const sg = herplaatsing || heelNestSamen ? null : samenGroep(k, kittens);
               const vraagNaam = sg?.soort === 'alleen' ? herplaatsingNaam(sg.groep.map((x) => x.naam)) : k.naam;
               return (
               <article key={k.id} id={`kitten-${k.id}`} className={`kit${k.status === 'verhuisd' ? ' is-verhuisd' : ''}`}>
@@ -490,7 +495,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                     </p>
                   )}
                   <div className="cta">
-                    {samenHerplaatst ? (
+                    {alleSamen ? (
                       <p className="hint" style={{ margin: 0 }}>
                         Verhuist samen met {herplaatsingNaam(kittens.filter((x) => x.id !== k.id).map((x) => x.naam))}
                       </p>
