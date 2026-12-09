@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { toonNummer } from '@/lib/nest';
+import { herplaatsingNaam, toonNummer } from '@/lib/nest';
 
 type Rij = {
   id: string; naam: string; email: string | null; woonplaats: string;
@@ -10,7 +10,10 @@ type Rij = {
   aangemeld_op: string; status: 'wachtend' | 'aangeboden' | 'geaccepteerd' | 'gesloten';
   kitten_id: string | null; aanbod_verloopt_op: string | null; geweigerd_aantal: number; via_ras_id: string | null;
 };
-type Kitten = { id: string; naam: string; geslacht: 'kater' | 'poes'; status: string };
+type Kitten = {
+  id: string; naam: string; geslacht: 'kater' | 'poes' | null; status: string;
+  samen_groep: string | null; samen_soort: 'alleen' | 'liefst' | null;
+};
 type Ander = { id: string; moeder_naam: string };
 
 type Props = { nestId: string };
@@ -154,8 +157,37 @@ export default function WachtlijstBeheer({ nestId }: Props) {
     setBezigToevoegen(false);
   }
 
-  const vrij = kittens.filter((k) => k.status === 'vrij');
-  const kittenNaam = (id: string | null) => kittens.find((k) => k.id === id)?.naam ?? 'een kitten';
+  // Kittens die alleen samen verhuizen: één keuze voor het hele groepje (het aanbod gaat via het eerste
+  // kitten; de anderen gaan vanzelf mee). Liefst samen of los: gewoon per kitten.
+  const groepje = (k: Kitten) =>
+    k.samen_groep && k.samen_soort === 'alleen' ? kittens.filter((x) => x.samen_groep === k.samen_groep) : [k];
+  const vrij = kittens.filter((k) => k.status === 'vrij' && groepje(k).filter((x) => x.status === 'vrij')[0]?.id === k.id);
+  const kittenNaam = (id: string | null) => {
+    const k = kittens.find((x) => x.id === id);
+    return k ? herplaatsingNaam(groepje(k).map((x) => x.naam)) : 'een kitten';
+  };
+  const isGroepje = (id: string | null | undefined) => {
+    const k = kittens.find((x) => x.id === id);
+    return Boolean(k && groepje(k).length > 1);
+  };
+  const keuzeLabel = (k: Kitten) => {
+    const g = groepje(k);
+    if (g.length === 1) return `${k.naam}${k.geslacht ? ` (${k.geslacht})` : ''}`;
+    const geslachten = g.map((x) => x.geslacht).filter(Boolean).join(' + ');
+    return `${herplaatsingNaam(g.map((x) => x.naam))} samen${geslachten ? ` (${geslachten})` : ''}`;
+  };
+  /** Past de keuze bij de voorkeur kater/poes? Zo niet: een korte waarschuwing (geen blokkade). */
+  const voorkeurWaarschuwing = (r: Rij, kittenId: string | undefined) => {
+    const k = kittens.find((x) => x.id === kittenId);
+    if (!k || r.voorkeur_geslacht === 'geen') return null;
+    const anders = groepje(k).filter((x) => x.geslacht && x.geslacht !== r.voorkeur_geslacht);
+    if (!anders.length) return null;
+    const wie = herplaatsingNaam(anders.map((x) => x.naam));
+    const g = groepje(k);
+    return g.length > 1
+      ? `Let op: ${r.naam} zocht een ${r.voorkeur_geslacht}. ${herplaatsingNaam(g.map((x) => x.naam))} verhuizen samen, en ${wie} ${anders.length === 1 ? `is een ${anders[0].geslacht}` : `zijn ${anders[0].geslacht === 'kater' ? 'katers' : 'poezen'}`}.`
+      : `Let op: ${r.naam} zocht een ${r.voorkeur_geslacht}, en ${wie} is een ${anders[0].geslacht}.`;
+  };
   const actief = rijen.filter((r) => r.status !== 'gesloten');
   const wachtend = rijen.filter((r) => r.status === 'wachtend').length;
 
@@ -317,7 +349,7 @@ export default function WachtlijstBeheer({ nestId }: Props) {
                       >
                         <option value="">Kies een kitten</option>
                         {vrij.map((k) => (
-                          <option key={k.id} value={k.id}>{k.naam}{k.geslacht ? ` (${k.geslacht})` : ''}</option>
+                          <option key={k.id} value={k.id}>{keuzeLabel(k)}</option>
                         ))}
                       </select>
                       {r.handmatig ? (
@@ -326,7 +358,7 @@ export default function WachtlijstBeheer({ nestId }: Props) {
                           disabled={!keuze[r.id] || bezig === r.id}
                           onClick={() => doe(r, 'reserveren_handmatig', { kittenId: keuze[r.id] }, `${r.naam} heeft ${kittenNaam(keuze[r.id])} gekregen.`)}
                         >
-                          Geef dit kitten
+                          {isGroepje(keuze[r.id]) ? 'Geef deze kittens' : 'Geef dit kitten'}
                         </button>
                       ) : (
                         <button
@@ -347,6 +379,14 @@ export default function WachtlijstBeheer({ nestId }: Props) {
                         ? 'Wordt meteen gereserveerd, geen mail of wachttijd — voor als je het al buiten Nestje hebt geregeld.'
                         : `Stuurt een mail; ${r.naam} heeft dan 72 uur om zelf te reageren.`}
                     </p>
+                  )}
+                  {vrij.length > 0 && isGroepje(keuze[r.id]) && (
+                    <p className="hint" style={{ margin: 0 }}>
+                      {kittenNaam(keuze[r.id] ?? null)} verhuizen alleen samen: {r.handmatig ? 'ze worden' : 'je biedt ze'} samen {r.handmatig ? 'gereserveerd' : 'aan, in één mail'}.
+                    </p>
+                  )}
+                  {vrij.length > 0 && voorkeurWaarschuwing(r, keuze[r.id]) && (
+                    <p className="hint" style={{ margin: 0, color: 'var(--opt)' }}>{voorkeurWaarschuwing(r, keuze[r.id])}</p>
                   )}
 
                   {anderen.length > 0 && (

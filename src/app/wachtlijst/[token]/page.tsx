@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Voet from '@/components/Voet';
 import { isDuo } from '@/lib/nest';
-import { eersteFoto, haalNest, type WachtRij } from '@/lib/wachtlijst/acties';
+import { eersteFoto, groepjeVan, haalNest, type WachtRij } from '@/lib/wachtlijst/acties';
 import { adminClient, isUuid } from '@/lib/wachtlijst/server';
 import AanmeldFormulier from '../AanmeldFormulier';
 import { afmeldenNest, reageer, wijzigNestAanmelding } from '../acties';
@@ -32,8 +32,12 @@ export default async function MijnAanmelding({ params, searchParams }: Props) {
   const nest = await haalNest(rij.nest_id);
   if (!nest) notFound();
   const { data: kitten } = rij.kitten_id
-    ? await db.from('kittens').select('naam, geslacht, vacht').eq('id', rij.kitten_id).maybeSingle()
+    ? await db.from('kittens').select('id, nest_id, naam, geslacht, vacht, status').eq('id', rij.kitten_id)
+        .maybeSingle<{ id: string; nest_id: string; naam: string; geslacht: 'kater' | 'poes' | null; vacht: string | null; status: string }>()
     : { data: null };
+  // Kittens die alleen samen verhuizen: het aanbod gaat over het hele groepje ("Tijger en Muis").
+  const groepje = kitten ? await groepjeVan(kitten) : null;
+  const kittenNamen = groepje?.naam ?? kitten?.naam ?? '';
 
   const actief = ['wachtend', 'aangeboden', 'geaccepteerd'].includes(rij.status);
   const kittenFoto = rij.kitten_id && rij.status === 'aangeboden' ? await eersteFoto(rij.kitten_id) : null;
@@ -65,23 +69,26 @@ export default async function MijnAanmelding({ params, searchParams }: Props) {
 
       {rij.status === 'aangeboden' && kitten && (
         <section className="panel wl-aanbod">
-          <h2>Er is een kitten voor je: {kitten.naam}</h2>
+          <h2>{groepje?.samen ? 'Er zijn kittens voor je' : 'Er is een kitten voor je'}: {kittenNamen}</h2>
           {kittenFoto && (
             <Link href={kittenLink} className="wl-aanbod-foto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={kittenFoto} alt={kitten.naam} />
+              <img src={kittenFoto} alt={kittenNamen} />
             </Link>
           )}
           <p>
-            {[kitten.geslacht === 'kater' ? 'Kater' : kitten.geslacht === 'poes' ? 'Poes' : '', kitten.vacht ?? ''].filter(Boolean).join(', ') || kitten.naam}. Laat vóór {datum(rij.aanbod_verloopt_op!, true)} weten of je {kitten.naam} wilt.
+            {groepje?.samen
+              ? `${groepje.omschrijving}. Ze verhuizen alleen samen.`
+              : `${[kitten.geslacht === 'kater' ? 'Kater' : kitten.geslacht === 'poes' ? 'Poes' : '', kitten.vacht ?? ''].filter(Boolean).join(', ') || kitten.naam}.`}{' '}
+            Laat vóór {datum(rij.aanbod_verloopt_op!, true)} weten of je {kittenNamen} wilt.
           </p>
-          <p><Link href={kittenLink}>Bekijk {kitten.naam} en de rest van het nestje →</Link></p>
+          <p><Link href={kittenLink}>Bekijk {kittenNamen} en de rest van het nestje →</Link></p>
           <p className="hint">Zeg je nee, dan blijf je op de wachtlijst. Kom altijd eerst kijken en betaal nooit vooruit aan iemand die je niet hebt ontmoet.</p>
           <div className="actions">
             <form action={reageer}>
               <input type="hidden" name="token" value={token} />
               <input type="hidden" name="antwoord" value="ja" />
-              <button className="btn primary" type="submit">Ja, ik wil {kitten.naam}</button>
+              <button className="btn primary" type="submit">Ja, ik wil {kittenNamen}</button>
             </form>
             <form action={reageer}>
               <input type="hidden" name="token" value={token} />
@@ -102,7 +109,7 @@ export default async function MijnAanmelding({ params, searchParams }: Props) {
           {rij.status === 'aangeboden' && 'Er staat een aanbod voor je klaar. Zie hierboven.'}
           {rij.status === 'geaccepteerd' && (
             <>
-              {kitten?.naam ?? 'Je kitten'} is voor je gereserveerd. De verkoper neemt contact met je op.{' '}
+              {kittenNamen || 'Je kitten'} {groepje?.samen ? 'zijn' : 'is'} voor je gereserveerd. De verkoper neemt contact met je op.{' '}
               <Link href={kittenLink}>Bekijk het nestje</Link>.
             </>
           )}

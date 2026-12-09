@@ -1,6 +1,6 @@
 import { CONFIG, fotoUrl } from '@/lib/config';
 import {
-  aftelling, datumISONL, GEBOORTE_MARGE_DAGEN, geboorteMarge, normaliseerNummer, plusDagenISO, prijsRangeNL,
+  aftelling, datumISONL, GEBOORTE_MARGE_DAGEN, geboorteMarge, herplaatsingNaam, normaliseerNummer, plusDagenISO, prijsRangeNL,
   rasDelen, vandaagISO,
 } from '@/lib/nest';
 import {
@@ -37,6 +37,30 @@ const NEST_VELDEN =
 const db = () => adminClient();
 
 const kittenOmschrijving = (k: KittenRij) => [k.geslacht ?? '', k.vacht ?? ''].filter(Boolean).join(', ') || k.naam;
+
+/**
+ * Het aanbod via de wachtlijst gaat over één kitten (wachtlijst.kitten_id). Verhuist dat kitten alleen samen
+ * met andere (gewoon nestje of vondelingen, samen_soort 'alleen'), dan gaat het aanbod over het hele groepje:
+ * namen "Tijger en Muis", omschrijving per kitten, en alle ids (voor de notitie). Anders alleen dit kitten.
+ */
+export async function groepjeVan(kitten: KittenRij): Promise<{ naam: string; omschrijving: string; samen: boolean; ids: string[] }> {
+  const los = { naam: kitten.naam, omschrijving: kittenOmschrijving(kitten), samen: false, ids: [kitten.id] };
+  const { data: k } = await db()
+    .from('kittens').select('samen_groep, samen_soort').eq('id', kitten.id)
+    .maybeSingle<{ samen_groep: string | null; samen_soort: string | null }>();
+  if (!k?.samen_groep || k.samen_soort !== 'alleen') return los;
+  const { data: groep } = await db()
+    .from('kittens').select('id, nest_id, naam, geslacht, vacht, status')
+    .eq('nest_id', kitten.nest_id).eq('samen_groep', k.samen_groep).order('volgorde')
+    .returns<KittenRij[]>();
+  if (!groep || groep.length < 2) return los;
+  return {
+    naam: herplaatsingNaam(groep.map((x) => x.naam)),
+    omschrijving: groep.map((x) => `${x.naam}: ${kittenOmschrijving(x)}`).join('; '),
+    samen: true,
+    ids: groep.map((x) => x.id),
+  };
+}
 
 export async function haalNest(id: string) {
   const { data } = await db().from('nests').select(NEST_VELDEN).eq('id', id).maybeSingle<NestRij>();
@@ -266,10 +290,11 @@ export async function aanbieden(rijId: string, kittenId: string, ownerId: string
     return { fout: 'Aanbieden lukte niet. Probeer het opnieuw.' };
   }
   if (r.rij.email) {
+    const g = await groepjeVan(kitten);
     const m = mailAanbod({
-      naam: r.rij.naam, moeder: r.nest.moeder_naam, kitten: kitten.naam,
-      omschrijving: kittenOmschrijving(kitten), token: r.rij.token, verlooptOp,
-      slug: r.nest.slug, kittenId: kitten.id, foto: await eersteFoto(kitten.id),
+      naam: r.rij.naam, moeder: r.nest.moeder_naam, kitten: g.naam,
+      omschrijving: g.omschrijving, token: r.rij.token, verlooptOp,
+      slug: r.nest.slug, kittenId: kitten.id, foto: await eersteFoto(kitten.id), samen: g.samen,
     });
     await stuurMail(r.rij.email, m.onderwerp, m.html);
   }
@@ -386,8 +411,9 @@ export async function reserveringAnnuleren(rijId: string, ownerId: string, terug
 
   let kittenNaam = 'het kitten';
   if (r.rij.kitten_id) {
-    const { data: k } = await db().from('kittens').select('naam').eq('id', r.rij.kitten_id).maybeSingle<{ naam: string }>();
-    if (k) kittenNaam = k.naam;
+    const { data: k } = await db()
+      .from('kittens').select('id, nest_id, naam, geslacht, vacht, status').eq('id', r.rij.kitten_id).maybeSingle<KittenRij>();
+    if (k) kittenNaam = (await groepjeVan(k)).naam;
     await db().from('kittens').update({ status: 'vrij' }).eq('id', r.rij.kitten_id).eq('status', 'gereserveerd');
     await volgMaatjes(r.rij.kitten_id, 'gereserveerd', 'vrij');
   }
@@ -425,6 +451,7 @@ export async function reageerOpAanbod(token: string, ja: boolean) {
   }
 
   const ve = await verkoperEmail(nest.owner_id);
+  const g = await groepjeVan(kitten);
   if (ja) {
     const { data: gelukt } = await db()
       .from('kittens').update({ status: 'gereserveerd' }).eq('id', kitten.id).eq('status', 'optie').select('id').maybeSingle();
@@ -435,34 +462,34 @@ export async function reageerOpAanbod(token: string, ja: boolean) {
     }
     await db().from('wachtlijst').update({ status: 'geaccepteerd', aanbod_verloopt_op: null }).eq('id', rij.id);
     // Notitie (alleen voor de verkoper zichtbaar) vullen met de gegevens van de koper, maar alleen als er nog niets in stond.
-    if (!kitten.notitie) {
-      const notitie = `Via wachtlijst: ${rij.naam}, ${rij.woonplaats}, ${rij.email}`;
-      await db().from('kittens').update({ notitie }).eq('id', kitten.id);
-    }
+    // Bij een groepje dat alleen samen verhuist: bij elk kitten van het groepje (dat nog geen notitie had).
+    const notitie = `Via wachtlijst: ${rij.naam}, ${rij.woonplaats}, ${rij.email}`;
+    await db().from('kittens').update({ notitie }).in('id', g.ids).is('notitie', null);
     if (rij.email) {
-      const mk = mailGeaccepteerdKoper({ naam: rij.naam, moeder: nest.moeder_naam, kitten: kitten.naam, slug: nest.slug, verkoperEmail: ve });
+      const mk = mailGeaccepteerdKoper({ naam: rij.naam, moeder: nest.moeder_naam, kitten: g.naam, slug: nest.slug, verkoperEmail: ve, samen: g.samen });
       await stuurMail(rij.email, mk.onderwerp, mk.html, ve ?? undefined);
     }
     if (ve) {
-      const mv = mailVerkoperReactie({ nestId: nest.id, moeder: nest.moeder_naam, naam: rij.naam, kitten: kitten.naam, soort: 'ja' });
+      const mv = mailVerkoperReactie({ nestId: nest.id, moeder: nest.moeder_naam, naam: rij.naam, kitten: g.naam, soort: 'ja', samen: g.samen });
       await stuurMail(ve, mv.onderwerp, mv.html, rij.email ?? undefined);
     }
-    return { ok: true, kitten: kitten.naam };
+    return { ok: true, kitten: g.naam };
   }
 
   await aanbodTerug(rij, true);
   if (ve) {
-    const mv = mailVerkoperReactie({ nestId: nest.id, moeder: nest.moeder_naam, naam: rij.naam, kitten: kitten.naam, soort: 'nee' });
+    const mv = mailVerkoperReactie({ nestId: nest.id, moeder: nest.moeder_naam, naam: rij.naam, kitten: g.naam, soort: 'nee', samen: g.samen });
     await stuurMail(ve, mv.onderwerp, mv.html);
   }
-  return { ok: true, kitten: kitten.naam };
+  return { ok: true, kitten: g.naam };
 }
 
 async function verlopenAfhandelen(rij: WachtRij, nest: NestRij, kitten: KittenRij | null) {
   await aanbodTerug(rij, true);
   const ve = await verkoperEmail(nest.owner_id);
   if (ve) {
-    const mv = mailVerkoperReactie({ nestId: nest.id, moeder: nest.moeder_naam, naam: rij.naam, kitten: kitten?.naam ?? 'het kitten', soort: 'verlopen' });
+    const g = kitten ? await groepjeVan(kitten) : null;
+    const mv = mailVerkoperReactie({ nestId: nest.id, moeder: nest.moeder_naam, naam: rij.naam, kitten: g?.naam ?? 'het kitten', soort: 'verlopen', samen: g?.samen });
     await stuurMail(ve, mv.onderwerp, mv.html);
   }
 }

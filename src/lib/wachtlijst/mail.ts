@@ -114,6 +114,8 @@ export function mailGeboren(o: { naam: string; moeder: string; slug: string; tok
 export function mailAanbod(o: {
   naam: string; moeder: string; kitten: string; omschrijving: string; token: string; verlooptOp: Date;
   slug: string; kittenId: string; foto: string | null;
+  /** Kittens die alleen samen verhuizen: `kitten` is dan "Tijger en Muis" en ze worden samen aangeboden. */
+  samen?: boolean;
 }) {
   const tot = o.verlooptOp.toLocaleString('nl-NL', {
     weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam',
@@ -123,15 +125,19 @@ export function mailAanbod(o: {
     ? `<a href="${kittenLink}"><img src="${o.foto}" alt="${esc(o.kitten)}" width="472" style="display:block;width:100%;max-width:472px;height:auto;border-radius:14px;margin:0 0 6px" /></a>`
     : '';
   return {
-    onderwerp: `Er is een kitten voor je: ${o.kitten}`,
+    onderwerp: o.samen ? `Er zijn kittens voor je: ${o.kitten}` : `Er is een kitten voor je: ${o.kitten}`,
     html: opmaak(
-      `Er is een kitten voor je`,
+      o.samen ? `Er zijn kittens voor je` : `Er is een kitten voor je`,
       [
         `Hoi ${esc(o.naam)},`,
-        `De verkoper van het nestje van ${esc(o.moeder)} biedt je <strong>${esc(o.kitten)}</strong> aan (${esc(o.omschrijving)}).`,
+        o.samen
+          ? `De verkoper van het nestje van ${esc(o.moeder)} biedt je <strong>${esc(o.kitten)}</strong> samen aan (${esc(o.omschrijving)}). Ze verhuizen alleen samen.`
+          : `De verkoper van het nestje van ${esc(o.moeder)} biedt je <strong>${esc(o.kitten)}</strong> aan (${esc(o.omschrijving)}).`,
         ...(foto ? [foto] : []),
         `<a href="${kittenLink}" style="color:#1F2A24;font-weight:600">Bekijk ${esc(o.kitten)} en de rest van het nestje →</a>`,
-        `Laat vóór <strong>${esc(tot)}</strong> weten of je dit kitten wilt. Daarna kan de verkoper het aan iemand anders aanbieden.`,
+        o.samen
+          ? `Laat vóór <strong>${esc(tot)}</strong> weten of je ze wilt. Daarna kan de verkoper ze aan iemand anders aanbieden.`
+          : `Laat vóór <strong>${esc(tot)}</strong> weten of je dit kitten wilt. Daarna kan de verkoper het aan iemand anders aanbieden.`,
         'Zeg je nee, dan blijf je gewoon op de wachtlijst staan.',
       ],
       { tekst: 'Ja of nee zeggen', href: url(`/wachtlijst/${o.token}`) },
@@ -140,11 +146,12 @@ export function mailAanbod(o: {
   };
 }
 
-export function mailGeaccepteerdKoper(o: { naam: string; moeder: string; kitten: string; slug: string; verkoperEmail: string | null }) {
+export function mailGeaccepteerdKoper(o: { naam: string; moeder: string; kitten: string; slug: string; verkoperEmail: string | null; samen?: boolean }) {
+  const kop = `${o.kitten} ${o.samen ? 'zijn' : 'is'} voor je gereserveerd`;
   return {
-    onderwerp: `${o.kitten} is voor je gereserveerd`,
+    onderwerp: kop,
     html: opmaak(
-      `${o.kitten} is voor je gereserveerd`,
+      kop,
       [
         `Hoi ${esc(o.naam)},`,
         `Je hebt ja gezegd tegen ${esc(o.kitten)} uit het nestje van ${esc(o.moeder)}. De verkoper heeft hier ook een mail over gekregen en neemt contact met je op om kennis te maken en eventuele vragen te beantwoorden.`,
@@ -457,16 +464,17 @@ export function mailVerkoperNieuweAanmelding(o: {
   };
 }
 
-export function mailVerkoperReactie(o: { nestId: string; moeder: string; naam: string; kitten: string; soort: 'ja' | 'nee' | 'verlopen' }) {
+export function mailVerkoperReactie(o: { nestId: string; moeder: string; naam: string; kitten: string; soort: 'ja' | 'nee' | 'verlopen'; samen?: boolean }) {
+  const staat = o.samen ? 'staan' : 'staat';
   const kop = {
     ja: `${o.naam} zegt ja tegen ${o.kitten}`,
     nee: `${o.naam} zegt nee tegen ${o.kitten}`,
     verlopen: `Aanbod voor ${o.kitten} is verlopen`,
   }[o.soort];
   const tekst = {
-    ja: `${esc(o.kitten)} staat nu op gereserveerd. Neem contact op met ${esc(o.naam)} om een bezoek af te spreken. Beantwoord deze mail om ${esc(o.naam)} direct te mailen.`,
-    nee: `${esc(o.kitten)} staat weer op vrij. ${esc(o.naam)} blijft op je wachtlijst staan. Je kunt het kitten aan iemand anders aanbieden.`,
-    verlopen: `${esc(o.naam)} heeft binnen 72 uur niet gereageerd. ${esc(o.kitten)} staat weer op vrij en ${esc(o.naam)} blijft op je wachtlijst staan.`,
+    ja: `${esc(o.kitten)} ${staat} nu op gereserveerd. Neem contact op met ${esc(o.naam)} om een bezoek af te spreken. Beantwoord deze mail om ${esc(o.naam)} direct te mailen.`,
+    nee: `${esc(o.kitten)} ${staat} weer op vrij. ${esc(o.naam)} blijft op je wachtlijst staan. Je kunt ${o.samen ? 'ze' : 'het kitten'} aan iemand anders aanbieden.`,
+    verlopen: `${esc(o.naam)} heeft binnen 72 uur niet gereageerd. ${esc(o.kitten)} ${staat} weer op vrij en ${esc(o.naam)} blijft op je wachtlijst staan.`,
   }[o.soort];
   return {
     onderwerp: kop,
