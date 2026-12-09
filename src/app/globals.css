@@ -990,13 +990,33 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .cattery-kaart span:not(.chip) { color: var(--muted); font-size: 15px; }
 
 /* ─── Overzicht catteries (uitbreiding 31) ─── */
-.cat-kop { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px 32px; margin-bottom: 8px; }
-.cat-kop .hero { flex: 1 1 380px; margin: 0; }
-.cat-kop .hero p { text-wrap: pretty; }
-.cat-filters { display: flex; flex-direction: column; gap: 10px; margin: 0; flex: 0 1 300px; width: 100%; max-width: 300px; }
+/* Catteries: fotokop (witte kaart, foto met witte achtergrond rechts), vertrouwensbalk, filters op één regel */
+.cat-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 0 12px;
+  background: #fff; color: #1F2A24; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; margin: 0 0 16px; }
+.cat-hero-tekst { padding: 36px 0 36px 40px; }
+.cat-hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1; font-weight: 800; letter-spacing: -.02em; margin: 0 0 14px; color: #1F2A24; }
+.cat-hero p { margin: 0; font-size: 18px; line-height: 1.5; color: #5E6B63; max-width: 40ch; text-wrap: pretty; }
+.cat-hero picture { display: block; align-self: end; }
+.cat-hero img { width: 100%; height: auto; display: block; }
+@media (max-width: 700px) {
+  .cat-hero { grid-template-columns: 1fr; margin-inline: -18px; border-radius: 0; border-inline: 0; }
+  .cat-hero-tekst { padding: 24px 20px 4px; }
+  .cat-hero p { font-size: 16.5px; }
+}
+.cat-kop { margin-bottom: 8px; }
+.cat-filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.25fr) auto auto; align-items: end; gap: 10px 14px; margin: 0; }
 .cat-filters .veld { margin: 0; }
-.cat-filters .btn { width: 100%; min-height: 46px; }
-@media (max-width: 760px) { .cat-filters { max-width: none; } }
+.cat-filters .cat-vink { align-self: end; display: flex; align-items: center; min-height: 46px; margin: 0; white-space: nowrap; }
+.cat-filters .btn { width: auto; min-height: 46px; padding-inline: 22px; }
+@media (max-width: 1023.98px) {
+  .cat-filters { grid-template-columns: 1fr 1fr; }
+  .cat-filters .veld:first-child { grid-column: 1 / -1; }
+  .cat-filters .cat-vink { min-height: 0; margin: 4px 0; }
+  .cat-filters .btn { width: 100%; }
+}
+@media (max-width: 520px) {
+  .cat-filters { grid-template-columns: 1fr; }
+}
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px; }
 .ckaart { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; text-decoration: none; color: var(--ink); transition: box-shadow .2s, transform .2s; }
 @media (hover: hover) and (pointer: fine) { .ckaart:hover { box-shadow: 0 10px 28px rgb(31 42 36 / .10); transform: translateY(-2px); } }

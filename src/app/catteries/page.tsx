@@ -66,21 +66,55 @@ export default async function Catteries({ searchParams }: Props) {
 
   return (
     <main className="wrap breed">
-      <div className="bar">
-        <Link href="/kittens" className="brand">← Alle kittens</Link>
-      </div>
+      {/* Fotokop: links de tekst, rechts de kittens. De foto heeft een witte achtergrond en loopt
+          naadloos over in de witte kaart (ook in donkere modus blijft de kaart wit, anders valt de foto op). */}
+      <section className="cat-hero">
+        <div className="cat-hero-tekst">
+          <h1>Catteries</h1>
+          <p>Fokkers met stamboom, aangesloten bij een rasvereniging. Bekijk hun rassen, hun nestjes en waar ze wonen.</p>
+        </div>
+        <picture>
+          <source media="(max-width: 700px)" srcSet="/catteries-header-800.jpg" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/catteries-header.jpg" alt="Vier Britse korthaar kittens op een rij" width={1600} height={900} fetchPriority="high" />
+        </picture>
+      </section>
+
+      <section className="vertrouwen-balk" aria-label="Zo werkt het bij catteries">
+        <div className="vertrouwen-item">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          <div>
+            <strong>Cattery gecontroleerd</strong>
+            <span>Nestje heeft het bewijs van inschrijving bij de rasvereniging gezien. Zonder dit label staat wat de fokker zelf opgaf.</span>
+          </div>
+        </div>
+        <div className="vertrouwen-item">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3h9l3 3v15H6z" />
+            <path d="M9 10h6M9 14h6M9 18h4" />
+          </svg>
+          <div>
+            <strong>Stamboom en testen</strong>
+            <span>Per nestje zie je de ouders, de stamboom en de gezondheidstesten</span>
+          </div>
+        </div>
+        <div className="vertrouwen-item">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 11l9-7 9 7" />
+            <path d="M5 10v10h14V10" />
+            <path d="M10 20v-6h4v6" />
+          </svg>
+          <div>
+            <strong>Kom altijd eerst kijken</strong>
+            <span>Bij de kittens én hun moeder, en vraag naar de stamboompapieren</span>
+          </div>
+        </div>
+      </section>
 
       <div className="cat-kop">
-        <section className="hero">
-          <h1>Catteries</h1>
-          <p>
-            Fokkers met stamboom op Nestje, aangesloten bij een vereniging. Bij “Cattery gecontroleerd” heeft Nestje
-            een bewijs van inschrijving bij de rasvereniging goedgekeurd; bij de andere staan alleen de gegevens die
-            de fokker zelf opgaf.
-            Kom altijd eerst kijken, bij de kittens én hun moeder, en vraag naar de stamboompapieren.
-          </p>
-        </section>
-
         <form className="cat-filters panel" method="get" action="/catteries">
           <label className="veld">
             <span>Naam of woonplaats</span>
