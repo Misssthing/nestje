@@ -12,7 +12,7 @@ import Voet from '@/components/Voet';
 import { TerugNaarOverzicht } from '@/components/Overzichtgeheugen';
 import NestjeZijbalk from '@/components/NestjeZijbalk';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalKittens, herplaatsingNaam, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, typeRassen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
+import { aantalKittens, herplaatsingNaam, samenGroep, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, typeRassen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
 import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
@@ -458,7 +458,11 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             <BewerkIcoon slug={nest.slug} anchor="sectie-kittens" label="Kittens aanpassen" />
           </div>
           <div className="kittens">
-            {kittens.map((k) => (
+            {kittens.map((k) => {
+              // Gewoon nestje of vondelingen: kittens die samen verhuizen (alleen samen = één gezamenlijke vraag).
+              const sg = herplaatsing ? null : samenGroep(k, kittens);
+              const vraagNaam = sg?.soort === 'alleen' ? herplaatsingNaam(sg.groep.map((x) => x.naam)) : k.naam;
+              return (
               <article key={k.id} id={`kitten-${k.id}`} className={`kit${k.status === 'verhuisd' ? ' is-verhuisd' : ''}`}>
                 <div className="portrait">
                   <Fotostrip fotos={k.fotos.map(fotoUrl)} naam={k.naam} />
@@ -480,6 +484,11 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                           : k.prijs_overleg || nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
                   </p>
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
+                  {sg && k.status !== 'verhuisd' && (
+                    <p className="samen-regel">
+                      {sg.soort === 'alleen' ? 'Verhuist samen met' : 'Gaat liefst samen met'} {herplaatsingNaam(sg.maatjes.map((x) => x.naam))}
+                    </p>
+                  )}
                   <div className="cta">
                     {samenHerplaatst ? (
                       <p className="hint" style={{ margin: 0 }}>
@@ -492,7 +501,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                         target="_blank"
                         rel="noopener nofollow"
                       >
-                        Vraag naar {k.naam}
+                        Vraag naar {vraagNaam}
                       </a>
                     ) : (
                       <span className="btn ghost" aria-disabled="true">
@@ -502,7 +511,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
 
           {samenBeschikbaar && nest.heeft_whatsapp && (

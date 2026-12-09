@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Voet from '@/components/Voet';
-import { herplaatsingNaam } from '@/lib/nest';
+import { herplaatsingNaam, samenGroep } from '@/lib/nest';
 import { haalNestje } from '../../data';
 
 export const metadata: Metadata = {
@@ -28,11 +28,15 @@ export default async function VraagPagina({ params }: Props) {
   if (!kitten) redirect(`/n/${slug}`);
 
   const actie = `/n/${slug}/vraag/${kittenId}/verstuur`;
-  // Herplaatsing van meerdere kittens: die verhuizen alleen samen, dus je vraagt naar allemaal.
+  // Herplaatsing van meerdere kittens: die verhuizen alleen samen, dus je vraagt naar allemaal. Bij een
+  // gewoon nestje of vondelingen: naar het groepje als dit kitten alleen samen met andere verhuist.
+  const sg = data.nest.soort === 'herplaatsing' ? null : samenGroep(kitten, data.kittens);
   const naam =
     data.nest.soort === 'herplaatsing' && data.kittens.length > 1
       ? herplaatsingNaam(data.kittens.map((k) => k.naam))
-      : kitten.naam;
+      : sg?.soort === 'alleen'
+        ? herplaatsingNaam(sg.groep.map((k) => k.naam))
+        : kitten.naam;
 
   return (
     <main className="wrap tekst">

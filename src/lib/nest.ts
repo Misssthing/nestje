@@ -327,6 +327,21 @@ export const herplaatsingNaam = (namen: string[]) => {
   return vol.length <= 90 ? vol : `${n[0]} en ${n.length - 1} anderen`;
 };
 
+/**
+ * Kittens die samen verhuizen (gewoon nestje of vondelingen): de andere kittens uit hetzelfde groepje,
+ * in de volgorde van de lijst, en of ze alleen samen of liefst samen gaan. Los kitten → null.
+ */
+export function samenGroep<K extends { id: string; samen_groep?: string | null; samen_soort?: 'alleen' | 'liefst' | null }>(
+  kitten: K,
+  alle: K[],
+): { maatjes: K[]; groep: K[]; soort: 'alleen' | 'liefst' } | null {
+  if (!kitten.samen_groep) return null;
+  const groep = alle.filter((k) => k.samen_groep === kitten.samen_groep);
+  const maatjes = groep.filter((k) => k.id !== kitten.id);
+  if (!maatjes.length) return null;
+  return { maatjes, groep, soort: kitten.samen_soort === 'liefst' ? 'liefst' : 'alleen' };
+}
+
 /** Herplaatsing: een kitten moet minstens zo oud zijn (dan kan het direct verhuizen)… */
 export const HERPLAATSING_MIN_WEKEN = 12;
 /** …en hooguit 12 maanden; daarna is het geen kitten meer bij Nestje. */

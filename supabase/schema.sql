@@ -77,9 +77,13 @@ create table public.kittens (
   prijs numeric(8,2),
   prijs_overleg boolean default false not null,
   geboortedatum date,
-  ras text
+  ras text,
+  samen_groep uuid,
+  samen_soort text
 );
 alter table public.kittens add constraint kittens_pkey PRIMARY KEY (id);
+alter table public.kittens add constraint kittens_samen_soort_check CHECK (samen_soort IS NULL OR samen_soort = ANY (ARRAY['alleen'::text, 'liefst'::text]));
+alter table public.kittens add constraint kittens_samen_compleet_check CHECK ((samen_groep IS NULL) = (samen_soort IS NULL));
 alter table public.kittens add constraint kittens_geslacht_check CHECK ((geslacht = ANY (ARRAY['kater'::text, 'poes'::text])));
 alter table public.kittens add constraint kittens_ras_check CHECK ((ras IS NULL OR ras = ANY (ARRAY['Brits korthaar'::text, 'Brits langhaar'::text, 'Exotic'::text, 'Perzisch'::text, 'Oosterse korthaar'::text, 'Oosterse langhaar'::text, 'Siamees'::text, 'Balinees'::text, 'Abessijn'::text, 'Somali'::text, 'Burmilla'::text, 'Tiffanie'::text, 'Russisch blauw'::text, 'Nebelung'::text])));
 alter table public.kittens add constraint kittens_naam_check CHECK (((char_length(naam) >= 1) AND (char_length(naam) <= 40)));
@@ -344,6 +348,8 @@ CREATE INDEX kitten_photos_hash_idx ON public.kitten_photos USING btree (hash) W
 CREATE INDEX kitten_photos_kitten_idx ON public.kitten_photos USING btree (kitten_id, volgorde);
 
 CREATE INDEX kittens_nest_idx ON public.kittens USING btree (nest_id, volgorde);
+
+CREATE INDEX kittens_samen_groep_idx ON public.kittens USING btree (samen_groep) WHERE (samen_groep IS NOT NULL);
 
 CREATE INDEX nest_photos_hash_idx ON public.nest_photos USING btree (hash) WHERE (hash IS NOT NULL);
 
@@ -906,7 +912,9 @@ create or replace view public.openbare_kittens with (security_invoker = false) a
               OR (n.stamboom IS NOT TRUE AND NULLIF(TRIM(BOTH FROM n.vermoedelijk_ras), ''::text) IS NOT NULL))
             THEN k.ras
             ELSE NULL::text
-        END AS ras
+        END AS ras,
+    k.samen_groep,
+    k.samen_soort
    FROM kittens k
      JOIN nests n ON n.id = k.nest_id;
 

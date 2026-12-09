@@ -10,10 +10,10 @@ import OuderFoto from '@/components/OuderFoto';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
 import { stamboomCompleet, stappen } from '@/lib/controle';
-import { aantalKittens, datumISONL, geboorteMarge, rasPaarVoor, rassenVoorKittens, STATUS_LABEL } from '@/lib/nest';
+import { aantalKittens, datumISONL, geboorteMarge, herplaatsingNaam, rasPaarVoor, rassenVoorKittens, samenGroep, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import { vernieuwPagina } from '@/lib/vernieuw';
-import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel } from '@/lib/types';
+import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel, SamenSoort } from '@/lib/types';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
 import Checklist, { ganaar } from './Checklist';
 import GezondheidPaneel from './GezondheidPaneel';
@@ -78,12 +78,73 @@ export default function Beheer({
 
   async function werkKittenBij(id: string, patch: Partial<Kitten>, melding?: string) {
     const vorig = kittens;
-    setKittens((ks) => ks.map((k) => (k.id === id ? { ...k, ...patch } : k)));
-    const { error } = await supabase.from('kittens').update(patch).eq('id', id);
+    // Kittens die alleen samen verhuizen hebben altijd dezelfde status: reserveer je er één, dan ook de rest.
+    const kitten = kittens.find((k) => k.id === id);
+    const g = patch.status && kitten ? samenGroep(kitten, kittens) : null;
+    const groep = g?.soort === 'alleen' ? g.groep : null;
+    const ids = groep ? groep.map((k) => k.id) : [id];
+    setKittens((ks) => ks.map((k) => (ids.includes(k.id) ? { ...k, ...patch } : k)));
+    const { error } = await supabase.from('kittens').update(patch).in('id', ids);
     if (error) {
       setKittens(vorig);
       toast('Opslaan lukte niet');
-    } else if (melding) toast(melding);
+    } else if (groep && patch.status) toast(`${herplaatsingNaam(groep.map((k) => k.naam))}: ${STATUS_LABEL[patch.status].toLowerCase()}`);
+    else if (melding) toast(melding);
+  }
+
+  /** "Verhuist samen met": groepjes opslaan (alle wijzigingen in één keer terug als er iets misgaat). */
+  async function bewaarSamen(wijzigingen: { id: string; samen_groep: string | null; samen_soort: SamenSoort | null }[], melding: string) {
+    const vorig = kittens;
+    setKittens((ks) =>
+      ks.map((k) => {
+        const w = wijzigingen.find((x) => x.id === k.id);
+        return w ? { ...k, samen_groep: w.samen_groep, samen_soort: w.samen_soort } : k;
+      }),
+    );
+    const resultaten = await Promise.all(
+      wijzigingen.map((w) => supabase.from('kittens').update({ samen_groep: w.samen_groep, samen_soort: w.samen_soort }).eq('id', w.id)),
+    );
+    if (resultaten.some((r) => r.error)) {
+      setKittens(vorig);
+      toast('Opslaan lukte niet');
+    } else toast(melding);
+  }
+
+  const groepVan = (k: KittenMetFotos) => (k.samen_groep ? kittens.filter((x) => x.samen_groep === k.samen_groep) : [k]);
+  const zelfdeStatus = (lijst: KittenMetFotos[]) => new Set(lijst.map((k) => k.status)).size <= 1;
+
+  function koppel(a: KittenMetFotos, andereId: string, aan: boolean) {
+    const b = kittens.find((k) => k.id === andereId);
+    if (!b) return;
+    if (aan) {
+      // Twee groepjes (of losse kittens) worden één groepje; de soort van dit kitten gaat voor.
+      const leden = [...new Map([...groepVan(a), ...groepVan(b)].map((k) => [k.id, k])).values()];
+      const soort: SamenSoort = a.samen_soort ?? b.samen_soort ?? 'alleen';
+      const namen = herplaatsingNaam(leden.map((k) => k.naam));
+      if (soort === 'alleen' && !zelfdeStatus(leden))
+        return toast(`${namen} hebben nu een verschillende status. Zet ze eerst op dezelfde status, of kies daarna “Liefst samen”.`);
+      const groep = a.samen_groep ?? b.samen_groep ?? crypto.randomUUID();
+      void bewaarSamen(leden.map((k) => ({ id: k.id, samen_groep: groep, samen_soort: soort })), `${namen} verhuizen samen`);
+    } else {
+      // b gaat uit het groepje; blijft er daarna maar één over, dan is dat ook weer los.
+      const rest = groepVan(a).filter((k) => k.id !== b.id);
+      const wijzigingen: { id: string; samen_groep: string | null; samen_soort: SamenSoort | null }[] = [
+        { id: b.id, samen_groep: null, samen_soort: null },
+      ];
+      if (rest.length === 1) wijzigingen.push({ id: rest[0].id, samen_groep: null, samen_soort: null });
+      void bewaarSamen(wijzigingen, `${b.naam} verhuist niet meer samen met ${a.naam}`);
+    }
+  }
+
+  function kiesSamenSoort(a: KittenMetFotos, soort: SamenSoort) {
+    const leden = groepVan(a);
+    const namen = herplaatsingNaam(leden.map((k) => k.naam));
+    if (soort === 'alleen' && !zelfdeStatus(leden))
+      return toast(`${namen} hebben nu een verschillende status. Zet ze eerst op dezelfde status.`);
+    void bewaarSamen(
+      leden.map((k) => ({ id: k.id, samen_groep: a.samen_groep ?? null, samen_soort: soort })),
+      soort === 'alleen' ? `${namen}: alleen samen` : `${namen}: liefst samen`,
+    );
   }
 
   function zetFotos(id: string, fn: (f: Foto[]) => Foto[]) {
@@ -108,7 +169,12 @@ export default function Beheer({
     if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
     const { error } = await supabase.from('kittens').delete().eq('id', k.id);
     if (error) return toast('Verwijderen lukte niet');
-    setKittens((ks) => ks.filter((x) => x.id !== k.id));
+    // Zat het in een groepje van twee? Dan is het andere kitten nu weer los.
+    const rest = k.samen_groep ? kittens.filter((x) => x.samen_groep === k.samen_groep && x.id !== k.id) : [];
+    if (rest.length === 1) await supabase.from('kittens').update({ samen_groep: null, samen_soort: null }).eq('id', rest[0].id);
+    setKittens((ks) =>
+      ks.filter((x) => x.id !== k.id).map((x) => (rest.length === 1 && x.id === rest[0].id ? { ...x, samen_groep: null, samen_soort: null } : x)),
+    );
     toast(`${k.naam} verwijderd`);
   }
 
@@ -409,6 +475,17 @@ export default function Beheer({
             rasKeuze={kittens.length > 1 ? rasPaarVoor(rassenVoorKittens(nest, nest.stamboom === true && stamboomCompleet(nest))) : null}
             toonStory={!toonStepper}
             verwacht={kittensVerwacht}
+            samen={
+              nest.soort !== 'herplaatsing' && kittens.length > 1
+                ? {
+                    anderen: kittens.filter((x) => x.id !== k.id).map((x) => ({ id: x.id, naam: x.naam })),
+                    gekoppeld: k.samen_groep ? kittens.filter((x) => x.id !== k.id && x.samen_groep === k.samen_groep).map((x) => x.id) : [],
+                    soort: k.samen_soort ?? null,
+                    onKoppel: (andereId, aan) => koppel(k, andereId, aan),
+                    onSoort: (s) => kiesSamenSoort(k, s),
+                  }
+                : undefined
+            }
           />
         ))}
       </div>

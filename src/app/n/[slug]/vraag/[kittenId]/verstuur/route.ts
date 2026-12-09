@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/public';
-import { herplaatsingNaam } from '@/lib/nest';
+import { herplaatsingNaam, samenGroep } from '@/lib/nest';
 import { haalNestje } from '../../../data';
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -34,11 +34,17 @@ export async function GET(
   const herplaatsing = nestje?.nest.soort === 'herplaatsing';
   const samen = herplaatsing && nestje.kittens.length > 1;
   const namen = samen ? herplaatsingNaam(nestje.kittens.map((k) => k.naam)) : data.kitten_naam;
+  // Gewoon nestje of vondelingen: verhuist dit kitten alleen samen met andere, dan vraag je naar het groepje.
+  const kitten = nestje?.kittens.find((k) => k.id === kittenId);
+  const sg = !herplaatsing && nestje && kitten ? samenGroep(kitten, nestje.kittens) : null;
+  const groepNamen = sg?.soort === 'alleen' ? herplaatsingNaam(sg.groep.map((k) => k.naam)) : null;
   const basis = herplaatsing
     ? samen
       ? `Hoi! Ik zag op Nestje dat ${namen} samen een nieuw thuis zoeken. Zijn ze nog beschikbaar?`
       : `Hoi! Ik zag op Nestje dat ${namen} een nieuw thuis zoekt. Is ${namen} nog beschikbaar?`
-    : `Hoi! Ik zag het nestje van ${data.moeder_naam} op Nestje. Is ${data.kitten_naam} nog beschikbaar?`;
+    : groepNamen
+      ? `Hoi! Ik zag het nestje van ${data.moeder_naam} op Nestje. ${groepNamen} verhuizen samen: zijn ze nog beschikbaar?`
+      : `Hoi! Ik zag het nestje van ${data.moeder_naam} op Nestje. Is ${data.kitten_naam} nog beschikbaar?`;
   const tekst = toelichting ? `${basis} ${toelichting}` : basis;
   const res = NextResponse.redirect(`https://wa.me/${data.nummer}?text=${encodeURIComponent(tekst)}`, 302);
   res.headers.set('X-Robots-Tag', 'noindex, nofollow');

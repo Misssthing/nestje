@@ -70,16 +70,26 @@ export async function telVrijeKittens(nestId: string) {
 }
 
 /**
- * Herplaatsing: de kittens verhuizen alleen samen, dus ze hebben altijd dezelfde status. Gaat er via de
- * wachtlijst één van status `van` naar `naar`, dan gaan de andere kittens van die herplaatsing mee.
- * (Het herplaatsingsbeheer doet hetzelfde bij een statuswissel met de hand.) Bij een gewoon nestje: niets.
+ * Kittens die alleen samen verhuizen hebben altijd dezelfde status. Gaat er via de wachtlijst één van
+ * status `van` naar `naar`, dan gaan de maatjes mee:
+ *   - herplaatsing: alle andere kittens van die pagina;
+ *   - gewoon nestje of vondelingen: de kittens uit hetzelfde groepje met samen_soort 'alleen'.
+ * (Het beheer doet hetzelfde bij een statuswissel met de hand.) Los kitten of 'liefst samen': niets.
  */
 async function volgMaatjes(kittenId: string, van: string, naar: string) {
-  const { data: k } = await db().from('kittens').select('nest_id').eq('id', kittenId).maybeSingle<{ nest_id: string }>();
+  const { data: k } = await db()
+    .from('kittens').select('nest_id, samen_groep, samen_soort').eq('id', kittenId)
+    .maybeSingle<{ nest_id: string; samen_groep: string | null; samen_soort: string | null }>();
   if (!k) return;
   const { data: nest } = await db().from('nests').select('soort').eq('id', k.nest_id).maybeSingle<{ soort: string | null }>();
-  if (nest?.soort !== 'herplaatsing') return;
-  await db().from('kittens').update({ status: naar }).eq('nest_id', k.nest_id).neq('id', kittenId).eq('status', van);
+  if (nest?.soort === 'herplaatsing') {
+    await db().from('kittens').update({ status: naar }).eq('nest_id', k.nest_id).neq('id', kittenId).eq('status', van);
+    return;
+  }
+  if (!k.samen_groep || k.samen_soort !== 'alleen') return;
+  await db()
+    .from('kittens').update({ status: naar })
+    .eq('nest_id', k.nest_id).eq('samen_groep', k.samen_groep).neq('id', kittenId).eq('status', van);
 }
 
 /** Eerste foto van een kitten als volledige link, of null. */

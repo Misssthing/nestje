@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import FotoBeheer from '@/components/FotoBeheer';
 import { CONFIG } from '@/lib/config';
 import { prijsVerplicht, STATUS_LABEL, STATUSSEN } from '@/lib/nest';
-import type { Foto, Kitten, KittenMetFotos } from '@/lib/types';
+import type { Foto, Kitten, KittenMetFotos, SamenSoort } from '@/lib/types';
 
 const VACHTEN = ['zwart', 'zwart/wit', 'rood', 'rood/wit', 'cyperse', 'cyperse/wit', 'schildpad', 'lapjes', 'blauw', 'blauw/wit', 'crème', 'wit'];
 
@@ -43,12 +43,21 @@ type Props = {
   /** Nestje van een ras met korthaar- en langhaarvariant (zie rasPaarVoor): kies per kitten welke.
    *  Weggelaten → geen keuze in de kaart. */
   rasKeuze?: { paar: readonly [string, string]; standaard: string } | null;
+  /** "Verhuist samen met": koppel dit kitten aan andere kittens uit hetzelfde nestje (gewoon nestje of
+   *  vondelingen, vanaf 2 kittens). Weggelaten → geen keuze in de kaart. */
+  samen?: {
+    anderen: { id: string; naam: string }[];
+    gekoppeld: string[];
+    soort: SamenSoort | null;
+    onKoppel: (andereId: string, aan: boolean) => void;
+    onSoort: (soort: SamenSoort) => void;
+  };
 };
 
 export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
   onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false, herplaatsing = false,
-  geboortedatum, onGeboortedatum, rasKeuze,
+  geboortedatum, onGeboortedatum, rasKeuze, samen,
 }: Props) {
   const [geboren, setGeboren] = useState(geboortedatum ?? '');
   useEffect(() => setGeboren(geboortedatum ?? ''), [geboortedatum]);
@@ -286,6 +295,41 @@ export default function KittenKaart({
         />
         <p className="hint teller">{omschrijving.length}/{CONFIG.maxOmschrijving}</p>
       </label>
+
+      {samen && samen.anderen.length > 0 && (
+        <div className="veld samen-veld" style={{ margin: 0 }}>
+          <span>Verhuist samen met <small className="opt">optioneel</small></span>
+          <div className="samen-keuze">
+            {samen.anderen.map((a) => (
+              <label key={a.id} className="vink" style={{ margin: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={samen.gekoppeld.includes(a.id)}
+                  onChange={(e) => samen.onKoppel(a.id, e.target.checked)}
+                />
+                <span>{a.naam}</span>
+              </label>
+            ))}
+          </div>
+          {samen.gekoppeld.length > 0 && (
+            <>
+              <div className="seg" role="group" aria-label="Hoe verhuizen ze samen">
+                <button aria-pressed={samen.soort !== 'liefst'} onClick={() => samen.soort === 'liefst' && samen.onSoort('alleen')}>
+                  Alleen samen
+                </button>
+                <button aria-pressed={samen.soort === 'liefst'} onClick={() => samen.soort !== 'liefst' && samen.onSoort('liefst')}>
+                  Liefst samen
+                </button>
+              </div>
+              <p className="hint" style={{ margin: 0 }}>
+                {samen.soort === 'liefst'
+                  ? 'Kopers zien dat ze liefst samen gaan, maar je kunt ze los reserveren.'
+                  : 'Kopers vragen naar ze samen, en ze hebben altijd dezelfde status: reserveer je er één, dan ook de ander.'}
+              </p>
+            </>
+          )}
+        </div>
+      )}
 
       {toonStory && kitten.status !== 'verhuisd' && (
         <div className="veld" style={{ margin: 0 }}>

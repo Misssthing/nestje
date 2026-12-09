@@ -156,7 +156,14 @@ export interface Kitten {
   /** Eigen ras bij een nestje met een korthaar/langhaar-paar (zie RAS_PAREN), bijv. een Brits korthaar
    *  in een nest Brits langhaar. Leeg (null) = het ras van het nestje. */
   ras?: string | null;
+  /** Kittens met dezelfde waarde verhuizen samen (gewoon nestje of vondelingen; niet bij herplaatsing,
+   *  daar gaan alle kittens altijd samen). Leeg = los. */
+  samen_groep?: string | null;
+  /** 'alleen' = alleen samen (één vraag, statussen bewegen mee); 'liefst' = alleen een regel op de kaart. */
+  samen_soort?: SamenSoort | null;
 }
+
+export type SamenSoort = 'alleen' | 'liefst';
 
 export type KittenMetFotos = Kitten & { kitten_photos: Foto[] };
 
