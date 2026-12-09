@@ -68,6 +68,19 @@ export async function telVrijeKittens(nestId: string) {
   return count ?? 0;
 }
 
+/**
+ * Herplaatsing: de kittens verhuizen alleen samen, dus ze hebben altijd dezelfde status. Gaat er via de
+ * wachtlijst één van status `van` naar `naar`, dan gaan de andere kittens van die herplaatsing mee.
+ * (Het herplaatsingsbeheer doet hetzelfde bij een statuswissel met de hand.) Bij een gewoon nestje: niets.
+ */
+async function volgMaatjes(kittenId: string, van: string, naar: string) {
+  const { data: k } = await db().from('kittens').select('nest_id').eq('id', kittenId).maybeSingle<{ nest_id: string }>();
+  if (!k) return;
+  const { data: nest } = await db().from('nests').select('soort').eq('id', k.nest_id).maybeSingle<{ soort: string | null }>();
+  if (nest?.soort !== 'herplaatsing') return;
+  await db().from('kittens').update({ status: naar }).eq('nest_id', k.nest_id).neq('id', kittenId).eq('status', van);
+}
+
 /** Eerste foto van een kitten als volledige link, of null. */
 export async function eersteFoto(kittenId: string) {
   const { data } = await db()
@@ -228,6 +241,7 @@ export async function aanbieden(rijId: string, kittenId: string, ownerId: string
     .eq('id', kittenId).eq('nest_id', r.nest.id).eq('status', 'vrij')
     .select('id, nest_id, naam, geslacht, vacht, status').maybeSingle<KittenRij>();
   if (!kitten) return { fout: 'Dit kitten is niet meer vrij. Ververs de pagina.' };
+  await volgMaatjes(kitten.id, 'vrij', 'optie');
 
   const verlooptOp = new Date(Date.now() + AANBOD_UREN * 3600e3);
   const { error } = await db()
@@ -235,6 +249,7 @@ export async function aanbieden(rijId: string, kittenId: string, ownerId: string
     .eq('id', r.rij.id).eq('status', 'wachtend');
   if (error) {
     await db().from('kittens').update({ status: 'vrij' }).eq('id', kitten.id).eq('status', 'optie');
+    await volgMaatjes(kitten.id, 'optie', 'vrij');
     return { fout: 'Aanbieden lukte niet. Probeer het opnieuw.' };
   }
   if (r.rij.email) {
@@ -263,12 +278,14 @@ export async function reserverenHandmatig(rijId: string, kittenId: string, owner
     .eq('id', kittenId).eq('nest_id', r.nest.id).eq('status', 'vrij')
     .select('id, naam').maybeSingle<{ id: string; naam: string }>();
   if (!kitten) return { fout: 'Dit kitten is niet meer vrij. Ververs de pagina.' };
+  await volgMaatjes(kitten.id, 'vrij', 'gereserveerd');
 
   const { error } = await db()
     .from('wachtlijst').update({ status: 'geaccepteerd', kitten_id: kitten.id, aanbod_verloopt_op: null })
     .eq('id', r.rij.id).eq('status', 'wachtend');
   if (error) {
     await db().from('kittens').update({ status: 'vrij' }).eq('id', kitten.id).eq('status', 'gereserveerd');
+    await volgMaatjes(kitten.id, 'gereserveerd', 'vrij');
     return { fout: 'Reserveren lukte niet. Probeer het opnieuw.' };
   }
   return { ok: true };
@@ -283,7 +300,10 @@ async function aanbodTerug(rij: WachtRij, meetellen: boolean) {
       ...(meetellen ? { geweigerd_aantal: rij.geweigerd_aantal + 1 } : {}),
     })
     .eq('id', rij.id).eq('status', 'aangeboden');
-  if (rij.kitten_id) await db().from('kittens').update({ status: 'vrij' }).eq('id', rij.kitten_id).eq('status', 'optie');
+  if (rij.kitten_id) {
+    await db().from('kittens').update({ status: 'vrij' }).eq('id', rij.kitten_id).eq('status', 'optie');
+    await volgMaatjes(rij.kitten_id, 'optie', 'vrij');
+  }
 }
 
 export async function intrekken(rijId: string, ownerId: string) {
@@ -356,6 +376,7 @@ export async function reserveringAnnuleren(rijId: string, ownerId: string, terug
     const { data: k } = await db().from('kittens').select('naam').eq('id', r.rij.kitten_id).maybeSingle<{ naam: string }>();
     if (k) kittenNaam = k.naam;
     await db().from('kittens').update({ status: 'vrij' }).eq('id', r.rij.kitten_id).eq('status', 'gereserveerd');
+    await volgMaatjes(r.rij.kitten_id, 'gereserveerd', 'vrij');
   }
   await db()
     .from('wachtlijst')
@@ -394,6 +415,7 @@ export async function reageerOpAanbod(token: string, ja: boolean) {
   if (ja) {
     const { data: gelukt } = await db()
       .from('kittens').update({ status: 'gereserveerd' }).eq('id', kitten.id).eq('status', 'optie').select('id').maybeSingle();
+    if (gelukt) await volgMaatjes(kitten.id, 'optie', 'gereserveerd');
     if (!gelukt) {
       await aanbodTerug(rij, false);
       return { fout: 'De verkoper heeft dit kitten intussen anders ingedeeld. Je staat nog wel op de wachtlijst.' };
