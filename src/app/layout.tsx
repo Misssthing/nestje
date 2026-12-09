@@ -27,9 +27,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  // Gelijk aan de bovenbalk (--surface), zodat de statusbalk van de telefoon er naadloos in overgaat.
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#EEF1EC' },
-    { media: '(prefers-color-scheme: dark)', color: '#151B17' },
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#1F2722' },
   ],
 };
 
@@ -37,6 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="nl" className={bricolage.variable}>
       <body>
+        {/* Effen strook achter de klok en batterij (iPhone). Safari ziet een vast element bovenaan en neemt
+            dan die kleur over, in plaats van de bovenrand van de pagina wazig te maken ("mistig"). */}
+        <div className="statusbalk-vulling" aria-hidden="true" />
         <ToastProvider>
           <SiteKop />
           {children}

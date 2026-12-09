@@ -30,6 +30,12 @@
   .sitekop-acties .btn.klein { padding: 6px 10px; font-size: 14px; }
 }
 
+/* Statusbalk (iPhone, viewport-fit=cover): een vaste, effen strook zo hoog als de statusbalk, in de kleur van de
+   bovenbalk. De ruimte zelf komt van padding-top op :root (globals.css). Op apparaten zonder statusbalk-inzet
+   is de hoogte 0 en doet dit niets. */
+.statusbalk-vulling { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px);
+  background: var(--surface); z-index: 90; pointer-events: none; } /* onder de lichtbox (100), boven de rest */
+
 /* Het woord "Nestje" in de kleine balk van de pagina's is nu dubbel: verbergen. Terug-links ("← Je nestjes") blijven. */
 .sitekop ~ main .bar > span.brand,
 .sitekop ~ main .bar > a.brand[href="/"],
