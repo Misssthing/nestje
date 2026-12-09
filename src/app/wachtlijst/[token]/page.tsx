@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Voet from '@/components/Voet';
+import { isDuo } from '@/lib/nest';
 import { eersteFoto, haalNest, type WachtRij } from '@/lib/wachtlijst/acties';
 import { adminClient, isUuid } from '@/lib/wachtlijst/server';
 import AanmeldFormulier from '../AanmeldFormulier';
@@ -37,20 +38,27 @@ export default async function MijnAanmelding({ params, searchParams }: Props) {
   const actief = ['wachtend', 'aangeboden', 'geaccepteerd'].includes(rij.status);
   const kittenFoto = rij.kitten_id && rij.status === 'aangeboden' ? await eersteFoto(rij.kitten_id) : null;
   const kittenLink = rij.kitten_id ? `/n/${nest.slug}#kitten-${rij.kitten_id}` : `/n/${nest.slug}`;
+  // Herplaatsing: een interesseformulier, geen wachtlijst. moeder_naam is daar de naam van de kat(ten).
+  const herplaatsing = nest.soort === 'herplaatsing';
+  const voor = herplaatsing ? nest.moeder_naam : `het nestje van ${nest.moeder_naam}`;
 
   return (
     <main className="wrap">
       <div className="bar">
-        <Link href={`/n/${nest.slug}`} className="brand">← Het nestje van {nest.moeder_naam}</Link>
+        <Link href={`/n/${nest.slug}`} className="brand">← {herplaatsing ? nest.moeder_naam : `Het nestje van ${nest.moeder_naam}`}</Link>
       </div>
       <section className="hero">
         <h1>Je aanmelding</h1>
         <p>
-          Voor het nestje van {nest.moeder_naam}, aangemeld op {datum(rij.aangemeld_op)}.
+          {herplaatsing ? 'Interesse in' : 'Voor'} {voor}, aangemeld op {datum(rij.aangemeld_op)}.
         </p>
       </section>
 
-      {sp.nieuw && <p className="toast-melding" role="status">Je staat op de wachtlijst. We hebben je een bevestiging gemaild.</p>}
+      {sp.nieuw && (
+        <p className="toast-melding" role="status">
+          {herplaatsing ? 'Je interesse is doorgegeven aan de verkoper.' : 'Je staat op de wachtlijst.'} We hebben je een bevestiging gemaild.
+        </p>
+      )}
       {sp.antwoord === 'ja' && <p className="toast-melding" role="status">Gelukt. De verkoper krijgt een mail en neemt contact met je op.</p>}
       {sp.antwoord === 'nee' && <p className="toast-melding" role="status">Je hebt nee gezegd. Je blijft op de wachtlijst staan.</p>}
       {sp.fout && <p className="fout" role="alert">{sp.fout}</p>}
@@ -87,7 +95,10 @@ export default async function MijnAanmelding({ params, searchParams }: Props) {
       <section className="panel">
         <h2>Status</h2>
         <p style={{ marginBottom: 0 }}>
-          {rij.status === 'wachtend' && 'Je staat op de wachtlijst. De verkoper laat het je weten als er een kitten voor je is.'}
+          {rij.status === 'wachtend' &&
+            (herplaatsing
+              ? 'De verkoper heeft je gegevens en neemt zelf contact met je op.'
+              : 'Je staat op de wachtlijst. De verkoper laat het je weten als er een kitten voor je is.')}
           {rij.status === 'aangeboden' && 'Er staat een aanbod voor je klaar. Zie hierboven.'}
           {rij.status === 'geaccepteerd' && (
             <>
@@ -95,8 +106,11 @@ export default async function MijnAanmelding({ params, searchParams }: Props) {
               <Link href={kittenLink}>Bekijk het nestje</Link>.
             </>
           )}
-          {rij.status === 'gesloten' && 'Dit nestje is vol. Je aanmelding is gesloten.'}
-          {rij.status === 'afgemeld' && 'Je bent afgemeld voor dit nestje.'}
+          {rij.status === 'gesloten' &&
+            (herplaatsing
+              ? `${nest.moeder_naam} ${isDuo(nest.moeder_naam) ? 'hebben' : 'heeft'} een nieuw thuis gevonden. Je aanmelding is gesloten.`
+              : 'Dit nestje is vol. Je aanmelding is gesloten.')}
+          {rij.status === 'afgemeld' && `Je bent afgemeld voor ${herplaatsing ? nest.moeder_naam : 'dit nestje'}.`}
         </p>
         {!actief && (
           <div className="actions" style={{ marginTop: 14 }}>
@@ -116,13 +130,14 @@ export default async function MijnAanmelding({ params, searchParams }: Props) {
               knop="Opslaan"
               emailVast
               telefoon
+              zonderVoorkeur={herplaatsing}
               waarden={{ ...rij, email: rij.email ?? '' }}
             />
           </details>
           {rij.status !== 'geaccepteerd' && (
             <details className="wl-afmelden">
-              <summary>Afmelden voor dit nestje</summary>
-              <p className="hint">Je verliest je plek op de wachtlijst. Weet je het zeker?</p>
+              <summary>Afmelden voor {herplaatsing ? nest.moeder_naam : 'dit nestje'}</summary>
+              <p className="hint">{herplaatsing ? 'De verkoper ziet dan dat je geen interesse meer hebt.' : 'Je verliest je plek op de wachtlijst.'} Weet je het zeker?</p>
               <form action={afmeldenNest}>
                 <input type="hidden" name="token" value={token} />
                 <button className="btn ghost klein" type="submit">Ja, meld me af</button>

@@ -57,7 +57,13 @@ export async function meldAanVoorNest(_: FormStaat, f: FormData): Promise<FormSt
   if (f.get('nieuwsbrief') === 'ja') {
     await nieuwsbriefAanvragen({ email: gegevens.email, naam: gegevens.naam, bron: 'nestlijst' }, { stuurBevestiging: true });
   }
-  if (r.alBekend) return { klaar: `Je stond al op de wachtlijst voor het nestje van ${nest.moeder_naam}. Kijk in je mail voor de link naar je aanmelding.` };
+  if (r.alBekend)
+    return {
+      klaar:
+        nest.soort === 'herplaatsing'
+          ? `Je had je interesse in ${nest.moeder_naam} al doorgegeven. Kijk in je mail voor de link naar je aanmelding.`
+          : `Je stond al op de wachtlijst voor het nestje van ${nest.moeder_naam}. Kijk in je mail voor de link naar je aanmelding.`,
+    };
   redirect(`/wachtlijst/${r.token}?nieuw=1`);
 }
 

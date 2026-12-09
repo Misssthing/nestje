@@ -17,6 +17,7 @@ import OnboardingStepper, { HERPLAATSING_STAPPEN } from '@/components/Onboarding
 import HerplaatsingChecklist, { herplaatsingStappen, linkWerktMet } from './HerplaatsingChecklist';
 import HerplaatsingForm from './HerplaatsingForm';
 import HerplaatsingGezondheid from './HerplaatsingGezondheid';
+import InteresseLijst from './InteresseLijst';
 
 export default function HerplaatsingBeheer({
   nest: beginNest,
@@ -313,6 +314,7 @@ export default function HerplaatsingBeheer({
           )}
         </section>
       )}
+      <InteresseLijst nestId={nest.id} naam={nest.moeder_naam} />
       <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>
     </main>
   );

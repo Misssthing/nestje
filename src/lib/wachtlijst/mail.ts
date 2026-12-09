@@ -1,5 +1,5 @@
 import { CONFIG } from '@/lib/config';
-import { aantalKittens, zoektThuis } from '@/lib/nest';
+import { aantalKittens, isDuo, zoektThuis } from '@/lib/nest';
 import { rassenOpsomming } from './rassen';
 
 /**
@@ -60,7 +60,24 @@ const rasVoet = (token: string) =>
 
 // ─── Mails aan kopers: nestlijst ───────────────────────────────
 
-export function mailAanmeldingOntvangen(o: { naam: string; moeder: string; slug: string; token: string; verwacht: boolean }) {
+export function mailAanmeldingOntvangen(o: { naam: string; moeder: string; slug: string; token: string; verwacht: boolean; herplaatsing?: boolean }) {
+  // Herplaatsing: geen wachtlijst met aanbod, maar een interesseformulier. De verkoper krijgt je gegevens
+  // meteen en neemt zelf contact op. (moeder = de naam van de kat zelf, of "Teddy en Cocco".)
+  if (o.herplaatsing) {
+    return {
+      onderwerp: `Je interesse in ${o.moeder} is doorgegeven`,
+      html: opmaak(
+        `Je interesse is doorgegeven`,
+        [
+          `Hoi ${esc(o.naam)},`,
+          `De verkoper van ${esc(o.moeder)} heeft je gegevens ontvangen en neemt zelf contact met je op. <strong>Dit is nog geen toezegging</strong>: de verkoper spreekt eerst met de mensen die interesse hebben.`,
+          'Kom altijd eerst kijken en betaal nooit vooruit aan iemand die je niet hebt ontmoet.',
+        ],
+        { tekst: `Bekijk ${o.moeder}`, href: url(`/n/${o.slug}`) },
+        beheerVoet(o.token),
+      ),
+    };
+  }
   return {
     onderwerp: `Je staat op de wachtlijst voor het nestje van ${o.moeder}`,
     html: opmaak(
@@ -182,7 +199,23 @@ export function mailDoorgeschoven(o: { naam: string; vanMoeder: string; naarMoed
 export function mailNestVol(o: {
   naam: string; moeder: string; ras: string | null;
   alternatieven: { slug: string; moeder: string; regel: string }[];
+  herplaatsing?: boolean;
 }) {
+  if (o.herplaatsing) {
+    const hebben = isDuo(o.moeder) ? 'hebben' : 'heeft';
+    return {
+      onderwerp: `${o.moeder} ${hebben} een nieuw thuis`,
+      html: opmaak(
+        `${o.moeder} ${hebben} een nieuw thuis`,
+        [
+          `Hoi ${esc(o.naam)},`,
+          `${esc(o.moeder)} ${hebben} een nieuw thuis gevonden. Jammer dat het deze keer niet gelukt is, en bedankt voor je interesse.`,
+          'In het overzicht vind je andere kittens en katten die nog een thuis zoeken.',
+        ],
+        { tekst: 'Bekijk het overzicht', href: url('/kittens') },
+      ),
+    };
+  }
   const lijst = o.alternatieven.length
     ? `<ul style="margin:0 0 14px;padding-left:20px;line-height:1.6">${o.alternatieven
         .map((a) => `<li><a href="${url(`/n/${a.slug}`)}" style="color:#1F2A24">Het nestje van ${esc(a.moeder)}</a>, ${esc(a.regel)}</li>`)
@@ -207,7 +240,21 @@ export function mailNestVol(o: {
   };
 }
 
-export function mailVerwijderdVanWachtlijst(o: { naam: string; moeder: string }) {
+export function mailVerwijderdVanWachtlijst(o: { naam: string; moeder: string; herplaatsing?: boolean }) {
+  if (o.herplaatsing) {
+    return {
+      onderwerp: `Een update over ${o.moeder}`,
+      html: opmaak(
+        `Even een update voor je`,
+        [
+          `Hoi ${esc(o.naam)},`,
+          `Bedankt voor je interesse in ${esc(o.moeder)}! De verkoper heeft je aanmelding afgesloten, jammer genoeg kon het dit keer niet rond komen.`,
+          'In het overzicht vind je andere kittens en katten die nog een thuis zoeken.',
+        ],
+        { tekst: 'Bekijk het overzicht', href: url('/kittens') },
+      ),
+    };
+  }
   return {
     onderwerp: `Een update over de wachtlijst van het nestje van ${o.moeder}`,
     html: opmaak(
@@ -370,7 +417,29 @@ export function mailVerkoperGeboorteLaatste(o: { nestId: string; moeder: string;
 export function mailVerkoperNieuweAanmelding(o: {
   nestId: string; moeder: string; naam: string; woonplaats: string;
   voorkeur_geslacht: string; voorkeur_vacht: string | null; motivatie: string | null;
+  herplaatsing?: boolean; email?: string; telefoon?: string | null;
 }) {
+  // Herplaatsing: geen wachtlijst om iemand een kitten aan te bieden. De verkoper krijgt hier alles om
+  // zelf contact op te nemen; in het beheer staat dezelfde lijst onder "Wie heeft interesse".
+  if (o.herplaatsing) {
+    const contact = [
+      o.email ? `E-mail: <a href="mailto:${esc(o.email)}" style="color:#1F2A24">${esc(o.email)}</a>` : '',
+      o.telefoon ? `Telefoon: ${esc(o.telefoon)}` : '',
+    ].filter(Boolean).join('<br>');
+    return {
+      onderwerp: `${o.naam} heeft interesse in ${o.moeder}`,
+      html: opmaak(
+        `Iemand heeft interesse in ${o.moeder}`,
+        [
+          `${esc(o.naam)} uit ${esc(o.woonplaats)} heeft interesse in ${esc(o.moeder)}.`,
+          contact,
+          o.motivatie ? `<strong>Over ${esc(o.naam)}:</strong><br>${esc(o.motivatie).replace(/\n/g, '<br>')}` : '',
+          `Neem zelf contact op met ${esc(o.naam)}. Beantwoord deze mail om direct terug te mailen.`,
+        ].filter(Boolean),
+        { tekst: 'Bekijk wie interesse heeft', href: url(`/beheer/${o.nestId}#interesse`) },
+      ),
+    };
+  }
   const voorkeur = [o.voorkeur_geslacht === 'geen' ? '' : o.voorkeur_geslacht, o.voorkeur_vacht ?? ''].filter(Boolean).join(', ');
   return {
     onderwerp: `Nieuwe aanmelding voor het nestje van ${o.moeder}`,

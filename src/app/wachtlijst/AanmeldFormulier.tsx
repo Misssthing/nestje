@@ -29,9 +29,11 @@ type Props = {
   nieuwsbrief?: boolean;
   /** Toon een optioneel telefoonnummerveld (alleen bij de wachtlijst van één nestje, niet de raslijst) */
   telefoon?: boolean;
+  /** Geen voorkeur kater/poes en vacht (herplaatsing: het is al bekend om welke kat(ten) het gaat) */
+  zonderVoorkeur?: boolean;
 };
 
-export default function AanmeldFormulier({ actie, verborgen = {}, knop, rassen, waarden = {}, emailVast, uitleg, nieuwsbrief, telefoon }: Props) {
+export default function AanmeldFormulier({ actie, verborgen = {}, knop, rassen, waarden = {}, emailVast, uitleg, nieuwsbrief, telefoon, zonderVoorkeur }: Props) {
   const [staat, verstuur, bezig] = useActionState(actie, {});
   const foutRassen = staat.waarden?.rassen !== undefined
     ? staat.waarden.rassen.split(',').filter(Boolean)
@@ -143,6 +145,7 @@ export default function AanmeldFormulier({ actie, verborgen = {}, knop, rassen, 
         </label>
       )}
 
+      {!zonderVoorkeur && (<>
       <fieldset className="veld wl-voorkeur">
         <legend>Voorkeur</legend>
         <div className="seg" role="radiogroup" aria-label="Voorkeur kater of poes">
@@ -159,6 +162,7 @@ export default function AanmeldFormulier({ actie, verborgen = {}, knop, rassen, 
         <span>Vacht of kleur (optioneel)</span>
         <input id="wl-vacht" name="voorkeur_vacht" defaultValue={w.voorkeur_vacht ?? ''} maxLength={80} placeholder="Bijv. rood, cyperse of maakt niet uit" />
       </label>
+      </>)}
 
       <label className="veld">
         <span>Iets over jezelf <small className="opt">optioneel</small></span>

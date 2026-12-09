@@ -174,7 +174,10 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
   // Zijn er kittens vrij en heeft de verkoper WhatsApp, dan is de knop bij elk kitten het contact.
   // De interesselijst staat dan als kleine link onder de kittens, voor wie liever niet appt.
   const whatsappPerKitten = !a.verwacht && vrijeKittens > 0 && nest.heeft_whatsapp;
-  const interesse = a.verwacht
+  // Herplaatsing: geen wachtlijst, maar een interesseformulier (de verkoper neemt zelf contact op).
+  const interesse = herplaatsing
+    ? { knop: 'Ik heb interesse', uitleg: 'Laat je gegevens achter, dan neemt de verkoper contact met je op.' }
+    : a.verwacht
     ? { knop: 'Interesse in dit nestje', uitleg: 'Laat je gegevens achter. Je krijgt een mail als de kittens geboren zijn.' }
     : vrijeKittens > 0
       ? {

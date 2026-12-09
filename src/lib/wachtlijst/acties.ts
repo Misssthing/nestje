@@ -20,6 +20,7 @@ type NestRij = {
   verwijderd_op?: string | null;
   aangemaakt_op?: string | null;
   geboorte_bevestigd_op?: string | null;
+  soort?: string | null;
 };
 type KittenRij = { id: string; nest_id: string; naam: string; geslacht: 'kater' | 'poes' | null; vacht: string | null; status: string; notitie?: string | null };
 export type WachtRij = {
@@ -32,7 +33,7 @@ export type WachtRij = {
 };
 
 const NEST_VELDEN =
-  'id, owner_id, slug, moeder_naam, geboortedatum, verhuisleeftijd_weken, afgerond, verborgen, moeder_ras, vader_ras, stamboom, wachtlijst_herinnerd_op, whatsapp_nummer, verwijderd_op, aangemaakt_op, geboorte_bevestigd_op';
+  'id, owner_id, slug, moeder_naam, geboortedatum, verhuisleeftijd_weken, afgerond, verborgen, moeder_ras, vader_ras, stamboom, wachtlijst_herinnerd_op, whatsapp_nummer, verwijderd_op, aangemaakt_op, geboorte_bevestigd_op, soort';
 const db = () => adminClient();
 
 const kittenOmschrijving = (k: KittenRij) => [k.geslacht ?? '', k.vacht ?? ''].filter(Boolean).join(', ') || k.naam;
@@ -108,13 +109,15 @@ export async function aanmeldenVoorNest(nest: NestRij, g: Aanmelding, viaRasId?:
   }
 
   const verwacht = aftelling(nest.geboortedatum, nest.verhuisleeftijd_weken).verwacht;
-  const m = mailAanmeldingOntvangen({ naam: g.naam, moeder: nest.moeder_naam, slug: nest.slug, token: data.token, verwacht });
+  const herplaatsing = nest.soort === 'herplaatsing';
+  const m = mailAanmeldingOntvangen({ naam: g.naam, moeder: nest.moeder_naam, slug: nest.slug, token: data.token, verwacht, herplaatsing });
   await stuurMail(g.email, m.onderwerp, m.html);
   const ve = await verkoperEmail(nest.owner_id);
   if (ve) {
     const v = mailVerkoperNieuweAanmelding({
       nestId: nest.id, moeder: nest.moeder_naam, naam: g.naam, woonplaats: g.woonplaats,
       voorkeur_geslacht: g.voorkeur_geslacht, voorkeur_vacht: g.voorkeur_vacht, motivatie: g.motivatie,
+      herplaatsing, email: g.email, telefoon: telefoon ?? null,
     });
     await stuurMail(ve, v.onderwerp, v.html, g.email);
   }
@@ -356,7 +359,7 @@ export async function verwijderen(rijId: string, ownerId: string) {
   if (r.rij.status === 'aangeboden') await aanbodTerug(r.rij, false);
   await db().from('wachtlijst').update({ status: 'afgemeld', gesloten_op: new Date().toISOString() }).eq('id', r.rij.id);
   if (r.rij.email) {
-    const m = mailVerwijderdVanWachtlijst({ naam: r.rij.naam, moeder: r.nest.moeder_naam });
+    const m = mailVerwijderdVanWachtlijst({ naam: r.rij.naam, moeder: r.nest.moeder_naam, herplaatsing: r.nest.soort === 'herplaatsing' });
     await stuurMail(r.rij.email, m.onderwerp, m.html);
   }
   return { ok: true };
@@ -562,7 +565,7 @@ export async function volMails() {
     const { data: rijen } = await db().from('wachtlijst').select('*').eq('nest_id', id).eq('status', 'wachtend').returns<WachtRij[]>();
     for (const rij of rijen ?? []) {
       if (rij.email) {
-        const m = mailNestVol({ naam: rij.naam, moeder: nest.moeder_naam, ras, alternatieven });
+        const m = mailNestVol({ naam: rij.naam, moeder: nest.moeder_naam, ras, alternatieven, herplaatsing: nest.soort === 'herplaatsing' });
         await stuurMail(rij.email, m.onderwerp, m.html);
       }
       await db().from('wachtlijst').update({ status: 'gesloten', gesloten_op: new Date().toISOString() }).eq('id', rij.id);
@@ -716,6 +719,9 @@ export async function wachtlijstHerinneringen() {
     const nest = await haalNest(nestId);
     // Een verwijderd nestje (ook een zachte, nog terug te zetten verwijdering) mag geen mail meer krijgen.
     if (!nest || nest.afgerond || nest.verwijderd_op) continue;
+    // Herplaatsing: geen wachtlijst om af te werken. De verkoper kreeg bij elke aanmelding al alle
+    // gegevens per mail en neemt zelf contact op, dus hier geen herinnering.
+    if (nest.soort === 'herplaatsing') continue;
     if (new Date(nest.geboortedatum).getTime() > nu) continue; // nog niet geboren: nog niets aan te bieden
     const geboorteMs = new Date(nest.geboortedatum).getTime();
     const oudsteMs = Math.min(...aanmeldingen.map((d) => Math.max(new Date(d).getTime(), geboorteMs)));
