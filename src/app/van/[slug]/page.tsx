@@ -67,9 +67,12 @@ const haalProfiel = cache(async (slug: string) => {
   // komen naam, vereniging en rassen alleen hiervandaan.
   const { data: cc } = await supabase
     .from('openbare_catteries')
-    .select('gecontroleerd, cattery, organisatie, rassen')
+    .select('gecontroleerd, cattery, organisatie, rassen, foto, woonplaats, provincie')
     .eq('slug', slug)
-    .maybeSingle<{ gecontroleerd: boolean; cattery: string; organisatie: string | null; rassen: string[] | null }>();
+    .maybeSingle<{
+      gecontroleerd: boolean; cattery: string; organisatie: string | null; rassen: string[] | null;
+      foto: string | null; woonplaats: string | null; provincie: string | null;
+    }>();
   const cattery = rijen.length
     ? {
         naam: rijen[0].cattery,
@@ -93,7 +96,14 @@ const haalProfiel = cache(async (slug: string) => {
   return {
     profiel,
     extra,
-    cattery: cattery ? { ...cattery, gecontroleerd: Boolean(cc?.gecontroleerd) } : null,
+    cattery: cattery
+      ? {
+          ...cattery,
+          gecontroleerd: Boolean(cc?.gecontroleerd),
+          foto: cc?.foto ?? null,
+          plaats: [cc?.woonplaats, cc?.provincie].filter(Boolean).join(', '),
+        }
+      : null,
     nesten: nesten ?? [],
     katers: katers ?? [],
   };
@@ -132,46 +142,13 @@ export default async function ProfielPagina({ params }: Props) {
   const { profiel, extra, cattery, nesten, katers } = data;
   const feiten = [
     extra?.sinds_jaar ? `Fokt sinds ${extra.sinds_jaar}` : '',
-    extra?.rassen ?? (cattery?.rassen.length ? cattery.rassen.join(', ') : ''),
+    extra?.rassen ?? '',
     extra?.vereniging && extra.vereniging !== 'Anders' ? `Aangesloten bij ${extra.vereniging.replace(/ \(.*\)$/, '')}` : '',
   ].filter(Boolean);
 
-  return (
-    <main className="wrap">
-      <div className="bar">
-        {/* Fokt deze verkoper met stamboom (staat dus ook echt bij Catteries)? Dan terug daarnaartoe.
-            Anders is "Kittens" het overzicht waar deze verkoper wél in voorkomt. */}
-        <Link href={cattery ? '/catteries' : '/kittens'} className="brand">
-          {cattery ? '← Catteries' : '← Kittens'}
-        </Link>
-        <KopieerLink url={`${CONFIG.siteUrl}/van/${profiel.slug}`} className="btn ghost klein" />
-      </div>
-
-      <section className="hero">
-        <div className="profiel-kop">
-          {profiel.foto && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="profiel-foto" src={fotoUrl(profiel.foto)} alt="" />
-          )}
-          <h1>{profiel.naam}</h1>
-          <ProfielBewerkIcoon slug={profiel.slug} />
-        </div>
-        {cattery && (
-          <div className="cattery-kaart">
-            <span className="chip verkoper">Fokker · met stamboom</span>
-            {cattery.gecontroleerd && <span className="chip vrij">Cattery gecontroleerd</span>}
-            <div>
-              {cattery.naam && <strong>Cattery {cattery.naam}</strong>}
-              {cattery.organisatie && cattery.organisatie !== 'Anders' && <span>Aangesloten bij {cattery.organisatie}</span>}
-            </div>
-          </div>
-        )}
-        {feiten.length > 0 && <p className="profiel-feiten">{feiten.join(' · ')}</p>}
-        {profiel.intro && <p className="profiel-intro">{profiel.intro}</p>}
-        {(profiel.website || profiel.facebook || profiel.instagram) && (
-          <div className="profiel-links-blok">
-            <p className="profiel-links-kop">Meer van {profiel.naam}</p>
-            <div className="profiel-links">
+  const heeftLinks = Boolean(profiel.website || profiel.facebook || profiel.instagram);
+  const links = (
+          <div className="profiel-links">
               {profiel.facebook && (
                 <a
                   href={profiel.facebook}
@@ -206,6 +183,33 @@ export default async function ProfielPagina({ params }: Props) {
                 </a>
               )}
             </div>
+  );
+
+  if (cattery) return <CatteryPagina profiel={profiel} cattery={cattery} nesten={nesten} katers={katers} sinds={extra?.sinds_jaar ?? null} links={heeftLinks ? links : null} />;
+
+  return (
+    <main className="wrap">
+      <div className="bar">
+        {/* Catteries hebben hun eigen opbouw (CatteryPagina); hier is "Kittens" het overzicht waar deze verkoper in voorkomt. */}
+        <Link href="/kittens" className="brand">← Kittens</Link>
+        <KopieerLink url={`${CONFIG.siteUrl}/van/${profiel.slug}`} className="btn ghost klein" />
+      </div>
+
+      <section className="hero">
+        <div className="profiel-kop">
+          {profiel.foto && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="profiel-foto" src={fotoUrl(profiel.foto)} alt="" />
+          )}
+          <h1>{profiel.naam}</h1>
+          <ProfielBewerkIcoon slug={profiel.slug} />
+        </div>
+        {feiten.length > 0 && <p className="profiel-feiten">{feiten.join(' · ')}</p>}
+        {profiel.intro && <p className="profiel-intro">{profiel.intro}</p>}
+        {heeftLinks && (
+          <div className="profiel-links-blok">
+            <p className="profiel-links-kop">Meer van {profiel.naam}</p>
+            {links}
           </div>
         )}
       </section>
@@ -244,25 +248,21 @@ export default async function ProfielPagina({ params }: Props) {
         <p className="hint" style={{ marginTop: 18 }}>Er zijn op dit moment geen nestjes. Kijk later nog eens.</p>
       )}
 
-      {/* Cattery zonder lopend nestje: kopers kunnen zich alvast laten mailen bij een nieuw nestje van dit ras. */}
-      {!nesten.length && cattery && cattery.rassen.some((r) => RASLIJST_RASSEN.includes(r)) && (
-        <section className="panel" style={{ marginTop: 16 }}>
-          <h2 style={{ marginTop: 0 }}>Wachten op een nestje?</h2>
-          <p className="hint" style={{ marginTop: -4, marginBottom: 12 }}>
-            Krijg een mail zodra er op Nestje een nieuw nestje met stamboom bij komt van{' '}
-            {cattery.rassen.length === 1 ? 'dit ras' : 'een van deze rassen'}.
-          </p>
-          <div className="actions">
-            {cattery.rassen.filter((r) => RASLIJST_RASSEN.includes(r)).slice(0, 3).map((r) => (
-              <Link key={r} className="btn ghost" href={`/wachtlijst/ras?ras=${encodeURIComponent(r)}`}>
-                Mail me bij een nieuw nestje {r}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      <Dekkaters katers={katers} slug={profiel.slug} />
 
-      {katers.length > 0 && (
+      <Link className="gemaakt-met" href="/login">
+        <span>Ook een nestpagina voor jouw kittens?</span>
+        <strong>Gemaakt met Nestje</strong>
+      </Link>
+
+      <Voet />
+    </main>
+  );
+}
+
+function Dekkaters({ katers, slug }: { katers: OpenbareDekkater[]; slug: string }) {
+  if (!katers.length) return null;
+  return (
         <section id="dekkaters" className="dekkaters-sectie" aria-labelledby="dekkaters-kop">
           <h2 id="dekkaters-kop" className="kop2">Dekkaters</h2>
           <p className="hint">
@@ -301,7 +301,7 @@ export default async function ProfielPagina({ params }: Props) {
                     <p className="komschrijving"><strong>Voorwaarden:</strong> {k.voorwaarden}</p>
                   )}
                   {k.whatsapp ? (
-                    <a className="btn primary klein" href={`/van/${profiel.slug}/dekkater/${k.id}`} rel="nofollow">
+                    <a className="btn primary klein" href={`/van/${slug}/dekkater/${k.id}`} rel="nofollow">
                       Vraag naar {k.naam} via WhatsApp
                     </a>
                   ) : (
@@ -312,10 +312,169 @@ export default async function ProfielPagina({ params }: Props) {
             ))}
           </div>
         </section>
+  );
+}
+
+type Cattery = NonNullable<Awaited<ReturnType<typeof haalProfiel>>>['cattery'] & {};
+type ProfielData = NonNullable<Awaited<ReturnType<typeof haalProfiel>>>['profiel'];
+
+/**
+ * Pagina van een cattery (fokker met stamboom): eerst beeld en de kern, dan het verhaal, dan wat er nu is.
+ * Hobbyverkopers zonder stamboom houden de eenvoudige opbouw hierboven.
+ */
+function CatteryPagina({
+  profiel,
+  cattery,
+  nesten,
+  katers,
+  sinds,
+  links,
+}: {
+  profiel: ProfielData;
+  cattery: Cattery;
+  nesten: ProfielNest[];
+  katers: OpenbareDekkater[];
+  sinds: number | null;
+  links: React.ReactNode;
+}) {
+  const titel = cattery.naam ? `Cattery ${cattery.naam}` : profiel.naam;
+  // Heet het profiel anders dan de cattery (bijv. de naam van de fokker zelf)? Dan tonen we die eronder.
+  const door = cattery.naam && !profiel.naam.toLowerCase().includes(cattery.naam.toLowerCase()) ? profiel.naam : null;
+  const banner = cattery.foto ? fotoUrl(cattery.foto) : nesten.find((n) => n.foto)?.foto ? fotoUrl(nesten.find((n) => n.foto)!.foto!) : '/cattery-standaard.svg';
+  const organisatie = cattery.organisatie && cattery.organisatie !== 'Anders' ? cattery.organisatie : null;
+  const kern = [cattery.plaats, sinds ? `fokt sinds ${sinds}` : ''].filter(Boolean).join(' · ');
+  const wachtRassen = cattery.rassen.filter((r) => RASLIJST_RASSEN.includes(r)).slice(0, 3);
+
+  return (
+    <main className="wrap">
+      <div className="bar">
+        <Link href="/catteries" className="brand">← Catteries</Link>
+        <KopieerLink url={`${CONFIG.siteUrl}/van/${profiel.slug}`} className="btn ghost klein" />
+      </div>
+
+      <section className="ckop">
+        <div className="ckop-banner">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={banner} alt="" />
+        </div>
+        <div className="ckop-body">
+          {profiel.foto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="ckop-logo" src={fotoUrl(profiel.foto)} alt={`Logo van ${titel}`} />
+          ) : (
+            <span className="ckop-logo leeg" aria-hidden="true">{(cattery.naam ?? profiel.naam).charAt(0).toUpperCase()}</span>
+          )}
+          <div className="ckop-naam">
+            <h1>{titel}</h1>
+            <ProfielBewerkIcoon slug={profiel.slug} />
+          </div>
+          {door && <p className="ckop-door">door {door}</p>}
+          {kern && <p className="ckop-kern">{kern.charAt(0).toUpperCase() + kern.slice(1)}</p>}
+          <div className="ckop-labels">
+            {cattery.gecontroleerd && <span className="chip vrij">✓ Cattery gecontroleerd</span>}
+            <span className="chip verkoper">Fokker met stamboom</span>
+            {organisatie && <span className="chip verkoper">Lid van {organisatie}</span>}
+          </div>
+          {cattery.rassen.length > 0 && (
+            <div className="ckop-rassen" aria-label="Rassen">
+              {cattery.rassen.map((r) => <span key={r} className="ckop-ras">{r}</span>)}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {profiel.intro && (
+        <section className="cover" aria-labelledby="over-kop">
+          <h2 id="over-kop" className="kop2">Over ons</h2>
+          <p className="cover-tekst">{profiel.intro}</p>
+        </section>
+      )}
+
+      {nesten.length ? (
+        <section aria-labelledby="nu-kop">
+          <h2 id="nu-kop" className="kop2">Nu beschikbaar</h2>
+          <div className="cnesten">
+            {nesten.map((n) => {
+              const a = aftelling(n.geboortedatum, n.verhuisleeftijd_weken);
+              return (
+                <Link key={n.slug} href={`/n/${n.slug}`} className="cnest">
+                  {n.foto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={fotoUrl(n.foto)} alt={`Het nestje van ${n.moeder_naam}`} loading="lazy" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/cattery-standaard.svg" alt="" loading="lazy" />
+                  )}
+                  <div className="cnest-tekst">
+                    <strong>Het nestje van {n.moeder_naam}</strong>
+                    <span>
+                      {a.verwacht ? 'Verwacht nestje' : aantalKittens(n.kittens)}
+                      {n.woonplaats ? ` in ${n.woonplaats}` : ''}
+                    </span>
+                    {a.verwacht ? (
+                      <span className="chip optie">Verwacht over {dagen(a.dagenTotGeboorte)}</span>
+                    ) : (
+                      <span className={`chip ${n.vrij > 0 ? 'vrij' : 'gereserveerd'}`}>
+                        {n.vrij > 0 ? `${n.vrij} vrij` : 'Geen kittens vrij'}
+                        {a.wekenTeGaan > 0 ? ` · nog ${a.wekenTeGaan} wk` : ' · mag verhuizen'}
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
+        <section aria-labelledby="nu-kop">
+          <h2 id="nu-kop" className="kop2">Nu beschikbaar</h2>
+          <div className="panel">
+            <p style={{ marginTop: 0 }}>Er zijn op dit moment geen kittens bij {titel}.</p>
+            {wachtRassen.length > 0 && (
+              <>
+                <p className="hint" style={{ marginTop: -4, marginBottom: 12 }}>
+                  Krijg een mail zodra er op Nestje een nieuw nestje met stamboom bij komt van{' '}
+                  {wachtRassen.length === 1 ? 'dit ras' : 'een van deze rassen'}.
+                </p>
+                <div className="actions">
+                  {wachtRassen.map((r) => (
+                    <Link key={r} className="btn ghost" href={`/wachtlijst/ras?ras=${encodeURIComponent(r)}`}>
+                      Mail me bij een nieuw nestje {r}
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
+      <Dekkaters katers={katers} slug={profiel.slug} />
+
+      <section className="cvertrouwen" aria-labelledby="vertrouwen-kop">
+        <h2 id="vertrouwen-kop">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/nestje-icoon.png" alt="" width={28} height={28} /> Gecontroleerd door Nestje
+        </h2>
+        <ul>
+          {cattery.gecontroleerd && (
+            <li>Inschrijving van de catterynaam{organisatie ? ` bij ${organisatie}` : ''} bekeken</li>
+          )}
+          <li>Stamboomgegevens van de ouders gecontroleerd bij elk nestje</li>
+          <li>Elk nestje wordt bekeken voordat het online komt</li>
+        </ul>
+        <Link href="/huisregels">Zo werkt de controle van Nestje →</Link>
+      </section>
+
+      {links && (
+        <div className="profiel-links-blok" style={{ marginTop: 28 }}>
+          <p className="profiel-links-kop">Volg {titel}</p>
+          {links}
+        </div>
       )}
 
       <Link className="gemaakt-met" href="/login">
-        <span>Ook een nestpagina voor jouw kittens?</span>
+        <span>Ook een catterypagina op Nestje?</span>
         <strong>Gemaakt met Nestje</strong>
       </Link>
 
