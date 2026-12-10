@@ -39,6 +39,7 @@ export default function Handboek() {
           <li><a href="#herplaatsing">14. Een kitten of kat herplaatsen</a></li>
           <li><a href="#afronden">15. Nestje afsluiten of verwijderen</a></li>
           <li><a href="#volgend-nestje">16. Je volgende nestje</a></li>
+          <li><a href="#dekkaters">17. Dekkaters (alleen gecontroleerde catteries)</a></li>
         </ul>
       </nav>
 
@@ -443,6 +444,24 @@ export default function Handboek() {
       <p>
         Je hebt maximaal 2 lopende nestjes tegelijk, en maximaal 4 per 12 maanden. Meer daarover staat in de{' '}
         <Link href="/huisregels">huisregels</Link>.
+      </p>
+
+      <h2 id="dekkaters">17. Dekkaters (alleen gecontroleerde catteries)</h2>
+      <p>
+        Heeft Nestje je cattery gecontroleerd? Dan zie je op “Je nestjes” de knop <strong>Dekkaters</strong>. Daar zet je je
+        dekkaters op je catterypagina. Ze staan niet als losse advertentie in het overzicht: andere fokkers vinden ze via je
+        pagina.
+      </p>
+      <p>
+        Per kater vul je de naam, het ras, een foto, de stamboomorganisatie en het stamboomnummer in. Je uploadt een foto of
+        pdf van de stamboom, en minstens één testuitslag met bewijs, zoals FIV/FeLV of de testen die bij je ras horen. Nestje
+        bekijkt alles; pas daarna staat de kater op je pagina, met het vinkje “Stamboom bekeken door Nestje”. Na het bekijken
+        verwijderen we je bestanden.
+      </p>
+      <p>
+        Je kunt ook je voorwaarden voor een dekking invullen, en een WhatsApp-nummer. Dat nummer staat niet op de pagina:
+        fokkers krijgen een knop die WhatsApp opent. Pas je later de naam, het ras, de stamboom, de testen of de foto aan, dan
+        kijken we opnieuw. Je kunt maximaal 6 dekkaters plaatsen.
       </p>
 
       <section className="klaar">

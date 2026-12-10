@@ -63,6 +63,8 @@ export default async function Overzicht() {
     .order('aangemaakt_op', { ascending: false })
     .returns<NestRij[]>();
   const nesten = data ?? [];
+  // Gecontroleerde cattery? Dan kan deze verkoper ook dekkaters op de catterypagina zetten.
+  const { data: magDekkaters } = await supabase.rpc('nestje_mag_dekkaters');
   const { data: profiel } = await supabase
     .from('profielen')
     .select('owner_id, slug, naam, foto, intro, zichtbaar, over_jou_ingevuld, website, facebook, instagram, sinds_jaar, rassen, vereniging')
@@ -183,6 +185,13 @@ export default async function Overzicht() {
         <Link className="btn groen" href="/beheer/nieuw">+ Nieuw nestje</Link>
         <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">+ Kitten of kat herplaatsen</Link>
       </div>
+
+      {magDekkaters === true && (
+        <Link href="/beheer/dekkaters" className="ctl-melding" style={{ marginTop: 22 }}>
+          <strong>Dekkaters</strong>
+          <span>Je cattery is gecontroleerd: zet je dekkaters op je catterypagina →</span>
+        </Link>
+      )}
 
       <div style={{ marginTop: 22 }}>
         <ProfielPaneel profiel={profiel ?? null} />

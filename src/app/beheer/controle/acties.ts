@@ -3,7 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { isAdmin } from '@/lib/controle';
 import { createClient } from '@/lib/supabase/server';
-import { mailAanpassen, mailBewijsKloptNiet, mailGoedgekeurd, mailUitslagKloptNiet, stuurMail } from '@/lib/wachtlijst/mail';
+import { mailAanpassen, mailBewijsKloptNiet, mailDekkaterAanpassen, mailDekkaterGoedgekeurd, mailGoedgekeurd, mailUitslagKloptNiet, stuurMail } from '@/lib/wachtlijst/mail';
+import { katerMap, type Dekkater } from '@/lib/dekkaters';
+import { UITSLAG_BUCKET } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { adminClient, isUuid, verkoperEmail } from '@/lib/wachtlijst/server';
 
@@ -203,5 +205,69 @@ export async function beoordeelUitslag(f: FormData) {
     }
   }
   await db.storage.from('testuitslagen').remove([pad]);
+  revalidatePath('/beheer/controle');
+}
+
+/**
+ * Dekkater goedkeuren: stamboom en testuitslagen kloppen. Tests met een bewijs krijgen "Bekeken door Nestje",
+ * en alle geüploade bestanden worden verwijderd (net als bij nestjes).
+ */
+export async function keurGoedKater(f: FormData) {
+  const id = String(f.get('id') ?? '');
+  if (!isUuid(id) || !(await magControleren())) return;
+  const db = adminClient();
+  const { data: k } = await db.from('dekkaters').select('*').eq('id', id).single<Dekkater>();
+  if (!k) return;
+  const map = `${katerMap(k.owner_id)}/`;
+  const vandaag = new Date().toISOString().slice(0, 10);
+  const weg: string[] = [];
+  const testen = (k.testen ?? []).map((t) => {
+    if (!t.bewijs || !t.bewijs.startsWith(map)) return t;
+    weg.push(t.bewijs);
+    const { bewijs, ...rest } = t;
+    return { ...rest, status: 'bekeken' as const, bekeken_op: vandaag, beoordeeld: bewijs };
+  });
+  const stamboomBewijs = k.stamboom_bewijs?.startsWith(map) ? k.stamboom_bewijs : null;
+  await db
+    .from('dekkaters')
+    .update({
+      testen,
+      stamboom_bewijs: null,
+      stamboom_bekeken_op: stamboomBewijs ? new Date().toISOString() : k.stamboom_bekeken_op,
+      controle_status: 'goedgekeurd',
+      controle_reden: null,
+      gecontroleerd_op: new Date().toISOString(),
+    })
+    .eq('id', id);
+  if (weg.length) await db.storage.from(UITSLAG_BUCKET).remove(weg);
+  if (stamboomBewijs) await db.storage.from(BEWIJS_BUCKET).remove([stamboomBewijs]);
+  const aan = await verkoperEmail(k.owner_id);
+  if (aan) {
+    const { data: p } = await db.from('profielen').select('slug, zichtbaar').eq('owner_id', k.owner_id).maybeSingle<{ slug: string; zichtbaar: boolean }>();
+    const m = mailDekkaterGoedgekeurd({ naam: k.naam, slug: p?.zichtbaar ? p.slug : null });
+    await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
+  }
+  revalidatePath('/beheer/controle');
+}
+
+/** Dekkater nog niet goed: reden naar de verkoper. De bestanden blijven staan tot hij iets nieuws uploadt. */
+export async function keurAfKater(f: FormData) {
+  const id = String(f.get('id') ?? '');
+  const reden = String(f.get('reden') ?? '').trim().slice(0, 500);
+  if (!isUuid(id) || !(await magControleren())) return;
+  const db = adminClient();
+  const { data: k } = await db
+    .from('dekkaters')
+    .update({ controle_status: 'aanpassen', controle_reden: reden || null })
+    .eq('id', id)
+    .select('naam, owner_id')
+    .single<{ naam: string; owner_id: string }>();
+  if (k) {
+    const aan = await verkoperEmail(k.owner_id);
+    if (aan) {
+      const m = mailDekkaterAanpassen({ naam: k.naam, reden });
+      await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
+    }
+  }
   revalidatePath('/beheer/controle');
 }

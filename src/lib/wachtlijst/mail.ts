@@ -673,3 +673,51 @@ export function mailNieuwsbriefBevestigen(o: { naam: string | null; token: strin
     ),
   };
 }
+
+// ─── Dekkaters (alleen voor gecontroleerde catteries) ───────────────────────
+
+export function mailAdminDekkater(o: { naam: string; ras: string; verkoper: string }) {
+  return {
+    onderwerp: `Dekkater om te bekijken: ${o.naam}`,
+    html: opmaak(
+      'Nieuwe dekkater om te bekijken',
+      [
+        `<strong>${esc(o.naam)}</strong> (${esc(o.ras)}) is compleet en wacht op controle: stamboom en testuitslagen.<br>Verkoper: ${esc(o.verkoper)}`,
+      ],
+      { tekst: 'Naar de controle', href: url('/beheer/controle#dekkaters') },
+    ),
+  };
+}
+
+export function mailDekkaterGoedgekeurd(o: { naam: string; slug: string | null }) {
+  return {
+    onderwerp: `${o.naam} staat op je catterypagina`,
+    html: opmaak(
+      'Je dekkater is bekeken',
+      [
+        `We hebben de stamboom en de testuitslagen van <strong>${esc(o.naam)}</strong> bekeken. Hij staat nu op je catterypagina, met het vinkje “Bekeken door Nestje”.`,
+        'De bestanden die je had geüpload, hebben we verwijderd.',
+      ],
+      o.slug ? { tekst: 'Bekijk je pagina', href: url(`/van/${o.slug}#dekkaters`) } : { tekst: 'Naar je dekkaters', href: url('/beheer/dekkaters') },
+      'Vragen? Beantwoord deze mail.',
+    ),
+  };
+}
+
+export function mailDekkaterAanpassen(o: { naam: string; reden: string }) {
+  return {
+    onderwerp: `Over je dekkater ${o.naam}`,
+    html: opmaak(
+      'Nog even iets aanpassen',
+      [
+        `We hebben <strong>${esc(o.naam)}</strong> bekeken, maar er klopt nog iets niet. Daarom staat hij nog niet op je catterypagina.`,
+        o.reden
+          ? `<span style="display:block;background:#FBE9CF;border-radius:12px;padding:12px 14px">${esc(o.reden).replace(/\n/g, '<br>')}</span>`
+          : '',
+        'Pas het aan en sla op, dan kijken we opnieuw.',
+      ].filter(Boolean),
+      { tekst: 'Naar je dekkaters', href: url('/beheer/dekkaters') },
+      'Vragen? Beantwoord deze mail.',
+    ),
+  };
+}

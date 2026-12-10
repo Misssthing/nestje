@@ -115,7 +115,15 @@ export default function Huisregels() {
           <li>Een kat die je via Nestje kreeg, bied je niet kort daarna opnieuw aan, tenzij het echt niet gaat. Vertel dat dan eerlijk.</li>
         </ul>
 
-        <h2>8. Eerlijk en samen opletten</h2>
+        <h2 id="dekkaters">8. Dekkaters</h2>
+        <p>
+          Dekkaters staan alleen op de catterypagina van een cattery die Nestje heeft gecontroleerd, nooit als losse
+          advertentie. Een dekkater heeft een stamboom en testuitslagen die Nestje heeft bekeken, en dekt alleen poezen met
+          stamboom. Dekkaters zonder stamboom, of aanbod aan particulieren die &ldquo;een keer een nestje&rdquo; willen, horen
+          niet op Nestje.
+        </p>
+
+        <h2>9. Eerlijk en samen opletten</h2>
         <p>
           Wat je over je kittens en hun ouders invult, klopt. Zie je een nestje dat niet aan deze regels voldoet, meld het dan via
           de link onderaan de nestjespagina. We bekijken elke melding. Houdt iemand zich niet aan de regels, dan halen we het

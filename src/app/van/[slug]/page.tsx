@@ -7,7 +7,8 @@ import ProfielBewerkIcoon from '@/components/ProfielBewerkIcoon';
 import SocialIcoon from '@/components/SocialIcoon';
 import Voet from '@/components/Voet';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalKittens, aftelling, dagen, rasDelen } from '@/lib/nest';
+import { katerLeeftijd, type OpenbareDekkater } from '@/lib/dekkaters';
+import { aantalKittens, aftelling, dagen, GOEDE_UITSLAG, rasDelen } from '@/lib/nest';
 import { createPublicClient } from '@/lib/supabase/public';
 import type { ProfielNest } from '@/lib/types';
 
@@ -70,7 +71,20 @@ const haalProfiel = cache(async (slug: string) => {
     : null;
 
   const { data: cc } = await supabase.from('openbare_catteries').select('gecontroleerd').eq('slug', slug).maybeSingle<{ gecontroleerd: boolean }>();
-  return { profiel, extra, cattery: cattery ? { ...cattery, gecontroleerd: Boolean(cc?.gecontroleerd) } : null, nesten: nesten ?? [] };
+  // Dekkaters: alleen goedgekeurde, van een gecontroleerde cattery (dat regelt de view zelf).
+  const { data: katers } = await supabase
+    .from('openbare_dekkaters')
+    .select('*')
+    .eq('profiel_slug', slug)
+    .order('aangemaakt_op')
+    .returns<OpenbareDekkater[]>();
+  return {
+    profiel,
+    extra,
+    cattery: cattery ? { ...cattery, gecontroleerd: Boolean(cc?.gecontroleerd) } : null,
+    nesten: nesten ?? [],
+    katers: katers ?? [],
+  };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -103,7 +117,7 @@ export default async function ProfielPagina({ params }: Props) {
   const { slug } = await params;
   const data = await haalProfiel(slug);
   if (!data) notFound();
-  const { profiel, extra, cattery, nesten } = data;
+  const { profiel, extra, cattery, nesten, katers } = data;
   const feiten = [
     extra?.sinds_jaar ? `Fokt sinds ${extra.sinds_jaar}` : '',
     extra?.rassen ?? (cattery?.rassen.length ? cattery.rassen.join(', ') : ''),
@@ -216,6 +230,58 @@ export default async function ProfielPagina({ params }: Props) {
         </div>
       ) : (
         <p className="hint" style={{ marginTop: 18 }}>Er zijn op dit moment geen nestjes. Kijk later nog eens.</p>
+      )}
+
+      {katers.length > 0 && (
+        <section id="dekkaters" className="dekkaters-sectie" aria-labelledby="dekkaters-kop">
+          <h2 id="dekkaters-kop" className="kop2">Dekkaters</h2>
+          <p className="hint">
+            Alleen voor fokkers met een poes met stamboom. Nestje heeft de stamboom en de testuitslagen van deze katers
+            bekeken.
+          </p>
+          <div className="lijst">
+            {katers.map((k) => (
+              <article key={k.id} className="panel dekkater">
+                {k.foto && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="dekkater-foto" src={fotoUrl(k.foto)} alt={`${k.naam}, ${k.ras}`} loading="lazy" />
+                )}
+                <div className="dekkater-tekst">
+                  <h3>{k.naam}</h3>
+                  <p className="kmeta">
+                    {[k.ras, k.kleur, katerLeeftijd(k.geboortedatum)].filter(Boolean).join(' · ')}
+                  </p>
+                  <p className="dekkater-chips">
+                    <span className="chip vrij">✓ Stamboom bekeken door Nestje</span>
+                    {k.stamboom_organisatie && <span className="chip">{k.stamboom_organisatie.replace(/ \(.*\)$/, '')}</span>}
+                  </p>
+                  {k.testen.length > 0 && (
+                    <ul className="dekkater-testen">
+                      {k.testen.map((t, i) => (
+                        <li key={`${t.test}-${i}`}>
+                          <strong>{t.test}</strong>: {t.uitslag}
+                          {t.datum ? ` (${t.datum.slice(0, 4)})` : ''}
+                          {t.bekeken && <span className={`teststand ${GOEDE_UITSLAG.includes(t.uitslag) ? 'bekeken' : ''}`}> ✓ bekeken</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
+                  {k.voorwaarden && (
+                    <p className="komschrijving"><strong>Voorwaarden:</strong> {k.voorwaarden}</p>
+                  )}
+                  {k.whatsapp ? (
+                    <a className="btn primary klein" href={`/van/${profiel.slug}/dekkater/${k.id}`} rel="nofollow">
+                      Vraag naar {k.naam} via WhatsApp
+                    </a>
+                  ) : (
+                    <p className="hint">Interesse? Neem contact op via de links hierboven.</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       )}
 
       <Link className="gemaakt-met" href="/login">

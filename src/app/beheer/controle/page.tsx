@@ -10,9 +10,10 @@ import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
-import { beoordeelUitslag, keurAf, keurAfBewijs, keurGoed, keurGoedBewijs, zetAanpassenGenegeerd, zetArchief, zetCattery, zetZelfGemaild } from './acties';
+import { beoordeelUitslag, keurAf, keurAfBewijs, keurAfKater, keurGoed, keurGoedBewijs, keurGoedKater, zetAanpassenGenegeerd, zetArchief, zetCattery, zetZelfGemaild } from './acties';
 import RedenVeld from './RedenVeld';
 import type { Kitten } from '@/lib/types';
+import { katerMist, type Dekkater } from '@/lib/dekkaters';
 
 export const metadata: Metadata = { title: 'Controle', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -190,6 +191,32 @@ export default async function Controle() {
     }),
   );
 
+  // Dekkaters die compleet zijn en op controle wachten (alleen van gecontroleerde catteries).
+  const { data: katerRijen } = await db
+    .from('dekkaters')
+    .select('*')
+    .eq('controle_status', 'wacht')
+    .eq('actief', true)
+    .order('gewijzigd_op')
+    .returns<Dekkater[]>();
+  const katers = await Promise.all(
+    (katerRijen ?? [])
+      .filter((k) => katerMist(k).length === 0)
+      .map(async (k) => {
+        const teken = async (bucket: string, pad: string) => (await db.storage.from(bucket).createSignedUrl(pad, 3600)).data?.signedUrl ?? null;
+        const cattery = (gc ?? []).find((g) => g.owner_id === k.owner_id)?.cattery ?? null;
+        return {
+          k,
+          cattery,
+          email: await verkoperEmail(k.owner_id),
+          stamboom: k.stamboom_bewijs ? await teken(BEWIJS_BUCKET, k.stamboom_bewijs) : null,
+          testen: await Promise.all(
+            (k.testen ?? []).map(async (t) => ({ t, url: t.bewijs ? await teken(UITSLAG_BUCKET, t.bewijs) : null })),
+          ),
+        };
+      }),
+  );
+
   return (
     <main className="wrap breed">
       <div className="bar">
@@ -269,6 +296,14 @@ export default async function Controle() {
       <div className="lijst">
         {bewijzen.map((b) => (
           <BewijsKaart key={`${b.nestId}-${b.pad}`} b={b} />
+        ))}
+      </div>
+
+      <h2 id="dekkaters" className="kop2" style={{ marginTop: 28 }}>Dekkaters ({katers.length})</h2>
+      {katers.length === 0 && <p className="hint">Niets om te bekijken.</p>}
+      <div className="lijst">
+        {katers.map((x) => (
+          <KaterKaart key={x.k.id} x={x} />
         ))}
       </div>
 
@@ -615,4 +650,91 @@ function herplaatsingSignalen(
     nieuw && !r.herplaatsing_verhaal?.trim() ? 'Geen reden van herplaatsing ingevuld' : '',
     nieuw && i.eerlijkMist ? 'Niet alles ingevuld bij “Wat past bij …” (andere katten, honden, kinderen, gedrag)' : '',
   ].filter(Boolean);
+}
+
+function Bestand({ url, pad, alt }: { url: string | null; pad: string; alt: string }) {
+  if (!url) return <p className="hint">Bestand kon niet worden geladen.</p>;
+  return pad.toLowerCase().endsWith('.pdf') ? (
+    <a className="chipknop" href={url} target="_blank" rel="noopener noreferrer">Bekijk pdf ↗</a>
+  ) : (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={url} alt={alt} className="ctl-uitslag-foto" />
+  );
+}
+
+function KaterKaart({
+  x,
+}: {
+  x: {
+    k: Dekkater;
+    cattery: string | null;
+    email: string | null;
+    stamboom: string | null;
+    testen: { t: TestMetBewijs; url: string | null }[];
+  };
+}) {
+  const { k } = x;
+  return (
+    <article className="panel ctl-kaart">
+      <div className="ctl-kop">
+        {k.foto && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={fotoUrl(k.foto)} alt="" className="ctl-foto" />
+        )}
+        <div>
+          <h3>Dekkater {k.naam} · {k.ras}</h3>
+          <p className="hint">
+            {x.cattery ? `Cattery ${x.cattery} (gecontroleerd)` : 'Cattery gecontroleerd'}
+            {x.email ? ` · ${x.email}` : ''}
+          </p>
+          <p className="hint">
+            Stamboom: {k.stamboom_organisatie} · nr. {k.stamboomnummer}
+            {k.geboortedatum ? ` · geboren ${datumNL(new Date(k.geboortedatum))}` : ''}
+          </p>
+        </div>
+      </div>
+
+      <h4 style={{ margin: '10px 0 6px' }}>Stamboom</h4>
+      {k.stamboom_bewijs ? (
+        <div className="ctl-uitslag"><Bestand url={x.stamboom} pad={k.stamboom_bewijs} alt={`Stamboom ${k.naam}`} /></div>
+      ) : (
+        <p className="hint">✓ Al eerder bekeken.</p>
+      )}
+
+      <h4 style={{ margin: '10px 0 6px' }}>Testuitslagen</h4>
+      <ul className="ctl-katertesten">
+        {x.testen.map(({ t, url }, i) => (
+          <li key={`${t.test}-${i}`}>
+            <strong>{t.test}</strong>: {t.uitslag}{t.datum ? ` (${t.datum})` : ''}
+            {t.status === 'bekeken' ? ' · ✓ al bekeken' : t.bewijs ? '' : ' · geen bewijs'}
+            {t.bewijs && <div className="ctl-uitslag"><Bestand url={url} pad={t.bewijs} alt={`${t.test} ${k.naam}`} /></div>}
+          </li>
+        ))}
+      </ul>
+
+      {(k.omschrijving || k.voorwaarden) && (
+        <p className="hint" style={{ whiteSpace: 'pre-line' }}>
+          {[k.omschrijving, k.voorwaarden ? `Voorwaarden: ${k.voorwaarden}` : ''].filter(Boolean).join('\n\n')}
+        </p>
+      )}
+
+      <div className="actions">
+        <form action={keurGoedKater}>
+          <input type="hidden" name="id" value={k.id} />
+          <button className="btn primary klein" type="submit">✓ Klopt, op de catterypagina</button>
+        </form>
+      </div>
+      <details className="ctl-afkeur">
+        <summary>Klopt niet</summary>
+        <form action={keurAfKater}>
+          <input type="hidden" name="id" value={k.id} />
+          <label className="veld">
+            <span>Reden <small className="opt">gaat mee naar de verkoper</small></span>
+            <textarea name="reden" rows={2} maxLength={500} />
+          </label>
+          <button className="btn ghost klein" type="submit">Verstuur naar verkoper</button>
+        </form>
+      </details>
+    </article>
+  );
 }

@@ -1184,3 +1184,30 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 
 /* Kleine toevoeging achter het "… type"-label op de nestpagina */
 .kenmerken .zonder-stamboom { align-self: center; font-size: 14px; color: var(--muted); }
+
+/* Dekkaters: beheer (/beheer/dekkaters) en op de catterypagina (/van/<slug>#dekkaters) */
+.dekkaters { display: grid; gap: 12px; }
+.kater { display: grid; gap: 10px; }
+.kater-kop { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.kater-kop img, .kater-geenfoto { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; flex: none; background: var(--bg); display: grid; place-items: center; font-size: 26px; }
+.kater-titel { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.kater .overzichtlabel { font-size: 13px; color: var(--muted); }
+.kater .overzichtlabel.aan { color: var(--free); font-weight: 600; }
+.kater .overzichtlabel.let { color: var(--danger); }
+.kater-form { display: grid; gap: 12px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.kater-foto { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; }
+.kater-groep { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0; display: grid; gap: 10px; }
+.kater-groep legend { font-weight: 700; padding: 0 6px; }
+.ctl-katertesten { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 8px; }
+.dekkaters-sectie { margin-top: 28px; }
+.dekkater { display: flex; gap: 16px; align-items: flex-start; }
+.dekkater-foto { width: 160px; height: 160px; border-radius: 16px; object-fit: cover; flex: none; }
+.dekkater-tekst { display: grid; gap: 8px; min-width: 0; }
+.dekkater-tekst h3 { margin: 0; }
+.dekkater-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.dekkater-testen { margin: 0; padding-left: 18px; font-size: 15px; display: grid; gap: 2px; }
+.dekkater-tekst .btn { justify-self: start; }
+@media (max-width: 560px) {
+  .dekkater { flex-direction: column; }
+  .dekkater-foto { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+}
