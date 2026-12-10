@@ -517,13 +517,15 @@ export async function verlopenAanbiedingen(nestIds?: string[]) {
  * bevalt zelden op de dag. Pas als de verkoper het bevestigt telt het:
  *   - met de knop "De kittens zijn er" in beheer, of door de geboortedatum aan te passen naar vandaag
  *     of eerder (beide zetten geboorte_bevestigd_op);
- *   - of doordat er al een kittenfoto of een geslacht is ingevuld (dan zijn ze er duidelijk).
+ *   - of doordat er al een kittenfoto is (dan zijn ze er duidelijk).
+ * Een ingevuld geslacht telt níet: verkopers vullen dat soms alvast in vóór de geboorte (10 dec 2026:
+ * zo ging bij Miyah de geboortemail te vroeg uit).
  * Een nestje dat niet als verwacht nestje begon (aangemaakt op of na de geboortedatum) is altijd geboren.
  */
-function geboorteBevestigd(nest: NestRij, kittens: { geslacht: string | null; kitten_photos: { id: string }[] }[]) {
+function geboorteBevestigd(nest: NestRij, kittens: { kitten_photos: { id: string }[] }[]) {
   if (nest.geboorte_bevestigd_op) return true;
   if (!nest.aangemaakt_op || vandaagISO(new Date(nest.aangemaakt_op)) >= nest.geboortedatum) return true;
-  return kittens.some((k) => k.kitten_photos.length > 0 || Boolean(k.geslacht));
+  return kittens.some((k) => k.kitten_photos.length > 0);
 }
 
 /**
@@ -541,8 +543,8 @@ export async function geborenMails() {
     if (!nesten.has(rij.nest_id)) {
       const nest = await haalNest(rij.nest_id);
       const { data: ks } = await db()
-        .from('kittens').select('geslacht, kitten_photos(id)').eq('nest_id', rij.nest_id)
-        .returns<{ geslacht: string | null; kitten_photos: { id: string }[] }[]>();
+        .from('kittens').select('kitten_photos(id)').eq('nest_id', rij.nest_id)
+        .returns<{ kitten_photos: { id: string }[] }[]>();
       const kittens = ks ?? [];
       nesten.set(rij.nest_id, { nest, aantal: kittens.length, bevestigd: nest ? geboorteBevestigd(nest, kittens) : false });
     }
