@@ -5,9 +5,9 @@ import { generateMetadata as kittensMetadata } from '../kittens/page';
 /**
  * /kittens zonder filters (de meeste bezoekers, ook vanuit advertenties). next.config.ts stuurt die
  * hierheen (rewrite: de adresbalk blijft /kittens), zodat de pagina niet bij elk bezoek opnieuw
- * wordt opgebouwd maar een paar minuten bewaard blijft. Met filters blijft /kittens zelf het werk doen.
+ * wordt opgebouwd maar een kwartier bewaard blijft. Met filters blijft /kittens zelf het werk doen.
  */
-export const revalidate = 120;
+export const revalidate = 900;
 
 export function generateMetadata(): Promise<Metadata> {
   return kittensMetadata({ searchParams: Promise.resolve({}) });

@@ -4,9 +4,9 @@ import { rasVan } from '@/lib/kaart';
 import { haalNestje } from './data';
 import NestjesWeergave from './Weergave';
 
-// Niet meer bij elk bezoek opnieuw opbouwen: de pagina wordt maximaal een minuut bewaard. Past de
+// Niet meer bij elk bezoek opnieuw opbouwen: de pagina wordt maximaal een uur bewaard. Past de
 // verkoper iets aan in het beheer, dan wordt hij meteen ververst (zie /api/n/[slug]/vernieuw).
-export const revalidate = 60;
+export const revalidate = 3600;
 
 // Niets vooraf bouwen: elke nestjespagina wordt bij het eerste bezoek gemaakt en daarna bewaard (ISR).
 // Een lege lijst hier is nodig, anders behandelt Next.js de route als "elke keer opnieuw".

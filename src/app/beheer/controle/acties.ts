@@ -39,6 +39,7 @@ export async function keurGoed(f: FormData) {
     }
   }
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }
 
 export async function keurAf(f: FormData) {
@@ -60,6 +61,7 @@ export async function keurAf(f: FormData) {
     }
   }
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }
 
 /**
@@ -125,6 +127,7 @@ export async function zetCattery(f: FormData) {
     await db.from('catteries_gecontroleerd').delete().eq('owner_id', owner);
   }
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }
 
 /** Bewijs van inschrijving goedgekeurd: de cattery telt vanaf nu als gecontroleerd. Bestand gaat weg. */
@@ -145,6 +148,7 @@ export async function keurGoedBewijs(f: FormData) {
   await db.from('nests').update({ stamboom_bewijs: null, stamboom_bewijs_reden: null }).eq('id', id);
   await db.storage.from(BEWIJS_BUCKET).remove([pad]);
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }
 
 /** Bewijs van inschrijving afgekeurd: de verkoper krijgt de reden en kan opnieuw uploaden. Bestand gaat weg. */
@@ -168,6 +172,7 @@ export async function keurAfBewijs(f: FormData) {
     await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
   }
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }
 
 type Test = { test: string; bewijs?: string; status?: string; bekeken_op?: string; beoordeeld?: string };
@@ -207,6 +212,7 @@ export async function beoordeelUitslag(f: FormData) {
   }
   await db.storage.from('testuitslagen').remove([pad]);
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }
 
 /**
@@ -249,6 +255,7 @@ export async function keurGoedKater(f: FormData) {
     await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
   }
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }
 
 /** Dekkater nog niet goed: reden naar de verkoper. De bestanden blijven staan tot hij iets nieuws uploadt. */
@@ -271,6 +278,7 @@ export async function keurAfKater(f: FormData) {
     }
   }
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }
 
 /**
@@ -298,6 +306,7 @@ export async function keurGoedCattery(f: FormData) {
     await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
   }
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
   revalidatePath('/catteries');
 }
 
@@ -321,4 +330,5 @@ export async function keurAfCattery(f: FormData) {
     }
   }
   revalidatePath('/beheer/controle');
+  revalidatePath('/n/[slug]', 'page'); // openbare nestjespagina's tonen deze controle; die worden een uur bewaard
 }

@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 /**
- * De openbare nestjespagina wordt maximaal een minuut bewaard (zie /n/[slug]/page.tsx). Past de
+ * De openbare nestjespagina wordt maximaal een uur bewaard (zie /n/[slug]/page.tsx). Past de
  * verkoper in het beheer iets aan, dan roept de browser dit aan, zodat kopers de wijziging meteen
  * zien. Dit markeert de pagina alleen als verouderd; opnieuw opbouwen gebeurt pas bij het volgende
  * bezoek, dus het kost zelf bijna niets. Alleen voor je eigen nestjes (RLS).
