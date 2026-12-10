@@ -109,6 +109,30 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
     if (binnenVier && !(!a.verwacht && a.wekenTeGaan <= 4)) return false;
     return true;
   });
+  // Indeling op verhuismoment: de eerste vraag van een koper is meestal "wanneer kan er een mee naar huis?".
+  // Binnen elk blok eerst nestjes met stamboom, daarna op plaatsingsdatum (nieuwste eerst, al zo uit de database).
+  // Nestjes zonder vrije kittens (alles onder optie) gaan naar het grijze blok onderaan, vóór de verhuisde.
+  const stamboomEerst = (lijst: OverzichtNest[]) =>
+    lijst
+      .map((n, i) => ({ n, i }))
+      .sort((a, b) => Number(b.n.stamboom === true) - Number(a.n.stamboom === true) || a.i - b.i)
+      .map(({ n }) => n);
+  const tijdBlokken: { sleutel: string; kop: string; uitleg: string; nesten: OverzichtNest[] }[] = [
+    { sleutel: 'nu', kop: 'Mag nu verhuizen', uitleg: 'Deze kittens zijn oud genoeg en kunnen meteen naar hun nieuwe thuis.', nesten: [] },
+    { sleutel: 'binnenkort', kop: 'Binnenkort, binnen 4 weken', uitleg: 'Nog even geduld: binnen een maand mogen ze verhuizen.', nesten: [] },
+    { sleutel: 'later', kop: 'Later beschikbaar', uitleg: 'Nog jong of nog niet geboren. Fijn als je vooruit wilt plannen of eerst wilt kennismaken.', nesten: [] },
+  ];
+  const onderOptie: OverzichtNest[] = [];
+  for (const n of nesten) {
+    const a = aftelling(n.geboortedatum, n.verhuisleeftijd_weken);
+    if (a.verwacht) tijdBlokken[2].nesten.push(n);
+    else if (n.vrij <= 0) onderOptie.push(n);
+    else if (a.wekenTeGaan === 0) tijdBlokken[0].nesten.push(n);
+    else if (a.wekenTeGaan <= 4) tijdBlokken[1].nesten.push(n);
+    else tijdBlokken[2].nesten.push(n);
+  }
+  for (const b of tijdBlokken) b.nesten = stamboomEerst(b.nesten);
+  const beschikbaar = tijdBlokken.reduce((som, b) => som + b.nesten.length, 0);
   const verhuisdNesten = (verhuisdData ?? []).filter(
     (n) => !rasGezocht || rassenMetStamboom(n).some((r) => r.toLowerCase() === rasGezocht),
   );
@@ -263,20 +287,30 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           </div>
       {nesten.length || verhuisdNesten.length ? (
         <>
-          {!nesten.length && !lijktOpNesten.length && (
+          {!beschikbaar && !lijktOpNesten.length && (
             <p className="hint">
               {filtersActief
-                ? 'Op dit moment geen beschikbare kittens met deze keuze. Hieronder nestjes die al verhuisd of gereserveerd zijn.'
-                : 'Op dit moment zijn er geen kittens beschikbaar. Hieronder nestjes die al verhuisd of gereserveerd zijn.'}
+                ? 'Op dit moment geen beschikbare kittens met deze keuze. Hieronder nestjes die onder optie staan, al verhuisd of gereserveerd zijn.'
+                : 'Op dit moment zijn er geen kittens beschikbaar. Hieronder nestjes die onder optie staan, al verhuisd of gereserveerd zijn.'}
             </p>
           )}
-          {nesten.length > 0 && (
-            <div className="kaart-grid">
-              {nesten.map((n) => (
-                <NestKaart key={n.slug} n={naarKaart(n)} />
-              ))}
-            </div>
-          )}
+          {tijdBlokken
+            .filter((b) => b.nesten.length > 0)
+            .map((b) => (
+              <section key={b.sleutel} className={`tijd-blok tijd-${b.sleutel}`} aria-labelledby={`tijd-${b.sleutel}-kop`}>
+                <div className="tijd-kop">
+                  <h2 id={`tijd-${b.sleutel}-kop`}>
+                    {b.kop} <span className="tijd-aantal">{b.nesten.length}</span>
+                  </h2>
+                  <p>{b.uitleg}</p>
+                </div>
+                <div className="kaart-grid">
+                  {b.nesten.map((n) => (
+                    <NestKaart key={n.slug} n={naarKaart(n)} />
+                  ))}
+                </div>
+              </section>
+            ))}
         </>
       ) : lijktOpNesten.length ? null : (
         // Geen "geen nestjes gevonden"-melding als er wél iets gevonden is, maar dan alleen in het
@@ -311,13 +345,15 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
 
       {/* Verhuisde en gereserveerde nestjes altijd als laatste: eerst wat er nog te krijgen is
           (met stamboom, daarna het "type"-blok zonder stamboom), dan pas wat al weg is. */}
-      {verhuisdNesten.length > 0 && (
-        <section className="verhuisd-blok" aria-label="Al verhuisd of gereserveerd">
-          {(nesten.length > 0 || (ras && lijktOpNesten.length > 0)) && (
-            <p className="hint verhuisd-kop">Al verhuisd of gereserveerd</p>
+      {onderOptie.length + verhuisdNesten.length > 0 && (
+        <section className="verhuisd-blok" aria-label="Onder optie of al verhuisd">
+          {(beschikbaar > 0 || (ras && lijktOpNesten.length > 0)) && (
+            <div className="tijd-kop">
+              <h2>Onder optie of al verhuisd</h2>
+            </div>
           )}
           <div className="kaart-grid">
-            {verhuisdNesten.map((n) => (
+            {[...stamboomEerst(onderOptie), ...verhuisdNesten].map((n) => (
               <NestKaart key={n.slug} n={naarKaart(n)} />
             ))}
           </div>

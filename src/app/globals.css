@@ -503,7 +503,8 @@ details.panel[open] summary { margin-bottom: 12px; }
   .is-landing .overzicht-grid > .overzicht-lijst { order: 1; }
   .is-landing .overzicht-lijst { display: flex; flex-direction: column; }
   .is-landing .overzicht-lijst > .overzicht-kop { order: 1; }
-  .is-landing .overzicht-lijst > .kaart-grid, .is-landing .overzicht-lijst > .hint { order: 2; }
+  .is-landing .overzicht-lijst > .kaart-grid, .is-landing .overzicht-lijst > .hint,
+  .is-landing .overzicht-lijst > .tijd-blok { order: 2; }
   /* Verhuisd/gereserveerd hoort hier ook bij: zonder eigen order kreeg het blok de standaard 0 en
      stond het op mobiel bovenaan, vóór de beschikbare nestjes. (DOM-volgorde binnen order 3: zonder
      stamboom, dan verhuisd, dan de ras-uitleg — gelijk aan desktop.) */
@@ -1181,6 +1182,15 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 /* Blok met verhuisde/gereserveerde nestjes, onderaan het overzicht */
 .verhuisd-blok { margin-top: 28px; }
 .verhuisd-kop { margin: 0 0 12px; font-weight: 600; }
+
+/* Overzicht ingedeeld op verhuismoment: Mag nu verhuizen / Binnenkort / Later beschikbaar */
+.tijd-blok + .tijd-blok { margin-top: 30px; }
+.tijd-kop { margin: 0 0 14px; }
+.tijd-kop h2 { margin: 0; font-size: 20px; line-height: 1.25; display: flex; align-items: center; gap: 8px; }
+.tijd-kop p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.tijd-aantal { font-size: 13px; font-weight: 600; line-height: 1; padding: 4px 9px; border-radius: 999px; background: var(--sold-bg); color: var(--muted); }
+.tijd-nu .tijd-aantal { background: var(--free-bg); color: var(--free); }
+.verhuisd-blok .tijd-kop h2 { font-size: 17px; color: var(--muted); }
 
 /* Kleine toevoeging achter het "… type"-label op de nestpagina */
 .kenmerken .zonder-stamboom { align-self: center; font-size: 14px; color: var(--muted); }
