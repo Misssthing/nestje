@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
@@ -18,6 +18,8 @@ export default function ProfielPaneel({
   eersteKeer = false,
   onOpgeslagen,
   catteryProfiel = false,
+  ingebed = false,
+  naFoto,
 }: {
   profiel: Profiel | null;
   eersteKeer?: boolean;
@@ -25,6 +27,10 @@ export default function ProfielPaneel({
   catteryProfiel?: boolean;
   /** Voor de onboarding-stap "Over jou compleet maken": zo weet die pagina wanneer opslaan is gelukt. */
   onOpgeslagen?: (p: Profiel) => void;
+  /** Als tweede deel op de pagina "Je cattery" (/beheer/cattery): geen inklapbaar paneel, eigen kop. */
+  ingebed?: boolean;
+  /** Extra veld direct onder de profielfoto, bijv. de foto voor de catterykaart. */
+  naFoto?: ReactNode;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const toast = useToast();
@@ -115,16 +121,8 @@ export default function ProfielPaneel({
 
   const url = opgeslagen ? `${CONFIG.siteUrl}/van/${opgeslagen.slug}` : '';
 
-  return (
-    <details className="panel" id="profiel" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary className="aanpassen">
-        <span aria-hidden="true">✎</span> Over jou en je profielpagina
-        <small>Wie je bent, je cattery, je links</small>
-      </summary>
-      <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>
-        Kopers vertrouwen een verkoper die ze een beetje kennen. Wat je hier invult, komt op je profielpagina en als blokje
-        “Over de verkoper” bij je nestjes. Je profielpagina is ook één vaste link met al je lopende nestjes.
-      </p>
+  const inhoud = (
+    <>
 
       {opgeslagen?.zichtbaar && (
         <div className="profiel-link">
@@ -146,14 +144,18 @@ export default function ProfielPaneel({
             }}
           />
         </label>
+        <div className={naFoto ? 'twee-fotos' : undefined}>
         {opgeslagen && (
           <ProfielFoto
             supabase={supabase}
             ownerId={opgeslagen.owner_id}
             foto={opgeslagen.foto}
             onWijzig={(foto) => setOpgeslagen((o) => (o ? { ...o, foto } : o))}
+            label={ingebed ? 'Logo of foto van jou' : undefined}
           />
         )}
+        {naFoto}
+        </div>
         {!opgeslagen && (
           <p className="hint" style={{ marginTop: -8 }}>
             Sla eerst je naam op, dan kun je hier ook een foto van jezelf of je logo toevoegen.
@@ -194,21 +196,21 @@ export default function ProfielPaneel({
           />
           <p className="hint teller">{intro.length}/{MAX_INTRO}</p>
         </label>
-        <label className="vink">
-          <input type="checkbox" checked={isOpvang} onChange={(e) => setIsOpvang(e.target.checked)} />
-          <span>Dit is een dierenopvang</span>
-        </label>
-        <p className="hint">
-          Dan tonen we “Opvang” bij al je nestjes, in plaats van “Fokker” of “Particulier” — ook bij Vondelingen en Herplaatsing.
-        </p>
-        <div className="paneelkop">
-          <h3>Fokker of cattery <small className="opt">optioneel</small></h3>
-          {catteryProfiel ? (
+        {/* Een cattery is geen opvang: die keuze tonen we daar niet. */}
+        {!catteryProfiel && (
+          <>
+            <label className="vink">
+              <input type="checkbox" checked={isOpvang} onChange={(e) => setIsOpvang(e.target.checked)} />
+              <span>Dit is een dierenopvang</span>
+            </label>
             <p className="hint">
-              Je catterynaam, vereniging en rassen staan al in je <a href="/beheer/cattery">catteryprofiel</a>. Hier vul je
-              alleen nog in sinds wanneer je fokt.
+              Dan tonen we “Opvang” bij al je nestjes, in plaats van “Fokker” of “Particulier” — ook bij Vondelingen en Herplaatsing.
             </p>
-          ) : (
+          </>
+        )}
+        <div className="paneelkop">
+          <h3>{catteryProfiel ? 'Over je cattery' : 'Fokker of cattery'} <small className="opt">optioneel</small></h3>
+          {catteryProfiel ? null : (
             <p className="hint">
               Fok je met stamboom? Je catterynaam en vereniging vul je in bij de stamboomgegevens van je nestje. Zijn die compleet en is
               je nestje goedgekeurd, dan krijg je het label “Fokker · met stamboom” en sta je op de pagina{' '}
@@ -252,6 +254,32 @@ export default function ProfielPaneel({
           <button className="btn groen" disabled={bezig}>{bezig ? 'Bezig…' : 'Opslaan'}</button>
         </div>
       </form>
+    </>
+  );
+
+  if (ingebed) {
+    return (
+      <section className="panel" id="catterypagina" aria-labelledby="catterypagina-kop">
+        <h2 id="catterypagina-kop" style={{ marginTop: 0 }}>2. Je catterypagina</h2>
+        <p className="hint" style={{ marginTop: -4, marginBottom: 12 }}>
+          Wat kopers op je pagina zien. Dit pas je vrij aan; Nestje hoeft het niet opnieuw te bekijken.
+        </p>
+        {inhoud}
+      </section>
+    );
+  }
+
+  return (
+    <details className="panel" id="profiel" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary className="aanpassen">
+        <span aria-hidden="true">✎</span> Over jou en je profielpagina
+        <small>Wie je bent, je cattery, je links</small>
+      </summary>
+      <p className="hint" style={{ marginTop: 0, marginBottom: 12 }}>
+        Kopers vertrouwen een verkoper die ze een beetje kennen. Wat je hier invult, komt op je profielpagina en als blokje
+        “Over de verkoper” bij je nestjes. Je profielpagina is ook één vaste link met al je lopende nestjes.
+      </p>
+      {inhoud}
     </details>
   );
 }

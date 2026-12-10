@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { CONFIG, fotoUrl } from '@/lib/config';
@@ -12,6 +11,7 @@ import { createClient } from '@/lib/supabase/browser';
 import { MAX_PDF, verkleinFoto as verkleinBewijs } from '@/lib/testen';
 import type { Profiel } from '@/lib/types';
 import ProfielBasis from '../ProfielBasis';
+import ProfielPaneel from '../ProfielPaneel';
 
 type Props = { ownerId: string; profiel: Profiel | null; cattery: CatteryProfiel | null };
 
@@ -62,8 +62,9 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
     setNieuwRas('');
   }
 
+  // De kaartfoto slaan we meteen op (net als de profielfoto); Nestje hoeft hem niet opnieuw te bekijken.
   async function uploadFoto(bestand: File | undefined) {
-    if (!bestand) return;
+    if (!bestand || !opgeslagen) return;
     if (!bestand.type.startsWith('image/')) return toast('Kies een foto.');
     setBezig('foto');
     try {
@@ -73,14 +74,25 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
         .from(CONFIG.fotoBucket)
         .upload(pad, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
       if (error) throw error;
-      // De oude foto pas weghalen als de nieuwe ook is opgeslagen: anders staat er even een kapotte foto op de kaart.
-      setFoto(pad);
-      toast('Foto klaar. Vergeet niet op te slaan.');
+      await zetFoto(pad);
     } catch {
       toast('Uploaden lukte niet. Probeer het opnieuw.');
     } finally {
       setBezig('');
     }
+  }
+
+  async function zetFoto(pad: string | null) {
+    const oud = foto;
+    const { error } = await supabase.from('cattery_profielen').update({ foto: pad }).eq('owner_id', ownerId);
+    if (error) {
+      if (pad) void supabase.storage.from(CONFIG.fotoBucket).remove([pad]);
+      throw error;
+    }
+    setFoto(pad);
+    setOpgeslagen((o) => (o ? { ...o, foto: pad } : o));
+    if (oud && oud !== pad) void supabase.storage.from(CONFIG.fotoBucket).remove([oud]);
+    toast(pad ? 'Foto opgeslagen' : 'Foto weggehaald');
   }
 
   async function uploadBewijs(bestand: File | undefined) {
@@ -121,7 +133,6 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
           provincie: v.provincie || null,
           rassen,
           bewijs,
-          foto,
         },
         { onConflict: 'owner_id' },
       )
@@ -134,26 +145,59 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
     if (!wachtteAl && data.controle_status === 'wacht' && catteryMist(data).length === 0) {
       fetch('/api/controle/cattery', { method: 'POST' }).catch(() => {});
     }
-    // Vorige foto opruimen nu de nieuwe is opgeslagen.
-    if (opgeslagen?.foto && opgeslagen.foto !== data.foto) void supabase.storage.from(CONFIG.fotoBucket).remove([opgeslagen.foto]);
     setOpgeslagen(data);
     setBewijs(data.bewijs);
-    setFoto(data.foto);
     toast('Opgeslagen');
   }
 
   const status = opgeslagen ? catteryStatus(opgeslagen) : null;
 
+  const kaartfoto = (
+    <div className="vak kaartfoto">
+      <span>Foto voor je kaart bij Catteries</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="cattery-foto" src={foto ? fotoUrl(foto) : '/cattery-standaard.svg'} alt="" />
+      {opgeslagen ? (
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <label className={`btn ghost klein uploadknop${bezig === 'foto' ? ' bezig' : ''}`} style={{ position: 'relative' }}>
+            {bezig === 'foto' ? 'Bezig…' : foto ? 'Andere foto' : 'Foto kiezen'}
+            <input
+              type="file"
+              accept="image/*"
+              disabled={bezig === 'foto'}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+              onChange={(e) => {
+                void uploadFoto(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </label>
+          {foto && (
+            <button type="button" className="btn ghost klein" disabled={bezig === 'foto'} onClick={() => void zetFoto(null).catch(() => toast('Weghalen lukte niet.'))}>
+              Weghalen
+            </button>
+          )}
+        </div>
+      ) : (
+        <small className="hint">Sla eerst deel 1 op.</small>
+      )}
+      <small className="hint">Geen foto? Dan zetten we er een neutrale afbeelding van Nestje neer.</small>
+    </div>
+  );
+
   return (
     <>
-      {status && (
-        <p className={`overzichtlabel ${status.klasse}`} style={{ marginBottom: 12 }}>{status.tekst}</p>
-      )}
-      {opgeslagen?.controle_status === 'aanpassen' && opgeslagen.controle_reden && (
-        <p className="teststand afgekeurd">Nestje: {opgeslagen.controle_reden}</p>
-      )}
-
-      <form className="panel cattery-form" onSubmit={opslaan}>
+      <form className="panel cattery-form" onSubmit={opslaan} aria-labelledby="cattery-kop">
+        <h2 id="cattery-kop" style={{ marginTop: 0 }}>1. Je cattery</h2>
+        <p className="hint" style={{ marginTop: -4 }}>
+          Deze gegevens bekijkt Nestje, samen met je bewijs van inschrijving.
+        </p>
+        {status && (
+          <p className={`overzichtlabel ${status.klasse}`} style={{ marginBottom: 12 }}>{status.tekst}</p>
+        )}
+        {opgeslagen?.controle_status === 'aanpassen' && opgeslagen.controle_reden && (
+          <p className="teststand afgekeurd">Nestje: {opgeslagen.controle_reden}</p>
+        )}
         <div className="row stapel">
           <label className="veld">
             <span>Naam van je cattery <span className="verplicht" aria-hidden="true">*</span></span>
@@ -218,36 +262,6 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
         </div>
 
         <div className="veld">
-          <span>Foto voor je catterykaart <small className="opt">optioneel</small></span>
-          <p className="hint" style={{ marginTop: 0 }}>
-            Deze foto staat op je kaart bij Catteries zolang je geen nestje hebt, bijvoorbeeld van een van je katten. Kies je
-            geen foto, dan zetten we er een neutrale afbeelding van Nestje neer.
-          </p>
-          <div className="row" style={{ alignItems: 'center', gap: 12 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="cattery-foto" src={foto ? fotoUrl(foto) : '/cattery-standaard.svg'} alt="" />
-            <label className={`btn ghost klein uploadknop${bezig === 'foto' ? ' bezig' : ''}`} style={{ position: 'relative' }}>
-              {bezig === 'foto' ? 'Bezig…' : foto ? 'Andere foto' : 'Foto kiezen'}
-              <input
-                type="file"
-                accept="image/*"
-                disabled={bezig === 'foto'}
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
-                onChange={(e) => {
-                  void uploadFoto(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-            </label>
-            {foto && (
-              <button type="button" className="btn ghost klein" onClick={() => setFoto(null)}>
-                Foto weghalen
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="veld">
           <span>Bewijs van inschrijving <span className="verplicht" aria-hidden="true">*</span></span>
           <p className="hint" style={{ marginTop: 0 }}>
             Een foto of pdf waarop je catterynaam en je vereniging staan, bijvoorbeeld de registratie van je catterynaam of
@@ -275,10 +289,7 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
 
         {fout && <p className="fout" role="alert">{fout}</p>}
         <div className="actions">
-          <button type="submit" className="btn primary" disabled={bezig !== ''}>{bezig === 'opslaan' ? 'Bezig…' : 'Opslaan'}</button>
-          {opgeslagen?.controle_status === 'goedgekeurd' && profiel.zichtbaar && (
-            <a className="btn ghost" href={`/van/${profiel.slug}`} target="_blank" rel="noopener">Bekijk je catterypagina</a>
-          )}
+          <button type="submit" className="btn primary" disabled={bezig !== ''}>{bezig === 'opslaan' ? 'Bezig…' : 'Cattery opslaan'}</button>
         </div>
         <p className="hint">
           Pas je de catterynaam of de vereniging aan, dan kijkt Nestje opnieuw. Tot die tijd staat je cattery niet bij
@@ -286,20 +297,13 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
         </p>
       </form>
 
-      <section className="panel" style={{ marginTop: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Maak je pagina compleet</h2>
-        <p className="hint" style={{ marginTop: -4 }}>
-          Een foto en een paar zinnen over jezelf maken je catterypagina een stuk persoonlijker. Kopers zien dan meteen
-          wie je bent.
-        </p>
-        {!profiel.zichtbaar && (
-          <p className="fout">Je profielpagina staat uit. Zet hem aan, anders kan niemand je cattery zien.</p>
-        )}
-        <div className="actions">
-          <Link className="btn ghost" href="/beheer/profiel">Over jou aanvullen</Link>
-          <Link className="btn ghost" href="/beheer/nieuw">Toch een nestje aanmaken</Link>
-        </div>
-      </section>
+      <div style={{ marginTop: 16 }}>
+        <ProfielPaneel profiel={profiel} catteryProfiel ingebed naFoto={kaartfoto} />
+      </div>
+
+      <p className="hint" style={{ marginTop: 16 }}>
+        Toch kittens of een nestje op komst? <a href="/beheer/nieuw">Maak een nestje aan</a>.
+      </p>
     </>
   );
 }

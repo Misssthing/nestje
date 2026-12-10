@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import type { Profiel } from '@/lib/types';
 import CatteryForm from './CatteryForm';
 
-export const metadata: Metadata = { title: 'Catteryprofiel', robots: { index: false } };
+export const metadata: Metadata = { title: 'Je cattery', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 /** Catteryprofiel zonder nestje (zie lib/cattery). */
@@ -34,11 +34,11 @@ export default async function CatteryPagina() {
       </div>
 
       <section className="hero">
-        <h1>Je cattery op Nestje</h1>
+        <h1>Je cattery</h1>
         <p>
-          Nog geen nestje? Zet je cattery alvast bij Catteries, zodat kopers je kunnen vinden voordat er kittens zijn.
-          Nestje bekijkt eerst je bewijs van inschrijving bij je vereniging. Daarna staat je cattery in de lijst, met het
-          label “Cattery gecontroleerd”, en kun je ook je dekkaters plaatsen.
+          Alles over je cattery op één plek. In deel 1 staan de gegevens die Nestje controleert; daarna staat je cattery bij
+          Catteries met het label “Cattery gecontroleerd”. In deel 2 maak je je catterypagina persoonlijk: dat pas je
+          altijd zelf aan.
         </p>
       </section>
 

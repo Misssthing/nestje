@@ -19,8 +19,9 @@ export default function CatteryBlok({
   const naam = /^cattery\b/i.test(c.cattery) ? c.cattery : `Cattery ${c.cattery}`;
   const goed = c.controle_status === 'goedgekeurd';
 
+  // id="profiel": oude links naar /beheer#profiel (bewerkicoon, checklist) komen zo bij dit blok uit.
   return (
-    <section className="panel cattery-blok" aria-label="Je cattery">
+    <section className="panel cattery-blok" id="profiel" aria-label="Je cattery">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="cattery-blok-foto" src={c.foto ? fotoThumbUrl(c.foto) : '/cattery-standaard.svg'} alt="" />
       <div className="cattery-blok-tekst">
@@ -39,7 +40,7 @@ export default function CatteryBlok({
             <a className="btn ghost klein" href={`/van/${profielSlug}`} target="_blank" rel="noopener">Bekijk je catterypagina</a>
           )}
           <Link className={`btn klein ${!goed && (mist.length || c.controle_status === 'aanpassen') ? 'primary' : 'ghost'}`} href="/beheer/cattery">
-            {goed ? 'Gegevens aanpassen' : c.controle_status === 'aanpassen' ? 'Aanpassen' : mist.length ? 'Afmaken' : 'Gegevens bekijken'}
+            {goed ? 'Catterypagina bewerken' : c.controle_status === 'aanpassen' ? 'Aanpassen' : mist.length ? 'Afmaken' : 'Catterypagina bewerken'}
           </Link>
           {magDekkaters && <Link className="btn ghost klein" href="/beheer/dekkaters">Dekkaters</Link>}
         </div>

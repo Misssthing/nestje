@@ -212,9 +212,12 @@ export default async function Overzicht() {
         </Link>
       )}
 
-      <div style={{ marginTop: 22 }}>
-        <ProfielPaneel profiel={profiel ?? null} catteryProfiel={Boolean(catteryProfiel)} />
-      </div>
+      {/* Met een catteryprofiel staat "Over jou" op de pagina Je cattery (/beheer/cattery), samen met de catterygegevens. */}
+      {!catteryProfiel && (
+        <div style={{ marginTop: 22 }}>
+          <ProfielPaneel profiel={profiel ?? null} />
+        </div>
+      )}
     </main>
   );
 }

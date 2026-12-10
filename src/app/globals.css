@@ -1244,3 +1244,11 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
   .cattery-blok-foto { width: 76px; }
   .cattery-blok h2 { font-size: 18px; }
 }
+
+/* Pagina "Je cattery": profielfoto en kaartfoto naast elkaar */
+.twee-fotos { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 14px; }
+.vak.kaartfoto { display: flex; flex-direction: column; gap: 6px; max-width: 260px; }
+.vak.kaartfoto > span { font-size: 13px; color: var(--muted); }
+.vak.kaartfoto .cattery-foto { width: 128px; height: 96px; }
+.vak.kaartfoto small.hint { margin: 0; font-size: 12px; }
+.twee-fotos .vak.rond { width: auto; min-width: 96px; }

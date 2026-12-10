@@ -11,6 +11,8 @@ type Props = {
   ownerId: string;
   foto: string | null;
   onWijzig: (foto: string | null) => void;
+  /** Tekst boven de foto; standaard "Jouw foto of logo". */
+  label?: string;
 };
 
 /**
@@ -18,7 +20,7 @@ type Props = {
  * Verschijnt automatisch op de profielpagina en, zodra die aan staat, ook bij al je nestjes
  * (in het zijbalkje) — je uploadt 'm dus maar op één plek.
  */
-export default function ProfielFoto({ supabase, ownerId, foto, onWijzig }: Props) {
+export default function ProfielFoto({ supabase, ownerId, foto, onWijzig, label = 'Jouw foto of logo' }: Props) {
   const toast = useToast();
   const [bezig, setBezig] = useState(false);
 
@@ -58,7 +60,7 @@ export default function ProfielFoto({ supabase, ownerId, foto, onWijzig }: Props
 
   return (
     <div className="vak rond">
-      <span>Jouw foto of logo</span>
+      <span>{label}</span>
       {bezig ? (
         <div className="thumb bezig">Bezig…</div>
       ) : foto ? (
