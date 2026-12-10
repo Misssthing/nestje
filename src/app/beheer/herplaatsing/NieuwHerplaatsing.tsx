@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { HERPLAATSING_MIN_WEKEN, herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, vroegsteDatum, nestjeMelding, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
+import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 import RasInput from '@/components/RasInput';
 import OnboardingStepper, { HERPLAATSING_STAPPEN } from '@/components/OnboardingStepper';
 import { GERESERVEERD, maakSlug } from '@/lib/profielSlug';
@@ -40,7 +41,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
     setKittens((ks) => (n <= ks.length ? ks.slice(0, n) : [...ks, ...Array.from({ length: n - ks.length }, leegKitten)]));
   const [ras, setRas] = useState('');
   const [stamboom, setStamboom] = useState(false);
-  const [woonplaats, setWoonplaats] = useState('');
+  const [adres, setAdres] = useState<AdresWaarde>({ postcode: '', huisnummer: '', woonplaats: '', provincie: '', lat: null, lng: null });
   const [geboortedatum, setGeboortedatum] = useState('');
   // Kittens die samen verhuizen zijn niet altijd broertjes en zusjes uit één worp: dan per kitten een datum.
   const [verschillend, setVerschillend] = useState(false);
@@ -105,7 +106,12 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         moeder_ras: stamboom ? netjesRas(ras) : ras.trim() ? 'Huiskat' : null,
         vermoedelijk_ras: stamboom ? null : netjesRas(ras),
         stamboom: ras.trim() ? stamboom : null,
-        woonplaats: woonplaats.trim() || null,
+        postcode: adres.postcode.trim() || null,
+        huisnummer: adres.huisnummer.trim() || null,
+        woonplaats: adres.woonplaats.trim() || null,
+        provincie: adres.provincie.trim() || null,
+        lat: adres.lat,
+        lng: adres.lng,
         // Verschillende geboortedata: de herplaatsing zelf krijgt die van het oudste kitten.
         geboortedatum: perKitten ? vroegsteDatum(kittens.map((k) => k.geboortedatum)) : geboortedatum,
         verhuisleeftijd_weken: VERHUISLEEFTIJD_WEKEN,
@@ -268,10 +274,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         <p className="hint" style={{ marginTop: samen ? 0 : -6 }}>
           {samen ? 'Elk kitten moet' : 'Een kitten moet'} al minstens {VERHUISLEEFTIJD_WEKEN} weken oud zijn. Volwassen katten kunnen ook. Weet je de geboortedatum niet precies? Een schatting is goed.
         </p>
-        <label className="veld">
-          <span>Woonplaats</span>
-          <input value={woonplaats} onChange={(e) => setWoonplaats(e.target.value)} maxLength={80} />
-        </label>
+        <PostcodeVeld waarde={adres} onChange={setAdres} />
         <label className="veld">
           <span>WhatsApp-nummer</span>
           <input

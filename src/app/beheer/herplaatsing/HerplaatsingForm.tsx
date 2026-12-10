@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { eerlijkVerplicht } from '@/lib/herplaatsing';
 import { HERPLAATSING_MAX_JAAR, samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
+import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 import RasInput from '@/components/RasInput';
 import StamboomBewijs from '../StamboomBewijs';
 
@@ -24,7 +25,6 @@ type Props = {
 export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openStandaard, aantal = 1 }: Props) {
   const samen = aantal > 1;
   const [v, setV] = useState({
-    woonplaats: nest.woonplaats ?? '',
     geboortedatum: nest.geboortedatum,
     // Eén ras-veld, net als bij een gewoon nestje (NestForm): mét stamboom de bevestigde rasnaam
     // (moeder_ras), zonder stamboom de eigen inschatting (vermoedelijk_ras).
@@ -36,6 +36,16 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     stamboom_organisatie: nest.stamboom_organisatie ?? '',
     cattery: nest.cattery ?? '',
     vader_naam: nest.vader_naam ?? '',
+  });
+  // Postcode + huisnummer, net als bij een gewoon nestje (NestForm): daarmee vullen we woonplaats en
+  // provincie in, en zonder provincie kan een herplaatsing niet in het overzicht.
+  const [adres, setAdres] = useState<AdresWaarde>({
+    postcode: nest.postcode ?? '',
+    huisnummer: nest.huisnummer ?? '',
+    woonplaats: nest.woonplaats ?? '',
+    provincie: nest.provincie ?? '',
+    lat: nest.lat ?? null,
+    lng: nest.lng ?? null,
   });
   const [geschat, setGeschat] = useState(nest.geboortedatum_geschat ?? false);
   const [stamboom, setStamboom] = useState(nest.stamboom ?? false);
@@ -54,8 +64,8 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   const zet = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
-  const laatste = useRef({ v, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden });
-  laatste.current = { v, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden };
+  const laatste = useRef({ v, adres, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden });
+  laatste.current = { v, adres, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden };
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openstaand = useRef(false);
   const bezig = useRef(false);
@@ -73,7 +83,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     if (!openstaand.current) return;
     if (bezig.current) return;
 
-    const { v, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden } = laatste.current;
+    const { v, adres, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden } = laatste.current;
     const stop = (melding: string) => {
       setFout(melding);
       setStatus('fout');
@@ -106,7 +116,12 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       return stop('Vul bij “Wat vraag je ongeveer?” een geldig bedrag in.');
 
     const patch = {
-      woonplaats: v.woonplaats.trim() || null,
+      postcode: adres.postcode.trim() || null,
+      huisnummer: adres.huisnummer.trim() || null,
+      woonplaats: adres.woonplaats.trim() || null,
+      provincie: adres.provincie.trim() || null,
+      lat: adres.lat,
+      lng: adres.lng,
       ...(samen ? {} : { geboortedatum: v.geboortedatum }),
       geboortedatum_geschat: geschat,
       // Mét stamboom de bevestigde rasnaam, zonder stamboom alleen de veilige "Huiskat" (de echte
@@ -158,7 +173,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(opslaan, 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v, geschat, stamboom, prijsOverleg, stamboomBewijs]);
+  }, [v, adres, geschat, stamboom, prijsOverleg, stamboomBewijs]);
 
   useEffect(() => {
     const bijVerlaten = () => {
@@ -267,10 +282,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
           <input type="checkbox" checked={geschat} onChange={(e) => setGeschat(e.target.checked)} />
           <span>{samen ? 'De geboortedata zijn een schatting' : 'De geboortedatum is een schatting'}</span>
         </label>
-        <label className="veld">
-          <span>Woonplaats</span>
-          <input value={v.woonplaats} onChange={zet('woonplaats')} maxLength={80} />
-        </label>
+        <PostcodeVeld waarde={adres} onChange={setAdres} />
         <div className="row stapel">
           <label className="veld">
             <span>WhatsApp-nummer</span>

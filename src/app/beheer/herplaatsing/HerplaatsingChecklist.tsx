@@ -159,8 +159,10 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
     id: 'overzicht',
     tekst: 'In het overzicht van Nestje',
     uitleg: nest.in_overzicht
-      ? 'Kies bij “Gevonden worden op Nestje” ook je provincie, dan kunnen kopers in de buurt je vinden.'
-      : 'Zet bij “Gevonden worden op Nestje” het overzicht aan en kies je provincie.',
+      ? 'Vul bij Gegevens je postcode en huisnummer in, dan kunnen kopers in de buurt je vinden.'
+      : nest.provincie
+        ? 'Zet bij “Gevonden worden op Nestje” het overzicht aan.'
+        : 'Vul bij Gegevens je postcode en huisnummer in, en zet daarna bij “Gevonden worden op Nestje” het overzicht aan.',
     klaar: Boolean(nest.in_overzicht && nest.provincie),
     plek: 'sectie-overzicht',
     voorOverzicht: true,
