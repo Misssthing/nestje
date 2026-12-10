@@ -405,6 +405,14 @@ export default function Handboek() {
         contactgegevens al ingevuld. Je oorspronkelijke nestje blijft gewoon staan zoals het was.
       </p>
       <p>
+        <strong>Eerlijk vertellen helpt.</strong> Bij een herplaatsing vragen we per kat of hij of zij kan met andere katten,
+        honden en kinderen (“Weet ik niet” mag), om het gedrag en de achtergrond, en eventuele medische bijzonderheden. Ook
+        de reden van herplaatsing hoort erbij. Er is geen goede of foute reden: hoe eerlijker, hoe beter de nieuwe plek past.
+        Deze onderdelen zijn nodig om in het overzicht te komen. Een kat vanaf een half jaar is gecastreerd of gesteriliseerd
+        en gechipt. Gratis herplaatsen kan niet; kies je “In overleg”, vul dan in wat je ongeveer vraagt. Dat bedrag ziet
+        alleen Nestje. Meer in de <Link href="/huisregels#herplaatsen">huisregels</Link>.
+      </p>
+      <p>
         Herplaatsen kan voor kittens vanaf 12 weken en voor volwassen katten. Vanaf een jaar oud heet het op de pagina
         “kat” in plaats van “kitten”, en staat de leeftijd in maanden of jaren. Weet je de geboortedatum niet precies? Vul
         dan een schatting in.

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Aftelling from '@/components/Aftelling';
+import { BINNEN_BUITEN, KAN_MET_VELDEN, kanMetTekst } from '@/lib/herplaatsing';
 import Fotostrip from '@/components/Fotostrip';
 import KlikbareFoto from '@/components/KlikbareFoto';
 import KopieerLink from '@/components/KopieerLink';
@@ -409,6 +410,12 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                 {nest.herplaatsing_verhaal.trim()}
               </p>
             )}
+            {herplaatsing && (
+              <p className="hint herplaats-begrip">
+                Herplaatsen is een zorgvuldige keuze, in het belang van {kittens.length === 1 ? (kat ? 'de kat' : 'het kitten') : `de ${dierWoord(kat, 2)}`}.
+                Niet elke reden is zichtbaar: oordeel niet te snel, en vraag gerust naar het hele verhaal.
+              </p>
+            )}
             {wachtlijstOpen && !whatsappPerKitten && (
               <div className="interesse">
                 <Link className="btn primary" href={`/n/${nest.slug}/wachtlijst`} rel="nofollow">
@@ -503,6 +510,29 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                           : k.prijs_overleg || nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
                   </p>
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
+                  {herplaatsing && (() => {
+                    // Eerlijke informatie per kat (herplaatsing stap 2): wat past er bij deze kat?
+                    const tags = [
+                      BINNEN_BUITEN.find(([w]) => w === k.binnen_buiten)?.[2] ?? '',
+                      ...KAN_MET_VELDEN.map(([veld, wie]) => kanMetTekst(wie, k[veld])),
+                    ].filter(Boolean);
+                    if (!tags.length && !k.gedrag?.trim() && !k.medisch?.trim()) return null;
+                    return (
+                      <div className="kit-eerlijk">
+                        {tags.length > 0 && (
+                          <ul className="kit-past">
+                            {tags.map((t) => <li key={t}>{t}</li>)}
+                          </ul>
+                        )}
+                        {k.gedrag?.trim() && (
+                          <p className="komschrijving"><strong>Gedrag en achtergrond:</strong> {k.gedrag.trim()}</p>
+                        )}
+                        {k.medisch?.trim() && (
+                          <p className="komschrijving"><strong>Medisch:</strong> {k.medisch.trim()}</p>
+                        )}
+                      </div>
+                    );
+                  })()}
                   {sg && k.status !== 'verhuisd' && (
                     <p className="samen-regel">
                       {sg.soort === 'alleen' ? 'Verhuist samen met' : 'Gaat liefst samen met'} {herplaatsingNaam(sg.maatjes.map((x) => x.naam))}

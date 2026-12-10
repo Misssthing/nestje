@@ -115,6 +115,11 @@ img { max-width: 100%; display: block; }
 .kname { font-size: 22px; font-weight: 800; margin: 0; line-height: 1.1; }
 .kmeta { color: var(--muted); font-size: 15px; margin: 0; }
 .komschrijving { margin: 0; font-size: 15px; line-height: 1.45; }
+/* Herplaatsing: wat past bij deze kat (binnen/buiten, andere dieren, kinderen), gedrag en medisch */
+.kit-eerlijk { display: grid; gap: 8px; margin: 4px 0 8px; }
+.kit-past { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-past li { font-size: 13.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.herplaats-begrip { margin: 4px 0 0; font-style: italic; }
 .health { display: flex; gap: 5px; flex-wrap: wrap; }
 .health span { font-size: 12.5px; padding: 2px 8px; border-radius: 6px; background: var(--free-bg); color: var(--free); font-weight: 600; }
 .mother .ouderfeit { margin-top: 12px; color: var(--ink); font-weight: 600; }
@@ -953,6 +958,8 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .zichtbaar { border: 2px solid var(--free-bg); }
 .zichtbaar h2, #sectie-gezondheid h2 { margin-bottom: 8px; }
 .gv-sub { font-size: 16px; margin: 16px 0 8px; }
+/* Herplaatsing: eerlijke informatie per kat in de beheerkaart */
+.eerlijk { display: grid; gap: 12px; padding-top: 6px; border-top: 1px dashed var(--line); }
 .gv-lijst { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .gv-vink { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); cursor: pointer; font-size: 15.5px; }
 .gv-vink input { width: 20px; height: 20px; accent-color: var(--free); margin: 0; flex: none; }

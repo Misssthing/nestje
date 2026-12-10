@@ -3,6 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import FotoBeheer from '@/components/FotoBeheer';
+import EerlijkeInfo from './herplaatsing/EerlijkeInfo';
 import { CONFIG } from '@/lib/config';
 import { prijsVerplicht, STATUS_LABEL, STATUSSEN } from '@/lib/nest';
 import type { Foto, Kitten, KittenMetFotos, SamenSoort } from '@/lib/types';
@@ -45,6 +46,9 @@ type Props = {
   rasKeuze?: { paar: readonly [string, string]; standaard: string } | null;
   /** "Verhuist samen met": koppel dit kitten aan andere kittens uit hetzelfde nestje (gewoon nestje of
    *  vondelingen, vanaf 2 kittens). Weggelaten → geen keuze in de kaart. */
+  /** Herplaatsing: eerlijke informatie per kat (binnen/buiten, andere dieren, kinderen, gedrag, medisch).
+   *  verplicht = nodig voor het overzicht (nieuwe herplaatsingen). Weggelaten → geen blok. */
+  eerlijk?: { verplicht: boolean };
   samen?: {
     anderen: { id: string; naam: string }[];
     gekoppeld: string[];
@@ -57,7 +61,7 @@ type Props = {
 export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
   onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false, herplaatsing = false,
-  geboortedatum, onGeboortedatum, rasKeuze, samen,
+  geboortedatum, onGeboortedatum, rasKeuze, samen, eerlijk,
 }: Props) {
   const [geboren, setGeboren] = useState(geboortedatum ?? '');
   useEffect(() => setGeboren(geboortedatum ?? ''), [geboortedatum]);
@@ -295,6 +299,8 @@ export default function KittenKaart({
         />
         <p className="hint teller">{omschrijving.length}/{CONFIG.maxOmschrijving}</p>
       </label>
+
+      {herplaatsing && eerlijk && <EerlijkeInfo kitten={kitten} onWijzig={onWijzig} verplicht={eerlijk.verplicht} />}
 
       {samen && samen.anderen.length > 0 && (
         <div className="veld samen-veld" style={{ margin: 0 }}>

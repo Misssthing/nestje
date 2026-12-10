@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { eerlijkVerplicht } from '@/lib/herplaatsing';
 import { HERPLAATSING_MAX_JAAR, samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 import RasInput from '@/components/RasInput';
@@ -30,6 +31,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     ras: nest.stamboom === true ? (nest.moeder_ras ?? '') : (nest.vermoedelijk_ras || nest.moeder_ras || ''),
     whatsapp: toonNummer(nest.whatsapp_nummer),
     prijs: nest.prijs != null ? String(nest.prijs) : '',
+    richtprijs: nest.richtprijs != null ? String(nest.richtprijs) : '',
     herplaatsing_verhaal: nest.herplaatsing_verhaal ?? '',
     stamboom_organisatie: nest.stamboom_organisatie ?? '',
     cattery: nest.cattery ?? '',
@@ -93,6 +95,15 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     const prijs = !prijsOverleg && v.prijs.trim() ? Number(v.prijs.replace(',', '.')) : null;
     if (!prijsOverleg && v.prijs.trim() && (Number.isNaN(prijs) || (prijs ?? 0) < 0))
       return stop('Vul een geldige prijs in, of kies “In overleg”.');
+    // Nieuwe herplaatsingen (stap 2): geen gratis katten. Een kleine vergoeding voorkomt impulsaankopen
+    // en mensen die katten gratis ophalen met slechte bedoelingen.
+    const nieuweRegels = eerlijkVerplicht(nestRef.current);
+    if (nieuweRegels && !prijsOverleg && prijs === 0)
+      return stop('Gratis herplaatsen kan niet op Nestje. Vraag een kleine vergoeding, of kies “In overleg”.');
+    // Bij "in overleg": een richtbedrag dat alleen Nestje ziet (voor het controlesignaal boven € 250).
+    const richtprijs = prijsOverleg && v.richtprijs.trim() ? Number(v.richtprijs.replace(',', '.')) : null;
+    if (prijsOverleg && v.richtprijs.trim() && (Number.isNaN(richtprijs) || (richtprijs ?? 0) < 0))
+      return stop('Vul bij “Wat vraag je ongeveer?” een geldig bedrag in.');
 
     const patch = {
       woonplaats: v.woonplaats.trim() || null,
@@ -106,6 +117,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       whatsapp_nummer: nummer,
       prijs,
       prijs_overleg: prijsOverleg,
+      richtprijs,
       herplaatsing_verhaal: v.herplaatsing_verhaal.trim() || null,
       // Optioneel bewijs van stamboom: alleen van toepassing als Stamboom op Ja staat. Anders dan bij
       // een gewoon nestje is dit niet nodig voor het rasnaam-label (zie nestje_stamboom_compleet) —
@@ -273,11 +285,31 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
                 <span>In overleg</span>
               </label>
             </div>
+            {!prijsOverleg && eerlijkVerplicht(nest) && (
+              <p className="hint">Een redelijke vergoeding, geen verkoop. Gratis kan niet.</p>
+            )}
           </div>
         </div>
+        {prijsOverleg && (
+          <label className="veld">
+            <span>
+              Wat vraag je ongeveer?{' '}
+              {eerlijkVerplicht(nest) ? <span className="verplicht" aria-hidden="true">*</span> : <small className="opt">optioneel</small>}
+            </span>
+            <input inputMode="decimal" value={v.richtprijs} onChange={zet('richtprijs')} placeholder="In euro's" style={{ maxWidth: 200 }} />
+            <p className="hint">Alleen Nestje ziet dit bedrag, kopers zien “Prijs in overleg”. Zo kunnen we zien of het om een redelijke vergoeding gaat.</p>
+          </label>
+        )}
         <label className="veld">
-          <span>{samen ? 'Waarom zoeken deze kittens' : 'Waarom zoekt dit kitten'} een nieuw thuis? <small className="opt">optioneel</small></span>
+          <span>
+            {samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis?{' '}
+            {eerlijkVerplicht(nest) ? <span className="verplicht" aria-hidden="true">*</span> : <small className="opt">optioneel</small>}
+          </span>
           <textarea value={v.herplaatsing_verhaal} onChange={zet('herplaatsing_verhaal')} maxLength={4000} rows={5} />
+          <p className="hint">
+            Er is geen goede of foute reden: een allergie, een verhuizing, een kat die niet met de andere overweg kan. Hoe
+            eerlijker je het vertelt, hoe beter de nieuwe plek past.
+          </p>
         </label>
         <button type="submit" className="btn primary" disabled={status === 'bezig'} style={{ marginTop: 14 }}>
           {status === 'bezig' ? 'Bezig…' : 'Opslaan'}

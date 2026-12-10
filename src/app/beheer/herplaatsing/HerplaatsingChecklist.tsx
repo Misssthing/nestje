@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
+import { castratieVerwacht, eerlijkCompleet, eerlijkVerplicht } from '@/lib/herplaatsing';
 import { samenWoord } from '@/lib/nest';
 import type { KittenMetFotos, Nest } from '@/lib/types';
 import { GEZONDHEID_NEST } from '@/lib/vertrouwen';
@@ -26,6 +27,9 @@ type Stap = {
   plek: string;
   /** Nodig om in het openbare overzicht te komen (anders alleen aanbevolen) */
   voorOverzicht: boolean;
+  /** Alleen nodig voor het overzicht (Nestje kijkt het na bij de controle); je eigen link werkt ook
+   *  zonder. Zo blijft "link werkt" gelijk aan de SQL-functie nestje_vrijgegeven. */
+  alleenOverzicht?: boolean;
 };
 
 /** Spring naar een onderdeel van deze pagina. */
@@ -41,7 +45,11 @@ function ganaar(plek: string) {
 export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap[] {
   const samen = kittens.length > 1;
   const naamVachtVerplicht = !nest.aangemaakt_op || Date.parse(nest.aangemaakt_op) >= Date.parse(NAAM_VACHT_VERPLICHT_VANAF);
+  // Nieuwe herplaatsingen (stap 2, zie lib/herplaatsing): geen gratis katten, en bij "in overleg" een
+  // richtbedrag dat alleen Nestje ziet. Eerlijke informatie, reden en castratie zijn nodig voor het overzicht.
+  const nieuw = eerlijkVerplicht(nest);
   const prijsNest = nest.prijs != null || Boolean(nest.prijs_overleg);
+  const wie = samen ? 'ze' : kittens[0]?.naam ?? 'het dier';
 
   const lijst: Stap[] = [
     {
@@ -76,7 +84,9 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
   lijst.push({
     id: 'prijs',
     tekst: samen ? `Prijs voor ${samenWoord(kittens.length)} samen` : 'Prijs',
-    uitleg: 'Vul bij Gegevens een prijs in, of vink “In overleg” aan.',
+    uitleg: nieuw
+      ? 'Vul bij Gegevens een vergoeding in (gratis kan niet), of vink “In overleg” aan.'
+      : 'Vul bij Gegevens een prijs in, of vink “In overleg” aan.',
     klaar:
       prijsNest ||
       Boolean(nest.prijs_negeren) ||
@@ -84,6 +94,49 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
     plek: 'sectie-gegevens',
     voorOverzicht: true,
   });
+  if (nieuw && nest.prijs_overleg) {
+    lijst.push({
+      id: 'richtprijs',
+      tekst: 'Wat je ongeveer vraagt',
+      uitleg: 'Je prijs is “in overleg”. Vul bij Gegevens in wat je ongeveer vraagt; alleen Nestje ziet dat bedrag.',
+      klaar: nest.richtprijs != null,
+      plek: 'sectie-gegevens',
+      voorOverzicht: true,
+      alleenOverzicht: true,
+    });
+  }
+  if (nieuw) {
+    lijst.push({
+      id: 'reden',
+      tekst: `Waarom ${wie} een nieuw thuis ${samen ? 'zoeken' : 'zoekt'}`,
+      uitleg: 'Vertel bij Gegevens eerlijk waarom. Er is geen goede of foute reden.',
+      klaar: Boolean(nest.herplaatsing_verhaal?.trim()),
+      plek: 'sectie-gegevens',
+      voorOverzicht: true,
+      alleenOverzicht: true,
+    });
+    lijst.push({
+      id: 'eerlijk',
+      tekst: samen ? 'Wat past bij ze' : `Wat past bij ${wie}`,
+      uitleg: 'Vul per kat in of hij of zij kan met andere katten, honden en kinderen, en beschrijf het gedrag en de achtergrond.',
+      klaar: kittens.every(eerlijkCompleet),
+      plek: 'sectie-kitten',
+      voorOverzicht: true,
+      alleenOverzicht: true,
+    });
+    if (castratieVerwacht(kittens.map((k) => k.geboortedatum || nest.geboortedatum))) {
+      lijst.push({
+        id: 'castratie',
+        tekst: 'Gecastreerd of gesteriliseerd, en gechipt',
+        uitleg:
+          'Een kat vanaf een half jaar verhuist via Nestje gecastreerd of gesteriliseerd, en gechipt. Kan castreren om medische redenen niet? Schrijf dat bij Medisch, dan kijken wij mee.',
+        klaar: Boolean(nest.gecastreerd && nest.gechipt),
+        plek: 'sectie-gezondheid',
+        voorOverzicht: true,
+        alleenOverzicht: true,
+      });
+    }
+  }
   if (nest.stamboom === true) {
     lijst.push({
       id: 'stamboom',
@@ -118,7 +171,8 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
 
 /** Zelfde regel als bij een gewoon nestje: de link werkt zodra de stappen met een ster klaar zijn
  *  (behalve "In het overzicht" zelf), los van de controle door Nestje. */
-export const linkWerktMet = (lijst: Stap[]) => !lijst.some((s) => s.voorOverzicht && s.id !== 'overzicht' && !s.klaar);
+export const linkWerktMet = (lijst: Stap[]) =>
+  !lijst.some((s) => s.voorOverzicht && !s.alleenOverzicht && s.id !== 'overzicht' && !s.klaar);
 
 /**
  * Lichte versie van de gewone Checklist (zie ../Checklist.tsx), toegespitst op een herplaatsing: geen

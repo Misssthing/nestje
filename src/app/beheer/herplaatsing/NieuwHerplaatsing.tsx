@@ -48,6 +48,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
   const [whatsapp, setWhatsapp] = useState('');
   const [prijs, setPrijs] = useState('');
   const [prijsOverleg, setPrijsOverleg] = useState(false);
+  const [richtprijs, setRichtprijs] = useState('');
   const [verhaal, setVerhaal] = useState('');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
@@ -81,6 +82,11 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
     const prijsGetal = !prijsOverleg && prijs.trim() ? Number(prijs.replace(',', '.')) : null;
     if (!prijsOverleg && prijs.trim() && (Number.isNaN(prijsGetal) || (prijsGetal ?? 0) < 0))
       return setFout('Vul een geldige prijs in, of kies “In overleg”.');
+    if (!prijsOverleg && prijsGetal === 0)
+      return setFout('Gratis herplaatsen kan niet op Nestje. Vraag een kleine vergoeding, of kies “In overleg”.');
+    const richtGetal = prijsOverleg && richtprijs.trim() ? Number(richtprijs.replace(',', '.')) : null;
+    if (prijsOverleg && richtprijs.trim() && (Number.isNaN(richtGetal) || (richtGetal ?? 0) < 0))
+      return setFout('Vul bij “Wat vraag je ongeveer?” een geldig bedrag in.');
 
     setBezig(true);
     setFout('');
@@ -106,6 +112,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         soort: 'herplaatsing',
         prijs: prijsGetal,
         prijs_overleg: prijsOverleg,
+        richtprijs: richtGetal,
         herplaatsing_verhaal: verhaal.trim() || null,
         whatsapp_nummer: nummer,
       })
@@ -295,9 +302,17 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
               <span>In overleg</span>
             </label>
           </div>
+          {!prijsOverleg && <p className="hint">Een redelijke vergoeding, geen verkoop. Gratis kan niet.</p>}
         </div>
+        {prijsOverleg && (
+          <label className="veld">
+            <span>Wat vraag je ongeveer?</span>
+            <input inputMode="decimal" value={richtprijs} onChange={(e) => setRichtprijs(e.target.value)} placeholder="In euro's" style={{ maxWidth: 200 }} />
+            <p className="hint">Alleen Nestje ziet dit bedrag, kopers zien “Prijs in overleg”. Zo kunnen we zien of het om een redelijke vergoeding gaat.</p>
+          </label>
+        )}
         <label className="veld">
-          <span>{samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis? <small className="opt">optioneel</small></span>
+          <span>{samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis?</span>
           <textarea
             value={verhaal}
             onChange={(e) => setVerhaal(e.target.value)}
@@ -305,6 +320,10 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
             rows={5}
             placeholder="Bijv. “Flip is 8 maanden oud en superlief, maar onze andere kat kan niet met hem overweg. Hij is op zoek naar een rustig huis zonder andere katten.”"
           />
+          <p className="hint">
+            Er is geen goede of foute reden. Hoe eerlijker je het vertelt, hoe beter de nieuwe plek past. Mag je ook later
+            invullen, maar het is nodig voor het overzicht.
+          </p>
         </label>
         <p className="hint">
           Door een herplaatsing aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>.

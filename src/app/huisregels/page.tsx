@@ -93,7 +93,29 @@ export default function Huisregels() {
           korte snuit. Zulke nestjes kunnen niet op Nestje.
         </p>
 
-        <h2>7. Eerlijk en samen opletten</h2>
+        <h2 id="herplaatsen">7. Herplaatsen: eerlijk en zorgvuldig</h2>
+        <p>
+          Een kitten of kat herplaatsen is soms de beste keuze, om veel verschillende redenen. Niet elke reden is van buiten
+          zichtbaar, en we oordelen er niet over. Wel vragen we dit:
+        </p>
+        <ul>
+          <li>Je herplaatst in het belang van de kat, en neemt de tijd om een passende, stabiele plek te vinden.</li>
+          <li>
+            Je bent eerlijk over de reden, het gedrag, de achtergrond en de gezondheid, ook over de minder makkelijke kanten.
+            Verzwijg je bewust een bekend probleem, dan kan de pagina offline gaan.
+          </li>
+          <li>Je plaatst alleen een kat waar je zelf voor zorgt, als eigenaar of als opvang.</li>
+          <li>
+            Je vraagt een redelijke vergoeding, geen verkoopprijs. Gratis kan niet. Bij hogere bedragen kijken we even mee.
+          </li>
+          <li>
+            Een kat vanaf een half jaar is gecastreerd of gesteriliseerd, en gechipt. Kan castreren om medische redenen niet,
+            vermeld dat dan. Fokpoezen en dekkaters die nog niet geholpen zijn, horen hier niet thuis.
+          </li>
+          <li>Een kat die je via Nestje kreeg, bied je niet kort daarna opnieuw aan, tenzij het echt niet gaat. Vertel dat dan eerlijk.</li>
+        </ul>
+
+        <h2>8. Eerlijk en samen opletten</h2>
         <p>
           Wat je over je kittens en hun ouders invult, klopt. Zie je een nestje dat niet aan deze regels voldoet, meld het dan via
           de link onderaan de nestjespagina. We bekijken elke melding. Houdt iemand zich niet aan de regels, dan halen we het

@@ -79,11 +79,23 @@ create table public.kittens (
   geboortedatum date,
   ras text,
   samen_groep uuid,
-  samen_soort text
+  samen_soort text,
+  binnen_buiten text,
+  met_katten text,
+  met_honden text,
+  met_kinderen text,
+  gedrag text,
+  medisch text
 );
 alter table public.kittens add constraint kittens_pkey PRIMARY KEY (id);
 alter table public.kittens add constraint kittens_samen_soort_check CHECK (samen_soort IS NULL OR samen_soort = ANY (ARRAY['alleen'::text, 'liefst'::text]));
 alter table public.kittens add constraint kittens_samen_compleet_check CHECK ((samen_groep IS NULL) = (samen_soort IS NULL));
+alter table public.kittens add constraint kittens_binnen_buiten_check CHECK (binnen_buiten IS NULL OR binnen_buiten = ANY (ARRAY['binnen'::text, 'buiten'::text, 'beide'::text]));
+alter table public.kittens add constraint kittens_met_katten_check CHECK (met_katten IS NULL OR met_katten = ANY (ARRAY['ja'::text, 'nee'::text, 'onbekend'::text]));
+alter table public.kittens add constraint kittens_met_honden_check CHECK (met_honden IS NULL OR met_honden = ANY (ARRAY['ja'::text, 'nee'::text, 'onbekend'::text]));
+alter table public.kittens add constraint kittens_met_kinderen_check CHECK (met_kinderen IS NULL OR met_kinderen = ANY (ARRAY['ja'::text, 'nee'::text, 'onbekend'::text]));
+alter table public.kittens add constraint kittens_gedrag_check CHECK (char_length(gedrag) <= 1000);
+alter table public.kittens add constraint kittens_medisch_check CHECK (char_length(medisch) <= 500);
 alter table public.kittens add constraint kittens_geslacht_check CHECK ((geslacht = ANY (ARRAY['kater'::text, 'poes'::text])));
 alter table public.kittens add constraint kittens_ras_check CHECK ((ras IS NULL OR ras = ANY (ARRAY['Brits korthaar'::text, 'Brits langhaar'::text, 'Exotic'::text, 'Perzisch'::text, 'Oosterse korthaar'::text, 'Oosterse langhaar'::text, 'Siamees'::text, 'Balinees'::text, 'Abessijn'::text, 'Somali'::text, 'Burmilla'::text, 'Tiffanie'::text, 'Russisch blauw'::text, 'Nebelung'::text])));
 alter table public.kittens add constraint kittens_naam_check CHECK (((char_length(naam) >= 1) AND (char_length(naam) <= 40)));
@@ -198,7 +210,8 @@ create table public.nests (
   prijs_negeren boolean default false not null,
   geboorte_mail_voor date,
   geboorte_laatste_mail_voor date,
-  geboorte_bevestigd_op timestamp with time zone
+  geboorte_bevestigd_op timestamp with time zone,
+  richtprijs numeric(8,2)
 );
 alter table public.nests add constraint nests_slug_key UNIQUE (slug);
 alter table public.nests add constraint nests_pkey PRIMARY KEY (id);
@@ -210,6 +223,7 @@ alter table public.nests add constraint nests_ouders_test_info_check CHECK ((cha
 alter table public.nests add constraint nests_over_moeder_check CHECK ((char_length(over_moeder) <= 2000));
 alter table public.nests add constraint nests_over_vader_check CHECK ((char_length(over_vader) <= 1000));
 alter table public.nests add constraint nests_prijs_check CHECK ((prijs >= (0)::numeric));
+alter table public.nests add constraint nests_richtprijs_check CHECK (richtprijs IS NULL OR richtprijs >= (0)::numeric);
 alter table public.nests add constraint nests_provincie_check CHECK (((provincie IS NULL) OR (provincie = ANY (ARRAY['Drenthe'::text, 'Flevoland'::text, 'Friesland'::text, 'Gelderland'::text, 'Groningen'::text, 'Limburg'::text, 'Noord-Brabant'::text, 'Noord-Holland'::text, 'Overijssel'::text, 'Utrecht'::text, 'Zeeland'::text, 'Zuid-Holland'::text, 'België'::text, 'Spanje'::text, 'Overig buitenland'::text]))));
 alter table public.nests add constraint nests_slug_check CHECK ((slug ~ '^[a-z0-9-]{4,40}$'::text));
 alter table public.nests add constraint nests_soort_check CHECK ((soort = ANY (ARRAY['eigen'::text, 'vondeling'::text, 'herplaatsing'::text])));
@@ -915,7 +929,13 @@ create or replace view public.openbare_kittens with (security_invoker = false) a
             ELSE NULL::text
         END AS ras,
     k.samen_groep,
-    k.samen_soort
+    k.samen_soort,
+    k.binnen_buiten,
+    k.met_katten,
+    k.met_honden,
+    k.met_kinderen,
+    k.gedrag,
+    k.medisch
    FROM kittens k
      JOIN nests n ON n.id = k.nest_id;
 

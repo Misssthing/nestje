@@ -6,8 +6,9 @@ import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
-import { herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, rasPaarVoor, rassenVoorKittens, samenWoord, STATUS_LABEL, vroegsteDatum, zoektThuis } from '@/lib/nest';
+import { dierWoord, herplaatsingLeeftijdFout, herplaatsingNaam, isKatHerplaatsing, MAX_SAMEN, rasPaarVoor, rassenVoorKittens, samenWoord, STATUS_LABEL, vroegsteDatum, zoektThuis } from '@/lib/nest';
 import { stamboomCompleet } from '@/lib/controle';
+import { eerlijkVerplicht } from '@/lib/herplaatsing';
 import { createClient } from '@/lib/supabase/browser';
 import { vernieuwPagina } from '@/lib/vernieuw';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
@@ -53,7 +54,7 @@ export default function HerplaatsingBeheer({
   const samen = kittens.length > 1;
   const stappen = herplaatsingStappen(nest, kittens);
   const linkWerkt = linkWerktMet(stappen);
-  const nogTeDoen = stappen.filter((s) => s.voorOverzicht && s.id !== 'overzicht' && !s.klaar);
+  const nogTeDoen = stappen.filter((s) => s.voorOverzicht && !s.alleenOverzicht && s.id !== 'overzicht' && !s.klaar);
   const naarDelen = `/beheer/${nest.id}/promoten`;
 
   /** De titel van de pagina ("Flip" of "Flip en Floor") volgt de namen van de kittens. */
@@ -256,7 +257,7 @@ export default function HerplaatsingBeheer({
 
       <HerplaatsingGezondheid nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
 
-      <h2 className="kop2" id="sectie-kitten">{samen ? 'Kittens' : 'Kitten'}</h2>
+      <h2 className="kop2" id="sectie-kitten">{(() => { const w = dierWoord(isKatHerplaatsing(nest), kittens.length); return w.charAt(0).toUpperCase() + w.slice(1); })()}</h2>
       {samen && (
         <p className="hint" style={{ marginTop: -4 }}>
           Deze kittens verhuizen samen. Zet je er één op Optie, Gereserveerd of Verhuisd, dan gaan de anderen vanzelf mee. De
@@ -279,6 +280,7 @@ export default function HerplaatsingBeheer({
             onVerplaats={() => {}}
             magVerhuizen
             herplaatsing
+            eerlijk={{ verplicht: eerlijkVerplicht(nest) }}
             rasKeuze={kittens.length > 1 ? rasPaarVoor(rassenVoorKittens(nest, nest.stamboom === true && stamboomCompleet(nest))) : null}
             {...(samen ? { geboortedatum: geborenOp(k), onGeboortedatum: (d: string) => zetGeboortedatum(k, d) } : {})}
           />
@@ -286,7 +288,7 @@ export default function HerplaatsingBeheer({
       </div>
       {kittens.length < MAX_SAMEN && (
         <div className="actions">
-          <button className="btn ghost" onClick={voegToe}>+ Kitten dat samen verhuist</button>
+          <button className="btn ghost" onClick={voegToe}>{isKatHerplaatsing(nest) ? '+ Kat die samen verhuist' : '+ Kitten dat samen verhuist'}</button>
         </div>
       )}
       <p className="hint" style={{ marginTop: samen ? -4 : 8 }}>

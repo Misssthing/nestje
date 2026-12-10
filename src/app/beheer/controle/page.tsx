@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { fotoUrl } from '@/lib/config';
 import { ARCHIEF_NA_DAGEN, genegeerdActief, isAdmin, stamboomCompleet } from '@/lib/controle';
 import { controleLijsten, dagenGeleden, laatsteWijziging } from '@/lib/controleLijst';
+import { castratieVerwacht, eerlijkCompleet, eerlijkVerplicht, HERPLAATSING_PRIJS_SIGNAAL } from '@/lib/herplaatsing';
 import { aftelling, dagen, datumNL, maandJaarNL, nestTitel, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
 import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
@@ -11,6 +12,7 @@ import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
 import { beoordeelUitslag, keurAf, keurAfBewijs, keurGoed, keurGoedBewijs, zetAanpassenGenegeerd, zetArchief, zetCattery, zetZelfGemaild } from './acties';
 import RedenVeld from './RedenVeld';
+import type { Kitten } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'Controle', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -24,6 +26,8 @@ type Rij = {
   bijzonderheden: string | null; over_moeder: string | null;
   controle_status: string; controle_reden: string | null; ter_controle_op: string | null;
   aangemaakt_op: string; prijs: number | null; in_overzicht: boolean;
+  prijs_overleg: boolean; richtprijs: number | null; herplaatsing_verhaal: string | null;
+  gecastreerd: boolean; gechipt: boolean;
   zelf_gemaild_op: string | null; gecontroleerd_op: string | null; aanpassen_genegeerd_op: string | null;
   controle_gearchiveerd_op: string | null;
 };
@@ -93,10 +97,16 @@ export default async function Controle() {
   const jaarGeleden = new Date(Date.now() - 365 * 864e5).toISOString();
   const extra = await Promise.all(
     rijen.map(async (r) => {
-      const [{ count: nestjes }, { data: eigenKittens }, email] = await Promise.all([
+      const [{ count: nestjes }, { data: eigenKittens }, email, { count: volwassenHerplaatsingen }] = await Promise.all([
         db.from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', r.owner_id).gte('aangemaakt_op', jaarGeleden),
-        db.from('kittens').select('id').eq('nest_id', r.id),
+        db.from('kittens').select('id, geboortedatum, met_katten, met_honden, met_kinderen, gedrag').eq('nest_id', r.id),
         verkoperEmail(r.owner_id),
+        // Herplaatsingen van volwassen katten (1 jaar of ouder bij het aanmaken, ongeveer) door deze verkoper
+        // in de afgelopen 12 maanden: veel daarvan kan wijzen op een fokker die oude fokdieren kwijt wil.
+        r.soort === 'herplaatsing'
+          ? db.from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', r.owner_id).eq('soort', 'herplaatsing')
+              .gte('aangemaakt_op', jaarGeleden).lte('geboortedatum', new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10))
+          : Promise.resolve({ count: 0 }),
       ]);
       const kittenIds = (eigenKittens ?? []).map((k) => k.id);
 
@@ -127,7 +137,14 @@ export default async function Controle() {
         ? await db.from('nests').select('id', { count: 'exact', head: true }).eq('whatsapp_nummer', r.whatsapp_nummer).neq('owner_id', r.owner_id)
         : { count: null };
 
-      return { id: r.id, nestjes: nestjes ?? 0, kittens: kittenIds.length, fotoNestjes, whatsappNestjes, email };
+      type EK = Pick<Kitten, 'met_katten' | 'met_honden' | 'met_kinderen' | 'gedrag'> & { geboortedatum: string | null };
+      const ks = (eigenKittens ?? []) as EK[];
+      return {
+        id: r.id, nestjes: nestjes ?? 0, kittens: kittenIds.length, fotoNestjes, whatsappNestjes, email,
+        volwassenHerplaatsingen: volwassenHerplaatsingen ?? 0,
+        eerlijkMist: ks.length > 0 && !ks.every(eerlijkCompleet),
+        castratieVerwacht: castratieVerwacht(ks.map((k) => k.geboortedatum || r.geboortedatum)),
+      };
     }),
   );
   const info = (id: string) => extra.find((e) => e.id === id)!;
@@ -380,7 +397,12 @@ function UitslagKaart({ u }: {
 }
 
 function Kaart({ r, i, gc }: {
-  r: Rij; i: { nestjes: number; kittens: number; fotoNestjes: number; whatsappNestjes: number | null; email: string | null }; gc: boolean;
+  r: Rij;
+  i: {
+    nestjes: number; kittens: number; fotoNestjes: number; whatsappNestjes: number | null; email: string | null;
+    volwassenHerplaatsingen: number; eerlijkMist: boolean; castratieVerwacht: boolean;
+  };
+  gc: boolean;
 }) {
   const a = aftelling(r.geboortedatum, r.verhuisleeftijd_weken);
   const ras = rasTekst(r.moeder_ras, r.vader_ras) || 'Geen ras ingevuld';
@@ -415,6 +437,7 @@ function Kaart({ r, i, gc }: {
     i.fotoNestjes > 0 ? `Dezelfde foto (moeder of kitten) staat ook bij ${i.fotoNestjes} ander${i.fotoNestjes === 1 ? '' : 'e'} nestje${i.fotoNestjes === 1 ? '' : 's'}` : '',
     i.whatsappNestjes ? `Dit WhatsApp-nummer staat ook bij ${i.whatsappNestjes} ander${i.whatsappNestjes === 1 ? '' : 'e'} account${i.whatsappNestjes === 1 ? '' : 's'}` : '',
     r.stamboom && !compleet ? 'Stamboom op Ja, maar organisatie, catterynaam of naam vader ontbreekt' : '',
+    ...(r.soort === 'herplaatsing' ? herplaatsingSignalen(r, i) : []),
     rasClaimTekst ? '⚠️ Noemt mogelijk raszuiverheid in de vrije tekst, terwijl er geen (complete) stamboom is — check de tekst bij Bijzonderheden/Over de moeder' : '',
   ].filter(Boolean);
 
@@ -569,3 +592,27 @@ function Kaart({ r, i, gc }: {
   );
 }
 
+
+/**
+ * Herplaatsing (stap 2, 10 dec 2026): signalen voor Nestje. Geen blokkade, wel iets om even naar te
+ * kijken. Prijs of richtbedrag boven HERPLAATSING_PRIJS_SIGNAAL, een kat vanaf een half jaar die niet
+ * gecastreerd of gechipt is, veel volwassen katten bij één verkoper, en ontbrekende eerlijke informatie.
+ */
+function herplaatsingSignalen(
+  r: Rij,
+  i: { volwassenHerplaatsingen: number; eerlijkMist: boolean; castratieVerwacht: boolean },
+): string[] {
+  const nieuw = eerlijkVerplicht(r);
+  const bedrag = r.prijs_overleg ? r.richtprijs : r.prijs;
+  return [
+    bedrag != null && Number(bedrag) > HERPLAATSING_PRIJS_SIGNAAL
+      ? `💶 ${r.prijs_overleg ? 'Richtbedrag (prijs in overleg)' : 'Prijs'} € ${Number(bedrag)}: boven € ${HERPLAATSING_PRIJS_SIGNAAL}. Lees het verhaal: herplaatsing of verkoop?`
+      : '',
+    nieuw && r.prijs_overleg && r.richtprijs == null ? 'Prijs in overleg, maar geen richtbedrag ingevuld' : '',
+    i.castratieVerwacht && !r.gecastreerd ? '⚠️ Kat vanaf een half jaar, niet gecastreerd of gesteriliseerd (mogelijk een fokdier). Staat er een medische reden bij?' : '',
+    i.castratieVerwacht && !r.gechipt ? 'Kat vanaf een half jaar, niet gechipt' : '',
+    i.volwassenHerplaatsingen > 3 ? `${i.volwassenHerplaatsingen} herplaatsingen van volwassen katten in 12 maanden bij deze verkoper` : '',
+    nieuw && !r.herplaatsing_verhaal?.trim() ? 'Geen reden van herplaatsing ingevuld' : '',
+    nieuw && i.eerlijkMist ? 'Niet alles ingevuld bij “Wat past bij …” (andere katten, honden, kinderen, gedrag)' : '',
+  ].filter(Boolean);
+}
