@@ -10,6 +10,7 @@ import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
 import { katerLeeftijd, type OpenbareDekkater } from '@/lib/dekkaters';
 import { aantalKittens, aftelling, dagen, GOEDE_UITSLAG, rasDelen } from '@/lib/nest';
 import { createPublicClient } from '@/lib/supabase/public';
+import { RASLIJST_RASSEN } from '@/lib/wachtlijst/rassen';
 import type { ProfielNest } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -62,15 +63,26 @@ const haalProfiel = cache(async (slug: string) => {
   const rijen = (stamboomNesten ?? []) as {
     cattery: string | null; stamboom_organisatie: string | null; moeder_ras: string | null; vader_ras: string | null;
   }[];
+  // Staat deze verkoper bij Catteries? Bij een cattery zonder nestje (goedgekeurd catteryprofiel, zie lib/cattery)
+  // komen naam, vereniging en rassen alleen hiervandaan.
+  const { data: cc } = await supabase
+    .from('openbare_catteries')
+    .select('gecontroleerd, cattery, organisatie, rassen')
+    .eq('slug', slug)
+    .maybeSingle<{ gecontroleerd: boolean; cattery: string; organisatie: string | null; rassen: string[] | null }>();
   const cattery = rijen.length
     ? {
         naam: rijen[0].cattery,
         organisatie: rijen[0].stamboom_organisatie?.replace(/ \(.*\)$/, '') ?? null,
         rassen: [...new Set(rijen.flatMap((r) => [...rasDelen(r.moeder_ras), ...rasDelen(r.vader_ras)]))],
       }
-    : null;
-
-  const { data: cc } = await supabase.from('openbare_catteries').select('gecontroleerd').eq('slug', slug).maybeSingle<{ gecontroleerd: boolean }>();
+    : cc
+      ? {
+          naam: cc.cattery.replace(/^cattery\s+/i, ''),
+          organisatie: cc.organisatie?.replace(/ \(.*\)$/, '') ?? null,
+          rassen: [...new Set((cc.rassen ?? []).flatMap((r) => rasDelen(r)))],
+        }
+      : null;
   // Dekkaters: alleen goedgekeurde, van een gecontroleerde cattery (dat regelt de view zelf).
   const { data: katers } = await supabase
     .from('openbare_dekkaters')
@@ -230,6 +242,24 @@ export default async function ProfielPagina({ params }: Props) {
         </div>
       ) : (
         <p className="hint" style={{ marginTop: 18 }}>Er zijn op dit moment geen nestjes. Kijk later nog eens.</p>
+      )}
+
+      {/* Cattery zonder lopend nestje: kopers kunnen zich alvast laten mailen bij een nieuw nestje van dit ras. */}
+      {!nesten.length && cattery && cattery.rassen.some((r) => RASLIJST_RASSEN.includes(r)) && (
+        <section className="panel" style={{ marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>Wachten op een nestje?</h2>
+          <p className="hint" style={{ marginTop: -4, marginBottom: 12 }}>
+            Krijg een mail zodra er op Nestje een nieuw nestje met stamboom bij komt van{' '}
+            {cattery.rassen.length === 1 ? 'dit ras' : 'een van deze rassen'}.
+          </p>
+          <div className="actions">
+            {cattery.rassen.filter((r) => RASLIJST_RASSEN.includes(r)).slice(0, 3).map((r) => (
+              <Link key={r} className="btn ghost" href={`/wachtlijst/ras?ras=${encodeURIComponent(r)}`}>
+                Mail me bij een nieuw nestje {r}
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
       {katers.length > 0 && (

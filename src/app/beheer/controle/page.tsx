@@ -10,10 +10,11 @@ import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
-import { beoordeelUitslag, keurAf, keurAfBewijs, keurAfKater, keurGoed, keurGoedBewijs, keurGoedKater, zetAanpassenGenegeerd, zetArchief, zetCattery, zetZelfGemaild } from './acties';
+import { beoordeelUitslag, keurAf, keurAfBewijs, keurAfCattery, keurAfKater, keurGoed, keurGoedBewijs, keurGoedCattery, keurGoedKater, zetAanpassenGenegeerd, zetArchief, zetCattery, zetZelfGemaild } from './acties';
 import RedenVeld from './RedenVeld';
 import type { Kitten } from '@/lib/types';
 import { katerMist, type Dekkater } from '@/lib/dekkaters';
+import { catteryMist, type CatteryProfiel } from '@/lib/cattery';
 
 export const metadata: Metadata = { title: 'Controle', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -217,6 +218,28 @@ export default async function Controle() {
       }),
   );
 
+  // Catteryprofielen zonder nestje die compleet zijn en op controle wachten (zie lib/cattery).
+  const { data: catteryRijen } = await db
+    .from('cattery_profielen')
+    .select('*')
+    .eq('controle_status', 'wacht')
+    .order('gewijzigd_op')
+    .returns<CatteryProfiel[]>();
+  const catteryProfielen = await Promise.all(
+    (catteryRijen ?? [])
+      .filter((c) => catteryMist(c).length === 0)
+      .map(async (c) => {
+        const { data: p } = await db
+          .from('profielen').select('slug, naam').eq('owner_id', c.owner_id).maybeSingle<{ slug: string; naam: string }>();
+        return {
+          c,
+          profiel: p ?? null,
+          email: await verkoperEmail(c.owner_id),
+          url: c.bewijs ? (await db.storage.from(BEWIJS_BUCKET).createSignedUrl(c.bewijs, 3600)).data?.signedUrl ?? null : null,
+        };
+      }),
+  );
+
   return (
     <main className="wrap breed">
       <div className="bar">
@@ -296,6 +319,14 @@ export default async function Controle() {
       <div className="lijst">
         {bewijzen.map((b) => (
           <BewijsKaart key={`${b.nestId}-${b.pad}`} b={b} />
+        ))}
+      </div>
+
+      <h2 id="catteryprofielen" className="kop2" style={{ marginTop: 28 }}>Catteryprofielen zonder nestje ({catteryProfielen.length})</h2>
+      {catteryProfielen.length === 0 && <p className="hint">Niets om te bekijken.</p>}
+      <div className="lijst">
+        {catteryProfielen.map((x) => (
+          <CatteryKaart key={x.c.owner_id} x={x} />
         ))}
       </div>
 
@@ -728,6 +759,52 @@ function KaterKaart({
         <summary>Klopt niet</summary>
         <form action={keurAfKater}>
           <input type="hidden" name="id" value={k.id} />
+          <label className="veld">
+            <span>Reden <small className="opt">gaat mee naar de verkoper</small></span>
+            <textarea name="reden" rows={2} maxLength={500} />
+          </label>
+          <button className="btn ghost klein" type="submit">Verstuur naar verkoper</button>
+        </form>
+      </details>
+    </article>
+  );
+}
+
+function CatteryKaart({
+  x,
+}: {
+  x: { c: CatteryProfiel; profiel: { slug: string; naam: string } | null; email: string | null; url: string | null };
+}) {
+  const { c } = x;
+  return (
+    <article className="panel ctl-kaart">
+      <h3>Cattery {c.cattery}</h3>
+      <p className="hint">
+        {x.profiel ? `${x.profiel.naam} · /van/${x.profiel.slug}` : 'Nog geen profiel'}
+        {x.email ? ` · ${x.email}` : ''}
+      </p>
+      <p className="hint">
+        {[c.stamboom_organisatie, [c.woonplaats, c.provincie].filter(Boolean).join(', '), c.rassen.join(', ')].filter(Boolean).join(' · ')}
+      </p>
+
+      <h4 style={{ margin: '10px 0 6px' }}>Bewijs van inschrijving</h4>
+      {c.bewijs ? (
+        <div className="ctl-uitslag"><Bestand url={x.url} pad={c.bewijs} alt={`Bewijs cattery ${c.cattery}`} /></div>
+      ) : (
+        <p className="hint">Geen bestand.</p>
+      )}
+      <p className="hint">Klopt de catterynaam op het bewijs, en staat de cattery bij deze vereniging ingeschreven?</p>
+
+      <div className="actions">
+        <form action={keurGoedCattery}>
+          <input type="hidden" name="owner_id" value={c.owner_id} />
+          <button className="btn primary klein" type="submit">✓ Klopt, zet bij Catteries</button>
+        </form>
+      </div>
+      <details className="ctl-afkeur">
+        <summary>Klopt niet</summary>
+        <form action={keurAfCattery}>
+          <input type="hidden" name="owner_id" value={c.owner_id} />
           <label className="veld">
             <span>Reden <small className="opt">gaat mee naar de verkoper</small></span>
             <textarea name="reden" rows={2} maxLength={500} />

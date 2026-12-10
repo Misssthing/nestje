@@ -1,3 +1,4 @@
+import { catteryStatus, type CatteryProfiel } from '@/lib/cattery';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -85,7 +86,10 @@ export default async function Overzicht() {
         .not('bevestigd_op', 'is', null).is('afgemeld_op', null)
     : { count: 0 };
 
-  if (!nesten.length && !admin) return <EersteKeer profiel={profiel ?? null} />;
+  // Catteryprofiel zonder nestje (zie lib/cattery): dan wél het gewone beheer, met de cattery erin.
+  const { data: catteryProfiel } = await supabase.from('cattery_profielen').select('*').maybeSingle<CatteryProfiel>();
+
+  if (!nesten.length && !admin && !catteryProfiel) return <EersteKeer profiel={profiel ?? null} />;
 
   return (
     <main className="wrap breed">
@@ -138,6 +142,19 @@ export default async function Overzicht() {
       </section>
 
       <AppIcoonTip />
+
+      {catteryProfiel && (
+        <Link href="/beheer/cattery" className="ctl-melding" style={{ marginTop: 18 }}>
+          <strong>Je cattery</strong>
+          <span>{catteryStatus(catteryProfiel).tekst} →</span>
+        </Link>
+      )}
+
+      {nesten.length === 0 && (
+        <p className="hint" style={{ marginTop: 22 }}>
+          Je hebt nog geen nestjes. Zodra er kittens zijn of verwacht worden, maak je hieronder een nestje aan.
+        </p>
+      )}
 
       <div className="lijst" style={{ marginTop: 22 }}>
         {nesten.map((n) => {

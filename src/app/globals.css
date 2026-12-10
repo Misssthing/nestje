@@ -1224,3 +1224,7 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
   .dekkater { flex-direction: column; }
   .dekkater-foto { width: 100%; height: auto; aspect-ratio: 4 / 3; }
 }
+
+/* Catteryprofiel zonder nestje (/beheer/cattery): gekozen rassen als knopjes om weg te halen */
+.cattery-rassen { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.cattery-form .veld input, .cattery-form .veld select { width: 100%; }

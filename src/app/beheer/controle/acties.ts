@@ -3,8 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { isAdmin } from '@/lib/controle';
 import { createClient } from '@/lib/supabase/server';
-import { mailAanpassen, mailBewijsKloptNiet, mailDekkaterAanpassen, mailDekkaterGoedgekeurd, mailGoedgekeurd, mailUitslagKloptNiet, stuurMail } from '@/lib/wachtlijst/mail';
+import { mailAanpassen, mailBewijsKloptNiet, mailCatteryAanpassen, mailCatteryGoedgekeurd, mailDekkaterAanpassen, mailDekkaterGoedgekeurd, mailGoedgekeurd, mailUitslagKloptNiet, stuurMail } from '@/lib/wachtlijst/mail';
 import { katerMap, type Dekkater } from '@/lib/dekkaters';
+import { catteryMap, type CatteryProfiel } from '@/lib/cattery';
 import { UITSLAG_BUCKET } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { adminClient, isUuid, verkoperEmail } from '@/lib/wachtlijst/server';
@@ -266,6 +267,56 @@ export async function keurAfKater(f: FormData) {
     const aan = await verkoperEmail(k.owner_id);
     if (aan) {
       const m = mailDekkaterAanpassen({ naam: k.naam, reden });
+      await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
+    }
+  }
+  revalidatePath('/beheer/controle');
+}
+
+/**
+ * Catteryprofiel zonder nestje goedkeuren: het bewijs van inschrijving klopt. De cattery telt vanaf nu als
+ * gecontroleerd (ook voor dekkaters) en staat bij Catteries. Het bestand gaat weg.
+ */
+export async function keurGoedCattery(f: FormData) {
+  const owner = String(f.get('owner_id') ?? '');
+  if (!isUuid(owner) || !(await magControleren())) return;
+  const db = adminClient();
+  const { data: c } = await db.from('cattery_profielen').select('*').eq('owner_id', owner).single<CatteryProfiel>();
+  if (!c) return;
+  const nu = new Date().toISOString();
+  const bewijs = c.bewijs?.startsWith(`${catteryMap(owner)}/`) ? c.bewijs : null;
+  await db
+    .from('cattery_profielen')
+    .update({ controle_status: 'goedgekeurd', controle_reden: null, gecontroleerd_op: nu, bewijs: null })
+    .eq('owner_id', owner);
+  await db.from('catteries_gecontroleerd').upsert({ owner_id: owner, cattery: c.cattery, gecontroleerd_op: nu });
+  if (bewijs) await db.storage.from(BEWIJS_BUCKET).remove([bewijs]);
+  const aan = await verkoperEmail(owner);
+  if (aan) {
+    const { data: p } = await db.from('profielen').select('slug, zichtbaar').eq('owner_id', owner).maybeSingle<{ slug: string; zichtbaar: boolean }>();
+    const m = mailCatteryGoedgekeurd({ cattery: c.cattery, slug: p?.zichtbaar ? p.slug : null });
+    await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
+  }
+  revalidatePath('/beheer/controle');
+  revalidatePath('/catteries');
+}
+
+/** Catteryprofiel nog niet goed: reden naar de verkoper. Het bestand blijft staan tot hij iets nieuws uploadt. */
+export async function keurAfCattery(f: FormData) {
+  const owner = String(f.get('owner_id') ?? '');
+  const reden = String(f.get('reden') ?? '').trim().slice(0, 500);
+  if (!isUuid(owner) || !(await magControleren())) return;
+  const db = adminClient();
+  const { data: c } = await db
+    .from('cattery_profielen')
+    .update({ controle_status: 'aanpassen', controle_reden: reden || null })
+    .eq('owner_id', owner)
+    .select('cattery')
+    .single<{ cattery: string }>();
+  if (c) {
+    const aan = await verkoperEmail(owner);
+    if (aan) {
+      const m = mailCatteryAanpassen({ cattery: c.cattery, reden });
       await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
     }
   }

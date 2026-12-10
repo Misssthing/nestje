@@ -1,0 +1,46 @@
+/**
+ * Catteryprofiel zonder nestje (10 dec 2026). Een cattery zonder (goedgekeurd) nestje met stamboom kan alvast een
+ * catteryprofiel maken. Pas na controle door Nestje staat de cattery op /catteries.
+ * Zie supabase/migrations/20261210180000_cattery_zonder_nestje.sql.
+ */
+
+export const MAX_CATTERY_RASSEN = 6;
+
+/** Map in de bucket stamboombewijs voor het bewijs van inschrijving van deze verkoper. */
+export const catteryMap = (ownerId: string) => `cattery/${ownerId}`;
+
+export type CatteryProfiel = {
+  owner_id: string;
+  cattery: string;
+  stamboom_organisatie: string | null;
+  provincie: string | null;
+  woonplaats: string | null;
+  rassen: string[];
+  bewijs: string | null;
+  controle_status: 'wacht' | 'goedgekeurd' | 'aanpassen';
+  controle_reden: string | null;
+  gecontroleerd_op: string | null;
+  aangemaakt_op: string;
+};
+
+/** Wat er nog mist voordat Nestje het catteryprofiel kan bekijken. Leeg = compleet. */
+export function catteryMist(c: Pick<CatteryProfiel, 'cattery' | 'stamboom_organisatie' | 'provincie' | 'woonplaats' | 'rassen' | 'bewijs' | 'controle_status'>) {
+  return [
+    !c.cattery.trim() ? 'catterynaam' : '',
+    !c.stamboom_organisatie?.trim() ? 'vereniging' : '',
+    !c.woonplaats?.trim() ? 'woonplaats' : '',
+    !c.provincie ? 'provincie' : '',
+    c.rassen.length === 0 ? 'minstens één ras' : '',
+    // Na goedkeuring is het bestand verwijderd; dan hoeft er geen nieuw bewijs te komen.
+    !c.bewijs && c.controle_status !== 'goedgekeurd' ? 'bewijs van inschrijving' : '',
+  ].filter(Boolean);
+}
+
+/** Korte status voor de verkoper (beheer). */
+export function catteryStatus(c: CatteryProfiel) {
+  const mist = catteryMist(c);
+  if (c.controle_status === 'goedgekeurd') return { tekst: '✓ Gecontroleerd door Nestje, staat bij Catteries', klasse: 'aan' };
+  if (c.controle_status === 'aanpassen') return { tekst: 'Nestje vraagt een aanpassing', klasse: 'let' };
+  if (mist.length) return { tekst: `Nog niet compleet: ${mist.join(', ')}`, klasse: 'let' };
+  return { tekst: 'Wacht op controle door Nestje', klasse: '' };
+}

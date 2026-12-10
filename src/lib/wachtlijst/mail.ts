@@ -721,3 +721,49 @@ export function mailDekkaterAanpassen(o: { naam: string; reden: string }) {
     ),
   };
 }
+
+export function mailAdminCattery(o: { cattery: string; verkoper: string }) {
+  return {
+    onderwerp: `Catteryprofiel om te bekijken: ${o.cattery}`,
+    html: opmaak(
+      'Nieuw catteryprofiel om te bekijken',
+      [
+        `<strong>${esc(o.cattery)}</strong> heeft een catteryprofiel gemaakt (nog zonder nestje) en een bewijs van inschrijving geüpload.<br>Verkoper: ${esc(o.verkoper)}`,
+      ],
+      { tekst: 'Naar de controle', href: url('/beheer/controle#catteryprofielen') },
+    ),
+  };
+}
+
+export function mailCatteryGoedgekeurd(o: { cattery: string; slug: string | null }) {
+  return {
+    onderwerp: `${o.cattery} staat bij Catteries op Nestje`,
+    html: opmaak(
+      'Je cattery is gecontroleerd',
+      [
+        `We hebben het bewijs van inschrijving van <strong>${esc(o.cattery)}</strong> bekeken. Je cattery staat nu bij Catteries op Nestje, met het label “Cattery gecontroleerd”.`,
+        'Het bestand dat je had geüpload, hebben we verwijderd. Je kunt nu ook je dekkaters op je catterypagina zetten. Heb je een nestje? Dan maak je dat gewoon aan via Je nestjes.',
+      ],
+      o.slug ? { tekst: 'Bekijk je catterypagina', href: url(`/van/${o.slug}`) } : { tekst: 'Naar je catteryprofiel', href: url('/beheer/cattery') },
+      'Vragen? Beantwoord deze mail.',
+    ),
+  };
+}
+
+export function mailCatteryAanpassen(o: { cattery: string; reden: string }) {
+  return {
+    onderwerp: `Over je catteryprofiel ${o.cattery}`,
+    html: opmaak(
+      'Nog even iets aanpassen',
+      [
+        `We hebben het catteryprofiel van <strong>${esc(o.cattery)}</strong> bekeken, maar er klopt nog iets niet. Daarom staat je cattery nog niet bij Catteries.`,
+        o.reden
+          ? `<span style="display:block;background:#FBE9CF;border-radius:12px;padding:12px 14px">${esc(o.reden).replace(/\n/g, '<br>')}</span>`
+          : '',
+        'Pas het aan en sla op, dan kijken we opnieuw.',
+      ].filter(Boolean),
+      { tekst: 'Naar je catteryprofiel', href: url('/beheer/cattery') },
+      'Vragen? Beantwoord deze mail.',
+    ),
+  };
+}

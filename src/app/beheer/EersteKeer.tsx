@@ -68,6 +68,18 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
         </div>
         <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">Herplaatsing aanmaken →</Link>
       </aside>
+
+      {/* Cattery zonder nestje: alvast een catteryprofiel, zodat de cattery na controle bij Catteries staat. */}
+      <aside className="herplaats-optie" aria-labelledby="cattery-optie-kop">
+        <div>
+          <h2 id="cattery-optie-kop">Wel een cattery, maar nu geen nestje?</h2>
+          <p>
+            Zet je cattery alvast op Nestje. Na een korte controle van je inschrijving bij je vereniging sta je bij
+            Catteries, zodat kopers je al kunnen vinden voordat er kittens zijn.
+          </p>
+        </div>
+        <Link className="btn ghost" href="/beheer/cattery">Catteryprofiel maken →</Link>
+      </aside>
     </main>
   );
 }
