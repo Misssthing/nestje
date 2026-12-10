@@ -65,7 +65,7 @@ export default function Handboek() {
         Bij je allereerste nestje loop je vijf stappen door. Bovenaan het scherm zie je steeds waar je bent:
       </p>
       <ol>
-        <li><strong>Profiel</strong>: je naam en je eigen link op Nestje.</li>
+        <li><strong>Naam en link</strong>: je naam en je eigen link op Nestje.</li>
         <li><strong>Nestje</strong>: de moeder, de geboortedatum en het aantal kittens.</li>
         <li><strong>Compleet maken</strong>: foto&apos;s, het ras en de gegevens van elk kitten.</li>
         <li><strong>Over jou</strong>: een foto en een stukje over jezelf.</li>

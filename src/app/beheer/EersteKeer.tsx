@@ -8,7 +8,8 @@ import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingSt
 import ProfielBasis from './ProfielBasis';
 
 /**
- * Scherm voor de allereerste keer: nog geen nestje aangemaakt. Stap 1 van het aanmaakproces
+ * Scherm voor de allereerste keer: nog geen nestje aangemaakt. Eerst een keuze (nestje, herplaatsing
+ * of cattery zonder nestje); bij een nestje volgt stap 1 van het aanmaakproces
  * (profiel → nestje → compleet maken → over jou → promoten, zie OnboardingStepper). Eerst alleen
  * naam en link (ProfielBasis); de rest van het profiel (foto, bio, social links) komt pas bij
  * stap 4, als het nestje al loopt.
@@ -16,6 +17,8 @@ import ProfielBasis from './ProfielBasis';
 export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
   const router = useRouter();
   const [opgeslagen, setOpgeslagen] = useState(profiel);
+  // Wie al een naam heeft opgeslagen, heeft eerder voor een nestje gekozen: die hoeft niet opnieuw te kiezen.
+  const [keuze, setKeuze] = useState<'nest' | null>(profiel ? 'nest' : null);
   const stappen = [
     { label: ONBOARDING_STAPPEN[0], href: null },
     { label: ONBOARDING_STAPPEN[1], href: opgeslagen ? '/beheer/nieuw' : null },
@@ -38,48 +41,57 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
 
       <section className="hero">
         <h1>Welkom bij Nestje!</h1>
-        <p>
-          Op Nestje plaats je geen losse advertentie, maar maak je één eigen pagina voor je nestje: met de moeder, alle
-          kittens en wie jij bent. Daarom vragen we iets meer dan bij een advertentie. Zo zien kopers dat het klopt, en
-          vinden je kittens sneller een goed thuis. Begin met je naam: die verschijnt straks op al je nestjes.
-        </p>
+        {!keuze && <p>Wat wil je op Nestje zetten?</p>}
       </section>
 
-      <OnboardingStepper huidige={1} stappen={stappen} />
-
-      {/* Opslaan = meteen door naar stap 2 (geen aparte "Volgende"-knop meer). */}
-      <ProfielBasis
-        profiel={opgeslagen}
-        onOpgeslagen={(p) => {
-          setOpgeslagen(p);
-          router.push('/beheer/nieuw');
-        }}
-      />
-
-      {/* Bewust een rustig kaartje (wit, dunne rand, ghost-knop): duidelijk zichtbaar als alternatief,
-          maar minder nadrukkelijk dan de groene hoofdknop voor een nestje. */}
-      <aside className="herplaats-optie" aria-labelledby="herplaats-optie-kop">
-        <div>
-          <h2 id="herplaats-optie-kop">Geen nestje, maar een kitten of kat herplaatsen?</h2>
-          <p>
-            Moet een kitten of volwassen kat een nieuw thuis vinden? Of een paar die samen moeten verhuizen, tot 4?
-            Maak dan een herplaatsing. Die gaat sneller: in drie korte stappen staat je pagina online en kun je hem delen.
-          </p>
+      {/* Eerst kiezen, dan pas invullen: anders begint iemand die één kat wil herplaatsen aan de
+          vijf stappen voor een nestje, en ziet die de kortere route pas onderaan. */}
+      {!keuze ? (
+        <div className="start-keuzes">
+          <button type="button" className="start-keuze hoofd" onClick={() => setKeuze('nest')}>
+            <span className="start-keuze-icoon" aria-hidden="true">🐱</span>
+            <span className="start-keuze-tekst">
+              <strong>Een nestje kittens</strong>
+              <span>Eén eigen pagina met de moeder, alle kittens en wie jij bent. In 5 stappen online.</span>
+            </span>
+            <span className="start-keuze-pijl" aria-hidden="true">→</span>
+          </button>
+          <Link className="start-keuze" href="/beheer/herplaatsing/nieuw">
+            <span className="start-keuze-icoon" aria-hidden="true">🏠</span>
+            <span className="start-keuze-tekst">
+              <strong>Een kitten of kat herplaatsen</strong>
+              <span>Eén dier, of tot 4 die samen verhuizen. Snel online in 3 stappen.</span>
+            </span>
+            <span className="start-keuze-pijl" aria-hidden="true">→</span>
+          </Link>
+          <Link className="start-keuze" href="/beheer/cattery">
+            <span className="start-keuze-icoon" aria-hidden="true">⭐</span>
+            <span className="start-keuze-tekst">
+              <strong>Mijn cattery, nog zonder nestje</strong>
+              <span>Kopers vinden je bij Catteries, al voordat er kittens zijn. We controleren eerst je inschrijving.</span>
+            </span>
+            <span className="start-keuze-pijl" aria-hidden="true">→</span>
+          </Link>
         </div>
-        <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">Herplaatsing aanmaken →</Link>
-      </aside>
-
-      {/* Cattery zonder nestje: alvast een catteryprofiel, zodat de cattery na controle bij Catteries staat. */}
-      <aside className="herplaats-optie" aria-labelledby="cattery-optie-kop">
-        <div>
-          <h2 id="cattery-optie-kop">Wel een cattery, maar nu geen nestje?</h2>
-          <p>
-            Zet je cattery alvast op Nestje. Na een korte controle van je inschrijving bij je vereniging sta je bij
-            Catteries, zodat kopers je al kunnen vinden voordat er kittens zijn.
+      ) : (
+        <>
+          <p className="start-gekozen">
+            <span>🐱 <strong>Een nestje kittens</strong></span>
+            <button type="button" className="linkknop" onClick={() => setKeuze(null)}>Andere keuze</button>
           </p>
-        </div>
-        <Link className="btn ghost" href="/beheer/cattery">Catteryprofiel maken →</Link>
-      </aside>
+
+          <OnboardingStepper huidige={1} stappen={stappen} />
+
+          {/* Opslaan = meteen door naar stap 2 (geen aparte "Volgende"-knop meer). */}
+          <ProfielBasis
+            profiel={opgeslagen}
+            onOpgeslagen={(p) => {
+              setOpgeslagen(p);
+              router.push('/beheer/nieuw');
+            }}
+          />
+        </>
+      )}
     </main>
   );
 }

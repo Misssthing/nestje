@@ -1,5 +1,5 @@
 /**
- * Bolletjes-balk voor het aanmaakproces van een allereerste nestje (profiel → nestje aanmaken →
+ * Bolletjes-balk voor het aanmaakproces van een allereerste nestje (naam en link → nestje aanmaken →
  * nestje compleet maken → profiel compleet maken → promoten). Alleen te zien bij het allereerste
  * nestje van een account; daarna is iemand al "ingewerkt" en komt deze balk niet meer terug.
  */
@@ -9,7 +9,7 @@ export type OnboardingStap = {
   href: string | null;
 };
 
-export const ONBOARDING_STAPPEN = ['Profiel', 'Nestje', 'Compleet maken', 'Over jou', 'Promoten'];
+export const ONBOARDING_STAPPEN = ['Naam en link', 'Nestje', 'Compleet maken', 'Over jou', 'Promoten'];
 
 /** Lichtere versie voor een nieuw account dat begint met een herplaatsing: geen profiellink en geen
  *  "Over jou" (één kitten herplaatsen is meestal eenmalig), wel compleet maken en delen. */

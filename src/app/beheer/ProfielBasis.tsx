@@ -63,25 +63,33 @@ export default function ProfielBasis({ profiel, onOpgeslagen }: { profiel: Profi
       </label>
       <label className="veld">
         <span>Je link op Nestje</span>
-        <input
-          value={slug}
-          maxLength={40}
-          inputMode="url"
-          autoCapitalize="none"
-          onChange={(e) => {
-            setSlugAangepast(true);
-            const platform = platformLink(e.target.value);
-            if (platform) {
-              setSlugFout(
-                `Dit is een link naar ${platform}. Vul hier de naam in die je in je Nestje-link wilt, bijvoorbeeld je catterynaam.`,
-              );
-              return;
-            }
-            setSlugFout('');
-            setSlug(maakSlug(e.target.value, true));
-          }}
-        />
-        <p className="hint">Wordt: nestje.kattenverzorging.com/van/{slug || 'jouw-naam'}</p>
+        {/* Het vaste begin staat er zichtbaar voor, zodat het veld niet als een leeg, uitgeschakeld vak oogt. */}
+        <span className="link-veld">
+          <span className="link-veld-begin" aria-hidden="true">nestje…/van/</span>
+          <input
+            value={slug}
+            maxLength={40}
+            inputMode="url"
+            autoCapitalize="none"
+            placeholder="cattery-de-spinner"
+            aria-label="Je link op Nestje"
+            onChange={(e) => {
+              setSlugAangepast(true);
+              const platform = platformLink(e.target.value);
+              if (platform) {
+                setSlugFout(
+                  `Dit is een link naar ${platform}. Vul hier de naam in die je in je Nestje-link wilt, bijvoorbeeld je catterynaam.`,
+                );
+                return;
+              }
+              setSlugFout('');
+              setSlug(maakSlug(e.target.value, true));
+            }}
+          />
+        </span>
+        <p className="hint">
+          {slugAangepast ? 'Wordt' : 'Vult zich vanzelf in met je naam. Aanpassen mag. Wordt'}: nestje.kattenverzorging.com/van/{slug || 'jouw-naam'}
+        </p>
         {slugFout && <p className="fout" role="alert">{slugFout}</p>}
       </label>
       {fout && <p className="fout" role="alert">{fout}</p>}
