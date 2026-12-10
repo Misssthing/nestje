@@ -181,7 +181,7 @@ export default async function Overzicht() {
 
       <div className="actions">
         <Link className="btn groen" href="/beheer/nieuw">+ Nieuw nestje</Link>
-        <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">+ Kitten herplaatsen</Link>
+        <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">+ Kitten of kat herplaatsen</Link>
       </div>
 
       <div style={{ marginTop: 22 }}>

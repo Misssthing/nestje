@@ -2,7 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { HERPLAATSING_MAX_JAAR, samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 import RasInput from '@/components/RasInput';
 import StamboomBewijs from '../StamboomBewijs';
@@ -83,8 +83,8 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     // herplaatsen" aangemaakte, oudere herplaatsing gewoon aan te passen op andere velden.
     if (!samen && v.geboortedatum !== nestRef.current.geboortedatum) {
       const dagenOud = Math.floor((Date.now() - new Date(v.geboortedatum).getTime()) / 864e5);
-      if (dagenOud > 365)
-        return stop('Herplaatsing is voor kittens tot 12 maanden oud. Is deze kat ouder, dan kun je Nestje hiervoor helaas niet gebruiken.');
+      if (dagenOud > HERPLAATSING_MAX_JAAR * 365.25)
+        return stop(`Klopt de geboortedatum? Dat is meer dan ${HERPLAATSING_MAX_JAAR} jaar geleden.`);
     }
     // Geen blokkade meer op een "echte" rasnaam zonder stamboom (zie NestForm): zonder stamboom is
     // dit gewoon de eigen inschatting van de verkoper, en verschijnt met het label "Zonder stamboom".

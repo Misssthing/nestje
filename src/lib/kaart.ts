@@ -1,5 +1,5 @@
 import { fotoThumbUrl } from '@/lib/config';
-import { aantalKittens, aftelling, dagen, nestTitel, prijsRangeNL, rasDelen, VERKOPER_LABEL, typeTekst } from '@/lib/nest';
+import { aantalDieren, aantalKittens, aftelling, isKatHerplaatsing, dagen, nestTitel, prijsRangeNL, rasDelen, VERKOPER_LABEL, typeTekst } from '@/lib/nest';
 import type { OverzichtNest } from '@/lib/types';
 import type { NestKaartData } from '@/components/NestKaart';
 
@@ -53,7 +53,7 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
     labelSoort,
     regels: [
       [
-        a.verwacht ? 'Verwacht nestje' : aantalKittens(n.kittens),
+        a.verwacht ? 'Verwacht nestje' : n.soort === 'herplaatsing' ? aantalDieren(n.kittens, isKatHerplaatsing(n)) : aantalKittens(n.kittens),
         !a.verwacht && n.vrij === 0 ? geslachtTekst(n) : '',
         heeftInschatting ? '' : ras,
       ].filter(Boolean).join(' · '),

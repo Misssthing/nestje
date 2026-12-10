@@ -344,20 +344,53 @@ export function samenGroep<K extends { id: string; samen_groep?: string | null; 
 
 /** Herplaatsing: een kitten moet minstens zo oud zijn (dan kan het direct verhuizen)… */
 export const HERPLAATSING_MIN_WEKEN = 12;
-/** …en hooguit 12 maanden; daarna is het geen kitten meer bij Nestje. */
-export const HERPLAATSING_MAX_DAGEN = 365;
+/**
+ * …en volwassen katten mogen ook (sinds 10 dec 2026). De bovengrens is alleen een vangnet tegen een
+ * verkeerd ingetikt jaartal. Zelfde grens als de SQL-trigger nestje_herplaatsing_leeftijd.
+ */
+export const HERPLAATSING_MAX_JAAR = 25;
+/** Vanaf deze leeftijd heet een herplaatst dier "kat" in plaats van "kitten". */
+export const VOLWASSEN_DAGEN = 365;
 
 /** Leeftijd in hele dagen op een (ISO-)geboortedatum. */
 export const dagenOud = (iso: string, nu = Date.now()) => Math.floor((nu - new Date(iso).getTime()) / 864e5);
 
-/** Foutmelding als een herplaatst kitten te jong of te oud is, anders null. `wie` bijv. "Flip" of "dit kitten". */
+/** Foutmelding als een herplaatst dier te jong is (of een onmogelijke leeftijd heeft), anders null. `wie` bijv. "Flip" of "dit kitten". */
 export function herplaatsingLeeftijdFout(iso: string, wie = 'dit kitten'): string | null {
   const d = dagenOud(iso);
   if (d < HERPLAATSING_MIN_WEKEN * 7)
     return `Herplaatsing is voor kittens die al minstens ${HERPLAATSING_MIN_WEKEN} weken oud zijn en dus direct kunnen verhuizen. Is ${wie} jonger, maak dan een gewoon nestje aan.`;
-  if (d > HERPLAATSING_MAX_DAGEN)
-    return `Herplaatsing is voor kittens tot 12 maanden oud. Is ${wie} ouder, dan kun je Nestje hiervoor helaas niet gebruiken.`;
+  if (d > HERPLAATSING_MAX_JAAR * 365.25)
+    return `Klopt de geboortedatum van ${wie}? Dat is meer dan ${HERPLAATSING_MAX_JAAR} jaar geleden.`;
   return null;
+}
+
+/**
+ * Is dit een herplaatsing van een volwassen kat (1 jaar of ouder)? Dan zeggen we "kat" in plaats van
+ * "kitten". geboortedatum is bij een herplaatsing die van de oudste: is één van een duo volwassen, dan
+ * heten ze samen "katten" (een kitten is ook een kat).
+ */
+export const isKatHerplaatsing = (n: { soort?: string | null; geboortedatum: string }) =>
+  n.soort === 'herplaatsing' && dagenOud(n.geboortedatum) >= VOLWASSEN_DAGEN;
+
+/** "kitten"/"kittens" of "kat"/"katten" */
+export const dierWoord = (kat: boolean, aantal = 1) => (kat ? (aantal === 1 ? 'kat' : 'katten') : aantal === 1 ? 'kitten' : 'kittens');
+
+/** "1 kitten", "2 kittens", of bij volwassen katten "1 kat", "2 katten" */
+export const aantalDieren = (n: number, kat: boolean) => `${n} ${dierWoord(kat, n)}`;
+
+/**
+ * Leesbare leeftijd: tot een half jaar in weken ("10 weken"), tot 2 jaar in maanden ("15 maanden"),
+ * daarna in jaren ("3 jaar"). Zonder "oud" erachter.
+ */
+export function leeftijdTekst(iso: string, nu = new Date()) {
+  const geboren = new Date(`${iso}T12:00:00`);
+  const weken = Math.max(0, Math.floor((nu.getTime() - geboren.getTime()) / WEEK));
+  if (weken < 26) return `${weken} ${weken === 1 ? 'week' : 'weken'}`;
+  let maanden = (nu.getFullYear() - geboren.getFullYear()) * 12 + nu.getMonth() - geboren.getMonth();
+  if (nu.getDate() < geboren.getDate()) maanden--;
+  if (maanden < 24) return `${maanden} maanden`;
+  return `${Math.floor(maanden / 12)} jaar`;
 }
 
 /** De oudste (vroegste) van een paar ISO-datums: de geboortedatum van een herplaatsing met meerdere kittens. */

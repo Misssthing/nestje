@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import NieuwHerplaatsing from '../NieuwHerplaatsing';
 
-export const metadata: Metadata = { title: 'Kitten herplaatsen', robots: { index: false } };
+export const metadata: Metadata = { title: 'Kitten of kat herplaatsen', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function NieuwHerplaatsingPagina() {

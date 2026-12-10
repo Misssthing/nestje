@@ -12,7 +12,7 @@ import Voet from '@/components/Voet';
 import { TerugNaarOverzicht } from '@/components/Overzichtgeheugen';
 import NestjeZijbalk from '@/components/NestjeZijbalk';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalKittens, herplaatsingNaam, samenGroep, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, typeRassen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
+import { aantalDieren, aantalKittens, dierWoord, isKatHerplaatsing, leeftijdTekst, herplaatsingNaam, samenGroep, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, typeRassen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
 import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
@@ -110,6 +110,12 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
     aftelling((samenHerplaatst && k.geboortedatum) || nest.geboortedatum, nest.verhuisleeftijd_weken).leeftijdWeken;
   const verschillendeLeeftijd = samenHerplaatst && new Set(kittens.map((k) => k.geboortedatum || nest.geboortedatum)).size > 1;
   const leeftijden = kittens.map(wekenOud);
+  // Herplaatsing van een volwassen kat (1 jaar of ouder): "kat" in plaats van "kitten", leeftijd in maanden/jaren.
+  const kat = isKatHerplaatsing(nest);
+  const dier = dierWoord(kat);
+  const geboorteVan = (k: (typeof kittens)[number]) => (samenHerplaatst && k.geboortedatum) || nest.geboortedatum;
+  // Jongste en oudste, voor "nu 5 maanden tot 3 jaar oud" bij een duo dat niet even oud is.
+  const geboortes = kittens.map(geboorteVan).sort();
   const titel = nestTitel(nest);
   const mTesten: TestMetBewijs[] = nest.moeder_testen ?? [];
   const vTesten: TestMetBewijs[] = nest.vader_testen ?? [];
@@ -312,15 +318,19 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               </p>
             ) : verschillendeLeeftijd ? (
               <p className="hero-feiten">
-                {aantalKittens(kittens.length)}{nest.woonplaats ? ` in ${nest.woonplaats}` : ''}, nu{' '}
-                {nest.geboortedatum_geschat ? 'ongeveer ' : ''}{Math.min(...leeftijden)} tot {Math.max(...leeftijden)} weken oud.
+                {aantalDieren(kittens.length, kat)}{nest.woonplaats ? ` in ${nest.woonplaats}` : ''}, nu{' '}
+                {nest.geboortedatum_geschat ? 'ongeveer ' : ''}
+                {Math.max(...leeftijden) < 26
+                  ? `${Math.min(...leeftijden)} tot ${Math.max(...leeftijden)} weken`
+                  : `${leeftijdTekst(geboortes[geboortes.length - 1])} tot ${leeftijdTekst(geboortes[0])}`}{' '}
+                oud.
               </p>
             ) : (
               <p className="hero-feiten">
-                {aantalKittens(kittens.length)}, geboren {nest.geboortedatum_geschat ? 'rond' : 'op'} {datumNL(a.geboren)}
+                {herplaatsing ? aantalDieren(kittens.length, kat) : aantalKittens(kittens.length)}, geboren {nest.geboortedatum_geschat ? 'rond' : 'op'} {datumNL(a.geboren)}
                 {nest.geboortedatum_geschat ? ' (geschat)' : ''}
-                {nest.woonplaats ? ` in ${nest.woonplaats}` : ''}. {kittens.length === 1 ? 'Het is' : 'Ze zijn'} nu {nest.geboortedatum_geschat ? 'ongeveer ' : ''}{a.leeftijdWeken}{' '}
-                {a.leeftijdWeken === 1 ? 'week' : 'weken'} oud.
+                {nest.woonplaats ? ` in ${nest.woonplaats}` : ''}. {kittens.length === 1 ? (kat ? (kittens[0]?.geslacht === 'poes' ? 'Zij is' : kittens[0]?.geslacht === 'kater' ? 'Hij is' : 'Hij of zij is') : 'Het is') : 'Ze zijn'} nu {nest.geboortedatum_geschat ? 'ongeveer ' : ''}
+                {leeftijdTekst(nest.geboortedatum)} oud.
               </p>
             )}
             {(rassenNest.length > 0 || nest.stamboom !== null || (nest.vermoedelijk_ras && nest.stamboom !== true)) && (
@@ -375,7 +385,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                 {nest.vermoedelijk_ras && nest.stamboom !== true && <span className="zonder-stamboom">zonder stamboom</span>}
               </p>
             )}
-            <Aftelling geboortedatum={nest.geboortedatum} weken={nest.verhuisleeftijd_weken} geschat={nest.geboortedatum_geschat} enkelvoud={kittens.length === 1} />
+            <Aftelling geboortedatum={nest.geboortedatum} weken={nest.verhuisleeftijd_weken} geschat={nest.geboortedatum_geschat} enkelvoud={kittens.length === 1} volwassen={kat} />
             {nest.bijzonderheden?.trim() && (
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                 <p className="bijzonderheden" role="note">
@@ -436,7 +446,11 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
 
           {(nest.afgerond || (!a.verwacht && !wachtlijstOpen && kittens.length > 0)) && (
             <div className="afgerond-melding">
-              <p style={{ margin: 0 }}>Alle kittens van dit nestje hebben een thuis gevonden.</p>
+              <p style={{ margin: 0 }}>
+                {herplaatsing
+                  ? `${kittens.length === 1 ? (kat ? 'Deze kat heeft' : 'Dit kitten heeft') : `Deze ${dierWoord(kat, 2)} hebben`} een nieuw thuis gevonden.`
+                  : 'Alle kittens van dit nestje hebben een thuis gevonden.'}
+              </p>
               {!vondeling && (
                 <p className="hint" style={{ margin: '6px 0 0' }}>
                   <Link href={rasVoorLijst ? `/wachtlijst/ras?ras=${encodeURIComponent(rasVoorLijst)}` : '/kittens'}>
@@ -479,7 +493,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                   <p className="kmeta">
                     {rasVanKitten(k) ? `${rasVanKitten(k)}${nest.stamboom !== true ? ' type' : ''} · ` : ''}
                     {[k.geslacht === 'kater' ? 'Kater' : k.geslacht === 'poes' ? 'Poes' : '', k.vacht ?? ''].filter(Boolean).join(', ')}
-                    {verschillendeLeeftijd ? ` · ${nest.geboortedatum_geschat ? 'ca. ' : ''}${wekenOud(k)} weken` : ''}
+                    {verschillendeLeeftijd ? ` · ${nest.geboortedatum_geschat ? 'ca. ' : ''}${leeftijdTekst(geboorteVan(k))}` : ''}
                     {samenHerplaatst
                       ? ''
                       : herplaatsing && (nest.prijs != null || nest.prijs_overleg)
@@ -692,7 +706,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               {stamboomRegel && (
                 <p className="hint" style={{ margin: '10px 0 0' }}>
                   {herplaatsing
-                    ? 'Vraag bij je bezoek naar het stamboombewijs van dit kitten.'
+                    ? `Vraag bij je bezoek naar het stamboombewijs van ${kat ? 'deze kat' : 'dit kitten'}.`
                     : 'Vraag bij je bezoek naar de stamboompapieren van beide ouders, en wanneer je de stamboom van je kitten krijgt.'}
                 </p>
               )}
@@ -704,22 +718,30 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             <ul>
               <li>Kom altijd eerst kijken{vondeling || herplaatsing ? '' : ', bij de kittens én hun moeder'}.</li>
               <li>Kan dat nog niet? Vraag dan om een video-oproep met de kittens{vondeling || herplaatsing ? '' : ' én de moeder'}, zodat je zeker weet dat het klopt.</li>
-              <li>Een kitten verhuist op zijn vroegst na 12 weken. Vraag of het gechipt en ingeënt is, en vraag naar het vaccinatieboekje.</li>
+              {kat ? (
+                <li>Vraag of de kat gechipt, ingeënt en gecastreerd of gesteriliseerd is, en vraag naar het vaccinatieboekje en eventuele medische bijzonderheden.</li>
+              ) : (
+                <li>Een kitten verhuist op zijn vroegst na 12 weken. Vraag of het gechipt en ingeënt is, en vraag naar het vaccinatieboekje.</li>
+              )}
               {nest.stamboom === true && !herplaatsing && <li>Vraag naar de stamboompapieren van beide ouders, en wanneer je de stamboom van je kitten krijgt.</li>}
-              {nest.stamboom === true && herplaatsing && <li>Vraag naar het stamboombewijs van dit kitten.</li>}
+              {nest.stamboom === true && herplaatsing && <li>Vraag naar het stamboombewijs van {kat ? 'deze kat' : 'dit kitten'}.</li>}
               <li>Betaal nooit vooruit aan iemand die je niet hebt ontmoet.</li>
             </ul>
             <p className="hint" style={{ marginBottom: 0 }}>
-              Meer tips: <a href={metUtm(CONFIG.kopenArtikelUrl, 'waar-let-je-op', nest.slug)} target="_blank" rel="noopener">een kitten kopen, hier let je op ↗</a>.
+              {!kat && (
+                <>
+                  Meer tips: <a href={metUtm(CONFIG.kopenArtikelUrl, 'waar-let-je-op', nest.slug)} target="_blank" rel="noopener">een kitten kopen, hier let je op ↗</a>.{' '}
+                </>
+              )}
               Lees ook de <Link href="/huisregels">huisregels van Nestje</Link>.
             </p>
           </section>
 
           <section className="klaar">
-            <h2>Klaar voor je kitten?</h2>
-            <p>Van kattenbak tot krabpaal: lees wat je in huis wilt hebben voordat je kitten komt.</p>
+            <h2>Klaar voor je {dier}?</h2>
+            <p>Van kattenbak tot krabpaal: lees wat je in huis wilt hebben voordat je {dier} komt.</p>
             <a className="btn accent" href={metUtm(CONFIG.starterslijstUrl, 'starterslijst', nest.slug)} target="_blank" rel="noopener">
-              Wat heb je nodig voor een kitten? ↗
+              Wat heb je nodig voor een {dier}? ↗
             </a>
           </section>
 

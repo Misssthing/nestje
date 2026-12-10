@@ -36,7 +36,7 @@ export default function Handboek() {
           <li><a href="#contact-zoeken">11. Hoe kopers contact zoeken</a></li>
           <li><a href="#wachtlijst">12. De wachtlijst</a></li>
           <li><a href="#status">13. Status bijhouden en verhuizen</a></li>
-          <li><a href="#herplaatsing">14. Een kitten herplaatsen</a></li>
+          <li><a href="#herplaatsing">14. Een kitten of kat herplaatsen</a></li>
           <li><a href="#afronden">15. Nestje afsluiten of verwijderen</a></li>
           <li><a href="#volgend-nestje">16. Je volgende nestje</a></li>
         </ul>
@@ -373,13 +373,13 @@ export default function Handboek() {
         <figcaption>Eén tik op de status, en kopers zien het meteen op je pagina.</figcaption>
       </figure>
 
-      <h2 id="herplaatsing">14. Een kitten herplaatsen</h2>
+      <h2 id="herplaatsing">14. Een kitten of kat herplaatsen</h2>
       <p>
-        Komt een kitten toch terug, of help je iemand anders een kitten een nieuw thuis te vinden? Dan is dat geen nieuw
-        nestje. Gebruik daarvoor <strong>“+ Kitten herplaatsen”</strong> op “Je nestjes”. Dat is een losse pagina voor één
-        kitten, zonder aftelling en zonder foto van de moeder. Vul het ras in (of “Huiskat”); een bevestigd ras kan ook
-        hier alleen met stamboom. De prijs mag “In overleg” zijn, en er is ruimte voor het verhaal waarom dit
-        kitten een nieuw thuis zoekt.
+        Komt een kitten toch terug, moet je eigen kat een nieuw thuis vinden, of help je iemand anders daarbij? Dan is dat
+        geen nieuw nestje. Gebruik daarvoor <strong>“+ Kitten of kat herplaatsen”</strong> op “Je nestjes”. Dat is een losse
+        pagina voor één kitten of kat, zonder aftelling en zonder foto van de moeder. Vul het ras in (of “Huiskat”); een bevestigd ras kan ook
+        hier alleen met stamboom. De prijs mag “In overleg” zijn, en er is ruimte voor het verhaal waarom het
+        dier een nieuw thuis zoekt.
       </p>
       <p>
         <strong>Begin je op Nestje met een herplaatsing?</strong> Kies dan op het welkomstscherm “Herplaatsing aanmaken”.
@@ -396,15 +396,19 @@ export default function Handboek() {
         in de kaart van dat kitten. Mogen ze ook los weg? Maak dan liever aparte herplaatsingen.
       </p>
       <figure className="scherm">
-        <img src="/handboek/herplaatsing.png" alt="Het formulier “Kitten herplaatsen”, met naam, ras, geboortedatum, prijs en het verhaal" />
-        <figcaption>Een herplaatsing maak je via “+ Kitten herplaatsen” op Je nestjes.</figcaption>
+        <img src="/handboek/herplaatsing.png" alt="Het formulier “Kitten of kat herplaatsen”, met naam, ras, geboortedatum, prijs en het verhaal" />
+        <figcaption>Een herplaatsing maak je via “+ Kitten of kat herplaatsen” op Je nestjes.</figcaption>
       </figure>
       <p>
         Staat een kitten in een van je eigen nestjes al op “Verhuisd” en komt het terug? Dan staat er bij dat kitten een knop
         <strong> “[naam] herplaatsen”</strong>. Daarmee maak je in één tik een herplaatsing, met naam, ras en
         contactgegevens al ingevuld. Je oorspronkelijke nestje blijft gewoon staan zoals het was.
       </p>
-      <p>Herplaatsen kan voor kittens tot 12 maanden oud. Voor oudere katten kun je Nestje niet gebruiken.</p>
+      <p>
+        Herplaatsen kan voor kittens vanaf 12 weken en voor volwassen katten. Vanaf een jaar oud heet het op de pagina
+        “kat” in plaats van “kitten”, en staat de leeftijd in maanden of jaren. Weet je de geboortedatum niet precies? Vul
+        dan een schatting in.
+      </p>
 
       <h2 id="afronden">15. Nestje afsluiten of verwijderen</h2>
       <p>

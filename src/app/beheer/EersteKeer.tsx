@@ -60,9 +60,9 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
           maar minder nadrukkelijk dan de groene hoofdknop voor een nestje. */}
       <aside className="herplaats-optie" aria-labelledby="herplaats-optie-kop">
         <div>
-          <h2 id="herplaats-optie-kop">Geen nestje, maar een kitten herplaatsen?</h2>
+          <h2 id="herplaats-optie-kop">Geen nestje, maar een kitten of kat herplaatsen?</h2>
           <p>
-            Moet een kitten (tot 12 maanden) een nieuw thuis vinden? Of een paar kittens die samen moeten verhuizen, tot 4?
+            Moet een kitten of volwassen kat een nieuw thuis vinden? Of een paar die samen moeten verhuizen, tot 4?
             Maak dan een herplaatsing. Die gaat sneller: in drie korte stappen staat je pagina online en kun je hem delen.
           </p>
         </div>

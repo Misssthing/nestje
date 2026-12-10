@@ -137,7 +137,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
   // Eigen kop voor de tabbladen Herplaatsing en Vondelingen in de bovenbalk (/kittens?soort=…).
   const soortKop =
     !landing && soort === 'herplaatsing'
-      ? { kop: 'Herplaatsing', intro: 'Kittens en jonge katten die om een andere reden een nieuw thuis zoeken. Vaak al gewend aan een huishouden, en ze zoeken een plek waar ze kunnen blijven.' }
+      ? { kop: 'Herplaatsing', intro: 'Kittens en katten die om een andere reden een nieuw thuis zoeken. Vaak al gewend aan een huishouden, en ze zoeken een plek waar ze kunnen blijven.' }
       : !landing && soort === 'vondeling'
         ? { kop: 'Vondelingen', intro: 'Kittens die gevonden zijn en via een opvang of particulier een thuis zoeken. Er is meestal niets bekend over de ouders.' }
         : null;

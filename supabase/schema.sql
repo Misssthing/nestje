@@ -609,8 +609,9 @@ declare
   verkoper boolean := coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') in ('authenticated', 'anon');
   gewijzigd boolean := tg_op = 'INSERT' or new.geboortedatum is distinct from old.geboortedatum;
 begin
-  if verkoper and gewijzigd and new.soort = 'herplaatsing' and new.geboortedatum < (current_date - interval '12 months')::date then
-    raise exception 'NESTJE: Herplaatsing is voor kittens tot 12 maanden oud. Is deze kat ouder, dan kun je Nestje hiervoor helaas niet gebruiken.'
+  -- Sinds 10 dec 2026 mogen volwassen katten ook. De grens van 25 jaar vangt alleen een verkeerd ingetikt jaartal af.
+  if verkoper and gewijzigd and new.soort = 'herplaatsing' and new.geboortedatum < (current_date - interval '25 years')::date then
+    raise exception 'NESTJE: Klopt de geboortedatum? Dat is meer dan 25 jaar geleden.'
       using errcode = 'P0001';
   end if;
   return new;

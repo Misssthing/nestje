@@ -153,9 +153,9 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         />
       )}
       <section className="hero">
-        <h1>Kitten herplaatsen</h1>
+        <h1>Kitten of kat herplaatsen</h1>
         <p>
-          Voor een kitten dat (opnieuw) een nieuw thuis zoekt, of een paar kittens die samen moeten verhuizen. Geen nieuwe
+          Voor een kitten of volwassen kat die (opnieuw) een nieuw thuis zoekt, of een paar die samen moeten verhuizen. Geen nieuwe
           worp, dus geen aftelling en geen foto van de moeder nodig. Vul je een ras in zonder stamboom, dan is dat je
           eigen inschatting en verschijnt het met het label “Zonder stamboom”. Foto&apos;s en gezondheidsgegevens vul je
           na het aanmaken aan. Voordat de herplaatsing in het overzicht komt, bekijken we hem eerst even.
@@ -173,22 +173,22 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
               autoComplete="given-name"
               required
             />
-            <p className="hint">Komt op je pagina te staan, zodat kopers zien bij wie het kitten woont. Je voornaam is genoeg.</p>
+            <p className="hint">Komt op je pagina te staan, zodat kopers zien bij wie het kitten of de kat woont. Je voornaam is genoeg.</p>
           </label>
         )}
         <div className="veld">
-          <span>Hoeveel kittens?</span>
-          <div className="seg" role="group" aria-label="Hoeveel kittens">
+          <span>Hoeveel kittens of katten?</span>
+          <div className="seg" role="group" aria-label="Hoeveel kittens of katten">
             {Array.from({ length: MAX_SAMEN }, (_, i) => i + 1).map((n) => (
               <button key={n} type="button" aria-pressed={kittens.length === n} onClick={() => zetAantal(n)}>
                 {n === 1 ? 'Eén' : n}
               </button>
             ))}
           </div>
-          {!samen && <p className="hint">Moeten er een paar kittens samen verhuizen? Kies dan hoeveel.</p>}
+          {!samen && <p className="hint">Moeten er een paar kittens of katten samen verhuizen? Kies dan hoeveel.</p>}
           {samen && (
             <p className="hint">
-              Deze kittens verhuizen samen, bijvoorbeeld broertjes en zusjes die aan elkaar gehecht zijn. Ze komen op één pagina,
+              Ze verhuizen samen, bijvoorbeeld broertjes en zusjes of twee katten die aan elkaar gehecht zijn. Ze komen op één pagina,
               met één prijs voor {samenWoord(kittens.length)}. Mogen ze ook los weg? Maak dan liever aparte herplaatsingen.
             </p>
           )}
@@ -196,7 +196,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         {kittens.map((k, i) => (
           <KittenVelden
             key={i}
-            kop={samen ? `${RANG[i].charAt(0).toUpperCase()}${RANG[i].slice(1)} kitten` : null}
+            kop={samen ? `${RANG[i].charAt(0).toUpperCase()}${RANG[i].slice(1)} kitten of kat` : null}
             naam={k.naam} setNaam={(v) => wijzigKitten(i, { naam: v })}
             geslacht={k.geslacht} setGeslacht={(v) => wijzigKitten(i, { geslacht: v })}
             vacht={k.vacht} setVacht={(v) => wijzigKitten(i, { vacht: v })}
@@ -217,7 +217,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         {vraagtStamboom(ras) && (
           <label className="vink" style={{ marginTop: -4 }}>
             <input type="checkbox" checked={stamboom} onChange={(e) => setStamboom(e.target.checked)} />
-            <span>{samen ? 'Deze kittens hebben een stamboom (pedigree)' : 'Dit kitten heeft een stamboom (pedigree)'}</span>
+            <span>{samen ? 'Ze hebben een stamboom (pedigree)' : 'Heeft een stamboom (pedigree)'}</span>
           </label>
         )}
         {perKitten ? (
@@ -259,7 +259,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
           </label>
         )}
         <p className="hint" style={{ marginTop: samen ? 0 : -6 }}>
-          {samen ? 'Elk kitten moet' : 'Het kitten moet'} al minstens {VERHUISLEEFTIJD_WEKEN} weken oud zijn, en hooguit 12 maanden.
+          {samen ? 'Elk kitten moet' : 'Een kitten moet'} al minstens {VERHUISLEEFTIJD_WEKEN} weken oud zijn. Volwassen katten kunnen ook. Weet je de geboortedatum niet precies? Een schatting is goed.
         </p>
         <label className="veld">
           <span>Woonplaats</span>
@@ -297,7 +297,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
           </div>
         </div>
         <label className="veld">
-          <span>{samen ? 'Waarom zoeken deze kittens' : 'Waarom zoekt dit kitten'} een nieuw thuis? <small className="opt">optioneel</small></span>
+          <span>{samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis? <small className="opt">optioneel</small></span>
           <textarea
             value={verhaal}
             onChange={(e) => setVerhaal(e.target.value)}

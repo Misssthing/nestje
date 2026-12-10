@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { aantalKittens, aftelling, dagen, datumNL, nestTitel } from '@/lib/nest';
+import { aantalDieren, aantalKittens, aftelling, dagen, datumNL, isKatHerplaatsing, nestTitel } from '@/lib/nest';
 import { rasVan } from '@/lib/kaart';
 import { haalNestje } from './data';
 import NestjesWeergave from './Weergave';
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const beschrijving = a.verwacht
     ? `De kittens worden verwacht rond ${datumNL(a.geboren)}${nest.woonplaats ? ` in ${nest.woonplaats}` : ''}. ` +
       `Nog ${dagen(a.dagenTotGeboorte)} te gaan.`
-    : `${aantalKittens(kittens.length)}${rasNaam ? ` (${rasNaam})` : ''}${nest.woonplaats ? ` in ${nest.woonplaats}` : ''}, ` +
+    : `${nest.soort === 'herplaatsing' ? aantalDieren(kittens.length, isKatHerplaatsing(nest)) : aantalKittens(kittens.length)}${rasNaam ? ` (${rasNaam})` : ''}${nest.woonplaats ? ` in ${nest.woonplaats}` : ''}, ` +
       `${vrij} nog vrij. ` +
       (a.wekenTeGaan > 0
         ? `Over ${a.wekenTeGaan} ${a.wekenTeGaan === 1 ? 'week' : 'weken'} mogen ze verhuizen.`

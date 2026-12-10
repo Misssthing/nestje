@@ -5,11 +5,14 @@ export default function Aftelling({
   weken,
   geschat = false,
   enkelvoud = false,
+  volwassen = false,
 }: {
   geboortedatum: string;
   weken: number;
   geschat?: boolean;
   enkelvoud?: boolean;
+  /** Herplaatsing van een volwassen kat: geen "Verhuizen vanaf" (dat is dan jaren geleden). */
+  volwassen?: boolean;
 }) {
   const a = aftelling(geboortedatum, weken);
 
@@ -52,7 +55,7 @@ export default function Aftelling({
       )}
       <div className="trackmeta">
         <span>{geschat ? `Geboren rond ${datumNL(a.geboren)}` : `Geboren ${datumNL(a.geboren)}`}</span>
-        <span>Verhuizen vanaf {datumNL(a.verhuis)}</span>
+        {!volwassen && <span>Verhuizen vanaf {datumNL(a.verhuis)}</span>}
       </div>
     </>
   );
