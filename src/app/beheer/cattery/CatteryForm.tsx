@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useToast } from '@/components/Toast';
+import { CONFIG, fotoUrl } from '@/lib/config';
+import { verkleinFoto } from '@/lib/foto';
 import { catteryMap, catteryMist, catteryStatus, MAX_CATTERY_RASSEN, type CatteryProfiel } from '@/lib/cattery';
 import { nestjeMelding, ORGANISATIES_BEKEND, PROVINCIES, RASSEN_STAMBOOM } from '@/lib/nest';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
@@ -45,7 +47,8 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
   const [rassen, setRassen] = useState<string[]>(begin?.rassen ?? []);
   const [nieuwRas, setNieuwRas] = useState('');
   const [bewijs, setBewijs] = useState(begin?.bewijs ?? null);
-  const [bezig, setBezig] = useState<'' | 'opslaan' | 'bewijs'>('');
+  const [foto, setFoto] = useState(begin?.foto ?? null);
+  const [bezig, setBezig] = useState<'' | 'opslaan' | 'bewijs' | 'foto'>('');
   const [fout, setFout] = useState('');
   const zet = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
@@ -57,6 +60,27 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
     if (rassen.length >= MAX_CATTERY_RASSEN) return toast(`Maximaal ${MAX_CATTERY_RASSEN} rassen.`);
     setRassen((l) => [...l, r.slice(0, 60)]);
     setNieuwRas('');
+  }
+
+  async function uploadFoto(bestand: File | undefined) {
+    if (!bestand) return;
+    if (!bestand.type.startsWith('image/')) return toast('Kies een foto.');
+    setBezig('foto');
+    try {
+      const blob = await verkleinFoto(bestand);
+      const pad = `${catteryMap(ownerId)}/${crypto.randomUUID()}.jpg`;
+      const { error } = await supabase.storage
+        .from(CONFIG.fotoBucket)
+        .upload(pad, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+      if (error) throw error;
+      // De oude foto pas weghalen als de nieuwe ook is opgeslagen: anders staat er even een kapotte foto op de kaart.
+      setFoto(pad);
+      toast('Foto klaar. Vergeet niet op te slaan.');
+    } catch {
+      toast('Uploaden lukte niet. Probeer het opnieuw.');
+    } finally {
+      setBezig('');
+    }
   }
 
   async function uploadBewijs(bestand: File | undefined) {
@@ -97,6 +121,7 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
           provincie: v.provincie || null,
           rassen,
           bewijs,
+          foto,
         },
         { onConflict: 'owner_id' },
       )
@@ -109,8 +134,11 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
     if (!wachtteAl && data.controle_status === 'wacht' && catteryMist(data).length === 0) {
       fetch('/api/controle/cattery', { method: 'POST' }).catch(() => {});
     }
+    // Vorige foto opruimen nu de nieuwe is opgeslagen.
+    if (opgeslagen?.foto && opgeslagen.foto !== data.foto) void supabase.storage.from(CONFIG.fotoBucket).remove([opgeslagen.foto]);
     setOpgeslagen(data);
     setBewijs(data.bewijs);
+    setFoto(data.foto);
     toast('Opgeslagen');
   }
 
@@ -187,6 +215,36 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
           <datalist id="cattery-rassenlijst">
             {RASSEN_STAMBOOM.map((r) => <option key={r} value={r} />)}
           </datalist>
+        </div>
+
+        <div className="veld">
+          <span>Foto voor je catterykaart <small className="opt">optioneel</small></span>
+          <p className="hint" style={{ marginTop: 0 }}>
+            Deze foto staat op je kaart bij Catteries zolang je geen nestje hebt, bijvoorbeeld van een van je katten. Kies je
+            geen foto, dan zetten we er een neutrale afbeelding van Nestje neer.
+          </p>
+          <div className="row" style={{ alignItems: 'center', gap: 12 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="cattery-foto" src={foto ? fotoUrl(foto) : '/cattery-standaard.svg'} alt="" />
+            <label className={`btn ghost klein uploadknop${bezig === 'foto' ? ' bezig' : ''}`} style={{ position: 'relative' }}>
+              {bezig === 'foto' ? 'Bezig…' : foto ? 'Andere foto' : 'Foto kiezen'}
+              <input
+                type="file"
+                accept="image/*"
+                disabled={bezig === 'foto'}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+                onChange={(e) => {
+                  void uploadFoto(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            {foto && (
+              <button type="button" className="btn ghost klein" onClick={() => setFoto(null)}>
+                Foto weghalen
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="veld">

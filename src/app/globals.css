@@ -1228,3 +1228,4 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 /* Catteryprofiel zonder nestje (/beheer/cattery): gekozen rassen als knopjes om weg te halen */
 .cattery-rassen { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
 .cattery-form .veld input, .cattery-form .veld select { width: 100%; }
+.cattery-foto { width: 96px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }

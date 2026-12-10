@@ -17,6 +17,8 @@ export type CatteryProfiel = {
   woonplaats: string | null;
   rassen: string[];
   bewijs: string | null;
+  /** Foto voor de catterykaart (openbare fotobucket, map cattery/<owner_id>/). */
+  foto: string | null;
   controle_status: 'wacht' | 'goedgekeurd' | 'aanpassen';
   controle_reden: string | null;
   gecontroleerd_op: string | null;

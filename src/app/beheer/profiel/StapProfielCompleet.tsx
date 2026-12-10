@@ -14,12 +14,15 @@ import ProfielPaneel from '../ProfielPaneel';
 export default function StapProfielCompleet({
   profiel,
   nestId,
+  catteryProfiel = false,
 }: {
   profiel: Profiel | null;
   /** Het (enige) nestje van dit account, als dat er al is. */
   nestId: string | null;
   /** Niet meer gebruikt (de promotiepagina toont zelf de stand van de controle); blijft voor compatibiliteit. */
   goedgekeurd?: boolean;
+  /** Heeft deze verkoper een catteryprofiel? Dan vraagt "Over jou" de rassen niet nog eens. */
+  catteryProfiel?: boolean;
 }) {
   const router = useRouter();
   const [huidig, setHuidig] = useState(profiel);
@@ -30,6 +33,7 @@ export default function StapProfielCompleet({
         profiel={huidig}
         // Dit is de stap zelf: het paneel staat dus altijd uitgeklapt, ook als er nog geen profiel is.
         eersteKeer
+        catteryProfiel={catteryProfiel}
         onOpgeslagen={(p) => {
           setHuidig(p);
           if (p.over_jou_ingevuld && nestId) router.push(`/beheer/${nestId}/promoten`);

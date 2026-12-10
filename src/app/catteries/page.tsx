@@ -152,15 +152,18 @@ export default async function Catteries({ searchParams }: Props) {
               {PROVINCIES.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </label>
-          <label className="vink cat-vink">
-            <input type="checkbox" name="gecontroleerd" value="1" defaultChecked={alleenGecontroleerd} />
-            <span>Alleen cattery gecontroleerd</span>
-          </label>
-          <label className="vink cat-vink">
-            <input type="checkbox" name="dekkater" value="1" defaultChecked={alleenDekkater} />
-            <span>Met dekkater</span>
-          </label>
           <button className="btn primary klein" type="submit">Toon</button>
+          {/* Vinkjes op een eigen rij onder de velden: zo blijven de velden en de knop op één lijn. */}
+          <div className="cat-vinken">
+            <label className="vink cat-vink">
+              <input type="checkbox" name="gecontroleerd" value="1" defaultChecked={alleenGecontroleerd} />
+              <span>Alleen cattery gecontroleerd</span>
+            </label>
+            <label className="vink cat-vink">
+              <input type="checkbox" name="dekkater" value="1" defaultChecked={alleenDekkater} />
+              <span>Met dekkater</span>
+            </label>
+          </div>
         </form>
       </div>
 
@@ -176,7 +179,9 @@ export default async function Catteries({ searchParams }: Props) {
                 {c.foto ? (
                   <SlimmeFoto src={fotoThumbUrl(c.foto)} alt={`Een kat van ${catteryNaam(c.cattery)}`} loading="lazy" />
                 ) : (
-                  <span className="ckaart-geenfoto" aria-hidden="true" />
+                  // Geen foto (bijv. een cattery zonder nestje): neutrale afbeelding van Nestje, geen ras.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src="/cattery-standaard.svg" alt="" loading="lazy" />
                 )}
                 <span className="ckaart-tekst">
                   <span className="nkaart-label vrij">{c.lopend > 0 ? `${c.lopend} ${c.lopend === 1 ? 'nestje' : 'nestjes'} nu` : 'Geen nestje op dit moment'}</span>

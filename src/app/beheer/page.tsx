@@ -211,7 +211,7 @@ export default async function Overzicht() {
       )}
 
       <div style={{ marginTop: 22 }}>
-        <ProfielPaneel profiel={profiel ?? null} />
+        <ProfielPaneel profiel={profiel ?? null} catteryProfiel={Boolean(catteryProfiel)} />
       </div>
     </main>
   );

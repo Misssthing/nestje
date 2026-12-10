@@ -15,10 +15,11 @@ export default async function ProfielPagina() {
   } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
-  const [{ data: profiel }, { data: nesten }] = await Promise.all([
+  const [{ data: profiel }, { data: nesten }, { data: catteryProfiel }] = await Promise.all([
     supabase.from('profielen').select('*').eq('owner_id', user.id).maybeSingle<Profiel>(),
     supabase.from('nests').select('id, controle_status').is('verwijderd_op', null)
       .returns<{ id: string; controle_status: string }[]>(),
+    supabase.from('cattery_profielen').select('owner_id').maybeSingle<{ owner_id: string }>(),
   ]);
 
   // De bolletjes-balk (stap 4) hoort alleen bij het aanmaakproces van het allereerste nestje: heeft
@@ -67,6 +68,7 @@ export default async function ProfielPagina() {
         profiel={profiel ?? null}
         nestId={eersteNestje?.id ?? null}
         goedgekeurd={eersteNestje?.controle_status === 'goedgekeurd'}
+        catteryProfiel={Boolean(catteryProfiel)}
       />
     </main>
   );

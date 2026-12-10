@@ -17,9 +17,12 @@ export default function ProfielPaneel({
   profiel,
   eersteKeer = false,
   onOpgeslagen,
+  catteryProfiel = false,
 }: {
   profiel: Profiel | null;
   eersteKeer?: boolean;
+  /** Heeft deze verkoper een catteryprofiel (lib/cattery)? Dan staan de rassen daar al en vragen we ze hier niet nog eens. */
+  catteryProfiel?: boolean;
   /** Voor de onboarding-stap "Over jou compleet maken": zo weet die pagina wanneer opslaan is gelukt. */
   onOpgeslagen?: (p: Profiel) => void;
 }) {
@@ -91,7 +94,8 @@ export default function ProfielPaneel({
           facebook: f.url,
           instagram: i.url,
           sinds_jaar: jaar,
-          rassen: rassen.trim() || null,
+          // Bij een catteryprofiel komen de rassen uit dat profiel (een oude tekst hier zou die anders overschrijven).
+          rassen: catteryProfiel ? null : rassen.trim() || null,
           is_opvang: isOpvang,
         },
         { onConflict: 'owner_id' },
@@ -199,20 +203,29 @@ export default function ProfielPaneel({
         </p>
         <div className="paneelkop">
           <h3>Fokker of cattery <small className="opt">optioneel</small></h3>
-          <p className="hint">
-            Fok je met stamboom? Je catterynaam en vereniging vul je in bij de stamboomgegevens van je nestje. Zijn die compleet en is
-            je nestje goedgekeurd, dan krijg je het label “Fokker · met stamboom” en sta je op de pagina{' '}
-            <a href="/catteries">Catteries</a>. Hieronder vertel je kopers nog iets meer over jezelf.
-          </p>
+          {catteryProfiel ? (
+            <p className="hint">
+              Je catterynaam, vereniging en rassen staan al in je <a href="/beheer/cattery">catteryprofiel</a>. Hier vul je
+              alleen nog in sinds wanneer je fokt.
+            </p>
+          ) : (
+            <p className="hint">
+              Fok je met stamboom? Je catterynaam en vereniging vul je in bij de stamboomgegevens van je nestje. Zijn die compleet en is
+              je nestje goedgekeurd, dan krijg je het label “Fokker · met stamboom” en sta je op de pagina{' '}
+              <a href="/catteries">Catteries</a>. Hieronder vertel je kopers nog iets meer over jezelf.
+            </p>
+          )}
         </div>
         <label className="veld">
           <span>Fokt sinds (jaar)</span>
           <input inputMode="numeric" value={sinds} onChange={(e) => setSinds(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Bijv. 2018" />
         </label>
-        <label className="veld">
-          <span>Rassen</span>
-          <input value={rassen} onChange={(e) => setRassen(e.target.value)} maxLength={120} placeholder="Bijv. Maine Coon, Noorse boskat" />
-        </label>
+        {!catteryProfiel && (
+          <label className="veld">
+            <span>Rassen</span>
+            <input value={rassen} onChange={(e) => setRassen(e.target.value)} maxLength={120} placeholder="Bijv. Maine Coon, Noorse boskat" />
+          </label>
+        )}
         <div className="paneelkop">
           <h3>Je links <small className="opt">optioneel</small></h3>
           <p className="hint">Kopers zien deze als knoppen op je profielpagina. Zo zien ze dat je echt bestaat.</p>

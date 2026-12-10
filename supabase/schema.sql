@@ -1026,7 +1026,8 @@ create table if not exists public.cattery_profielen (
   controle_reden text,
   gecontroleerd_op timestamp with time zone,
   aangemaakt_op timestamp with time zone not null default now(),
-  gewijzigd_op timestamp with time zone not null default now()
+  gewijzigd_op timestamp with time zone not null default now(),
+  foto text
 );
 
 alter table public.cattery_profielen drop constraint if exists cattery_profielen_cattery_check;
@@ -1083,9 +1084,10 @@ begin
     end if;
   end if;
 
-  -- Bewijs alleen uit de eigen map.
+  -- Bewijs en foto alleen uit de eigen map.
   map := 'cattery/' || new.owner_id::text || '/';
   if new.bewijs is not null and left(new.bewijs, length(map)) <> map then new.bewijs := null; end if;
+  if new.foto is not null and left(new.foto, length(map)) <> map then new.foto := null; end if;
   return new;
 end;
 $$;
@@ -1105,6 +1107,17 @@ create policy "eigenaar leest catterybewijs" on storage.objects for select to au
 drop policy if exists "eigenaar verwijdert catterybewijs" on storage.objects;
 create policy "eigenaar verwijdert catterybewijs" on storage.objects for delete to authenticated
   using (bucket_id = 'stamboombewijs' and (storage.foldername(name))[1] = 'cattery' and (storage.foldername(name))[2] = (select auth.uid())::text);
+
+-- Opslag: foto in de openbare fotobucket, map cattery/<owner_id>/.
+drop policy if exists "eigenaar uploadt catteryfoto" on storage.objects;
+create policy "eigenaar uploadt catteryfoto" on storage.objects for insert to authenticated
+  with check (bucket_id = 'kitten-fotos' and (storage.foldername(name))[1] = 'cattery' and (storage.foldername(name))[2] = (select auth.uid())::text);
+drop policy if exists "eigenaar verwijdert catteryfoto" on storage.objects;
+create policy "eigenaar verwijdert catteryfoto" on storage.objects for delete to authenticated
+  using (bucket_id = 'kitten-fotos' and (storage.foldername(name))[1] = 'cattery' and (storage.foldername(name))[2] = (select auth.uid())::text);
+drop policy if exists "eigenaar leest catteryfoto" on storage.objects;
+create policy "eigenaar leest catteryfoto" on storage.objects for select to authenticated
+  using (bucket_id = 'kitten-fotos' and (storage.foldername(name))[1] = 'cattery' and (storage.foldername(name))[2] = (select auth.uid())::text);
 
 create or replace view public.openbare_catteries with (security_invoker=false) as
  WITH compleet AS (
@@ -1197,7 +1210,7 @@ UNION ALL
     cp.provincie,
     cp.woonplaats,
     cp.rassen,
-    p.foto,
+    COALESCE(cp.foto, p.foto) AS foto,
     0 AS lopend,
     cp.aangemaakt_op AS lid_sinds,
     (EXISTS ( SELECT 1
