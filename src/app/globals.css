@@ -133,7 +133,7 @@ img { max-width: 100%; display: block; }
 .ouderfoto .thumb { aspect-ratio: 4/3; }
 /* Losstaand fotovak (niet in de ouderfoto-grid), zoals de eigen foto van de verkoper */
 .vak.rond { display: flex; flex-direction: column; gap: 6px; width: 96px; }
-.vak.rond > span { font-size: 13px; color: var(--muted); }
+.vak.rond > span { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .vak.rond .thumb { border-radius: 50%; }
 .gz { display: flex; flex-wrap: wrap; gap: 6px; }
 .gz button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px; }
@@ -1229,3 +1229,18 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .cattery-rassen { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
 .cattery-form .veld input, .cattery-form .veld select { width: 100%; }
 .cattery-foto { width: 96px; height: 72px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+
+/* Catteryblok bovenaan beheer (alleen bij een catteryprofiel zonder nestje-route) */
+.cattery-blok { display: flex; gap: 16px; align-items: center; margin-top: 18px; }
+.cattery-blok-foto { width: 120px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; flex: none; background: var(--bg); }
+.cattery-blok-tekst { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.cattery-blok h2 { margin: 0; font-size: 20px; line-height: 1.2; }
+.cattery-blok .hint, .cattery-blok-let { margin: 0; font-size: 14px; }
+.cattery-blok-let { color: var(--opt); font-weight: 600; }
+.cattery-blok-knoppen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cattery-blok-knoppen .btn { width: auto; }
+@media (max-width: 520px) {
+  .cattery-blok { align-items: flex-start; gap: 12px; }
+  .cattery-blok-foto { width: 76px; }
+  .cattery-blok h2 { font-size: 18px; }
+}

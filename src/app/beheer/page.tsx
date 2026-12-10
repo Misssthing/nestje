@@ -1,4 +1,5 @@
-import { catteryStatus, type CatteryProfiel } from '@/lib/cattery';
+import type { CatteryProfiel } from '@/lib/cattery';
+import CatteryBlok from './CatteryBlok';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -138,20 +139,20 @@ export default async function Overzicht() {
       )}
 
       <section className="hero">
-        <h1>Je nestjes</h1>
+        <h1>{catteryProfiel ? 'Je cattery en nestjes' : 'Je nestjes'}</h1>
       </section>
 
       <AppIcoonTip />
 
       {catteryProfiel && (
-        <Link href="/beheer/cattery" className="ctl-melding" style={{ marginTop: 18 }}>
-          <strong>Je cattery</strong>
-          <span>{catteryStatus(catteryProfiel).tekst} →</span>
-        </Link>
+        <>
+          <CatteryBlok c={catteryProfiel} profielSlug={profiel?.zichtbaar ? profiel.slug : null} magDekkaters={magDekkaters === true} />
+          <h2 className="kop2" style={{ marginTop: 26 }}>Nestjes</h2>
+        </>
       )}
 
       {nesten.length === 0 && (
-        <p className="hint" style={{ marginTop: 22 }}>
+        <p className="hint" style={{ marginTop: catteryProfiel ? 4 : 22 }}>
           Je hebt nog geen nestjes. Zodra er kittens zijn of verwacht worden, maak je hieronder een nestje aan.
         </p>
       )}
@@ -203,7 +204,8 @@ export default async function Overzicht() {
         <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">+ Kitten of kat herplaatsen</Link>
       </div>
 
-      {magDekkaters === true && (
+      {/* Met een catteryprofiel staat de knop Dekkaters al in het catteryblok bovenaan. */}
+      {magDekkaters === true && !catteryProfiel && (
         <Link href="/beheer/dekkaters" className="ctl-melding" style={{ marginTop: 22 }}>
           <strong>Dekkaters</strong>
           <span>Je cattery is gecontroleerd: zet je dekkaters op je catterypagina →</span>
