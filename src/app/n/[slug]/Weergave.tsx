@@ -413,7 +413,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             {herplaatsing && (
               <p className="hint herplaats-begrip">
                 Herplaatsen is een zorgvuldige keuze, in het belang van {kittens.length === 1 ? (kat ? 'de kat' : 'het kitten') : `de ${dierWoord(kat, 2)}`}.
-                Niet elke reden is zichtbaar: oordeel niet te snel, en vraag gerust naar het hele verhaal.
+                Niet elke reden is zichtbaar: oordeel niet te snel, en vraag gerust naar het hele verhaal.{' '}
+                <Link href="/kat-herplaatsen">Waar let je op?</Link>
               </p>
             )}
             {wachtlijstOpen && !whatsappPerKitten && (

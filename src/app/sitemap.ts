@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/kitten-reserveren'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/koopovereenkomst-kitten'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/niet-voor-de-fok'), changeFrequency: 'monthly', priority: 0.6 },
+    { url: url('/kat-herplaatsen'), changeFrequency: 'monthly', priority: 0.6 },
     { url: url('/kenniscentrum'), changeFrequency: 'monthly', priority: 0.6 },
     ...vast.map((l) => ({ url: url(`/kittens/${l.slug}`), changeFrequency: 'daily' as const, priority: 0.8 })),
     ...lijst.map((n) => ({ url: url(`/n/${n.slug}`), lastModified: n.aangemaakt_op, changeFrequency: 'daily' as const, priority: 0.6 })),

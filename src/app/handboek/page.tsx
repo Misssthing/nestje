@@ -410,7 +410,8 @@ export default function Handboek() {
         de reden van herplaatsing hoort erbij. Er is geen goede of foute reden: hoe eerlijker, hoe beter de nieuwe plek past.
         Deze onderdelen zijn nodig om in het overzicht te komen. Een kat vanaf een half jaar is gecastreerd of gesteriliseerd
         en gechipt. Gratis herplaatsen kan niet; kies je “In overleg”, vul dan in wat je ongeveer vraagt. Dat bedrag ziet
-        alleen Nestje. Meer in de <Link href="/huisregels#herplaatsen">huisregels</Link>.
+        alleen Nestje. Meer in de <Link href="/huisregels#herplaatsen">huisregels</Link> en in het artikel{' '}
+        <Link href="/kat-herplaatsen">Een kat of kitten herplaatsen</Link>.
       </p>
       <p>
         Herplaatsen kan voor kittens vanaf 12 weken en voor volwassen katten. Vanaf een jaar oud heet het op de pagina

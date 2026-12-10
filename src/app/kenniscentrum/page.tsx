@@ -6,7 +6,7 @@ import { KENNISCENTRUM_ARTIKELEN } from '@/lib/kenniscentrum';
 
 export const metadata: Metadata = {
   title: 'Kopen en verkopen: kenniscentrum',
-  description: 'Alles over het kopen en verkopen van een kitten: reserveren, de koopovereenkomst, gezondheidstesten en niet voor de fok.',
+  description: 'Alles over het kopen en verkopen van een kitten: reserveren, de koopovereenkomst, gezondheidstesten, niet voor de fok en herplaatsen.',
   alternates: { canonical: '/kenniscentrum' },
 };
 

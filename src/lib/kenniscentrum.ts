@@ -41,4 +41,10 @@ export const KENNISCENTRUM_ARTIKELEN: KennisArtikel[] = [
     href: '/eerste-dagen',
     afbeelding: '/kenniscentrum/eerste-dagen.jpg',
   },
+  {
+    titel: 'Een kat of kitten herplaatsen',
+    intro: 'Zorgvuldig en eerlijk: wat je vertelt, een redelijke vergoeding, en hoe een herplaatste kat rustig went.',
+    href: '/kat-herplaatsen',
+    afbeelding: '/kenniscentrum/kat-herplaatsen.jpg',
+  },
 ];
