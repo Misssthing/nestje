@@ -152,18 +152,15 @@ export default async function Catteries({ searchParams }: Props) {
               {PROVINCIES.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </label>
+          <label className="vink cat-vink">
+            <input type="checkbox" name="gecontroleerd" value="1" defaultChecked={alleenGecontroleerd} />
+            <span>Alleen cattery gecontroleerd</span>
+          </label>
+          <label className="vink cat-vink">
+            <input type="checkbox" name="dekkater" value="1" defaultChecked={alleenDekkater} />
+            <span>Met dekkater</span>
+          </label>
           <button className="btn primary klein" type="submit">Toon</button>
-          {/* Vinkjes op een eigen rij onder de velden: zo blijven de velden en de knop op één lijn. */}
-          <div className="cat-vinken">
-            <label className="vink cat-vink">
-              <input type="checkbox" name="gecontroleerd" value="1" defaultChecked={alleenGecontroleerd} />
-              <span>Alleen cattery gecontroleerd</span>
-            </label>
-            <label className="vink cat-vink">
-              <input type="checkbox" name="dekkater" value="1" defaultChecked={alleenDekkater} />
-              <span>Met dekkater</span>
-            </label>
-          </div>
         </form>
       </div>
 
