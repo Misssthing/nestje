@@ -413,7 +413,7 @@ function CatteryPagina({
           <div className="ckop-contact">
             <div className="ckop-knoppen">
               {whatsapp && (
-                <a className="btn whatsapp klein" href={`/van/${profiel.slug}/whatsapp`} rel="nofollow" aria-label={`Stuur ${titel} een WhatsApp`}>
+                <a className="btn primary klein" href={`/van/${profiel.slug}/whatsapp`} rel="nofollow" aria-label={`Stuur ${titel} een WhatsApp`}>
                   Stuur een WhatsApp
                 </a>
               )}
