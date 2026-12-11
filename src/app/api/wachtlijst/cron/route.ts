@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ADMIN_EMAIL } from '@/lib/controle';
-import { geboorteHerinneringen, geborenMails, onafgemaakteNestjes, rasMails, rasOnderhoud, verlopenAanbiedingen, verwijderdeNestjesOpruimen, volMails, wachtlijstHerinneringen } from '@/lib/wachtlijst/acties';
+import { geboorteHerinneringen, geborenMails, nietBegonnenProfielen, onafgemaakteNestjes, rasMails, rasOnderhoud, verlopenAanbiedingen, verwijderdeNestjesOpruimen, volMails, wachtlijstHerinneringen } from '@/lib/wachtlijst/acties';
 import { mailAdminControle, stuurMail } from '@/lib/wachtlijst/mail';
 import { adminClient } from '@/lib/wachtlijst/server';
 import { controleLijsten, dagenGeleden, genegeerdeNaarArchief } from '@/lib/controleLijst';
@@ -27,6 +27,7 @@ export async function GET(req: Request) {
   // Eerst de rustige geboortemails (marge na de uitgerekende datum), dan pas "onafgemaakt".
   const geboorteHerinnerd = await geboorteHerinneringen();
   const onafgemaakt = await onafgemaakteNestjes();
+  const nietBegonnen = await nietBegonnenProfielen();
   const opgeruimd = await verwijderdeNestjesOpruimen();
 
   // Genegeerde nestjes waar al ARCHIEF_NA_DAGEN niets aan gebeurde: naar het archief.
@@ -48,5 +49,5 @@ export async function GET(req: Request) {
     });
     await stuurMail(ADMIN_EMAIL, m.onderwerp, m.html);
   }
-  return NextResponse.json({ verlopen, geboren, vol, ras, herinneringen, verkoperHerinneringen, geboorteHerinnerd, onafgemaakt, opgeruimd, controle: count, gearchiveerd });
+  return NextResponse.json({ verlopen, geboren, vol, ras, herinneringen, verkoperHerinneringen, geboorteHerinnerd, onafgemaakt, nietBegonnen, opgeruimd, controle: count, gearchiveerd });
 }

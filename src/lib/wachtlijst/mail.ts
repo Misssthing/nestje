@@ -379,6 +379,21 @@ export function mailVerkoperOnafgemaakteNestje(o: { nestId: string; moeder: stri
   };
 }
 
+export function mailVerkoperNietBegonnen(o: { naam: string }) {
+  return {
+    onderwerp: 'Je bent begonnen op Nestje: wat wil je erop zetten?',
+    html: opmaak(
+      `Hoi ${o.naam}`,
+      [
+        'Je hebt je naam en je eigen link op Nestje opgeslagen, maar er staat nog niets op je pagina. Misschien kwam er iets tussen, of wist je niet goed welke kant je op moest. Geen probleem: je gaat verder waar je was.',
+        'Kies wat je op Nestje wilt zetten:<br>🐱 <strong>Een nestje kittens</strong>: één pagina met de moeder en alle kittens.<br>🏠 <strong>Een kitten of kat herplaatsen</strong>: snel online in drie stappen.<br>⭐ <strong>Je cattery, nog zonder nestje</strong>: kopers vinden je al bij Catteries.',
+        'Lukt iets niet, of heb je een vraag? Beantwoord gerust deze mail.',
+      ],
+      { tekst: 'Verder op Nestje', href: url('/beheer') },
+    ),
+  };
+}
+
 /**
  * Herinneringen rond de uitgerekende datum (zie geboorteHerinneringen). Bewust neutraal: geen
  * "gefeliciteerd", want we weten niet of de bevalling goed is gegaan — en geen haast.

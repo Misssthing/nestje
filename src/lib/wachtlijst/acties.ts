@@ -1,4 +1,5 @@
 import { CONFIG, fotoUrl } from '@/lib/config';
+import { ADMIN_EMAILS } from '@/lib/controle';
 import {
   aftelling, datumISONL, GEBOORTE_MARGE_DAGEN, geboorteMarge, herplaatsingNaam, normaliseerNummer, plusDagenISO, prijsRangeNL,
   rasDelen, vandaagISO,
@@ -6,7 +7,7 @@ import {
 import {
   mailAanbod, mailAanmeldingOntvangen, mailDoorgeschoven, mailGeaccepteerdKoper, mailGeboren, mailNestVol,
   mailNieuwNestRas, mailRasHerinnering, mailReserveringGeannuleerd, mailVerkoperGeboorteLaatste, mailVerkoperGeboorteVraag,
-  mailVerkoperNieuweAanmelding, mailVerkoperOnafgemaakteNestje,
+  mailVerkoperNieuweAanmelding, mailVerkoperNietBegonnen, mailVerkoperOnafgemaakteNestje,
   mailVerkoperReactie, mailVerkoperWachtlijstHerinnering, mailVerwijderdVanWachtlijst, stuurMail,
 } from './mail';
 import { AANBOD_UREN, adminClient, ALLE_RASSEN, type Aanmelding, verkoperEmail } from './server';
@@ -659,6 +660,48 @@ export async function onafgemaakteNestjes() {
       n++;
     }
     await db().from('nests').update({ onafgemaakt_herinnerd_op: new Date().toISOString() }).eq('id', nest.id);
+  }
+  return n;
+}
+
+/**
+ * Wie bij de eerste stap alleen een naam en link opsloeg (profiel), maar daarna niets aanmaakte: geen nestje
+ * (ook geen herplaatsing, ook geen verwijderd nestje), geen catteryprofiel en geen dekkater. Tussen 24 uur en
+ * 7 dagen na het opslaan komt één keer een vriendelijke mail; daarna nooit meer. De bovengrens van 7 dagen
+ * zorgt dat oudere, al lang stille profielen niet ineens allemaal een mail krijgen.
+ */
+const NIET_BEGONNEN_NA_UUR = 24;
+const NIET_BEGONNEN_TOT_DAGEN = 7;
+
+export async function nietBegonnenProfielen() {
+  const nu = Date.now();
+  const { data: kandidaten } = await db()
+    .from('profielen')
+    .select('owner_id, naam')
+    .lt('aangemaakt_op', new Date(nu - NIET_BEGONNEN_NA_UUR * 36e5).toISOString())
+    .gt('aangemaakt_op', new Date(nu - NIET_BEGONNEN_TOT_DAGEN * 864e5).toISOString())
+    .is('start_herinnerd_op', null)
+    .returns<{ owner_id: string; naam: string }[]>();
+
+  let n = 0;
+  for (const p of kandidaten ?? []) {
+    const [{ count: nesten }, { count: catteries }, { count: katers }] = await Promise.all([
+      db().from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', p.owner_id),
+      db().from('cattery_profielen').select('owner_id', { count: 'exact', head: true }).eq('owner_id', p.owner_id),
+      db().from('dekkaters').select('id', { count: 'exact', head: true }).eq('owner_id', p.owner_id),
+    ]);
+    if ((nesten ?? 0) + (catteries ?? 0) + (katers ?? 0) > 0) {
+      // Wel begonnen: niet mailen, en markeren zodat we hier niet elke dag opnieuw naar kijken.
+      await db().from('profielen').update({ start_herinnerd_op: new Date().toISOString() }).eq('owner_id', p.owner_id);
+      continue;
+    }
+    const ve = await verkoperEmail(p.owner_id);
+    if (ve && !ADMIN_EMAILS.includes(ve.toLowerCase())) {
+      const m = mailVerkoperNietBegonnen({ naam: p.naam });
+      await stuurMail(ve, m.onderwerp, m.html);
+      n++;
+    }
+    await db().from('profielen').update({ start_herinnerd_op: new Date().toISOString() }).eq('owner_id', p.owner_id);
   }
   return n;
 }
