@@ -457,10 +457,11 @@ function CatteryPagina({
           <img src="/nestje-icoon.png" alt="" width={28} height={28} /> Gecontroleerd door Nestje
         </h2>
         <ul>
+          {/* Alleen beweren wat Nestje echt nakijkt: het bewijs van inschrijving bij de vereniging, en
+              elk nestje vóór plaatsing. De stamboomgegevens zelf worden niet bij een stamboekhouder gecontroleerd. */}
           {cattery.gecontroleerd && (
-            <li>Inschrijving van de catterynaam{organisatie ? ` bij ${organisatie}` : ''} bekeken</li>
+            <li>Bewijs van inschrijving{organisatie ? ` bij ${organisatie}` : ' bij de vereniging'} bekeken</li>
           )}
-          <li>Stamboomgegevens van de ouders gecontroleerd bij elk nestje</li>
           <li>Elk nestje wordt bekeken voordat het online komt</li>
         </ul>
         <Link href="/huisregels">Zo werkt de controle van Nestje →</Link>
