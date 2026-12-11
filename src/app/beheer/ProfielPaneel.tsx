@@ -204,7 +204,7 @@ export default function ProfielPaneel({
               <span>Dit is een dierenopvang</span>
             </label>
             <p className="hint">
-              Dan tonen we “Opvang” bij al je nestjes, in plaats van “Cattery” of “Particulier” — ook bij Vondelingen en Herplaatsing.
+              Dan tonen we “Opvang” bij al je nestjes, in plaats van “Fokker” of “Particulier” — ook bij Vondelingen en Herplaatsing.
             </p>
           </>
         )}
@@ -213,7 +213,7 @@ export default function ProfielPaneel({
           {catteryProfiel ? null : (
             <p className="hint">
               Fok je met stamboom? Je catterynaam en vereniging vul je in bij de stamboomgegevens van je nestje. Zijn die compleet en is
-              je nestje goedgekeurd, dan krijg je het label “Cattery · met stamboom” en sta je op de pagina{' '}
+              je nestje goedgekeurd, dan krijg je het label “Fokker · met stamboom” en sta je op de pagina{' '}
               <a href="/catteries">Catteries</a>. Hieronder vertel je kopers nog iets meer over jezelf.
             </p>
           )}
