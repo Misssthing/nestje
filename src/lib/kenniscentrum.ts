@@ -36,6 +36,12 @@ export const KENNISCENTRUM_ARTIKELEN: KennisArtikel[] = [
     afbeelding: '/kenniscentrum/niet-voor-de-fok.jpg',
   },
   {
+    titel: 'Raskitten zonder stamboom: waar moet je op letten?',
+    intro: '"Ouders met stamboom, kittens zonder": wat het betekent, waarom het wringt en welke vragen je de verkoper stelt.',
+    href: '/raskitten-zonder-stamboom',
+    afbeelding: '/kenniscentrum/raskitten-zonder-stamboom.jpg',
+  },
+  {
     titel: 'De eerste dagen met je kitten',
     intro: 'Zo laat je een kitten rustig wennen in huis: de wenkamer, andere huisdieren, eten en de dierenarts.',
     href: '/eerste-dagen',
