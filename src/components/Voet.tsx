@@ -47,6 +47,8 @@ export default function Voet() {
           <h2>Informatie</h2>
           <ul>
             <li><Link href="/kittens">Kittens te koop</Link></li>
+            <li><Link href="/kittens?soort=herplaatsing">Herplaatsing</Link></li>
+            <li><Link href="/kat-herplaatsen">Een kat herplaatsen</Link></li>
             <li><Link href="/catteries">Catteries</Link></li>
             <li><Link href="/verkopen">Kittens plaatsen</Link></li>
             <li><Link href="/over">Over Nestje</Link></li>

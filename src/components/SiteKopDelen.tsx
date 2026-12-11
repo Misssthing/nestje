@@ -16,7 +16,7 @@ const TABS: Tab[] = [
 ];
 
 /** Artikelen die bij het kenniscentrum horen: daar staat dat tabblad aan. */
-const KENNIS = ['/kenniscentrum', '/eerste-dagen', '/gezondheidstesten-kittens', '/kitten-reserveren', '/koopovereenkomst-kitten', '/niet-voor-de-fok', '/handboek'];
+const KENNIS = ['/kenniscentrum', '/kat-herplaatsen', '/eerste-dagen', '/gezondheidstesten-kittens', '/kitten-reserveren', '/koopovereenkomst-kitten', '/niet-voor-de-fok', '/handboek'];
 
 function actiefTab(pad: string, soort: string | null): string | null {
   if (pad === '/kittens' || pad.startsWith('/kittens/')) {

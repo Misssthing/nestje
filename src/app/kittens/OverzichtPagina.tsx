@@ -222,11 +222,20 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
             {landing?.intro ?? soortKop?.intro ??
               'Kittens te koop bij verantwoordelijke fokkers en aanbieders. Met aandacht voor gezondheid, verzorging en een goede start. Kittens verhuizen vanaf 13 weken en toekomstige personeelsleden krijgen de ruimte om eerst iets over zichzelf te vertellen. Zo vinden kittens een fijn mandje.'}
           </p>
-          <p className="kop-hero-klein">
-            <a href={metUtm(CONFIG.kopenArtikelUrl, 'overzicht')} target="_blank" rel="noopener">Waar let je op bij het kopen? ↗</a>
-            {' '}· <Link href="/kitten-reserveren">Nog niet geboren? Zo reserveer je veilig</Link>
-            {' '}· <Link href="/huisregels">Meer over verantwoord kittens verkopen</Link>
-          </p>
+          {!landing && soort === 'herplaatsing' ? (
+            // Rubriek Herplaatsing: wijs naar het kennisartikel en naar zelf een kat herplaatsen.
+            <p className="kop-hero-klein">
+              <Link href="/kat-herplaatsen">Herplaatsen of een herplaatste kat adopteren: waar let je op?</Link>
+              {' '}· <Link href="/beheer/herplaatsing/nieuw">Zelf een kat of kitten herplaatsen</Link>
+              {' '}· <Link href="/huisregels#herplaatsen">Huisregels voor herplaatsen</Link>
+            </p>
+          ) : (
+            <p className="kop-hero-klein">
+              <a href={metUtm(CONFIG.kopenArtikelUrl, 'overzicht')} target="_blank" rel="noopener">Waar let je op bij het kopen? ↗</a>
+              {' '}· <Link href="/kitten-reserveren">Nog niet geboren? Zo reserveer je veilig</Link>
+              {' '}· <Link href="/huisregels">Meer over verantwoord kittens verkopen</Link>
+            </p>
+          )}
         </div>
       </section>
 
