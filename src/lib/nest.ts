@@ -458,6 +458,12 @@ export function verkoperVan(n: {
   return 'particulier';
 }
 
+/**
+ * Catterynaam met "Cattery" ervoor, maar niet dubbel: "Mistinguett" wordt "Cattery Mistinguett", terwijl
+ * "Cattery Mistinguett" en "Jomisa's cattery" blijven zoals ze zijn.
+ */
+export const catteryNaam = (c: string) => (/\bcattery\b/i.test(c) ? c.trim() : `Cattery ${c.trim()}`);
+
 export const VERKOPER_LABEL: Record<Verkoper, string> = { fokker: 'Cattery', particulier: 'Particulier' };
 
 /** “2026-11-03T…” → “november 2026” */

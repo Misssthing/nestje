@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Voet from '@/components/Voet';
+import { catteryNaam } from '@/lib/nest';
 import { createPublicClient } from '@/lib/supabase/public';
 import BerichtFormulier from './BerichtFormulier';
 
@@ -19,7 +20,7 @@ async function haalCattery(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await haalCattery((await params).slug);
-  return { title: c ? `Bericht aan Cattery ${c.cattery}` : 'Bericht', robots: { index: false, follow: false } };
+  return { title: c ? `Bericht aan ${catteryNaam(c.cattery)}` : 'Bericht', robots: { index: false, follow: false } };
 }
 
 /** "Stuur een bericht": contact met een cattery via Nestje, zonder dat het e-mailadres van de cattery in beeld komt. */
@@ -27,7 +28,7 @@ export default async function BerichtPagina({ params }: Props) {
   const { slug } = await params;
   const c = await haalCattery(slug);
   if (!c) notFound();
-  const titel = `Cattery ${c.cattery}`;
+  const titel = catteryNaam(c.cattery);
 
   return (
     <main className="wrap">

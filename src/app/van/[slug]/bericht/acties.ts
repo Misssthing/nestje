@@ -1,6 +1,7 @@
 'use server';
 
 import { createHash } from 'node:crypto';
+import { catteryNaam } from '@/lib/nest';
 import { createPublicClient } from '@/lib/supabase/public';
 import { mailCatteryBericht, stuurMail } from '@/lib/wachtlijst/mail';
 import { adminClient, isBot, verkoperEmail } from '@/lib/wachtlijst/server';
@@ -60,7 +61,7 @@ export async function stuurCatteryBericht(_: BerichtStaat, f: FormData): Promise
 
     const aan = await verkoperEmail(p.owner_id);
     if (!aan) return { fout: 'Versturen lukte niet. Probeer het later opnieuw.', waarden };
-    const m = mailCatteryBericht({ cattery: `Cattery ${cattery.cattery}`, naam, email, ras: rasGeldig, bericht });
+    const m = mailCatteryBericht({ cattery: catteryNaam(cattery.cattery), naam, email, ras: rasGeldig, bericht });
     const gelukt = await stuurMail(aan, m.onderwerp, m.html, email);
     if (!gelukt) return { fout: 'Versturen lukte niet. Probeer het later opnieuw.', waarden };
 
@@ -71,6 +72,6 @@ export async function stuurCatteryBericht(_: BerichtStaat, f: FormData): Promise
   }
 
   return {
-    klaar: `Je bericht is verstuurd naar Cattery ${cattery.cattery}. Je krijgt antwoord op ${email}. Kijk ook even in je spammap.`,
+    klaar: `Je bericht is verstuurd naar ${catteryNaam(cattery.cattery)}. Je krijgt antwoord op ${email}. Kijk ook even in je spammap.`,
   };
 }

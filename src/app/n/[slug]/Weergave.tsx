@@ -13,7 +13,7 @@ import Voet from '@/components/Voet';
 import { TerugNaarOverzicht } from '@/components/Overzichtgeheugen';
 import NestjeZijbalk from '@/components/NestjeZijbalk';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
-import { aantalDieren, aantalKittens, dierWoord, isKatHerplaatsing, leeftijdTekst, herplaatsingNaam, samenGroep, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, typeRassen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
+import { aantalDieren, aantalKittens, catteryNaam, dierWoord, isKatHerplaatsing, leeftijdTekst, herplaatsingNaam, samenGroep, samenWoord, zoektThuis, aftelling, dagen, datumNL, maandJaarNL, nestTitel, ouderLabel, verkoperVan, VERKOPER_LABEL, prijsNL, rasDelen, rasPaarVoor, rassenVoorKittens, typeRassen, STATUS_PUBLIEK, STATUSSEN, GOEDE_UITSLAG, TEST_UITLEG } from '@/lib/nest';
 import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
@@ -217,7 +217,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
   // Voorrang: wat de verkoper zelf als naam invulde bij dit nestje, dan de catterynaam, dan het
   // profiel (als er een openbare profielpagina is), en anders gewoon "Fokker"/"Particulier".
   const zijbalkNaam =
-    nest.verkoper_naam || (nest.stamboom === true && nest.cattery ? `Cattery ${nest.cattery}` : extra?.verkoper?.naam) || verkoperLabel;
+    nest.verkoper_naam || (nest.stamboom === true && nest.cattery ? catteryNaam(nest.cattery) : extra?.verkoper?.naam) || verkoperLabel;
   // De foto komt altijd van het profiel (één foto per account); het welkomstzinnetje hoort juist
   // bij dit ene nestje, dus alleen tonen als de verkoper zelf hier een naam heeft ingevuld.
   const zijbalkFoto = extra?.verkoper?.foto ?? null;
@@ -303,8 +303,9 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               <p className="verkoper-info">
                 <span className="chip verkoper">{verkoperChipLabel}</span>
                 {verkoper === 'fokker' && nest.cattery && (
+                  // Het label ervoor zegt al "Cattery": hier alleen de naam, anders staat het er dubbel.
                   <span>
-                    Cattery {nest.cattery}
+                    {nest.cattery}
                     {organisatie && organisatie !== 'Anders' ? `, aangesloten bij ${organisatie}` : ''}
                   </span>
                 )}
@@ -697,7 +698,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               <p className="vk-kop" id="verkoper-kop">{stamboomRegel ? 'De fokker' : 'Over de verkoper'}</p>
               <h2 className="vk-naam">
                 {(() => {
-                  const naam = nest.stamboom === true && nest.cattery ? `Cattery ${nest.cattery}` : extra?.verkoper?.naam ?? '';
+                  const naam = nest.stamboom === true && nest.cattery ? catteryNaam(nest.cattery) : extra?.verkoper?.naam ?? '';
                   return extra?.verkoper ? <Link href={`/van/${extra.verkoper.slug}`}>{naam}</Link> : naam;
                 })()}
               </h2>

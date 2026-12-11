@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Voet from '@/components/Voet';
 import { fotoThumbUrl } from '@/lib/config';
 import SlimmeFoto from '@/components/SlimmeFoto';
-import { PROVINCIES, rasDelen } from '@/lib/nest';
+import { catteryNaam, PROVINCIES, rasDelen } from '@/lib/nest';
 import { createPublicClient } from '@/lib/supabase/public';
 
 export const dynamic = 'force-dynamic';
@@ -26,9 +26,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     robots: zoek || ras || provincie || gecontroleerd || dekkater ? { index: false, follow: true } : { index: true, follow: true },
   };
 }
-
-/** "Cattery Mistinguett" blijft zo; "Mistinguett" wordt "Cattery Mistinguett". */
-const catteryNaam = (c: string) => (/^cattery\b/i.test(c.trim()) ? c.trim() : `Cattery ${c.trim()}`);
 
 const organisatieKort = (o: string | null) => (o && o !== 'Anders' ? o.replace(/ \(.*\)$/, '') : null);
 
