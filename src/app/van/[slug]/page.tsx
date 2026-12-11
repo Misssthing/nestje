@@ -372,7 +372,7 @@ function CatteryPagina({
           {kern && <p className="ckop-kern">{kern.charAt(0).toUpperCase() + kern.slice(1)}</p>}
           <div className="ckop-labels">
             {cattery.gecontroleerd && <span className="chip vrij">✓ Cattery gecontroleerd</span>}
-            <span className="chip verkoper">Fokker met stamboom</span>
+            <span className="chip verkoper">Cattery · met stamboom</span>
             {organisatie && <span className="chip verkoper">Lid van {organisatie}</span>}
           </div>
           {cattery.rassen.length > 0 && (

@@ -486,7 +486,7 @@ function Kaart({ r, i, gc }: {
     : r.soort === 'herplaatsing'
       ? (compleet ? 'Herplaatsing · met stamboom' : 'Herplaatsing, zonder stamboomlabel')
       : compleet
-        ? `Fokker · met stamboom${gc ? ' · cattery gecontroleerd' : ' (opgegeven door verkoper)'}`
+        ? `Cattery · met stamboom${gc ? ' · gecontroleerd' : ' (opgegeven door verkoper)'}`
         : `Particulier, zonder stamboomlabel${rasZonderStamboom ? (r.stamboom ? ', zonder rasnaam' : ', ras getoond als Huiskat') : ''}`;
   const signalen = [
     !r.in_overzicht ? 'Verkoper koos niet voor het overzicht — staat hier omdat dit het eerste nestje van dit account is. De link werkt al zodra het nestje compleet is; goedkeuren verandert daar niets aan' : '',

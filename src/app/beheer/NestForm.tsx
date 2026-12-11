@@ -238,7 +238,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         !patch.vader_naam && 'naam van de vader',
       ].filter(Boolean);
       if (mist.length)
-        punten.push(`Nog niet compleet voor het label “Fokker · met stamboom”: ${mist.join(', ')}. Tot dan sta je als “Particulier” en tonen we geen rasnaam op je pagina.`);
+        punten.push(`Nog niet compleet voor het label “Cattery · met stamboom”: ${mist.join(', ')}. Tot dan sta je als “Particulier” en tonen we geen rasnaam op je pagina.`);
     }
     if (nestRef.current.in_overzicht && soort !== 'vondeling' && !nestRef.current.moeder_foto)
       punten.push('Je nestje verschijnt pas in het overzicht als er een foto van de moeder op staat.');
@@ -366,7 +366,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               <p className="hint">
                 We tonen dan “{v.ras.trim() || 'Maine Coon'}” met het label “Zonder stamboom”, zodat duidelijk is dat
                 dit jouw eigen inschatting is. Fok je wél met stamboom, als cattery? Zet dit dan op Ja: dan krijg je
-                het label “Fokker”.
+                het label “Cattery · met stamboom”.
               </p>
             )}
           </fieldset>
@@ -485,7 +485,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <input value={v.verkoper_naam} onChange={zet('verkoper_naam')} maxLength={40} placeholder="Bijv. Lisette" />
             <p className="hint">
               Dan zien kopers op deze nestjespagina bijvoorbeeld “Lisette” in plaats van alleen “Particulier”. In het overzicht met
-              alle nestjes blijft gewoon “Fokker” of “Particulier” staan.
+              alle nestjes blijft gewoon “Cattery” of “Particulier” staan.
             </p>
           </label>
           {v.verkoper_naam.trim() && (
@@ -517,7 +517,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               <div className="stamboomblok">
                 <div className="labelcheck" role="status">
                   <strong>
-                    {labelCompleet ? '✓ Je nestje krijgt het label “Fokker · met stamboom”' : 'Voor het label “Fokker · met stamboom” vul je deze drie in:'}
+                    {labelCompleet ? '✓ Je nestje krijgt het label “Cattery · met stamboom”' : 'Voor het label “Cattery · met stamboom” vul je deze drie in:'}
                   </strong>
                   <ul>
                     <li className={v.stamboom_organisatie ? 'ok' : ''}>Organisatie</li>

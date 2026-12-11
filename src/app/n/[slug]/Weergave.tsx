@@ -703,7 +703,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               </h2>
               {stamboomRegel && (
                 <div className="vk-chips">
-                  <span className="chip verkoper">Fokker · met stamboom</span>
+                  <span className="chip verkoper">Cattery · met stamboom</span>
                   {extra?.cattery_gecontroleerd ? (
                     <span className="chip vrij">Cattery gecontroleerd</span>
                   ) : (

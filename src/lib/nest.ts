@@ -458,7 +458,7 @@ export function verkoperVan(n: {
   return 'particulier';
 }
 
-export const VERKOPER_LABEL: Record<Verkoper, string> = { fokker: 'Fokker', particulier: 'Particulier' };
+export const VERKOPER_LABEL: Record<Verkoper, string> = { fokker: 'Cattery', particulier: 'Particulier' };
 
 /** “2026-11-03T…” → “november 2026” */
 export function maandJaarNL(iso?: string | null) {

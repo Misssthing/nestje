@@ -18,7 +18,7 @@ export const isAdmin = (email?: string | null) => Boolean(email) && ADMIN_EMAILS
  * Zelfde regel als de SQL-functie nestje_stamboom_compleet (zie migratie 20261130020000): bij een
  * herplaatsing is "Stamboom: Ja" op zich al genoeg om de rasnaam te tonen (geen cattery of vader).
  * Bij een gewoon nestje zijn organisatie, catterynaam en naam van de vader ook nodig voor het label
- * "Fokker · met stamboom". Gebruikt op de controlepagina, zodat die hetzelfde oordeelt als de database.
+ * "Cattery · met stamboom". Gebruikt op de controlepagina, zodat die hetzelfde oordeelt als de database.
  */
 export function stamboomCompleet(nest: { soort: string; stamboom_organisatie: string | null; cattery: string | null; vader_naam: string | null }): boolean {
   if (nest.soort === 'herplaatsing') return true;

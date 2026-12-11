@@ -184,7 +184,7 @@ export default function Handboek() {
           <strong>Zonder stamboom</strong>: je rasnaam staat erbij, maar kopers zien dat het jouw eigen inschatting is.
         </li>
         <li>
-          <strong>Fokker · met stamboom</strong>: als je de organisatie, je catterynaam en de naam van de vader hebt
+          <strong>Cattery · met stamboom</strong>: als je de organisatie, je catterynaam en de naam van de vader hebt
           ingevuld. Zolang een van die drie mist, sta je er gewoon als “Particulier”.
         </li>
         <li>

@@ -72,7 +72,7 @@ export default function Huisregels() {
         </p>
         <p>Zo krijgt ieder kitten een eerlijke presentatie en weten toekomstige baasjes precies wat ze mogen verwachten.</p>
         <p>
-          Elk nestje krijgt een label. “Fokker · met stamboom” is voor nestjes met stamboom van een cattery die is aangesloten
+          Elk nestje krijgt een label. “Cattery · met stamboom” is voor nestjes met stamboom van een cattery die is aangesloten
           bij een stamboomorganisatie; kopers zien dan je catterynaam en de organisatie. Alle andere nestjes krijgen het label
           “Particulier”. Beide labels zijn gelijkwaardig: ze laten alleen zien met wie je te maken hebt. Upload je een bewijs van
           inschrijving bij je rasvereniging en keuren wij dat goed, dan krijg je er het label “Cattery gecontroleerd” bij. Klopt de catterynaam of
