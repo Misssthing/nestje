@@ -74,6 +74,12 @@ export default function RaskittenZonderStamboom() {
           gefokt.
         </li>
         <li>
+          <strong>Het risico op broodfok.</strong> Zonder registratie en zonder regels kan een poes zo vaak een nestje
+          krijgen als de verkoper wil. Dan draait het al snel om de opbrengst in plaats van om het welzijn van de poes, de
+          kittens en het ras. Dat heet broodfok. Twee of meer nestjes tegelijk van één kater, steeds opnieuw kittens
+          &ldquo;zonder stamboom&rdquo;, en ouders die je niet te zien krijgt, zijn signalen om alert op te zijn.
+        </li>
+        <li>
           <strong>Je betaalt vaak (bijna) de prijs van een raskitten.</strong> Zonder stamboom is het ras officieel niet
           vastgelegd. Dan hoort de prijs daar ook bij.
         </li>
@@ -87,7 +93,7 @@ export default function RaskittenZonderStamboom() {
         <li>Bij welke vereniging ben je aangesloten, en onder welke catterynaam? Die kun je zelf bij de vereniging navragen.</li>
         <li>Waarom geen stamboom met &ldquo;niet voor de fok&rdquo; erop?</li>
         <li>Hoeveel nestjes heeft deze poes al gehad, en hoe oud is ze?</li>
-        <li>Zijn er nu meer nestjes tegelijk? Twee of meer nestjes tegelijk van één kater is niet per se fout, maar wel iets om naar te vragen.</li>
+        <li>Zijn er nu meer nestjes tegelijk, en hoeveel nestjes per jaar heb je ongeveer?</li>
         <li>Welke gezondheidstesten hebben de ouders, en mag je de uitslagen zien?</li>
         <li>Mag je de moeder (en de kittens) bij de verkoper thuis zien?</li>
         <li>Krijg je een koopovereenkomst? Zie <Link href="/koopovereenkomst-kitten">een koopovereenkomst voor je kitten</Link>.</li>
