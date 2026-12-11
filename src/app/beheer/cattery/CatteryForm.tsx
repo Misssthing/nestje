@@ -5,7 +5,7 @@ import { useToast } from '@/components/Toast';
 import { CONFIG, fotoUrl } from '@/lib/config';
 import { verkleinFoto } from '@/lib/foto';
 import { catteryMap, catteryMist, catteryStatus, MAX_CATTERY_RASSEN, type CatteryProfiel } from '@/lib/cattery';
-import { nestjeMelding, ORGANISATIES_BEKEND, PROVINCIES, RASSEN_STAMBOOM } from '@/lib/nest';
+import { nestjeMelding, normaliseerNummer, ORGANISATIES_BEKEND, PROVINCIES, RASSEN_STAMBOOM, toonNummer } from '@/lib/nest';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/browser';
 import { MAX_PDF, verkleinFoto as verkleinBewijs } from '@/lib/testen';
@@ -43,6 +43,7 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
     stamboom_organisatie: begin?.stamboom_organisatie ?? '',
     woonplaats: begin?.woonplaats ?? '',
     provincie: begin?.provincie ?? '',
+    whatsapp: toonNummer(begin?.whatsapp_nummer ?? null),
   });
   const [rassen, setRassen] = useState<string[]>(begin?.rassen ?? []);
   const [nieuwRas, setNieuwRas] = useState('');
@@ -120,6 +121,8 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
   async function opslaan(e: React.FormEvent) {
     e.preventDefault();
     if (!v.cattery.trim()) return setFout('Vul de naam van je cattery in.');
+    const nummer = v.whatsapp.trim() ? normaliseerNummer(v.whatsapp) : null;
+    if (v.whatsapp.trim() && !nummer) return setFout('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
     setFout('');
     setBezig('opslaan');
     const { data, error } = await supabase
@@ -133,6 +136,7 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
           provincie: v.provincie || null,
           rassen,
           bewijs,
+          whatsapp_nummer: nummer,
         },
         { onConflict: 'owner_id' },
       )
@@ -225,6 +229,15 @@ function Gegevens({ ownerId, profiel, begin }: { ownerId: string; profiel: Profi
             </select>
           </label>
         </div>
+
+        <label className="veld">
+          <span>WhatsApp-nummer voor vragen <small className="opt">optioneel</small></span>
+          <input type="tel" inputMode="tel" value={v.whatsapp} onChange={zet('whatsapp')} placeholder="06 12345678" />
+          <p className="hint">
+            Kopers krijgen op je catterypagina een knop die WhatsApp opent; het nummer zelf staat niet op de pagina. Leeg
+            gelaten? Dan gebruikt de knop het nummer van je nieuwste nestje, als je dat hebt.
+          </p>
+        </label>
 
         <div className="veld">
           <span>Rassen die je fokt <span className="verplicht" aria-hidden="true">*</span></span>

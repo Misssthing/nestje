@@ -185,7 +185,23 @@ export default async function ProfielPagina({ params }: Props) {
             </div>
   );
 
-  if (cattery) return <CatteryPagina profiel={profiel} cattery={cattery} nesten={nesten} katers={katers} sinds={extra?.sinds_jaar ?? null} links={heeftLinks ? links : null} />;
+  if (cattery) {
+    // Alleen kijken óf er een nummer is; het nummer zelf komt nooit in de pagina (de knop gaat via /van/<slug>/whatsapp).
+    const { data: wa } = await createPublicClient()
+      .rpc('whatsapp_cattery', { p_slug: profiel.slug })
+      .maybeSingle<{ nummer: string | null }>();
+    return (
+      <CatteryPagina
+        profiel={profiel}
+        cattery={cattery}
+        nesten={nesten}
+        katers={katers}
+        sinds={extra?.sinds_jaar ?? null}
+        links={heeftLinks ? links : null}
+        whatsapp={Boolean(wa?.nummer)}
+      />
+    );
+  }
 
   return (
     <main className="wrap">
@@ -329,6 +345,7 @@ function CatteryPagina({
   katers,
   sinds,
   links,
+  whatsapp,
 }: {
   profiel: ProfielData;
   cattery: Cattery;
@@ -336,6 +353,8 @@ function CatteryPagina({
   katers: OpenbareDekkater[];
   sinds: number | null;
   links: React.ReactNode;
+  /** Is er een WhatsApp-nummer (eigen catterynummer of dat van het nieuwste nestje)? */
+  whatsapp: boolean;
 }) {
   const titel = cattery.naam ? `Cattery ${cattery.naam}` : profiel.naam;
   // Heet het profiel anders dan de cattery (bijv. de naam van de fokker zelf)? Dan tonen we die eronder.
@@ -378,6 +397,17 @@ function CatteryPagina({
           {cattery.rassen.length > 0 && (
             <div className="ckop-rassen" aria-label="Rassen">
               {cattery.rassen.map((r) => <span key={r} className="ckop-ras">{r}</span>)}
+            </div>
+          )}
+          {/* Contact bovenaan: zonder deze knop kon een koper de cattery alleen via een nestje bereiken. */}
+          {(whatsapp || links) && (
+            <div className="ckop-contact">
+              {whatsapp && (
+                <a className="btn primary" href={`/van/${profiel.slug}/whatsapp`} rel="nofollow" aria-label={`Stuur ${titel} een WhatsApp`}>
+                  Stuur een WhatsApp
+                </a>
+              )}
+              {links}
             </div>
           )}
         </div>
@@ -466,13 +496,6 @@ function CatteryPagina({
         </ul>
         <Link href="/huisregels">Zo werkt de controle van Nestje →</Link>
       </section>
-
-      {links && (
-        <div className="profiel-links-blok" style={{ marginTop: 28 }}>
-          <p className="profiel-links-kop">Volg {titel}</p>
-          {links}
-        </div>
-      )}
 
       <Link className="gemaakt-met" href="/login">
         <span>Ook een catterypagina op Nestje?</span>

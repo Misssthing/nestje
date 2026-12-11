@@ -19,6 +19,8 @@ export type CatteryProfiel = {
   bewijs: string | null;
   /** Foto voor de catterykaart (openbare fotobucket, map cattery/<owner_id>/). */
   foto: string | null;
+  /** Voor de WhatsApp-knop op de catterypagina; staat nooit in de pagina zelf (zie whatsapp_cattery). */
+  whatsapp_nummer: string | null;
   controle_status: 'wacht' | 'goedgekeurd' | 'aanpassen';
   controle_reden: string | null;
   gecontroleerd_op: string | null;
