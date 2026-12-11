@@ -783,3 +783,22 @@ export function mailCatteryAanpassen(o: { cattery: string; reden: string }) {
     ),
   };
 }
+
+// ─── Bericht van een koper aan een cattery (catterypagina) ─────
+
+export function mailCatteryBericht(o: { cattery: string; naam: string; email: string; ras: string | null; bericht: string }) {
+  const tekst = esc(o.bericht).replace(/\r?\n/g, '<br>');
+  return {
+    onderwerp: `Vraag via Nestje van ${o.naam}`,
+    html: opmaak(
+      `Een vraag voor ${o.cattery}`,
+      [
+        `<strong>${esc(o.naam)}</strong> (${esc(o.email)}) stuurde je een bericht via je catterypagina op Nestje${o.ras ? `, over de <strong>${esc(o.ras)}</strong>` : ''}:`,
+        `<span style="display:block;background:#EEF1EC;border-radius:12px;padding:14px 16px">${tekst}</span>`,
+        `Antwoorden? Druk op “Beantwoorden”: je antwoord gaat dan rechtstreeks naar ${esc(o.naam)}.`,
+      ],
+      undefined,
+      'Let op: met je antwoord ziet de koper jouw e-mailadres. Nestje heeft je adres niet gedeeld. Krijg je ongewenste berichten? Beantwoord dan deze mail niet en laat het ons weten via nestje@kattenverzorging.com.',
+    ),
+  };
+}

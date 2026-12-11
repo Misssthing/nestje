@@ -400,16 +400,20 @@ function CatteryPagina({
             </div>
           )}
           {/* Contact bovenaan: zonder deze knop kon een koper de cattery alleen via een nestje bereiken. */}
-          {(whatsapp || links) && (
-            <div className="ckop-contact">
+          {/* Altijd een manier om contact op te nemen: een bericht via Nestje werkt ook zonder WhatsApp-nummer. */}
+          <div className="ckop-contact">
+            <div className="ckop-knoppen">
               {whatsapp && (
                 <a className="btn primary" href={`/van/${profiel.slug}/whatsapp`} rel="nofollow" aria-label={`Stuur ${titel} een WhatsApp`}>
                   Stuur een WhatsApp
                 </a>
               )}
-              {links}
+              <Link className={`btn ${whatsapp ? 'ghost' : 'primary'}`} href={`/van/${profiel.slug}/bericht`} rel="nofollow" aria-label={`Stuur ${titel} een bericht`}>
+                Stuur een bericht
+              </Link>
             </div>
-          )}
+            {links}
+          </div>
         </div>
       </section>
 
