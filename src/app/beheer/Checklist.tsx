@@ -76,6 +76,13 @@ export default function Checklist({ nest, kittens, nestFotos, supabase, onNest, 
       kop: 'In controle',
       tekst: 'We bekijken je nestje voordat het in het overzicht komt, meestal binnen 24 uur. Je krijgt een mail. Je link werkt al.',
     };
+  } else if (!nest.in_overzicht) {
+    // Goedgekeurd, maar de verkoper heeft het overzicht uit staan: dan niet beweren dat het erin staat.
+    stand = {
+      soort: 'ok',
+      kop: 'Goedgekeurd, niet in het overzicht',
+      tekst: 'Je link werkt en je kunt hem delen. Wil je ook gevonden worden op Nestje? Zet het overzicht bovenaan aan, dan verschijnt je nestje meteen.',
+    };
   } else {
     stand = { soort: 'ok', kop: 'Je nestje staat in het overzicht', tekst: 'Kopers vinden je nu ook via Nestje.' };
   }
