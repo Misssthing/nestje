@@ -388,9 +388,10 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             <Aftelling geboortedatum={nest.geboortedatum} weken={nest.verhuisleeftijd_weken} geschat={nest.geboortedatum_geschat} enkelvoud={kittens.length === 1} volwassen={kat} />
             {nest.bijzonderheden?.trim() && (
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <p className="bijzonderheden" role="note">
-                  {nest.bijzonderheden.trim()}
-                </p>
+                <div className="nest-verhaal">
+                  <h2>{herplaatsing ? 'Goed om te weten' : 'Over dit nestje'}</h2>
+                  <p>{nest.bijzonderheden.trim()}</p>
+                </div>
                 <BewerkIcoon slug={nest.slug} anchor="sectie-gegevens" label="Bijzonderheden aanpassen" />
               </div>
             )}
@@ -405,9 +406,10 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               </p>
             )}
             {herplaatsing && nest.herplaatsing_verhaal?.trim() && (
-              <p className="bijzonderheden" role="note">
-                {nest.herplaatsing_verhaal.trim()}
-              </p>
+              <div className="nest-verhaal">
+                <h2>Het verhaal</h2>
+                <p>{nest.herplaatsing_verhaal.trim()}</p>
+              </div>
             )}
             {herplaatsing && (
               <p className="hint herplaats-begrip">
