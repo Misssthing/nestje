@@ -489,7 +489,7 @@ function Kaart({ r, i, gc }: {
         ? `Fokker · met stamboom${gc ? ' · cattery gecontroleerd' : ' (opgegeven door verkoper)'}`
         : `Particulier, zonder stamboomlabel${rasZonderStamboom ? (r.stamboom ? ', zonder rasnaam' : ', ras getoond als Huiskat') : ''}`;
   const signalen = [
-    !r.in_overzicht ? 'Verkoper koos niet voor het overzicht — staat hier omdat dit het eerste nestje van dit account is (de pagina zelf wacht op goedkeuring)' : '',
+    !r.in_overzicht ? 'Verkoper koos niet voor het overzicht — staat hier omdat dit het eerste nestje van dit account is. De link werkt al zodra het nestje compleet is; goedkeuren verandert daar niets aan' : '',
     rasZonderStamboom
       ? `Rasnaam zonder volledige stamboom: kopers zien ${r.stamboom ? 'geen ras' : '“Huiskat”'} tot de stamboomgegevens compleet zijn`
       : '',
@@ -578,7 +578,13 @@ function Kaart({ r, i, gc }: {
       )}
 
       <p className="ctl-label">
-        Na goedkeuren in het overzicht als: <strong>{label}</strong>
+        {r.in_overzicht ? (
+          <>Na goedkeuren in het overzicht als: <strong>{label}</strong></>
+        ) : (
+          // Overzicht staat uit: goedkeuren zet het nestje niet in het overzicht. Zet de verkoper het
+          // later aan, dan hoeft het niet opnieuw langs de controle en verschijnt het meteen met dit label.
+          <>Na goedkeuren: <strong>niet in het overzicht</strong> (de verkoper heeft dat uit staan). Zet ze het later aan, dan verschijnt het meteen als: <strong>{label}</strong></>
+        )}
       </p>
 
       {verlopenGemaild && (

@@ -14,8 +14,8 @@ export type ControleBasis = {
  * zodat de controlepagina, het blokje op het beheerscherm en de ochtendmail altijd hetzelfde tellen.
  *
  * Normaal alleen nestjes die voor het overzicht kiezen. Een nestje dat alleen een deelbare link is
- * hoeft normaal geen controle, behalve als het het allereerste nestje van die verkoper is: dan staat
- * de pagina zelf pas online na goedkeuring.
+ * hoeft normaal geen controle, behalve als het het allereerste nestje van die verkoper is: dat bekijken
+ * we één keer. De link zelf werkt los daarvan al zodra het nestje compleet is (nestje_vrijgegeven).
  */
 export async function controleLijsten<T extends ControleBasis>(db: SupabaseClient) {
   const { data } = await db

@@ -24,8 +24,8 @@ export async function keurGoed(f: FormData) {
     .from('nests')
     .update({ controle_status: 'goedgekeurd', controle_reden: null, gecontroleerd_op: new Date().toISOString() })
     .eq('id', id)
-    .select('id, slug, moeder_naam, owner_id, soort')
-    .single<{ id: string; slug: string; moeder_naam: string; owner_id: string; soort: string }>();
+    .select('id, slug, moeder_naam, owner_id, soort, in_overzicht')
+    .single<{ id: string; slug: string; moeder_naam: string; owner_id: string; soort: string; in_overzicht: boolean }>();
   if (nest) {
     const aan = await verkoperEmail(nest.owner_id);
     if (aan) {
@@ -34,6 +34,7 @@ export async function keurGoed(f: FormData) {
       const m = mailGoedgekeurd({
         moeder: nest.moeder_naam, slug: nest.slug, nestId: nest.id,
         herplaatsing: nest.soort === 'herplaatsing', eersteNestje: (count ?? 0) === 0,
+        inOverzicht: nest.in_overzicht,
       });
       await stuurMail(aan, m.onderwerp, m.html);
     }

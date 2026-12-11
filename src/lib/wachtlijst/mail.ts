@@ -484,8 +484,24 @@ export function mailVerkoperReactie(o: { nestId: string; moeder: string; naam: s
 
 // ─── Controle voor het overzicht (uitbreiding 26) ─────────────
 
-export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: string; herplaatsing?: boolean; eersteNestje?: boolean }) {
+export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: string; herplaatsing?: boolean; eersteNestje?: boolean; inOverzicht?: boolean }) {
   const titel = o.herplaatsing ? zoektThuis(o.moeder) : `Het nestje van ${o.moeder}`;
+  // Overzicht uit (alleen een deelbare link)? Dan niet beweren dat het in het overzicht staat.
+  if (o.inOverzicht === false) {
+    return {
+      onderwerp: `${titel} is goedgekeurd`,
+      html: opmaak(
+        o.herplaatsing ? 'Je herplaatsing is goedgekeurd' : 'Je nestje is goedgekeurd',
+        [
+          `We hebben ${o.herplaatsing ? `de pagina van ${esc(o.moeder)}` : `het nestje van ${esc(o.moeder)}`} bekeken en goedgekeurd. Je hebt het overzicht op Nestje nu uit staan, dus kopers vinden ${o.herplaatsing ? 'de pagina' : 'het'} alleen via jouw eigen link.`,
+          'Wil je ook gevonden worden door kopers die op Nestje zoeken? Zet bovenaan je beheer het overzicht aan. Dan verschijnt je pagina meteen, zonder nieuwe controle.',
+          'Tip: maak je pagina zo compleet mogelijk, dat geeft kopers het meeste vertrouwen. Vul bijvoorbeeld de testuitslagen van de ouders in, en vink bij “Gezondheid en vertrouwen” aan wat je al geregeld hebt.',
+        ],
+        { tekst: 'Naar je beheer', href: url(`/beheer/${o.nestId}`) },
+        `Je pagina bekijken? <a href="${url(`/n/${o.slug}`)}" style="color:#1F2A24">Open je link</a>.`,
+      ),
+    };
+  }
   // Bij het allereerste nestje (en geen herplaatsing) is er een speciale promotiepagina (stap 5 van
   // het aanmaakproces): deelknoppen, in een scherm dat ook uitlegt waarom delen loont.
   const promoten = o.eersteNestje && !o.herplaatsing;

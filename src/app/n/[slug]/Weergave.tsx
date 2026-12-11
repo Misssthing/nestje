@@ -70,12 +70,10 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
 
   const { nest, kittens, nestFotos, profiel, inOverzicht } = data;
 
-  // Het allereerste nestje van een verkoper (dus nog geen ander nestje op de naam) gaat pas online
-  // nadat Nestje het heeft bekeken, ook als de verkoper 'm alleen als deelbare link gebruikt. Vanaf
-  // het tweede nestje van dezelfde verkoper geldt dat niet meer: die pagina's zijn meteen zichtbaar.
-  // Nestje zelf (de beheerder) mag de pagina wél alvast bekijken om te kunnen controleren — anders is
-  // er geen manier om een nog niet vrijgegeven nestje te beoordelen. Gewone bezoekers en de verkoper
-  // zelf zien gewoon de placeholder hieronder.
+  // Een nestje is pas "vrijgegeven" als de basis compleet is (SQL-functie nestje_vrijgegeven: moederfoto,
+  // ras en, na de geboortemarge, complete kittens). Dat staat los van de controle: goedkeuring gaat alleen
+  // over het openbare overzicht. Nestje zelf (de beheerder) mag een onvolledige pagina wél alvast bekijken.
+  // Gewone bezoekers en de verkoper zelf zien de placeholder hieronder; de verkoper ook de knop Aanpassen.
   // Alleen via /n/[slug]/voorbeeld (beheerder): dan ook een nog niet vrijgegeven pagina tonen.
   const magVoorbekijken = voorbeeld && !nest.vrijgegeven;
   if (!nest.vrijgegeven && !magVoorbekijken) {
@@ -88,8 +86,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
         <section className="hero">
           <h1>Deze pagina komt zo online</h1>
           <p>
-            Dit is het eerste nestje op dit account, en zo&apos;n nestje bekijkt Nestje altijd eerst even voordat de
-            pagina open gaat. Dat duurt meestal niet lang.
+            De verkoper vult deze pagina nog aan, bijvoorbeeld met foto&apos;s of de gegevens van de kittens. Zodra dat
+            klaar is, staat hij hier vanzelf. Kom straks nog eens kijken.
           </p>
         </section>
         <Voet />
