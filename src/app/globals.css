@@ -1266,7 +1266,8 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .ckop-labels { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .ckop-labels .chip.verkoper { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .ckop-rassen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.ckop-ras { font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: var(--free); color: #fff; }
+.ckop-ras { font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: var(--free); color: #fff; text-decoration: none; transition: filter .15s; }
+a.ckop-ras:hover, a.ckop-ras:focus-visible { filter: brightness(1.12); text-decoration: underline; }
 .cover-tekst { white-space: pre-line; font-size: 18px; line-height: 1.6; color: var(--ink); margin: 0; max-width: 680px; }
 .cnesten { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .cnest { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s; }
@@ -1322,5 +1323,8 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .ckop-knoppen .btn { width: auto; }
 @media (max-width: 600px) {
   .ckop-contact { align-items: stretch; }
-  .ckop-knoppen .btn { flex: 1 1 0; white-space: nowrap; }
+  .ckop-knoppen .btn { flex: 1 1 auto; white-space: nowrap; }
 }
+/* In de kopkaart: sociale knopjes even klein als de contactknoppen. */
+.ckop-contact .profiel-links a { font-size: 14px; padding: 6px 12px; min-height: 36px; }
+.ckop-contact .profiel-links svg { width: 16px; height: 16px; }

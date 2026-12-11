@@ -8,7 +8,8 @@ import SocialIcoon from '@/components/SocialIcoon';
 import Voet from '@/components/Voet';
 import { CONFIG, fotoUrl, metUtm } from '@/lib/config';
 import { katerLeeftijd, type OpenbareDekkater } from '@/lib/dekkaters';
-import { aantalKittens, aftelling, dagen, GOEDE_UITSLAG, rasDelen } from '@/lib/nest';
+import { aantalKittens, aftelling, catteryNaam, dagen, GOEDE_UITSLAG, rasDelen } from '@/lib/nest';
+import { landingVoor } from '@/lib/landing';
 import { createPublicClient } from '@/lib/supabase/public';
 import { RASLIJST_RASSEN } from '@/lib/wachtlijst/rassen';
 import type { ProfielNest } from '@/lib/types';
@@ -356,7 +357,7 @@ function CatteryPagina({
   /** Is er een WhatsApp-nummer (eigen catterynummer of dat van het nieuwste nestje)? */
   whatsapp: boolean;
 }) {
-  const titel = cattery.naam ? `Cattery ${cattery.naam}` : profiel.naam;
+  const titel = cattery.naam ? catteryNaam(cattery.naam) : profiel.naam;
   // Heet het profiel anders dan de cattery (bijv. de naam van de fokker zelf)? Dan tonen we die eronder.
   const door = cattery.naam && !profiel.naam.toLowerCase().includes(cattery.naam.toLowerCase()) ? profiel.naam : null;
   const banner = cattery.foto ? fotoUrl(cattery.foto) : nesten.find((n) => n.foto)?.foto ? fotoUrl(nesten.find((n) => n.foto)!.foto!) : '/cattery-standaard.svg';
@@ -396,7 +397,15 @@ function CatteryPagina({
           </div>
           {cattery.rassen.length > 0 && (
             <div className="ckop-rassen" aria-label="Rassen">
-              {cattery.rassen.map((r) => <span key={r} className="ckop-ras">{r}</span>)}
+              {/* Klik op een ras: alle beschikbare nestjes van dat ras op Nestje (vaste raspagina als die er is). */}
+              {cattery.rassen.map((r) => {
+                const l = landingVoor('ras', r);
+                return (
+                  <Link key={r} className="ckop-ras" href={l ? `/kittens/${l.slug}` : `/kittens?ras=${encodeURIComponent(r)}`} title={`Alle nestjes ${r} op Nestje`}>
+                    {r}
+                  </Link>
+                );
+              })}
             </div>
           )}
           {/* Contact bovenaan: zonder deze knop kon een koper de cattery alleen via een nestje bereiken. */}
@@ -404,11 +413,11 @@ function CatteryPagina({
           <div className="ckop-contact">
             <div className="ckop-knoppen">
               {whatsapp && (
-                <a className="btn primary" href={`/van/${profiel.slug}/whatsapp`} rel="nofollow" aria-label={`Stuur ${titel} een WhatsApp`}>
+                <a className="btn whatsapp klein" href={`/van/${profiel.slug}/whatsapp`} rel="nofollow" aria-label={`Stuur ${titel} een WhatsApp`}>
                   Stuur een WhatsApp
                 </a>
               )}
-              <Link className={`btn ${whatsapp ? 'ghost' : 'primary'}`} href={`/van/${profiel.slug}/bericht`} rel="nofollow" aria-label={`Stuur ${titel} een bericht`}>
+              <Link className={`btn ${whatsapp ? 'ghost' : 'primary'} klein`} href={`/van/${profiel.slug}/bericht`} rel="nofollow" aria-label={`Stuur ${titel} een bericht`}>
                 Stuur een bericht
               </Link>
             </div>
