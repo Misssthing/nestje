@@ -164,9 +164,12 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
           </label>
         </div>
         <PostcodeVeld waarde={adres} onChange={setAdres} />
-        <p className="hint">
-          Door een nestje aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>: onder meer chip en enting vóór
-          de verhuizing, en verhuizen op zijn vroegst na 12 weken.
+        <p className="afspraak-noot">
+          <span aria-hidden="true">✓</span>
+          <span>
+            Op Nestje verhuizen kittens vanaf 12 weken, met duidelijke afspraken tussen jou en de koper. Zo weet iedereen
+            waar hij aan toe is. Meer in de <a href="/huisregels">huisregels</a>.
+          </span>
         </p>
         {fout && <p className="fout">{fout}</p>}
         <button className="btn groen" disabled={bezig}>
