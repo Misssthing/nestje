@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { CONFIG } from '@/lib/config';
 import { MAX_DAGEN_VOORUIT, nestjeMelding } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
-import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
+import OnboardingStepper, { ONBOARDING_STAPPEN, VOLGEND_STAPPEN } from '@/components/OnboardingStepper';
 import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 import { maakSlug } from '@/lib/profielSlug';
 
@@ -107,6 +107,9 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
           ]}
         />
       )}
+      {!eerste && (
+        <OnboardingStepper huidige={1} stappen={VOLGEND_STAPPEN.map((label) => ({ label, href: null }))} />
+      )}
 
       <section className="hero">
         <h1>{eerste ? 'Je nestje aanmaken' : 'Nieuw nestje'}</h1>
@@ -115,13 +118,6 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
           je de rest aan, zoals foto&apos;s, gezondheidsgegevens en je WhatsApp-nummer, zodat 'm ook echt klaar is om te
           delen. Pas als dat compleet is en wij je nestje hebben bekeken, verschijnt het ook in het openbare overzicht.
         </p>
-        {!eerste && (
-          <ol className="mini-stappen" aria-label="Zo gaat het verder">
-            <li className="nu">Nestje aanmaken</li>
-            <li>Foto&apos;s en gegevens aanvullen</li>
-            <li>Delen, en eventueel in het overzicht</li>
-          </ol>
-        )}
       </section>
       <form className="panel" onSubmit={maak}>
         {!profielNaam && (

@@ -14,7 +14,7 @@ import { aantalKittens, datumISONL, geboorteMarge, herplaatsingNaam, rasPaarVoor
 import { createClient } from '@/lib/supabase/browser';
 import { vernieuwPagina } from '@/lib/vernieuw';
 import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel, SamenSoort } from '@/lib/types';
-import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
+import OnboardingStepper, { inVolgendProces, ONBOARDING_STAPPEN, VOLGEND_STAPPEN } from '@/components/OnboardingStepper';
 import Checklist, { ganaar } from './Checklist';
 import GezondheidPaneel from './GezondheidPaneel';
 import Zichtbaarheid from './Zichtbaarheid';
@@ -270,6 +270,10 @@ export default function Beheer({
   const goedgekeurd = nest.controle_status === 'goedgekeurd';
   const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
   const toonStepper = eersteNestje && !nest.afgerond;
+  // Tweede of later nestje, nog vers: kortere stappenbalk (Nestje → Compleet maken → Promoten), met
+  // "Opslaan en verder" naar Promoten. De rest van de pagina blijft zoals bij een lopend nestje.
+  const volgendProces = !eersteNestje && inVolgendProces(nest);
+  const inProces = toonStepper || volgendProces;
   // Nog niet geboren (uitgerekende datum), of nog binnen twee weken daarna: naam, geslacht, vacht en
   // prijs zijn dan nog niet verplicht (zie geboorteMarge).
   const marge = geboorteMarge(nest);
@@ -305,7 +309,7 @@ export default function Beheer({
       setVerderGeprobeerd((x) => x + 1);
       return;
     }
-    router.push(profiel?.over_jou_ingevuld ? `/beheer/${opgeslagen.id}/promoten` : '/beheer/profiel');
+    router.push(!eersteNestje || profiel?.over_jou_ingevuld ? `/beheer/${opgeslagen.id}/promoten` : '/beheer/profiel');
   }
 
   return (
@@ -329,6 +333,16 @@ export default function Beheer({
             { label: ONBOARDING_STAPPEN[2], href: `/beheer/${nest.id}` },
             { label: ONBOARDING_STAPPEN[3], href: stap3Klaar ? '/beheer/profiel' : null },
             { label: ONBOARDING_STAPPEN[4], href: goedgekeurd || stap4Klaar ? `/beheer/${nest.id}/promoten` : null },
+          ]}
+        />
+      )}
+      {volgendProces && (
+        <OnboardingStepper
+          huidige={2}
+          stappen={[
+            { label: VOLGEND_STAPPEN[0], href: null },
+            { label: VOLGEND_STAPPEN[1], href: `/beheer/${nest.id}` },
+            { label: VOLGEND_STAPPEN[2], href: goedgekeurd || stap3Klaar ? `/beheer/${nest.id}/promoten` : null },
           ]}
         />
       )}
@@ -505,12 +519,12 @@ export default function Beheer({
           openStandaard={toonStepper || !nest.whatsapp_nummer}
           eersteNestje={eersteNestje}
           profielNaam={profiel?.naam ?? null}
-          onVerder={toonStepper ? verderNaOpslaan : undefined}
-          knopTekst={toonStepper ? 'Opslaan en verder' : undefined}
+          onVerder={inProces ? verderNaOpslaan : undefined}
+          knopTekst={inProces ? 'Opslaan en verder' : undefined}
         />
       </div>
 
-      {toonStepper && verderGeprobeerd > 0 && mistVoorVerder.length > 0 && (
+      {inProces && verderGeprobeerd > 0 && mistVoorVerder.length > 0 && (
         <section className="panel" id="verder-mist" role="alert" aria-labelledby="verder-mist-kop">
           <div className="cl-stand actie">
             <strong id="verder-mist-kop">Nog niet alles is ingevuld</strong>

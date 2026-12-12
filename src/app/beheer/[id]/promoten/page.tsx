@@ -6,7 +6,7 @@ import { CONFIG } from '@/lib/config';
 import type { Kitten, Nest } from '@/lib/types';
 import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
-import OnboardingStepper, { HERPLAATSING_STAPPEN, ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
+import OnboardingStepper, { HERPLAATSING_STAPPEN, inVolgendProces, ONBOARDING_STAPPEN, VOLGEND_STAPPEN } from '@/components/OnboardingStepper';
 import { herplaatsingNaam, zoektThuis } from '@/lib/nest';
 
 export const metadata: Metadata = { title: 'Je pagina promoten', robots: { index: false } };
@@ -101,6 +101,17 @@ export default async function PromotenPagina({ params }: { params: Promise<{ id:
             { label: ONBOARDING_STAPPEN[2], href: `/beheer/${nest.id}` },
             { label: ONBOARDING_STAPPEN[3], href: '/beheer/profiel' },
             { label: ONBOARDING_STAPPEN[4], href: `/beheer/${nest.id}/promoten` },
+          ]}
+        />
+      )}
+
+      {!eersteNestje && !herplaatsing && inVolgendProces(nest) && (
+        <OnboardingStepper
+          huidige={3}
+          stappen={[
+            { label: VOLGEND_STAPPEN[0], href: null },
+            { label: VOLGEND_STAPPEN[1], href: `/beheer/${nest.id}` },
+            { label: VOLGEND_STAPPEN[2], href: `/beheer/${nest.id}/promoten` },
           ]}
         />
       )}

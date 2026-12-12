@@ -1,7 +1,7 @@
 /**
  * Bolletjes-balk voor het aanmaakproces van een allereerste nestje (naam en link → nestje aanmaken →
  * nestje compleet maken → profiel compleet maken → promoten). Alleen te zien bij het allereerste
- * nestje van een account; daarna is iemand al "ingewerkt" en komt deze balk niet meer terug.
+ * nestje van een account. Een volgend nestje krijgt een kortere balk (VOLGEND_STAPPEN).
  */
 export type OnboardingStap = {
   label: string;
@@ -14,6 +14,18 @@ export const ONBOARDING_STAPPEN = ['Naam en link', 'Nestje', 'Compleet maken', '
 /** Lichtere versie voor een nieuw account dat begint met een herplaatsing: geen profiellink en geen
  *  "Over jou" (één kitten herplaatsen is meestal eenmalig), wel compleet maken en delen. */
 export const HERPLAATSING_STAPPEN = ['Herplaatsing', 'Compleet maken', 'Delen'];
+
+/** Voor een tweede (of later) nestje: dezelfde stappen, maar zonder "Naam en link" en "Over jou",
+ *  want die zijn bij het eerste nestje al gedaan. */
+export const VOLGEND_STAPPEN = ['Nestje', 'Compleet maken', 'Promoten'];
+
+/** Een volgend nestje toont de stappen zolang het nog vers is (twee weken na aanmaken) en niet
+ *  afgesloten: daarna is het gewoon een lopend nestje en zou de balk alleen in de weg zitten. */
+export const VOLGEND_DAGEN = 14;
+export function inVolgendProces(nest: { afgerond: boolean; soort?: string | null; aangemaakt_op?: string | null }, nu = Date.now()) {
+  if (nest.afgerond || nest.soort === 'herplaatsing' || !nest.aangemaakt_op) return false;
+  return nu - new Date(nest.aangemaakt_op).getTime() < VOLGEND_DAGEN * 864e5;
+}
 
 export default function OnboardingStepper({ huidige, stappen }: { huidige: number; stappen: OnboardingStap[] }) {
   return (
