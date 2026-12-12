@@ -7,8 +7,8 @@ import AlIngelogd from './AlIngelogd';
  * Staat op /login (inloggen) en /verkopen (uitleg voor nieuwe verkopers).
  */
 export default function VerkoperStart({
-  ingelogd = false, fout = false, terugkerend = false,
-}: { ingelogd?: boolean; fout?: boolean; terugkerend?: boolean }) {
+  ingelogd = false, fout = false, terugkerend = false, kopersTip = false,
+}: { ingelogd?: boolean; fout?: boolean; terugkerend?: boolean; kopersTip?: boolean }) {
   return (
     <main className="wrap breed">
       <div className="bar">
@@ -18,6 +18,18 @@ export default function VerkoperStart({
 
       <div className="start-grid">
         <section className="start-form" aria-labelledby="start-kop">
+          {/* Veel kopers loggen in en doen daarna niets: zij denken dat inloggen nodig is om te reageren. */}
+          {kopersTip && !ingelogd && (
+            <aside className="koper-tip" aria-labelledby="koper-tip-kop">
+              <strong id="koper-tip-kop">Op zoek naar een kitten?</strong>
+              <p>
+                Daarvoor hoef je niet in te loggen. Kies een nestje en reageer direct via de knop op die pagina: met WhatsApp
+                of via de wachtlijst.
+              </p>
+              <Link className="btn ghost klein" href="/kittens">Bekijk kittens →</Link>
+              <p className="hint">Inloggen is alleen voor wie zelf kittens of een kat plaatst.</p>
+            </aside>
+          )}
           {terugkerend ? (
             <>
               <h1 id="start-kop">Log in bij je nestjes</h1>

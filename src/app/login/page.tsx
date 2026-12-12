@@ -12,5 +12,5 @@ export default async function LoginPagina({ searchParams }: { searchParams: Prom
   } = await supabase.auth.getUser();
   if (user) redirect('/beheer');
   const { fout, terug } = await searchParams;
-  return <VerkoperStart fout={Boolean(fout)} terugkerend={Boolean(terug)} />;
+  return <VerkoperStart fout={Boolean(fout)} terugkerend={Boolean(terug)} kopersTip />;
 }
