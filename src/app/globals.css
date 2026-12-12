@@ -1309,7 +1309,6 @@ a.ckop-ras:hover, a.ckop-ras:focus-visible { border-color: var(--free); color: v
 }
 .start-keuze:hover, .start-keuze:focus-visible { border-color: var(--free); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
 .start-keuze.hoofd { border: 2px solid var(--free); }
-.start-keuze-icoon { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; background: var(--free-bg); display: grid; place-items: center; font-size: 24px; }
 .start-keuze-tekst { flex: 1 1 auto; min-width: 0; display: block; }
 .start-keuze-tekst strong { display: block; font-size: 17px; margin-bottom: 2px; }
 .start-keuze-tekst span { display: block; font-size: 14.5px; color: var(--muted); line-height: 1.45; }
@@ -1323,7 +1322,6 @@ a.ckop-ras:hover, a.ckop-ras:focus-visible { border-color: var(--free); color: v
 .veld .link-veld:focus-within { outline: 2px solid var(--free); outline-offset: 1px; }
 @media (max-width: 560px) {
   .start-keuze { padding: 14px 14px; gap: 12px; }
-  .start-keuze-icoon { width: 40px; height: 40px; font-size: 20px; }
 }
 
 /* Contact in de kopkaart van de catterypagina: WhatsApp-knop en sociale links. */

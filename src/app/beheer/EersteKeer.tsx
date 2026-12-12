@@ -49,7 +49,6 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
       {!keuze ? (
         <div className="start-keuzes">
           <button type="button" className="start-keuze hoofd" onClick={() => setKeuze('nest')}>
-            <span className="start-keuze-icoon" aria-hidden="true">🐱</span>
             <span className="start-keuze-tekst">
               <strong>Een nestje kittens</strong>
               <span>Eén eigen pagina met de moeder, alle kittens en wie jij bent. In 5 stappen online.</span>
@@ -57,7 +56,6 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
             <span className="start-keuze-pijl" aria-hidden="true">→</span>
           </button>
           <Link className="start-keuze" href="/beheer/herplaatsing/nieuw">
-            <span className="start-keuze-icoon" aria-hidden="true">🏠</span>
             <span className="start-keuze-tekst">
               <strong>Een kitten of kat herplaatsen</strong>
               <span>Eén dier, of tot 4 die samen verhuizen. Snel online in 3 stappen.</span>
@@ -65,7 +63,6 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
             <span className="start-keuze-pijl" aria-hidden="true">→</span>
           </Link>
           <Link className="start-keuze" href="/beheer/cattery">
-            <span className="start-keuze-icoon" aria-hidden="true">⭐</span>
             <span className="start-keuze-tekst">
               <strong>Mijn cattery, nog zonder nestje</strong>
               <span>Kopers vinden je bij Catteries, al voordat er kittens zijn. We controleren eerst je inschrijving.</span>
