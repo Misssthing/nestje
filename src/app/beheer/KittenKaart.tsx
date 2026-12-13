@@ -8,7 +8,7 @@ import { CONFIG } from '@/lib/config';
 import { prijsVerplicht, STATUS_LABEL, STATUSSEN } from '@/lib/nest';
 import type { Foto, Kitten, KittenMetFotos, SamenSoort } from '@/lib/types';
 
-const VACHTEN = ['zwart', 'zwart/wit', 'rood', 'rood/wit', 'cyperse', 'cyperse/wit', 'schildpad', 'lapjes', 'blauw', 'blauw/wit', 'crème', 'wit'];
+import { MAX_VACHTKLEUREN, VACHTKLEUREN, vachtKnoppen, vachtZin } from '@/lib/vachtkleur';
 
 type Props = {
   kitten: KittenMetFotos;
@@ -66,7 +66,12 @@ export default function KittenKaart({
   const [geboren, setGeboren] = useState(geboortedatum ?? '');
   useEffect(() => setGeboren(geboortedatum ?? ''), [geboortedatum]);
   const [naam, setNaam] = useState(kitten.naam);
-  const [vacht, setVacht] = useState(kitten.vacht ?? '');
+  // Vacht: aanklikken in plaats van typen (zie lib/vachtkleur). "Meer kleuren" staat open als er al zo'n kleur gekozen is.
+  const vachtStart = vachtKnoppen(kitten.vacht);
+  const [meerKleuren, setMeerKleuren] = useState(() =>
+    vachtStart.ids.some((id) => VACHTKLEUREN.find((k) => k.id === id)?.meer),
+  );
+  const [vachtMelding, setVachtMelding] = useState('');
   const [prijs, setPrijs] = useState(kitten.prijs != null ? String(kitten.prijs) : '');
   const [omschrijving, setOmschrijving] = useState(kitten.omschrijving ?? '');
   const [notitie, setNotitie] = useState(kitten.notitie ?? '');
@@ -79,9 +84,18 @@ export default function KittenKaart({
     if (n !== kitten.naam) onWijzig({ naam: n }, 'Naam opgeslagen');
   }
 
-  function bewaarVacht() {
-    const v = vacht.trim();
-    if (v !== (kitten.vacht ?? '')) onWijzig({ vacht: v || null }, 'Vacht opgeslagen');
+  function wisselKleur(id: string) {
+    // Een oude, vrij getypte vacht die we niet helemaal herkennen, telt bij de eerste klik niet mee:
+    // dan begin je opnieuw met alleen de aangeklikte kleur.
+    const huidig = vachtStart.herkend ? vachtStart.ids : [];
+    const aan = huidig.includes(id);
+    if (!aan && huidig.length >= MAX_VACHTKLEUREN) {
+      setVachtMelding(`Kies er maximaal ${MAX_VACHTKLEUREN}. Klik eerst een andere kleur uit.`);
+      return;
+    }
+    setVachtMelding('');
+    const nieuw = aan ? huidig.filter((x) => x !== id) : [...huidig, id];
+    onWijzig({ vacht: vachtZin(nieuw) || null }, 'Kleur opgeslagen');
   }
 
   function bewaarPrijs() {
@@ -202,20 +216,34 @@ export default function KittenKaart({
             ))}
           </div>
         </div>
-        <label className="veld" style={{ margin: 0 }}>
-          <span>Vacht {!verwacht && <span className="verplicht" aria-hidden="true">*</span>}</span>
-          <input
-            list="vachten"
-            value={vacht}
-            maxLength={60}
-            placeholder="Bijv. zwart/wit"
-            onChange={(e) => setVacht(e.target.value)}
-            onBlur={bewaarVacht}
-          />
-          <datalist id="vachten">
-            {VACHTEN.map((v) => <option key={v} value={v} />)}
-          </datalist>
-        </label>
+      </div>
+
+      <div className="veld" style={{ margin: 0 }}>
+        <span>Kleur {!verwacht && <span className="verplicht" aria-hidden="true">*</span>}</span>
+        {kitten.vacht && !vachtStart.herkend && (
+          <p className="hint" style={{ margin: '0 0 6px' }}>
+            Nu staat er: “{kitten.vacht}”. Klik hieronder de kleuren aan, dan vervangen we dat.
+          </p>
+        )}
+        <div className="gz" role="group" aria-label="Kleur van de vacht">
+          {VACHTKLEUREN.filter((k) => !k.meer || meerKleuren).map((k) => (
+            <button key={k.id} type="button" aria-pressed={vachtStart.herkend && vachtStart.ids.includes(k.id)} onClick={() => wisselKleur(k.id)}>
+              {k.label}
+            </button>
+          ))}
+          {!meerKleuren && (
+            <button type="button" onClick={() => setMeerKleuren(true)} style={{ borderStyle: 'dashed' }}>
+              + Meer kleuren
+            </button>
+          )}
+        </div>
+        {vachtMelding ? (
+          <p className="hint" role="status" style={{ color: 'var(--opt)' }}>{vachtMelding}</p>
+        ) : (
+          <p className="hint">
+            {vachtStart.herkend && kitten.vacht ? `Op de pagina: ${kitten.vacht}. ` : ''}Maximaal {MAX_VACHTKLEUREN}, bijvoorbeeld rood + cypers + met wit.
+          </p>
+        )}
       </div>
 
       {rasKeuze && (() => {

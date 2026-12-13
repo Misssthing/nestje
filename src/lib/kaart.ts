@@ -1,6 +1,7 @@
 import { fotoThumbUrl } from '@/lib/config';
 import { aantalDieren, aantalKittens, aftelling, isKatHerplaatsing, dagen, nestTitel, prijsRangeNL, rasDelen, VERKOPER_LABEL, typeTekst } from '@/lib/nest';
 import type { OverzichtNest } from '@/lib/types';
+import { vachtLabels } from '@/lib/vachtkleur';
 import type { NestKaartData } from '@/components/NestKaart';
 
 /** Rassen van een nestje, zonder dubbele: "Brits korthaar × Brits langhaar" */
@@ -74,6 +75,8 @@ export function naarKaart(n: OverzichtNest): NestKaartData {
     catteryGecontroleerd: n.verkoper === 'fokker' && n.cattery_gecontroleerd === true,
     fotos,
     verhuisd: n.verhuisd === true,
+    // Kleuren van de kittens als labels: alleen aangeklikte (herkende) kleuren, nooit vrije tekst.
+    kleuren: vachtLabels(n.kitten_vachten),
     // Herplaatsing van meer kittens: die verhuizen altijd samen. Anders: kittens die alleen samen gaan.
     samen: n.verhuisd || a.verwacht
       ? null

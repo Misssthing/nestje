@@ -25,6 +25,8 @@ export type NestKaartData = {
   verhuisd?: boolean;
   /** Bijv. "2 verhuizen samen": vrije kittens die alleen samen een nieuw thuis zoeken */
   samen?: string | null;
+  /** Kleuren van de kittens, bijv. ["Lilac", "Blauw"], maximaal drie */
+  kleuren?: string[];
 };
 
 /**
@@ -134,6 +136,11 @@ export default function NestKaart({ n, klein = false }: { n: NestKaartData; klei
         {n.regels.filter(Boolean).map((r) => (
           <span key={r} className="nkaart-regel">{r}</span>
         ))}
+        {n.kleuren && n.kleuren.length > 0 && (
+          <span className="nkaart-kleuren" aria-label={`Kleuren: ${n.kleuren.join(', ')}`}>
+            {n.kleuren.map((k) => <span key={k} className="nkaart-kleur">{k}</span>)}
+          </span>
+        )}
         {(n.verkoper || n.prijs) && (
           <span className="nkaart-voet">
             {n.verkoper && <span className="nkaart-verkoper">{n.verkoper}</span>}
