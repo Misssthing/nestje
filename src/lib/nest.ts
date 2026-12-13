@@ -151,6 +151,13 @@ export const RAS_ALIASSEN: Record<string, string> = {
   'kurilian bobtail': 'Kurilen bobtail', 'khao manee': 'Khao Manee', siamese: 'Siamees', abyssinian: 'Abessijn',
   'russian blue': 'Russisch blauw', 'turkish angora': 'Turkse angora', 'turkish van': 'Turkse van', burmese: 'Burmees',
   'egyptian mau': 'Egyptische mau', 'american shorthair': 'Amerikaanse korthaar', 'neva masquarade': 'Neva Masquerade',
+  // Neva Masquerade wordt vaak samen met "Siberische" getypt. Het blijft Neva Masquerade; via RAS_OOK_BIJ
+  // verschijnt het nestje toch ook bij het filter "Siberische kat".
+  neva: 'Neva Masquerade', nem: 'Neva Masquerade', 'neva masq': 'Neva Masquerade', 'neva maskerade': 'Neva Masquerade',
+  'siberische neva masquerade': 'Neva Masquerade', 'siberische neva masquarade': 'Neva Masquerade', 'siberische neva': 'Neva Masquerade',
+  'siberian neva masquerade': 'Neva Masquerade', 'siberische kat neva masquerade': 'Neva Masquerade',
+  'siberische kat (neva masquerade)': 'Neva Masquerade', 'siberische boskat neva masquerade': 'Neva Masquerade',
+  'neva masquerade siberische kat': 'Neva Masquerade', 'neva masquerade (siberische kat)': 'Neva Masquerade',
   'huis kat': 'Huiskat', 'gewone huiskat': 'Huiskat', 'russisch blauwe': 'Russisch blauw', okh: 'Oosterse korthaar',
   'amerikaanse curl': 'American Curl', americancurl: 'American Curl', 'american curl shorthair': 'American Curl', 'american curl longhair': 'American Curl',
 };
