@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Voet from '@/components/Voet';
 import ZoekFilters, { SOORTEN } from '@/components/ZoekFilters';
 import { CONFIG, metUtm } from '@/lib/config';
-import { aftelling, PROVINCIES, RASSEN_ALGEMEEN, rasDelen } from '@/lib/nest';
+import { aftelling, PROVINCIES, RASSEN_ALGEMEEN, rasDelen, rassenBijFilter } from '@/lib/nest';
 import { naarKaart } from '@/lib/kaart';
 import NestKaart from '@/components/NestKaart';
 import Artikelen from '@/components/Artikelen';
@@ -80,9 +80,13 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
     if (ras) {
       // Grove voorfilter in de database, vóór de limit van 200: anders valt een ouder nestje buiten de laatste 200
       // en wordt het hieronder nooit meer bekeken, ook al past het ras perfect. Hieronder volgt nog de exacte match.
-      const rasVeilig = ras.replace(/[%,()*:]/g, ' ').trim().slice(0, 60);
-      // Ook nestjes met een kitten van dit ras (korthaar/langhaar-paar, zie kittens.ras).
-      q = q.or(`moeder_ras.ilike.*${rasVeilig}*,vader_ras.ilike.*${rasVeilig}*,kitten_rassen.cs.{"${rasVeilig}"}`);
+      // Ook nestjes met een kitten van dit ras (korthaar/langhaar-paar, zie kittens.ras), en verwante rassen
+      // (bij "Siberische kat" ook Neva Masquerade, zie RAS_OOK_BIJ).
+      const voorwaarden = [ras, ...rassenBijFilter(ras).slice(1)].flatMap((r) => {
+        const rasVeilig = r.replace(/[%,()*:"]/g, ' ').trim().slice(0, 60);
+        return [`moeder_ras.ilike.*${rasVeilig}*`, `vader_ras.ilike.*${rasVeilig}*`, `kitten_rassen.cs.{"${rasVeilig}"}`];
+      });
+      q = q.or(voorwaarden.join(','));
     }
     if (alleenVrij) q = q.gt('vrij', 0);
     // Kater of poes: alleen nestjes met een vrije kater of poes
@@ -100,9 +104,11 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
       : Promise.resolve({ data: [] as OverzichtNest[] }),
   ]);
   const rasGezocht = ras.toLowerCase();
+  // Het gekozen ras plus verwante rassen die ook meetellen (Siberische kat → ook Neva Masquerade).
+  const rasPast = (r: string) => rassenBijFilter(ras).includes(r.toLowerCase());
   const nesten = (data ?? []).filter((n) => {
     // Ras: zelfde logica als de telling in het filter (afkortingen netjes, een kruising telt bij beide rassen).
-    if (rasGezocht && !rassenMetStamboom(n).some((r) => r.toLowerCase() === rasGezocht)) return false;
+    if (rasGezocht && !rassenMetStamboom(n).some(rasPast)) return false;
     if (!binnenVier && !alleenVerwacht) return true;
     const a = aftelling(n.geboortedatum, n.verhuisleeftijd_weken);
     if (alleenVerwacht && !a.verwacht) return false;
@@ -134,7 +140,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
   for (const b of tijdBlokken) b.nesten = stamboomEerst(b.nesten);
   const beschikbaar = tijdBlokken.reduce((som, b) => som + b.nesten.length, 0);
   const verhuisdNesten = (verhuisdData ?? []).filter(
-    (n) => !rasGezocht || rassenMetStamboom(n).some((r) => r.toLowerCase() === rasGezocht),
+    (n) => !rasGezocht || rassenMetStamboom(n).some(rasPast),
   );
   // Los blok onder de stamboom-lijst: nestjes zonder stamboom waarvan de verkoper zelf denkt dat de
   // kitten op dit ras lijkt ("Lijkt op"). Blijft apart van de hoofdlijst/het rasfilter hierboven, dat

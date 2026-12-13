@@ -155,6 +155,19 @@ export const RAS_ALIASSEN: Record<string, string> = {
   'amerikaanse curl': 'American Curl', americancurl: 'American Curl', 'american curl shorthair': 'American Curl', 'american curl longhair': 'American Curl',
 };
 
+/** Rassen die bij het rasfilter van een verwant ras ook meetellen. Neva Masquerade is bij FIFe een eigen ras,
+ *  maar bij TICA/WCF een Siberische kat colourpoint: een koper die op "Siberische kat" zoekt, ziet ze dus ook.
+ *  Andersom niet: wie op "Neva Masquerade" zoekt, wil alleen de colourpoints. Sleutels in kleine letters. */
+export const RAS_OOK_BIJ: Record<string, string[]> = {
+  'siberische kat': ['Neva Masquerade'],
+};
+
+/** Alle rassen (kleine letters) die bij het filter op dit ras horen: het ras zelf plus de verwante rassen. */
+export function rassenBijFilter(ras: string): string[] {
+  const l = ras.trim().toLowerCase();
+  return [l, ...(RAS_OOK_BIJ[l] ?? []).map((r) => r.toLowerCase())];
+}
+
 /** Scheidingstekens tussen twee rassen in één veld, zoals “BKH x BLH” of “Ragdoll/Maine Coon”. */
 export const RAS_SCHEIDING = /\s+(?:x|×|en)\s+|\s*[×/+&]\s*/i;
 

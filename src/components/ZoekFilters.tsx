@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { PROVINCIES, RASSEN, RASSEN_ALGEMEEN, rasDelen } from '@/lib/nest';
+import { PROVINCIES, RASSEN, RASSEN_ALGEMEEN, rasDelen, rassenBijFilter } from '@/lib/nest';
 import { createPublicClient } from '@/lib/supabase/public';
 
 export const SOORTEN: Record<string, string> = {
@@ -66,8 +66,9 @@ export default async function ZoekFilters({
   // Hoeveel nestjes er per ras in het overzicht staan. Een kruising telt mee bij beide rassen.
   const aantalPerRas = new Map<string, number>();
   for (const r of rassenFilter) {
-    const zoek = r.toLowerCase();
-    aantalPerRas.set(r, rassenPerNest.filter((set) => set.has(zoek)).length);
+    // Verwante rassen tellen mee, net als in het overzicht (Siberische kat → ook Neva Masquerade).
+    const zoek = rassenBijFilter(r);
+    aantalPerRas.set(r, rassenPerNest.filter((set) => zoek.some((z) => set.has(z))).length);
   }
   const metNestjes = rassenFilter.filter((r) => (aantalPerRas.get(r) ?? 0) > 0);
   const zonderNestjes = rassenFilter.filter((r) => (aantalPerRas.get(r) ?? 0) === 0);

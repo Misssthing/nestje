@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { vindLanding } from '@/lib/landing';
 import { createPublicClient } from '@/lib/supabase/public';
 import OverzichtPagina, { type Zoek } from '../OverzichtPagina';
-import { rasDelen } from '@/lib/nest';
+import { rasDelen, rassenBijFilter } from '@/lib/nest';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     l.soort === 'provincie'
       ? n.provincie === l.naam
       : [...rasDelen(n.moeder_ras), ...rasDelen(n.vader_ras), ...(n.stamboom === true ? (n.kitten_rassen as string[] | null) ?? [] : [])].some(
-          (r) => r.toLowerCase() === l.naam.toLowerCase(),
+          (r) => rassenBijFilter(l.naam).includes(r.toLowerCase()),
         ),
   );
   return {
