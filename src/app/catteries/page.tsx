@@ -24,6 +24,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       'Catteries op Nestje: fokkers met stamboom, aangesloten bij een vereniging. Bekijk hun nestjes en lees wie ze zijn.',
     alternates: { canonical: '/catteries' },
     robots: zoek || ras || provincie || gecontroleerd || dekkater ? { index: false, follow: true } : { index: true, follow: true },
+    // Plaatje bij het delen van de link (WhatsApp, Facebook).
+    openGraph: {
+      title: 'Catteries met stamboom | Nestje · kattenverzorging.com',
+      description: 'Catteries op Nestje: fokkers met stamboom, aangesloten bij een vereniging. Bekijk hun nestjes en lees wie ze zijn.',
+      type: 'website', locale: 'nl_NL', siteName: 'Nestje van kattenverzorging.com', url: '/catteries',
+      images: [{ url: '/catteries-header.jpg', width: 1600, height: 900, alt: 'Catteries op Nestje' }],
+    },
   };
 }
 

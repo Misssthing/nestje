@@ -24,7 +24,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     alternates: { canonical: vast ? `/kittens/${vast.slug}` : '/kittens' },
     // Gefilterde varianten niet apart in Google; de hoofdpagina wel.
     robots: gefilterd ? { index: false, follow: true } : { index: true, follow: true },
-    openGraph: { title: 'Kittens te koop | Nestje · kattenverzorging.com', type: 'website', locale: 'nl_NL', siteName: 'Nestje van kattenverzorging.com', url: '/kittens' },
+    openGraph: { title: 'Kittens te koop | Nestje · kattenverzorging.com', type: 'website', locale: 'nl_NL', siteName: 'Nestje van kattenverzorging.com', url: '/kittens',
+      // Plaatje bij het delen van de link (WhatsApp, Facebook).
+      images: [{ url: '/kittens-header.jpg', width: 1600, height: 900, alt: 'Twee slapende kittens' }] },
   };
 }
 

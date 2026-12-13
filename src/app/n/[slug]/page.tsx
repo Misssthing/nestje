@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import { aantalDieren, aantalKittens, aftelling, dagen, datumNL, isKatHerplaatsing, nestTitel } from '@/lib/nest';
+import { aantalDieren, aantalKittens, aftelling, dagen, datumNL, isKatHerplaatsing, nestTitel, rasDelen } from '@/lib/nest';
+import { CONFIG } from '@/lib/config';
+import { landingVoor } from '@/lib/landing';
 import { rasVan } from '@/lib/kaart';
 import { haalNestje } from './data';
 import NestjesWeergave from './Weergave';
@@ -66,7 +68,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/**
+ * Kruimelpad voor Google: "Kittens › Maine Coon › dit nestje". Google toont dat als nette regel boven de
+ * titel in de zoekresultaten. De middelste stap is de vaste raspagina (alleen met stamboom, want die
+ * pagina toont alleen stamboomnestjes), anders de vaste provinciepagina. Alleen voor nestjes die in
+ * Google mogen staan.
+ */
+async function kruimelpad(slug: string) {
+  const data = await haalNestje(slug);
+  if (!data || !data.nest.vrijgegeven || !data.inOverzicht) return null;
+  const { nest } = data;
+  const siteUrl = CONFIG.siteUrl;
+  const midden =
+    nest.soort === 'eigen'
+      ? (nest.stamboom === true
+          ? [...rasDelen(nest.moeder_ras), ...rasDelen(nest.vader_ras)].map((r) => landingVoor('ras', r)).find(Boolean)
+          : null) ?? (nest.provincie ? landingVoor('provincie', nest.provincie) : null)
+      : null;
+  const stappen = [
+    { name: 'Kittens', item: `${siteUrl}/kittens` },
+    ...(midden ? [{ name: midden.naam, item: `${siteUrl}/kittens/${midden.slug}` }] : []),
+    { name: nestTitel(nest), item: `${siteUrl}/n/${nest.slug}` },
+  ];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: stappen.map((s, i) => ({ '@type': 'ListItem', position: i + 1, ...s })),
+  };
+}
+
 export default async function NestjesPagina({ params }: Props) {
   const { slug } = await params;
-  return <NestjesWeergave slug={slug} />;
+  const pad = await kruimelpad(slug);
+  return (
+    <>
+      {pad && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pad).replace(/</g, '\\u003c') }} />}
+      <NestjesWeergave slug={slug} />
+    </>
+  );
 }
