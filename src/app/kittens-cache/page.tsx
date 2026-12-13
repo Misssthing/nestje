@@ -39,6 +39,8 @@ const SITENAAM = {
       name: 'Nestje',
       url: `${CONFIG.siteUrl}/`,
       logo: `${CONFIG.siteUrl}/icons/icon-512.png`,
+      // Eigen profielen op sociale media: zo weet Google zeker dat die bij Nestje horen.
+      sameAs: ['https://www.instagram.com/nestjespagina/'],
       parentOrganization: { '@type': 'Organization', name: 'kattenverzorging.com', url: CONFIG.moederSiteUrl },
     },
   ],
