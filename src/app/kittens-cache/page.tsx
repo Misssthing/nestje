@@ -28,7 +28,8 @@ const SITENAAM = {
       name: 'Nestje',
       alternateName: ['Nestje van kattenverzorging.com', 'Nestje kattenverzorging'],
       url: `${CONFIG.siteUrl}/`,
-      publisher: { '@id': `${CONFIG.siteUrl}/#organisatie` },
+      // Bewust geen publisher-verwijzing naar de organisatie hieronder: dan nest Google de organisatie
+      // in de WebSite, en de Rich Results Test herkent het logo alleen als losse Organization.
     },
     // Het logo voor Google (Search Console "Logo's", en het logo bij de naam in de zoekresultaten).
     // Vierkant en groot genoeg (minimaal 112×112), want Google snijdt een breed logo vaak bij.
