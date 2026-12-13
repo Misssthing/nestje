@@ -21,10 +21,26 @@ export function generateMetadata(): Promise<Metadata> {
  */
 const SITENAAM = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Nestje',
-  alternateName: ['Nestje van kattenverzorging.com', 'Nestje kattenverzorging'],
-  url: `${CONFIG.siteUrl}/`,
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${CONFIG.siteUrl}/#website`,
+      name: 'Nestje',
+      alternateName: ['Nestje van kattenverzorging.com', 'Nestje kattenverzorging'],
+      url: `${CONFIG.siteUrl}/`,
+      publisher: { '@id': `${CONFIG.siteUrl}/#organisatie` },
+    },
+    // Het logo voor Google (Search Console "Logo's", en het logo bij de naam in de zoekresultaten).
+    // Vierkant en groot genoeg (minimaal 112×112), want Google snijdt een breed logo vaak bij.
+    {
+      '@type': 'Organization',
+      '@id': `${CONFIG.siteUrl}/#organisatie`,
+      name: 'Nestje',
+      url: `${CONFIG.siteUrl}/`,
+      logo: `${CONFIG.siteUrl}/icons/icon-512.png`,
+      parentOrganization: { '@type': 'Organization', name: 'kattenverzorging.com', url: CONFIG.moederSiteUrl },
+    },
+  ],
 };
 
 export default async function OverzichtBewaard() {
