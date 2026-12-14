@@ -1,9 +1,20 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { isAdmin } from '@/lib/controle';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, isUuid } from '@/lib/wachtlijst/server';
+
+/**
+ * Na een ingreep van de beheerder meteen de openbare pagina's verversen, in plaats van te wachten tot
+ * de cache verloopt (nestjespagina's een uur, het kittenoverzicht en de ras-/provinciepagina's een kwartier).
+ */
+function ververs() {
+  revalidatePath('/n/[slug]', 'page');
+  revalidatePath('/kittens-cache');
+  revalidatePath('/kittens-cache/[pagina]', 'page');
+}
 
 /** Verwijdert een willekeurig nestje (ook van een andere verkoper). Alleen voor de beheerder. */
 export async function verwijderNestje(f: FormData) {
@@ -16,6 +27,7 @@ export async function verwijderNestje(f: FormData) {
   if (isUuid(id)) {
     // on delete cascade ruimt kittens, foto's en wachtlijst-aanmeldingen van dit nestje vanzelf mee op.
     await adminClient().from('nests').delete().eq('id', id);
+    ververs();
   }
   redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&verwijderd=1`);
 }
@@ -35,6 +47,7 @@ export async function wisselVerborgen(f: FormData) {
   const verborgen = f.get('verborgen') === '1';
   if (isUuid(id)) {
     await adminClient().from('nests').update({ verborgen }).eq('id', id);
+    ververs();
   }
   redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&${verborgen ? 'verborgen=1' : 'teruggezet=1'}`);
 }
@@ -54,6 +67,7 @@ export async function wisselKittenfotoNegeren(f: FormData) {
   const kittenfotoNegeren = f.get('kittenfoto_negeren') === '1';
   if (isUuid(id)) {
     await adminClient().from('nests').update({ kittenfoto_negeren: kittenfotoNegeren }).eq('id', id);
+    ververs();
   }
   redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&${kittenfotoNegeren ? 'negeer-aan=1' : 'negeer-uit=1'}`);
 }
@@ -73,6 +87,7 @@ export async function wisselPrijsNegeren(f: FormData) {
   const prijsNegeren = f.get('prijs_negeren') === '1';
   if (isUuid(id)) {
     await adminClient().from('nests').update({ prijs_negeren: prijsNegeren }).eq('id', id);
+    ververs();
   }
   redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&${prijsNegeren ? 'prijs-negeer-aan=1' : 'prijs-negeer-uit=1'}`);
 }
