@@ -796,9 +796,10 @@ CREATE OR REPLACE FUNCTION public.nestje_vrijgegeven(p_nest uuid)
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  select (n.soort in ('vondeling', 'herplaatsing') or n.moeder_foto is not null)
-     and nullif(trim(n.moeder_ras), '') is not null
-     and (nestje_kittens_nog_niet_verplicht(n.geboortedatum, n.aangemaakt_op) or nestje_kittens_compleet(n.id))
+  select n.controle_status = 'goedgekeurd'
+     or ((n.soort in ('vondeling', 'herplaatsing') or n.moeder_foto is not null)
+         and nullif(trim(n.moeder_ras), '') is not null
+         and (nestje_kittens_nog_niet_verplicht(n.geboortedatum, n.aangemaakt_op) or nestje_kittens_compleet(n.id)))
   from nests n
   where n.id = p_nest
 $function$

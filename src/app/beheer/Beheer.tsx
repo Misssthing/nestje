@@ -284,7 +284,8 @@ export default function Beheer({
     !nest.afgerond &&
     stappen(nest, kittens, nestFotos, profiel).some((s) => (s.id === 'namen' || s.id === 'kittenfotos') && !s.klaar);
   // Werkt de link nu al? Zo niet (bijv. nog geen moederfoto), dan niet beloven dat de pagina "online blijft".
-  const linkWerktNu = !stappen(nest, kittens, nestFotos, profiel).some((s) => s.voorLink && !s.klaar);
+  // Goedgekeurd door Nestje? Dan blijft de pagina online, ook als er iets ontbreekt (zie nestje_vrijgegeven).
+  const linkWerktNu = goedgekeurd || !stappen(nest, kittens, nestFotos, profiel).some((s) => s.voorLink && !s.klaar);
   const margeOnline = linkWerktNu
     ? ` Geen haast: tot ${datumISONL(marge.tot)} blijft je pagina gewoon online zoals hij nu is.`
     : ` Je pagina staat nog niet online: maak eerst de stappen met een ster hieronder af, zoals de moederfoto. De kittens hebben tot ${datumISONL(marge.tot)} de tijd.`;
