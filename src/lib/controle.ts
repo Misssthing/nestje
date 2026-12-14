@@ -167,7 +167,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
     lijst.push({
       id: 'stamboom',
       tekst: 'Stamboomgegevens',
-      uitleg: 'Organisatie, catterynaam en de naam van de vader. Zonder deze drie toont je pagina geen “met stamboom”. Vul in hetzelfde scherm ook de testuitslagen van de ouders in; een bewijs van inschrijving uploaden hoeft alleen als Nestje daarom vraagt.',
+      uitleg: 'Rasvereniging, catterynaam en de naam van de vader. Zonder deze drie toont je pagina geen “met stamboom”. Vul in hetzelfde scherm ook de testuitslagen van de ouders in; een bewijs van inschrijving uploaden hoeft alleen als Nestje daarom vraagt.',
       klaar: kernKlaar,
       plek: 'gegevens',
       voorOverzicht: false,

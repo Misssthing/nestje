@@ -238,7 +238,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     const punten: string[] = [];
     if (stamboom === true) {
       const mist = [
-        !patch.stamboom_organisatie && 'organisatie',
+        !patch.stamboom_organisatie && 'rasvereniging',
         !patch.cattery && 'catterynaam',
         !patch.vader_naam && 'naam van de vader',
       ].filter(Boolean);
@@ -365,7 +365,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             {stamboom === true && (
               <p className="hint">
                 Je rasnaam “{v.ras.trim() || 'Maine Coon'}” tonen we dan als bevestigd ras, zodra je hieronder ook de
-                organisatie, catterynaam en naam van de vader hebt ingevuld.
+                rasvereniging, catterynaam en naam van de vader hebt ingevuld.
               </p>
             )}
           </fieldset>
@@ -519,7 +519,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                     {labelCompleet ? '✓ Je nestje krijgt het label “Cattery · met stamboom”' : 'Voor het label “Cattery · met stamboom” vul je deze drie in:'}
                   </strong>
                   <ul>
-                    <li className={v.stamboom_organisatie ? 'ok' : ''}>Organisatie</li>
+                    <li className={v.stamboom_organisatie ? 'ok' : ''}>Rasvereniging</li>
                     <li className={v.cattery.trim() ? 'ok' : ''}>Catterynaam</li>
                     <li className={v.vader_naam.trim() ? 'ok' : ''}>Naam van de vader (bij “De vader”)</li>
                   </ul>
@@ -535,7 +535,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                 </div>
                 <div className="row stapel">
                   <label className="veld">
-                    <span>Organisatie</span>
+                    <span>Rasvereniging</span>
                     <select
                       value={organisatieKeuze}
                       onChange={(e) => {
