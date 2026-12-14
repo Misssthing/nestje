@@ -362,15 +362,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <fieldset className="formblok">
             <legend>Stamboom</legend>
             <JaNee label="Hebben de kittens een stamboom?" waarde={stamboom} onChange={setStamboom} />
-            {stamboom === true ? (
+            {stamboom === true && (
               <p className="hint">
                 Je rasnaam “{v.ras.trim() || 'Maine Coon'}” tonen we dan als bevestigd ras, zodra je hieronder ook de
                 organisatie, catterynaam en naam van de vader hebt ingevuld.
-              </p>
-            ) : (
-              <p className="hint">
-                We tonen dan “{v.ras.trim() || 'Maine Coon'}” met het label “Zonder stamboom”. Fok je wél met
-                stamboom, als cattery? Zet dit dan op Ja: dan krijg je het label “Cattery · met stamboom”.
               </p>
             )}
           </fieldset>
