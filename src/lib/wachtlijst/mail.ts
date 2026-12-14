@@ -499,7 +499,16 @@ export function mailVerkoperReactie(o: { nestId: string; moeder: string; naam: s
 
 // ─── Controle voor het overzicht (uitbreiding 26) ─────────────
 
-export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: string; herplaatsing?: boolean; eersteNestje?: boolean; inOverzicht?: boolean }) {
+export function mailGoedgekeurd(o: {
+  moeder: string; slug: string; nestId: string; herplaatsing?: boolean; eersteNestje?: boolean;
+  inOverzicht?: boolean;
+  /**
+   * Staat de pagina (link) nu al online, dezelfde check als de views (SQL-functie nestje_vrijgegeven)?
+   * Heeft de verkoper het overzicht wel aanstaan maar is het nestje nog niet compleet (bijv. kittens
+   * die nog "Kitten 1" heten), dan mag deze mail niet beweren dat het al in het overzicht staat.
+   */
+  vrijgegeven?: boolean;
+}) {
   const titel = o.herplaatsing ? zoektThuis(o.moeder) : `Het nestje van ${o.moeder}`;
   // Overzicht uit (alleen een deelbare link)? Dan niet beweren dat het in het overzicht staat.
   if (o.inOverzicht === false) {
@@ -511,6 +520,23 @@ export function mailGoedgekeurd(o: { moeder: string; slug: string; nestId: strin
           `We hebben ${o.herplaatsing ? `de pagina van ${esc(o.moeder)}` : `het nestje van ${esc(o.moeder)}`} bekeken en goedgekeurd. Je hebt het overzicht op Nestje nu uit staan, dus kopers vinden ${o.herplaatsing ? 'de pagina' : 'het'} alleen via jouw eigen link.`,
           'Wil je ook gevonden worden door kopers die op Nestje zoeken? Zet bovenaan je beheer het overzicht aan. Dan verschijnt je pagina meteen, zonder nieuwe controle.',
           'Tip: maak je pagina zo compleet mogelijk, dat geeft kopers het meeste vertrouwen. Vul bijvoorbeeld de testuitslagen van de ouders in, en vink bij “Gezondheid en vertrouwen” aan wat je al geregeld hebt.',
+        ],
+        { tekst: 'Naar je beheer', href: url(`/beheer/${o.nestId}`) },
+        `Je pagina bekijken? <a href="${url(`/n/${o.slug}`)}" style="color:#1F2A24">Open je link</a>.`,
+      ),
+    };
+  }
+  // Overzicht wel aan, maar nog niet compleet genoeg om echt te tonen (bijv. kittens nog zonder
+  // eigen naam)? Dan verschijnt het vanzelf zodra dat is ingevuld — niet beweren dat het al zover is.
+  if (o.vrijgegeven === false) {
+    return {
+      onderwerp: `${titel} is goedgekeurd`,
+      html: opmaak(
+        o.herplaatsing ? 'Je herplaatsing is goedgekeurd' : 'Je nestje is goedgekeurd',
+        [
+          `We hebben ${o.herplaatsing ? `de pagina van ${esc(o.moeder)}` : `het nestje van ${esc(o.moeder)}`} bekeken en goedgekeurd.`,
+          'Je pagina staat nog niet in het overzicht: vul bij de kittens een eigen naam, vacht en (tenzij "in overleg") een prijs in, dan verschijnt je pagina vanzelf in het overzicht op Nestje — zonder nieuwe controle.',
+          'Je eigen link werkt intussen al gewoon, dus je kunt hem al delen.',
         ],
         { tekst: 'Naar je beheer', href: url(`/beheer/${o.nestId}`) },
         `Je pagina bekijken? <a href="${url(`/n/${o.slug}`)}" style="color:#1F2A24">Open je link</a>.`,

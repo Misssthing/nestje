@@ -31,10 +31,14 @@ export async function keurGoed(f: FormData) {
     if (aan) {
       const { count } = await db
         .from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', nest.owner_id).neq('id', nest.id);
+      // Staat de pagina (link) nu al echt online, dezelfde check als de views? Anders mag de mail niet
+      // beweren dat het nestje al in het overzicht staat, ook al heeft de verkoper dat wel aanstaan.
+      const { data: vrijgegeven, error: fout } = await db.rpc('nestje_vrijgegeven', { p_nest: nest.id });
       const m = mailGoedgekeurd({
         moeder: nest.moeder_naam, slug: nest.slug, nestId: nest.id,
         herplaatsing: nest.soort === 'herplaatsing', eersteNestje: (count ?? 0) === 0,
         inOverzicht: nest.in_overzicht,
+        vrijgegeven: fout ? undefined : (vrijgegeven as boolean | null) ?? undefined,
       });
       await stuurMail(aan, m.onderwerp, m.html);
     }
