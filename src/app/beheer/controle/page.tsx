@@ -99,7 +99,7 @@ export default async function Controle() {
   const jaarGeleden = new Date(Date.now() - 365 * 864e5).toISOString();
   const extra = await Promise.all(
     rijen.map(async (r) => {
-      const [{ count: nestjes }, { data: eigenKittens }, email, { count: volwassenHerplaatsingen }] = await Promise.all([
+      const [{ count: nestjes }, { data: eigenKittens }, email, { count: volwassenHerplaatsingen }, { data: kittensCompleetData }] = await Promise.all([
         db.from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', r.owner_id).gte('aangemaakt_op', jaarGeleden),
         db.from('kittens').select('id, geboortedatum, met_katten, met_honden, met_kinderen, gedrag').eq('nest_id', r.id),
         verkoperEmail(r.owner_id),
@@ -109,6 +109,10 @@ export default async function Controle() {
           ? db.from('nests').select('id', { count: 'exact', head: true }).eq('owner_id', r.owner_id).eq('soort', 'herplaatsing')
               .gte('aangemaakt_op', jaarGeleden).lte('geboortedatum', new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10))
           : Promise.resolve({ count: 0 }),
+        // Zelfde check als de views (SQL-functie nestje_kittens_compleet): staan er bij de kittens zelf nog
+        // dingen open (eigen naam, vacht, prijs)? Dan verschijnt het nestje niet in het overzicht, ook niet
+        // na goedkeuren — dat zegt dit kaartje er verderop bij ("Na goedkeuren in het overzicht als: ...").
+        db.rpc('nestje_kittens_compleet', { p_nest: r.id }),
       ]);
       const kittenIds = (eigenKittens ?? []).map((k) => k.id);
 
@@ -146,6 +150,7 @@ export default async function Controle() {
         volwassenHerplaatsingen: volwassenHerplaatsingen ?? 0,
         eerlijkMist: ks.length > 0 && !ks.every(eerlijkCompleet),
         castratieVerwacht: castratieVerwacht(ks.map((k) => k.geboortedatum || r.geboortedatum)),
+        kittensCompleet: kittensCompleetData === true,
       };
     }),
   );
@@ -466,7 +471,7 @@ function Kaart({ r, i, gc }: {
   r: Rij;
   i: {
     nestjes: number; kittens: number; fotoNestjes: number; whatsappNestjes: number | null; email: string | null;
-    volwassenHerplaatsingen: number; eerlijkMist: boolean; castratieVerwacht: boolean;
+    volwassenHerplaatsingen: number; eerlijkMist: boolean; castratieVerwacht: boolean; kittensCompleet: boolean;
   };
   gc: boolean;
 }) {
@@ -644,11 +649,19 @@ function Kaart({ r, i, gc }: {
         )}
       </div>
 
+      {i.kittens > 0 && !i.kittensCompleet && (
+        <p className="ctl-signalen" style={{ margin: '6px 0 0' }}>
+          Let op: de kittens zijn nog niet compleet. Goedkeuren bevestigt alleen de ras/stamboom-claim —
+          dit nestje komt pas in het overzicht zodra de verkoper zelf naam, vacht en prijs per kitten invult.
+        </p>
+      )}
       <div className="actions">
         <a className="btn ghost klein" href={`/n/${r.slug}/voorbeeld`} target="_blank" rel="noopener">Bekijk pagina</a>
         <form action={keurGoed}>
           <input type="hidden" name="id" value={r.id} />
-          <button className="btn primary klein" type="submit">Goedkeuren</button>
+          <button className="btn primary klein" type="submit">
+            {i.kittens > 0 && !i.kittensCompleet ? 'Goedkeuren (kittens nog niet compleet)' : 'Goedkeuren'}
+          </button>
         </form>
       </div>
 
