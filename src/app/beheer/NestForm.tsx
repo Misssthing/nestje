@@ -369,9 +369,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               </p>
             ) : (
               <p className="hint">
-                We tonen dan “{v.ras.trim() || 'Maine Coon'}” met het label “Zonder stamboom”, zodat duidelijk is dat
-                dit jouw eigen inschatting is. Fok je wél met stamboom, als cattery? Zet dit dan op Ja: dan krijg je
-                het label “Cattery · met stamboom”.
+                We tonen dan “{v.ras.trim() || 'Maine Coon'}” met het label “Zonder stamboom”. Fok je wél met
+                stamboom, als cattery? Zet dit dan op Ja: dan krijg je het label “Cattery · met stamboom”.
               </p>
             )}
           </fieldset>
