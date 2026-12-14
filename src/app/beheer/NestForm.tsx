@@ -16,6 +16,15 @@ import { CONFIG } from '@/lib/config';
 
 const MAX_VERKOPER_TEKST = 120;
 
+/** Als de verbinding wegvalt kan de opslag anders eindeloos "Bezig…" blijven tonen. */
+const OPSLAAN_TIMEOUT_MS = 15000;
+function metTimeout<T>(belofte: PromiseLike<T>, ms = OPSLAAN_TIMEOUT_MS): Promise<T> {
+  return Promise.race([
+    Promise.resolve(belofte),
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Geen reactie van de server.')), ms)),
+  ]);
+}
+
 type Props = {
   nest: Nest;
   supabase: SupabaseClient;
@@ -223,7 +232,12 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     openstaand.current = false;
     bezig.current = true;
     setStatus('bezig');
-    const { error } = await supabase.from('nests').update(patch).eq('id', nestRef.current.id);
+    let error: { message?: string } | null = null;
+    try {
+      ({ error } = await metTimeout(supabase.from('nests').update(patch).eq('id', nestRef.current.id)));
+    } catch (e) {
+      error = e instanceof Error ? e : new Error('Opslaan lukte niet.');
+    }
     bezig.current = false;
     if (error) {
       openstaand.current = true;
