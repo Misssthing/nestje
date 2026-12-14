@@ -243,7 +243,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         !patch.vader_naam && 'naam van de vader',
       ].filter(Boolean);
       if (mist.length)
-        punten.push(`Nog niet compleet voor het label “Cattery · met stamboom”: ${mist.join(', ')}. Tot dan sta je als “Particulier” en tonen we geen rasnaam op je pagina.`);
+        punten.push(`Vul ook ${mist.join(', ')} in voor het label “Cattery · met stamboom”. Zodra dat compleet is, tonen we ook de rasnaam en het label “met stamboom” op je pagina.`);
     }
     if (nestRef.current.in_overzicht && soort !== 'vondeling' && !nestRef.current.moeder_foto)
       punten.push('Je nestje verschijnt pas in het overzicht als er een foto van de moeder op staat.');
