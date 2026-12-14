@@ -369,7 +369,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                   };
                   const groepen = [kruising, ...extra.map((r) => [r])].filter((g) => g.length);
                   return (
-                    <span className="tag" title="Uiterlijk van dit ras, zonder officiële stamboom">
+                    <span className="tag" title="Uiterlijk van dit ras, zonder bevestigde stamboom">
                       {groepen.map((g, gi) => (
                         <span key={gi}>
                           {gi > 0 && ' · '}

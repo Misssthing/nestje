@@ -342,12 +342,12 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           {RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === ras.toLowerCase()) ? (
             <>
               <span className="chip lijkt-op">Zonder stamboom</span>
-              <p>Deze kittens worden aangeboden als {ras.toLowerCase()}, zonder officiële stamboom.</p>
+              <p>Deze kittens worden aangeboden als {ras.toLowerCase()}, zonder bevestigde stamboom.</p>
             </>
           ) : (
             <>
               <span className="chip lijkt-op">{ras} type</span>
-              <p>Deze kittens hebben geen officiële stamboom.</p>
+              <p>Deze kittens hebben geen bevestigde stamboom.</p>
             </>
           )}
           <div className="kaart-grid">
