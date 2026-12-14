@@ -58,9 +58,9 @@ create or replace view public.openbare_nesten with (security_invoker=false) as
           WHERE ((g.owner_id = n.owner_id) AND (lower(TRIM(BOTH FROM g.cattery)) = lower(TRIM(BOTH FROM n.cattery)))))) AS cattery_gecontroleerd,
     bijzonderheden,
     verkoper_naam,
-    verkoper_tekst,
     niet_voor_fok,
-    nestje_vrijgegeven(id) AS vrijgegeven
+    nestje_vrijgegeven(id) AS vrijgegeven,
+    verkoper_tekst
    FROM nests n
   WHERE (verwijderd_op IS NULL);
 
