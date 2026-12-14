@@ -338,18 +338,20 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
       )}
 
       {ras && lijktOpNesten.length > 0 && (
-        <section className="ras-lijkt-op" aria-label={`${ras} zonder stamboom`}>
-          {RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === ras.toLowerCase()) ? (
-            <>
-              <span className="chip lijkt-op">Zonder stamboom</span>
-              <p>Deze kittens worden aangeboden als {ras.toLowerCase()}, zonder bevestigde stamboom.</p>
-            </>
-          ) : (
-            <>
-              <span className="chip lijkt-op">{ras} type</span>
-              <p>Deze kittens hebben geen bevestigde stamboom.</p>
-            </>
-          )}
+        <section className="ras-lijkt-op tijd-blok" aria-label={`${ras} zonder stamboom`}>
+          <div className="tijd-kop">
+            {RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === ras.toLowerCase()) ? (
+              <>
+                <h2>Zonder stamboom</h2>
+                <p>Deze kittens worden aangeboden als {ras.toLowerCase()}, zonder bevestigde stamboom.</p>
+              </>
+            ) : (
+              <>
+                <h2>{ras} type</h2>
+                <p>Deze kittens hebben geen bevestigde stamboom.</p>
+              </>
+            )}
+          </div>
           <div className="kaart-grid">
             {lijktOpNesten.map((n) => (
               <NestKaart key={n.slug} n={naarKaart(n)} />
