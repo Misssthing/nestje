@@ -2,6 +2,18 @@ import type { Status } from './types';
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
+/**
+ * Als de verbinding wegvalt (vooral op mobiel) kan een opslag anders eindeloos op "Bezig…" blijven
+ * staan, zonder foutmelding en zonder dat de knop weer te gebruiken is. Hiermee stopt zo'n opslag
+ * vanzelf na `ms` met een gewone fout, zodat de verkoper het opnieuw kan proberen.
+ */
+export function metTimeout<T>(belofte: PromiseLike<T>, ms = 15000): Promise<T> {
+  return Promise.race([
+    Promise.resolve(belofte),
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Geen reactie van de server.')), ms)),
+  ]);
+}
+
 export function aftelling(geboortedatum: string, weken: number, nu = new Date()) {
   const geboren = new Date(`${geboortedatum}T12:00:00`);
   const verhuis = new Date(geboren);

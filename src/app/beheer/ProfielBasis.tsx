@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/browser';
+import { metTimeout } from '@/lib/nest';
 import type { Profiel } from '@/lib/types';
 import { GERESERVEERD, maakSlug, platformLink } from '@/lib/profielSlug';
 
@@ -32,14 +33,22 @@ export default function ProfielBasis({ profiel, onOpgeslagen }: { profiel: Profi
       return setFout('Het webadres moet minstens 3 tekens zijn, met alleen kleine letters, cijfers en streepjes.');
 
     setBezig(true);
-    const { data, error } = await supabase
-      .from('profielen')
-      .upsert({ slug: schoon, naam: naam.trim(), zichtbaar: true }, { onConflict: 'owner_id' })
-      .select('owner_id, slug, naam, foto, intro, zichtbaar, over_jou_ingevuld, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
-      .single<Profiel>();
+    let data: Profiel | null = null;
+    let error: { code?: string; message?: string } | null = null;
+    try {
+      ({ data, error } = await metTimeout(
+        supabase
+          .from('profielen')
+          .upsert({ slug: schoon, naam: naam.trim(), zichtbaar: true }, { onConflict: 'owner_id' })
+          .select('owner_id, slug, naam, foto, intro, zichtbaar, over_jou_ingevuld, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
+          .single<Profiel>(),
+      ));
+    } catch (e) {
+      error = e instanceof Error ? e : new Error('Opslaan lukte niet.');
+    }
     setBezig(false);
-    if (error) {
-      if (error.code === '23505') return setFout('Dit webadres is al in gebruik. Kies een ander.');
+    if (error || !data) {
+      if (error?.code === '23505') return setFout('Dit webadres is al in gebruik. Kies een ander.');
       return setFout('Opslaan lukte niet. Probeer het nog eens.');
     }
     onOpgeslagen(data);

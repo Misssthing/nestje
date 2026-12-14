@@ -3,6 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { useToast } from '@/components/Toast';
+import { metTimeout } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 
 type Props = { nest: Nest; supabase: SupabaseClient; onNest: (patch: Partial<Nest>) => void };
@@ -20,7 +21,12 @@ export default function Zichtbaarheid({ nest, supabase, onNest }: Props) {
     if (aan === nest.in_overzicht) return;
     if (aan && !nest.provincie) return setFout('Vul eerst je postcode en huisnummer in bij Gegevens, dan kunnen kopers in de buurt je vinden.');
     setFout('');
-    const { error } = await supabase.from('nests').update({ in_overzicht: aan }).eq('id', nest.id);
+    let error: { message?: string } | null = null;
+    try {
+      ({ error } = await metTimeout(supabase.from('nests').update({ in_overzicht: aan }).eq('id', nest.id)));
+    } catch (e) {
+      error = e instanceof Error ? e : new Error('Opslaan lukte niet.');
+    }
     if (error) return setFout('Opslaan lukte niet. Probeer het opnieuw.');
     onNest({ in_overzicht: aan });
     toast(aan ? 'Aangemeld voor het overzicht' : 'Uit het overzicht gehaald');

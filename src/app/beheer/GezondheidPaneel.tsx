@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useToast } from '@/components/Toast';
+import { metTimeout } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 import { GEZONDHEID_NEST, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
 
@@ -14,7 +15,12 @@ export default function GezondheidPaneel({ nest, supabase, onNest }: Props) {
   async function zet(patch: Partial<Nest>, melding: string) {
     const vorig = Object.fromEntries(Object.keys(patch).map((k) => [k, nest[k as keyof Nest]])) as Partial<Nest>;
     onNest(patch);
-    const { error } = await supabase.from('nests').update(patch).eq('id', nest.id);
+    let error: { message?: string } | null = null;
+    try {
+      ({ error } = await metTimeout(supabase.from('nests').update(patch).eq('id', nest.id)));
+    } catch (e) {
+      error = e instanceof Error ? e : new Error('Opslaan lukte niet.');
+    }
     if (error) {
       onNest(vorig);
       toast('Opslaan lukte niet');

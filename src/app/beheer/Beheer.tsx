@@ -10,7 +10,7 @@ import OuderFoto from '@/components/OuderFoto';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
 import { stamboomCompleet, stappen } from '@/lib/controle';
-import { aantalKittens, datumISONL, geboorteMarge, herplaatsingNaam, rasPaarVoor, rassenVoorKittens, samenGroep, STATUS_LABEL } from '@/lib/nest';
+import { aantalKittens, datumISONL, geboorteMarge, herplaatsingNaam, metTimeout, rasPaarVoor, rassenVoorKittens, samenGroep, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import { vernieuwPagina } from '@/lib/vernieuw';
 import type { Foto, Kitten, KittenMetFotos, Nest, NestFoto, Profiel, SamenSoort } from '@/lib/types';
@@ -84,7 +84,12 @@ export default function Beheer({
     const groep = g?.soort === 'alleen' ? g.groep : null;
     const ids = groep ? groep.map((k) => k.id) : [id];
     setKittens((ks) => ks.map((k) => (ids.includes(k.id) ? { ...k, ...patch } : k)));
-    const { error } = await supabase.from('kittens').update(patch).in('id', ids);
+    let error: { message?: string } | null = null;
+    try {
+      ({ error } = await metTimeout(supabase.from('kittens').update(patch).in('id', ids)));
+    } catch (e) {
+      error = e instanceof Error ? e : new Error('Opslaan lukte niet.');
+    }
     if (error) {
       setKittens(vorig);
       toast('Opslaan lukte niet');
@@ -101,10 +106,18 @@ export default function Beheer({
         return w ? { ...k, samen_groep: w.samen_groep, samen_soort: w.samen_soort } : k;
       }),
     );
-    const resultaten = await Promise.all(
-      wijzigingen.map((w) => supabase.from('kittens').update({ samen_groep: w.samen_groep, samen_soort: w.samen_soort }).eq('id', w.id)),
-    );
-    if (resultaten.some((r) => r.error)) {
+    let mislukt = false;
+    try {
+      const resultaten = await metTimeout(
+        Promise.all(
+          wijzigingen.map((w) => supabase.from('kittens').update({ samen_groep: w.samen_groep, samen_soort: w.samen_soort }).eq('id', w.id)),
+        ),
+      );
+      mislukt = resultaten.some((r) => r.error);
+    } catch {
+      mislukt = true;
+    }
+    if (mislukt) {
       setKittens(vorig);
       toast('Opslaan lukte niet');
     } else toast(melding);
@@ -226,7 +239,12 @@ export default function Beheer({
         : 'Nestje afsluiten? Je pagina blijft bestaan en toont dat alle kittens een thuis hebben.';
       if (!confirm(vraag)) return;
     }
-    const { error } = await supabase.from('nests').update({ afgerond }).eq('id', nest.id);
+    let error: { message?: string } | null = null;
+    try {
+      ({ error } = await metTimeout(supabase.from('nests').update({ afgerond }).eq('id', nest.id)));
+    } catch (e) {
+      error = e instanceof Error ? e : new Error('Opslaan lukte niet.');
+    }
     if (error) return toast('Opslaan lukte niet');
     setNest((n) => ({ ...n, afgerond }));
     toast(afgerond ? 'Nestje afgesloten' : 'Nestje weer geopend');
@@ -235,7 +253,12 @@ export default function Beheer({
   /** "De kittens zijn er": pas daarna krijgen kopers op de wachtlijst de mail dat ze geboren zijn. */
   async function bevestigGeboorte() {
     const geboorte_bevestigd_op = new Date().toISOString();
-    const { error } = await supabase.from('nests').update({ geboorte_bevestigd_op }).eq('id', nest.id);
+    let error: { message?: string } | null = null;
+    try {
+      ({ error } = await metTimeout(supabase.from('nests').update({ geboorte_bevestigd_op }).eq('id', nest.id)));
+    } catch (e) {
+      error = e instanceof Error ? e : new Error('Opslaan lukte niet.');
+    }
     if (error) return toast('Opslaan lukte niet');
     setNest((n) => ({ ...n, geboorte_bevestigd_op }));
     toast('Opgeslagen');

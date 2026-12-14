@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
-import { schoonLink } from '@/lib/nest';
+import { metTimeout, schoonLink } from '@/lib/nest';
 import SocialIcoon from '@/components/SocialIcoon';
 import ProfielFoto from '@/components/ProfielFoto';
 import { createClient } from '@/lib/supabase/browser';
@@ -85,33 +85,41 @@ export default function ProfielPaneel({
       return setFout('Vul bij “Fokt sinds” een jaartal in, bijvoorbeeld 2018.');
 
     setBezig(true);
-    const { data, error } = await supabase
-      .from('profielen')
-      .upsert(
-        {
-          slug: schoon,
-          naam: naam.trim(),
-          intro: intro.trim() || null,
-          // De profielpagina staat altijd aan (geen keuze Aan/Uit meer).
-          zichtbaar: true,
-          // Stap 4 van de onboarding ("Over jou") is hiermee klaar.
-          over_jou_ingevuld: true,
-          website: w.url,
-          facebook: f.url,
-          instagram: i.url,
-          sinds_jaar: jaar,
-          // Bij een catteryprofiel komen de rassen uit dat profiel (een oude tekst hier zou die anders overschrijven).
-          rassen: catteryProfiel ? null : rassen.trim() || null,
-          is_opvang: isOpvang,
-        },
-        { onConflict: 'owner_id' },
-      )
-      .select('owner_id, slug, naam, foto, intro, zichtbaar, over_jou_ingevuld, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
-      .single<Profiel>();
+    let data: Profiel | null = null;
+    let error: { code?: string; message?: string } | null = null;
+    try {
+      ({ data, error } = await metTimeout(
+        supabase
+          .from('profielen')
+          .upsert(
+            {
+              slug: schoon,
+              naam: naam.trim(),
+              intro: intro.trim() || null,
+              // De profielpagina staat altijd aan (geen keuze Aan/Uit meer).
+              zichtbaar: true,
+              // Stap 4 van de onboarding ("Over jou") is hiermee klaar.
+              over_jou_ingevuld: true,
+              website: w.url,
+              facebook: f.url,
+              instagram: i.url,
+              sinds_jaar: jaar,
+              // Bij een catteryprofiel komen de rassen uit dat profiel (een oude tekst hier zou die anders overschrijven).
+              rassen: catteryProfiel ? null : rassen.trim() || null,
+              is_opvang: isOpvang,
+            },
+            { onConflict: 'owner_id' },
+          )
+          .select('owner_id, slug, naam, foto, intro, zichtbaar, over_jou_ingevuld, website, facebook, instagram, sinds_jaar, rassen, vereniging, is_opvang')
+          .single<Profiel>(),
+      ));
+    } catch (e) {
+      error = e instanceof Error ? e : new Error('Opslaan lukte niet.');
+    }
     setBezig(false);
 
-    if (error) {
-      if (error.code === '23505') return setFout('Dit webadres is al in gebruik. Kies een ander.');
+    if (error || !data) {
+      if (error?.code === '23505') return setFout('Dit webadres is al in gebruik. Kies een ander.');
       return setFout('Opslaan lukte niet. Probeer het nog eens.');
     }
     setOpgeslagen(data);

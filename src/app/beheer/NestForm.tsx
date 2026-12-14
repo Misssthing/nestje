@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_DAGEN_VOORUIT, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, toonNummer,
+  MAX_DAGEN_VOORUIT, metTimeout, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, toonNummer,
   vandaagISO, VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import RasInput from '@/components/RasInput';
@@ -15,15 +15,6 @@ import type { Nest } from '@/lib/types';
 import { CONFIG } from '@/lib/config';
 
 const MAX_VERKOPER_TEKST = 120;
-
-/** Als de verbinding wegvalt kan de opslag anders eindeloos "Bezig…" blijven tonen. */
-const OPSLAAN_TIMEOUT_MS = 15000;
-function metTimeout<T>(belofte: PromiseLike<T>, ms = OPSLAAN_TIMEOUT_MS): Promise<T> {
-  return Promise.race([
-    Promise.resolve(belofte),
-    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Geen reactie van de server.')), ms)),
-  ]);
-}
 
 type Props = {
   nest: Nest;
