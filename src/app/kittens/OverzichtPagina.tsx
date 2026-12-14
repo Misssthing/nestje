@@ -138,6 +138,17 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
     else tijdBlokken[2].nesten.push(n);
   }
   for (const b of tijdBlokken) b.nesten = stamboomEerst(b.nesten);
+  // Bij een gekozen ras (raspagina of rasfilter): geen indeling op verhuismoment, maar één lijst op
+  // volgorde van plaatsing, nieuwste eerst (zo komt het al uit de database). Onder optie, "zonder
+  // stamboom" en verhuisd blijven apart onderaan.
+  const blokken = ras
+    ? [{
+        sleutel: 'alle',
+        kop: 'Beschikbaar',
+        uitleg: 'Nieuwste nestjes eerst. Op elke kaart zie je wanneer de kittens mogen verhuizen.',
+        nesten: nesten.filter((n) => !onderOptie.includes(n)),
+      }]
+    : tijdBlokken;
   const beschikbaar = tijdBlokken.reduce((som, b) => som + b.nesten.length, 0);
   const verhuisdNesten = (verhuisdData ?? []).filter(
     (n) => !rasGezocht || rassenMetStamboom(n).some(rasPast),
@@ -309,7 +320,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
                 : 'Op dit moment zijn er geen kittens beschikbaar. Hieronder nestjes die onder optie staan, al verhuisd of gereserveerd zijn.'}
             </p>
           )}
-          {tijdBlokken
+          {blokken
             .filter((b) => b.nesten.length > 0)
             .map((b) => (
               <section key={b.sleutel} className={`tijd-blok tijd-${b.sleutel}`} aria-labelledby={`tijd-${b.sleutel}-kop`}>
@@ -338,20 +349,18 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
       )}
 
       {ras && lijktOpNesten.length > 0 && (
-        <section className="ras-lijkt-op tijd-blok" aria-label={`${ras} zonder stamboom`}>
-          <div className="tijd-kop">
-            {RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === ras.toLowerCase()) ? (
-              <>
-                <h2>Zonder stamboom</h2>
-                <p>Deze kittens worden aangeboden als {ras.toLowerCase()}, zonder bevestigde stamboom.</p>
-              </>
-            ) : (
-              <>
-                <h2>{ras} type</h2>
-                <p>Deze kittens hebben geen bevestigde stamboom.</p>
-              </>
-            )}
-          </div>
+        <section className="ras-lijkt-op" aria-label={`${ras} zonder stamboom`}>
+          {RASSEN_ALGEMEEN.some((r) => r.toLowerCase() === ras.toLowerCase()) ? (
+            <>
+              <span className="chip lijkt-op">Zonder stamboom</span>
+              <p>Deze kittens worden aangeboden als {ras.toLowerCase()}, zonder officiële stamboom.</p>
+            </>
+          ) : (
+            <>
+              <span className="chip lijkt-op">{ras} type</span>
+              <p>Deze kittens hebben geen officiële stamboom.</p>
+            </>
+          )}
           <div className="kaart-grid">
             {lijktOpNesten.map((n) => (
               <NestKaart key={n.slug} n={naarKaart(n)} />
