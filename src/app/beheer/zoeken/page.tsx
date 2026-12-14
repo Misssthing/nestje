@@ -5,6 +5,7 @@ import { isAdmin } from '@/lib/controle';
 import { aantalKittens, datumNL, nestTitel } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
+import DuimnagelsBijmaken from './DuimnagelsBijmaken';
 import VerwijderKnop from './VerwijderKnop';
 
 export const metadata: Metadata = { title: 'Nestjes zoeken', robots: { index: false } };
@@ -154,6 +155,8 @@ export default async function NestjesZoeken({
           ))}
         </ul>
       )}
+
+      <DuimnagelsBijmaken />
     </main>
   );
 }

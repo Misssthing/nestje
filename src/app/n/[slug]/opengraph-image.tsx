@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { fotoThumbUrl } from '@/lib/config';
+import { fotoThumbUrl, fotoUrl } from '@/lib/config';
 import { aantalKittens, aftelling, datumNL, nestTitel } from '@/lib/nest';
 import { haalNestje } from './data';
 
@@ -49,7 +49,8 @@ export default async function OgAfbeelding({ params }: { params: Promise<{ slug:
   const fotoKitten =
     data?.kittens.find((k) => k.status === 'vrij' && k.fotos.length) ?? data?.kittens.find((k) => k.fotos.length);
   const fotoPad = data?.nestFotos[0] ?? fotoKitten?.fotos[0];
-  const foto = fotoPad ? fotoThumbUrl(fotoPad) : null;
+  // Liefst de kleine duimnagel (snel); bestaat die niet (oudere foto), dan de grote foto.
+  const foto = fotoPad ? ((await bestaat(fotoThumbUrl(fotoPad))) ? fotoThumbUrl(fotoPad) : fotoUrl(fotoPad)) : null;
 
   const alleTekst = `${titel}${groot}${onder}${regel}Nestje`;
   const [zwaar, normaal] = await Promise.all([laadLettertype(800, alleTekst), laadLettertype(400, alleTekst)]);
@@ -101,4 +102,13 @@ export default async function OgAfbeelding({ params }: { params: Promise<{ slug:
     ),
     { ...size, fonts: fonts.length ? fonts : undefined },
   );
+}
+
+async function bestaat(url: string) {
+  try {
+    const r = await fetch(url, { method: 'HEAD' });
+    return r.ok;
+  } catch {
+    return false;
+  }
 }

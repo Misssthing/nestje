@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { useToast } from '@/components/Toast';
-import { CONFIG, fotoUrl } from '@/lib/config';
+import { CONFIG, fotoKleinPad, fotoUrl } from '@/lib/config';
 import { verkleinFoto } from '@/lib/foto';
 
 type Props = {
@@ -35,12 +35,17 @@ export default function ProfielFoto({ supabase, ownerId, foto, onWijzig, label =
         .from(CONFIG.fotoBucket)
         .upload(pad, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
       if (upErr) throw upErr;
+      // De profielfoto is al klein (480px); dezelfde foto dient ook als duimnagel, zodat kaartjes
+      // en het catterie-overzicht niet eerst een mislukte aanvraag doen.
+      await supabase.storage
+        .from(CONFIG.fotoBucket)
+        .upload(fotoKleinPad(pad), blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
       const { error } = await supabase.from('profielen').update({ foto: pad }).eq('owner_id', ownerId);
       if (error) {
-        await supabase.storage.from(CONFIG.fotoBucket).remove([pad]);
+        await supabase.storage.from(CONFIG.fotoBucket).remove([pad, fotoKleinPad(pad)]);
         throw error;
       }
-      if (foto) await supabase.storage.from(CONFIG.fotoBucket).remove([foto]);
+      if (foto) await supabase.storage.from(CONFIG.fotoBucket).remove([foto, fotoKleinPad(foto)]);
       onWijzig(pad);
       toast('Foto opgeslagen');
     } catch {
@@ -54,7 +59,7 @@ export default function ProfielFoto({ supabase, ownerId, foto, onWijzig, label =
     if (!foto) return;
     const { error } = await supabase.from('profielen').update({ foto: null }).eq('owner_id', ownerId);
     if (error) return toast('Verwijderen lukte niet');
-    await supabase.storage.from(CONFIG.fotoBucket).remove([foto]);
+    await supabase.storage.from(CONFIG.fotoBucket).remove([foto, fotoKleinPad(foto)]);
     onWijzig(null);
   }
 
