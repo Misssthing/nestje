@@ -16,6 +16,22 @@ function ververs() {
   revalidatePath('/kittens-cache/[pagina]', 'page');
 }
 
+/**
+ * Handmatig de openbare pagina van één nestje meteen laten verversen. Nodig na een directe aanpassing
+ * in Supabase zelf (bijv. de SQL Editor of Table Editor) — die loopt niet via het beheerscherm of de
+ * controlepagina, dus geen van de automatische ververs-aanroepen gaat dan vanzelf af. Alleen voor de
+ * beheerder.
+ */
+export async function verversPagina(f: FormData) {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!isAdmin(auth.user?.email)) redirect('/beheer');
+
+  const q = String(f.get('q') ?? '');
+  ververs();
+  redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&ververst=1`);
+}
+
 /** Verwijdert een willekeurig nestje (ook van een andere verkoper). Alleen voor de beheerder. */
 export async function verwijderNestje(f: FormData) {
   const supabase = await createClient();

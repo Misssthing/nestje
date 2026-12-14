@@ -5,6 +5,7 @@ import { isAdmin } from '@/lib/controle';
 import { aantalKittens, datumNL, nestTitel } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, verkoperEmail } from '@/lib/wachtlijst/server';
+import { verversPagina } from './acties';
 import DuimnagelsBijmaken from './DuimnagelsBijmaken';
 import VerwijderKnop from './VerwijderKnop';
 
@@ -39,6 +40,7 @@ export default async function NestjesZoeken({
     verwijderd?: string;
     verborgen?: string;
     teruggezet?: string;
+    ververst?: string;
     'negeer-aan'?: string;
     'negeer-uit'?: string;
     'prijs-negeer-aan'?: string;
@@ -55,6 +57,7 @@ export default async function NestjesZoeken({
     verwijderd,
     verborgen: netVerborgen,
     teruggezet,
+    ververst,
     'negeer-aan': negeerAan,
     'negeer-uit': negeerUit,
     'prijs-negeer-aan': prijsNegeerAan,
@@ -99,6 +102,7 @@ export default async function NestjesZoeken({
       {verwijderd && <p className="hint" style={{ color: 'var(--free)' }}>Nestje verwijderd.</p>}
       {netVerborgen && <p className="hint" style={{ color: 'var(--free)' }}>Nestje verborgen: de pagina is nu offline.</p>}
       {teruggezet && <p className="hint" style={{ color: 'var(--free)' }}>Nestje weer online gezet.</p>}
+      {ververst && <p className="hint" style={{ color: 'var(--free)' }}>Pagina ververst — een bezoeker ziet nu meteen de laatste stand.</p>}
       {negeerAan && <p className="hint" style={{ color: 'var(--free)' }}>Nestje verschijnt nu ook in het overzicht zonder kittenfoto.</p>}
       {negeerUit && <p className="hint" style={{ color: 'var(--free)' }}>Kittenfoto is weer verplicht voor dit nestje.</p>}
       {prijsNegeerAan && <p className="hint" style={{ color: 'var(--free)' }}>Nestje verschijnt nu ook in het overzicht zonder dat elk kitten een prijs heeft.</p>}
@@ -143,6 +147,12 @@ export default async function NestjesZoeken({
                   Bekijk pagina ↗
                 </a>
               )}
+              <form action={verversPagina}>
+                <input type="hidden" name="q" value={q} />
+                <button className="btn ghost klein" type="submit" title="Nodig na een directe aanpassing in Supabase zelf">
+                  Pagina verversen
+                </button>
+              </form>
               <VerwijderKnop
                 id={r.id}
                 q={q}
