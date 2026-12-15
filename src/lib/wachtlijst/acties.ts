@@ -1,4 +1,5 @@
 import { CONFIG, fotoUrl } from '@/lib/config';
+import { kittenWeergaveNaam, metWeergaveNamen } from '@/lib/kittennaam';
 import { ADMIN_EMAILS } from '@/lib/controle';
 import {
   aftelling, datumISONL, GEBOORTE_MARGE_DAGEN, geboorteMarge, herplaatsingNaam, normaliseerNummer, plusDagenISO, prijsRangeNL,
@@ -45,7 +46,8 @@ const kittenOmschrijving = (k: KittenRij) => [k.geslacht ?? '', k.vacht ?? ''].f
  * namen "Tijger en Muis", omschrijving per kitten, en alle ids (voor de notitie). Anders alleen dit kitten.
  */
 export async function groepjeVan(kitten: KittenRij): Promise<{ naam: string; omschrijving: string; samen: boolean; ids: string[] }> {
-  const los = { naam: kitten.naam, omschrijving: kittenOmschrijving(kitten), samen: false, ids: [kitten.id] };
+  // Zonder eigen naam ("Kitten 1") heet het kitten in de mails zoals op de nestjespagina: "Zwarte kater".
+  const los = { naam: kittenWeergaveNaam(kitten), omschrijving: kittenOmschrijving(kitten), samen: false, ids: [kitten.id] };
   const { data: k } = await db()
     .from('kittens').select('samen_groep, samen_soort').eq('id', kitten.id)
     .maybeSingle<{ samen_groep: string | null; samen_soort: string | null }>();
@@ -55,9 +57,10 @@ export async function groepjeVan(kitten: KittenRij): Promise<{ naam: string; oms
     .eq('nest_id', kitten.nest_id).eq('samen_groep', k.samen_groep).order('volgorde')
     .returns<KittenRij[]>();
   if (!groep || groep.length < 2) return los;
+  const groepNamen = metWeergaveNamen(groep);
   return {
-    naam: herplaatsingNaam(groep.map((x) => x.naam)),
-    omschrijving: groep.map((x) => `${x.naam}: ${kittenOmschrijving(x)}`).join('; '),
+    naam: herplaatsingNaam(groepNamen.map((x) => x.naam)),
+    omschrijving: groepNamen.map((x) => `${x.naam}: ${kittenOmschrijving(x)}`).join('; '),
     samen: true,
     ids: groep.map((x) => x.id),
   };

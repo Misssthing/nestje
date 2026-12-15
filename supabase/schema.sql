@@ -648,8 +648,9 @@ AS $function$
              and (
                   (k.prijs is null and not k.prijs_overleg and n.prijs is null and not n.prijs_overleg
                    and k.status in ('vrij', 'optie') and not n.prijs_negeren)
+               -- Vacht verplicht voor nestjes van na 6 dec; een eigen naam niet meer (15 dec 2026).
                or (n.aangemaakt_op >= '2026-12-06 15:40:00+00'::timestamptz
-                   and (k.naam ~* '^kitten [0-9]+$' or nullif(trim(k.vacht), '') is null))
+                   and nullif(trim(k.vacht), '') is null)
                or (k.geslacht is null and n.soort <> 'herplaatsing')
              ))
   from nests n
@@ -1619,7 +1620,8 @@ create trigger nestje_testen
 
 -- Dekkaters (10 dec 2026): alleen voor catteries die Nestje zelf heeft gecontroleerd (catteries_gecontroleerd).
 -- Een dekkater staat nooit als losse advertentie in het overzicht, alleen op de catterypagina (/van/<slug>),
--- en pas nadat Nestje de stamboom en de testuitslagen heeft bekeken (controle_status = 'goedgekeurd').
+-- en pas nadat Nestje hem heeft goedgekeurd (controle_status = 'goedgekeurd'). Sinds 15 dec 2026 zijn de bewijzen
+-- optioneel (migratie 20261215120000): "bekeken" staat alleen bij wat Nestje met bewijs heeft gezien.
 --   - Bewijzen (stamboom, testuitslagen) staan afgeschermd in de bestaande buckets, in de map kater/<owner_id>/.
 --   - De foto staat in de openbare fotobucket, ook in kater/<owner_id>/.
 --   - Het WhatsApp-nummer komt nooit in de pagina: contact loopt via de functie whatsapp_dekkater.
@@ -1729,6 +1731,10 @@ begin
     if new.stamboom_bewijs is not null and new.stamboom_bewijs is distinct from old.stamboom_bewijs then
       new.stamboom_bekeken_op := null;
     end if;
+    -- Andere stamboomgegevens: het oude "bekeken" geldt niet meer (15 dec 2026).
+    if (new.stamboom_organisatie, new.stamboomnummer) is distinct from (old.stamboom_organisatie, old.stamboomnummer) then
+      new.stamboom_bekeken_op := null;
+    end if;
     if (new.naam, new.ras, new.stamboom_organisatie, new.stamboomnummer, new.stamboom_bewijs, new.testen, new.foto)
        is distinct from (old.naam, old.ras, old.stamboom_organisatie, old.stamboomnummer, old.stamboom_bewijs, old.testen, old.foto) then
       new.controle_status := 'wacht';
@@ -1770,7 +1776,8 @@ create or replace view public.openbare_dekkaters with (security_invoker = false)
                 'link', t.e ->> 'link',
                 'bekeken', (t.e ->> 'status') = 'bekeken')))
            FROM jsonb_array_elements(d.testen) t(e)), '[]'::jsonb) AS testen,
-    d.aangemaakt_op
+    d.aangemaakt_op,
+    d.stamboom_bekeken_op IS NOT NULL AS stamboom_bekeken
    FROM dekkaters d
      JOIN profielen p ON p.owner_id = d.owner_id AND p.zichtbaar
   WHERE d.actief

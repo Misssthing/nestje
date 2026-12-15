@@ -110,7 +110,7 @@ export default async function Controle() {
               .gte('aangemaakt_op', jaarGeleden).lte('geboortedatum', new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10))
           : Promise.resolve({ count: 0 }),
         // Zelfde check als de views (SQL-functie nestje_kittens_compleet): staan er bij de kittens zelf nog
-        // dingen open (eigen naam, vacht, prijs)? Dan verschijnt het nestje niet in het overzicht, ook niet
+        // dingen open (vacht, prijs)? Dan verschijnt het nestje niet in het overzicht, ook niet
         // na goedkeuren — dat zegt dit kaartje er verderop bij ("Na goedkeuren in het overzicht als: ...").
         db.rpc('nestje_kittens_compleet', { p_nest: r.id }),
       ]);

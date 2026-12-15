@@ -69,8 +69,8 @@ export type Stap = {
   voorLink: boolean;
 };
 
-const standaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim());
-/** Vanaf dit moment zijn naam en vacht verplicht; oudere nestjes zijn vrijgesteld (zelfde als in SQL). */
+/** Vanaf dit moment is de vacht verplicht; oudere nestjes zijn vrijgesteld (zelfde als in SQL). Een eigen naam
+ * is sinds 15 dec 2026 niet meer verplicht (zie lib/kittennaam). */
 const NAAM_VACHT_VERPLICHT_VANAF = '2026-12-06T15:40:00Z';
 
 /**
@@ -135,19 +135,19 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   });
   lijst.push({
     id: 'namen',
-    tekst: 'Naam, kleur en prijs van elk kitten',
+    tekst: 'Kleur en prijs van elk kitten',
     uitleg: marge.verwacht
       ? 'Kan nog niet: de kittens zijn nog niet geboren.'
       : marge.inMarge
         ? margeUitleg
-        : 'Een naam in plaats van “Kitten 1”, plus geslacht, vacht en een eigen prijs of “prijs in overleg” (de prijs alleen bij kittens die vrij of in optie zijn). Zonder dit komt je nestje niet in het overzicht.',
+        : 'Geslacht, vacht en een eigen prijs of “prijs in overleg” (de prijs alleen bij kittens die vrij of in optie zijn). Zonder dit komt je nestje niet in het overzicht.',
     // Spiegel van nestje_kittens_compleet (SQL). Prijs is alleen verplicht zolang een kitten nog te koop is
-    // (vrij/optie); naam en vacht alleen bij nestjes van na de invoering; geslacht niet bij een herplaatsing.
+    // (vrij/optie); vacht alleen bij nestjes van na de invoering (naam niet meer, 15 dec); geslacht niet bij een herplaatsing.
     klaar:
       kittens.length > 0 &&
       kittens.every(
         (k) =>
-          (!naamVachtVerplicht || (!standaardNaam(k.naam) && Boolean(k.vacht?.trim()))) &&
+          (!naamVachtVerplicht || Boolean(k.vacht?.trim())) &&
           (nest.soort === 'herplaatsing' || Boolean(k.geslacht)) &&
           (k.prijs != null || Boolean(k.prijs_overleg) || nest.prijs != null || Boolean(nest.prijs_overleg) || !prijsVerplicht(k.status) || Boolean(nest.prijs_negeren)),
       ),

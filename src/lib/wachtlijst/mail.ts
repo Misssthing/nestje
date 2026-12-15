@@ -535,7 +535,7 @@ export function mailGoedgekeurd(o: {
         o.herplaatsing ? 'Je herplaatsing is goedgekeurd' : 'Je nestje is goedgekeurd',
         [
           `We hebben ${o.herplaatsing ? `de pagina van ${esc(o.moeder)}` : `het nestje van ${esc(o.moeder)}`} bekeken en goedgekeurd.`,
-          'Je pagina staat nog niet in het overzicht: vul bij de kittens een eigen naam, vacht en (tenzij "in overleg") een prijs in, dan verschijnt je pagina vanzelf in het overzicht op Nestje — zonder nieuwe controle.',
+          'Je pagina staat nog niet in het overzicht: vul bij de kittens de vacht en (tenzij "in overleg") een prijs in, dan verschijnt je pagina vanzelf in het overzicht op Nestje — zonder nieuwe controle.',
           'Je eigen link werkt intussen al gewoon, dus je kunt hem al delen.',
         ],
         { tekst: 'Naar je beheer', href: url(`/beheer/${o.nestId}`) },

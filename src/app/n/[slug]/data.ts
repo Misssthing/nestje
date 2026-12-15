@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { metWeergaveNamen } from '@/lib/kittennaam';
 import { createPublicClient } from '@/lib/supabase/public';
 import type { Foto, Kitten, NestFoto, OpenbaarNest } from '@/lib/types';
 
@@ -65,6 +66,7 @@ export const haalNestje = cache(async (slug: string) => {
     profiel,
     inOverzicht: Boolean(inOverzicht),
     nestFotos: (nestFotos ?? []).map((f) => f.storage_path),
-    kittens: (kittens ?? []).map<OpenbaarKitten>((k) => ({ ...k, fotos: perKitten.get(k.id) ?? [] })),
+    // Kittens zonder eigen naam ("Kitten 1") krijgen hier een naam uit vacht en geslacht ("Zwarte kater").
+    kittens: metWeergaveNamen(kittens ?? []).map<OpenbaarKitten>((k) => ({ ...k, fotos: perKitten.get(k.id) ?? [] })),
   };
 });

@@ -15,7 +15,6 @@ type Props = {
   onNest: (patch: Partial<Nest>) => void;
 };
 
-const standaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim());
 /** Zelfde datum als in controle.ts en de SQL: vanaf dan zijn naam en vacht verplicht. */
 const NAAM_VACHT_VERPLICHT_VANAF = '2026-12-06T15:40:00Z';
 
@@ -74,9 +73,9 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
   if (naamVachtVerplicht) {
     lijst.push({
       id: 'namen',
-      tekst: samen ? `Naam en vacht van ${samenWoord(kittens.length)} kittens` : 'Naam en vacht',
-      uitleg: 'Een echte naam in plaats van “Kitten 2”, en de kleur van de vacht.',
-      klaar: kittens.every((k) => !standaardNaam(k.naam) && Boolean(k.vacht?.trim())),
+      tekst: samen ? `Vacht van ${samenWoord(kittens.length)} kittens` : 'Vacht',
+      uitleg: 'De kleur van de vacht. Een eigen naam mag, maar hoeft niet: zonder naam tonen we bijv. “Zwarte kater”.',
+      klaar: kittens.every((k) => Boolean(k.vacht?.trim())),
       plek: 'sectie-kitten',
       voorOverzicht: true,
     });

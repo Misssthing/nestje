@@ -132,7 +132,8 @@ export default function Handboek() {
           foto.
         </li>
         <li>
-          <strong>Naam, geslacht, vacht en prijs van elk kitten.</strong> Een echte naam in plaats van “Kitten 1”. Heb je nog
+          <strong>Geslacht, vacht en prijs van elk kitten.</strong> Een eigen naam mag, maar hoeft niet: zonder naam staat
+          een kitten op je pagina als bijvoorbeeld “Zwarte kater”. Heb je nog
           geen vaste prijs, vink dan “Prijs in overleg” aan. Voor een kitten dat al gereserveerd of verhuisd is, hoeft de
           prijs niet meer.
         </li>

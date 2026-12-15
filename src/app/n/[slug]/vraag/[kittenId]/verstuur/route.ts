@@ -33,7 +33,7 @@ export async function GET(
   const nestje = await haalNestje(slug);
   const herplaatsing = nestje?.nest.soort === 'herplaatsing';
   const samen = herplaatsing && nestje.kittens.length > 1;
-  const namen = samen ? herplaatsingNaam(nestje.kittens.map((k) => k.naam)) : data.kitten_naam;
+  const namen = samen ? herplaatsingNaam(nestje.kittens.map((k) => k.naam)) : nestje?.kittens.find((k) => k.id === kittenId)?.naam ?? data.kitten_naam;
   // Gewoon nestje of vondelingen: verhuist dit kitten alleen samen met andere, dan vraag je naar het groepje.
   const kitten = nestje?.kittens.find((k) => k.id === kittenId);
   const sg = !herplaatsing && nestje && kitten ? samenGroep(kitten, nestje.kittens) : null;
@@ -44,7 +44,7 @@ export async function GET(
       : `Hoi! Ik zag op Nestje dat ${namen} een nieuw thuis zoekt. Is ${namen} nog beschikbaar?`
     : groepNamen
       ? `Hoi! Ik zag het nestje van ${data.moeder_naam} op Nestje. ${groepNamen} verhuizen samen: zijn ze nog beschikbaar?`
-      : `Hoi! Ik zag het nestje van ${data.moeder_naam} op Nestje. Is ${data.kitten_naam} nog beschikbaar?`;
+      : `Hoi! Ik zag het nestje van ${data.moeder_naam} op Nestje. Is ${kitten?.naam ?? data.kitten_naam} nog beschikbaar?`;
   const tekst = toelichting ? `${basis} ${toelichting}` : basis;
   const res = NextResponse.redirect(`https://wa.me/${data.nummer}?text=${encodeURIComponent(tekst)}`, 302);
   res.headers.set('X-Robots-Tag', 'noindex, nofollow');

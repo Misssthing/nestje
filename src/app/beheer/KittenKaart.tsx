@@ -1,6 +1,7 @@
 'use client';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isStandaardNaam, kittenWeergaveNaam } from '@/lib/kittennaam';
 import { useEffect, useState } from 'react';
 import FotoBeheer from '@/components/FotoBeheer';
 import EerlijkeInfo from './herplaatsing/EerlijkeInfo';
@@ -31,7 +32,7 @@ type Props = {
    *  pas op de promotiepagina (stap 5), daarom dan false. */
   toonStory?: boolean;
   /** Verwacht nestje (geboortedatum ligt nog in de toekomst): naam, geslacht, vacht en prijs zijn dan
-   *  nog niet bekend en dus (nog) niet verplicht — geen rode sterretjes en geen "Kitten 1"-waarschuwing. */
+   *  nog niet bekend en dus (nog) niet verplicht — geen rode sterretjes en geen "Kitten 1"-uitleg. */
   verwacht?: boolean;
   /** Bij een herplaatsing staat de prijs bij Gegevens (één prijs, ook voor twee kittens samen), en is
    *  het geslacht niet verplicht. */
@@ -120,7 +121,7 @@ export default function KittenKaart({
   return (
     <article className="bkit">
       <label className="bkit-naamlabel" htmlFor={`naam-${kitten.id}`}>
-        Naam {!verwacht && <span className="verplicht" aria-hidden="true">*</span>}
+        Naam <small className="opt">optioneel</small>
       </label>
       <div className="bkit-kop">
         <div className="bkit-naamveld">
@@ -138,9 +139,11 @@ export default function KittenKaart({
         <button className="icoonknop" onClick={() => onVerplaats(-1)} disabled={eerste} aria-label={`${kitten.naam} omhoog`}>↑</button>
         <button className="icoonknop" onClick={() => onVerplaats(1)} disabled={laatste} aria-label={`${kitten.naam} omlaag`}>↓</button>
       </div>
-      {!verwacht && /^kitten \d+$/i.test(naam.trim()) && (
-        <p className="hint" style={{ marginTop: -8, color: '#b3421f' }}>
-          <span className="verplicht" aria-hidden="true">*</span> Geef dit kitten een eigen naam in plaats van “{naam.trim()}”.
+      {!verwacht && isStandaardNaam(naam) && (
+        <p className="hint" style={{ marginTop: -8 }}>
+          {kittenWeergaveNaam({ naam, geslacht: kitten.geslacht, vacht: kitten.vacht }) !== naam
+            ? <>Geen eigen naam? Dan staat dit kitten op je pagina als “{kittenWeergaveNaam({ naam, geslacht: kitten.geslacht, vacht: kitten.vacht })}”.</>
+            : <>Een eigen naam hoeft niet. Kies hieronder een vachtkleur, dan staat dit kitten op je pagina als bijv. “Zwarte kater”.</>}
         </p>
       )}
 
