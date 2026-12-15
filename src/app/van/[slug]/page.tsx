@@ -283,8 +283,8 @@ function Dekkaters({ katers, slug }: { katers: OpenbareDekkater[]; slug: string 
         <section id="dekkaters" className="dekkaters-sectie" aria-labelledby="dekkaters-kop">
           <h2 id="dekkaters-kop" className="kop2">Dekkaters</h2>
           <p className="hint">
-            Alleen voor fokkers met een poes met stamboom. Nestje heeft de stamboom en de testuitslagen van deze katers
-            bekeken.
+            Alleen voor fokkers met een poes met stamboom. Waar &ldquo;✓ bekeken&rdquo; staat, heeft Nestje het bewijs
+            gezien.
           </p>
           <div className="lijst">
             {katers.map((k) => (
@@ -299,7 +299,7 @@ function Dekkaters({ katers, slug }: { katers: OpenbareDekkater[]; slug: string 
                     {[k.ras, k.kleur, katerLeeftijd(k.geboortedatum)].filter(Boolean).join(' · ')}
                   </p>
                   <p className="dekkater-chips">
-                    <span className="chip vrij">✓ Stamboom bekeken door Nestje</span>
+                    {k.stamboom_bekeken && <span className="chip vrij">✓ Stamboom bekeken door Nestje</span>}
                     {k.stamboom_organisatie && <span className="chip">{k.stamboom_organisatie.replace(/ \(.*\)$/, '')}</span>}
                   </p>
                   {k.testen.length > 0 && (

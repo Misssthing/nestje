@@ -221,8 +221,8 @@ export async function beoordeelUitslag(f: FormData) {
 }
 
 /**
- * Dekkater goedkeuren: stamboom en testuitslagen kloppen. Tests met een bewijs krijgen "Bekeken door Nestje",
- * en alle geüploade bestanden worden verwijderd (net als bij nestjes).
+ * Dekkater goedkeuren. Bewijzen zijn optioneel (15 dec 2026): alleen tests en een stamboom met bewijs krijgen
+ * "Bekeken door Nestje", en alle geüploade bestanden worden verwijderd (net als bij nestjes).
  */
 export async function keurGoedKater(f: FormData) {
   const id = String(f.get('id') ?? '');
@@ -256,7 +256,12 @@ export async function keurGoedKater(f: FormData) {
   const aan = await verkoperEmail(k.owner_id);
   if (aan) {
     const { data: p } = await db.from('profielen').select('slug, zichtbaar').eq('owner_id', k.owner_id).maybeSingle<{ slug: string; zichtbaar: boolean }>();
-    const m = mailDekkaterGoedgekeurd({ naam: k.naam, slug: p?.zichtbaar ? p.slug : null });
+    const m = mailDekkaterGoedgekeurd({
+      naam: k.naam,
+      slug: p?.zichtbaar ? p.slug : null,
+      vinkje: Boolean(stamboomBewijs || k.stamboom_bekeken_op) || testen.some((t) => t.status === 'bekeken'),
+      verwijderd: Boolean(stamboomBewijs) || weg.length > 0,
+    });
     await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
   }
   revalidatePath('/beheer/controle');

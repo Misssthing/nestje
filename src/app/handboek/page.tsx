@@ -453,10 +453,11 @@ export default function Handboek() {
         pagina.
       </p>
       <p>
-        Per kater vul je de naam, het ras, een foto, de stamboomorganisatie en het stamboomnummer in. Je uploadt een foto of
-        pdf van de stamboom, en minstens één testuitslag met bewijs, zoals FIV/FeLV of de testen die bij je ras horen. Nestje
-        bekijkt alles; pas daarna staat de kater op je pagina, met het vinkje “Stamboom bekeken door Nestje”. Na het bekijken
-        verwijderen we je bestanden.
+        Per kater vul je de naam, het ras en een foto in. De stamboomorganisatie, het stamboomnummer en testuitslagen
+        (zoals FIV/FeLV of de testen die bij je ras horen) mag je erbij zetten. Een bewijs uploaden is niet verplicht, maar
+        alleen met bewijs krijgt iets op je pagina het vinkje: een foto of pdf van de stamboom geeft “Stamboom bekeken
+        door Nestje”, een uitslag met bewijs geeft “✓ bekeken” bij die test. Zonder bewijs staat er geen vinkje. Nestje
+        bekijkt elke kater; pas daarna staat hij op je pagina. Na het bekijken verwijderen we je bestanden.
       </p>
       <p>
         Je kunt ook je voorwaarden voor een dekking invullen, en een WhatsApp-nummer. Dat nummer staat niet op de pagina:

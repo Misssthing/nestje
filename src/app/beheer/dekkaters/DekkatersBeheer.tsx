@@ -61,7 +61,7 @@ export default function DekkatersBeheer({ ownerId, katers: begin, profielSlug }:
 function statusTekst(k: Dekkater) {
   const mist = katerMist(k);
   if (!k.actief) return { tekst: 'Verborgen: staat niet op je catterypagina', klasse: '' };
-  if (k.controle_status === 'goedgekeurd') return { tekst: '✓ Bekeken door Nestje, staat op je catterypagina', klasse: 'aan' };
+  if (k.controle_status === 'goedgekeurd') return { tekst: '✓ Goedgekeurd door Nestje, staat op je catterypagina', klasse: 'aan' };
   if (k.controle_status === 'aanpassen') return { tekst: 'Nestje vraagt een aanpassing', klasse: 'let' };
   if (mist.length) return { tekst: `Nog niet compleet: ${mist.join(', ')}`, klasse: 'let' };
   return { tekst: 'Wacht op controle door Nestje', klasse: '' };
@@ -274,11 +274,11 @@ function KaterKaart({
             <legend>Stamboom</legend>
             <div className="row stapel">
               <label className="veld">
-                <span>Stamboomorganisatie <span className="verplicht" aria-hidden="true">*</span></span>
+                <span>Stamboomorganisatie <small className="opt">optioneel</small></span>
                 <input value={v.stamboom_organisatie} onChange={zet('stamboom_organisatie')} maxLength={80} list="kater-organisaties" />
               </label>
               <label className="veld">
-                <span>Stamboomnummer <span className="verplicht" aria-hidden="true">*</span></span>
+                <span>Stamboomnummer <small className="opt">optioneel</small></span>
                 <input value={v.stamboomnummer} onChange={zet('stamboomnummer')} maxLength={60} />
               </label>
             </div>
@@ -286,7 +286,7 @@ function KaterKaart({
               {ORGANISATIES_BEKEND.map((o) => <option key={o} value={o} />)}
             </datalist>
             <div className="veld">
-              <span>Bewijs: foto of pdf van de stamboom <span className="verplicht" aria-hidden="true">*</span></span>
+              <span>Bewijs: foto of pdf van de stamboom <small className="opt">optioneel</small></span>
               <label className={`btn ghost klein uploadknop${bezig === 'bewijs' ? ' bezig' : ''}`} style={{ position: 'relative', display: 'inline-block' }}>
                 {bezig === 'bewijs' ? 'Bezig…' : bewijs || kater.stamboom_bekeken_op ? 'Ander bewijs uploaden' : 'Bewijs uploaden'}
                 <input
@@ -305,7 +305,10 @@ function KaterKaart({
               ) : kater.stamboom_bekeken_op ? (
                 <p className="teststand bekeken">✓ Bekeken door Nestje</p>
               ) : (
-                <p className="hint">Alleen Nestje ziet dit bestand. Na het bekijken verwijderen we het.</p>
+                <p className="hint">
+                  Met een bewijs krijgt de stamboom op je pagina het vinkje &ldquo;✓ bekeken door Nestje&rdquo;. Zonder bewijs
+                  staat er geen vinkje. Alleen Nestje ziet dit bestand; na het bekijken verwijderen we het.
+                </p>
               )}
             </div>
           </fieldset>
@@ -313,7 +316,7 @@ function KaterKaart({
           <fieldset className="kater-groep">
             <legend>Gezondheid</legend>
             <TestenLijst
-              titel="Testuitslagen (minstens één, met bewijs)"
+              titel="Testuitslagen (optioneel)"
               ras={v.ras}
               testen={testen}
               onChange={setTesten}
@@ -321,6 +324,7 @@ function KaterKaart({
               map={map}
               onGeupload={() => toast('Uitslag klaar. Vergeet niet op te slaan.')}
             />
+            <p className="hint">Alleen een test met bewijs krijgt op je pagina het vinkje &ldquo;✓ bekeken&rdquo;.</p>
           </fieldset>
 
           <label className="veld">

@@ -1,9 +1,11 @@
 import type { TestMetBewijs } from '@/lib/testen';
 
 /**
- * Dekkaters (10 dec 2026). Alleen voor catteries die Nestje zelf heeft gecontroleerd, alleen met stamboom en
- * testuitslagen, en alleen op de catterypagina (/van/<slug>), nooit als losse advertentie in het overzicht.
- * Zie supabase/migrations/20261210160000_dekkaters.sql.
+ * Dekkaters (10 dec 2026). Alleen voor catteries die Nestje zelf heeft gecontroleerd, en alleen op de
+ * catterypagina (/van/<slug>), nooit als losse advertentie in het overzicht.
+ * Sinds 15 dec 2026 zijn de bewijzen (stamboom, testuitslagen) optioneel. "✓ bekeken door Nestje" staat alleen bij
+ * wat Nestje echt met bewijs heeft bekeken. Zie supabase/migrations/20261210160000_dekkaters.sql en
+ * 20261215120000_dekkater_bewijs_optioneel.sql.
  */
 
 export const MAX_DEKKATERS = 6;
@@ -44,23 +46,23 @@ export type OpenbareDekkater = {
   geboortedatum: string | null;
   foto: string | null;
   stamboom_organisatie: string | null;
+  /** Heeft Nestje een bewijs van de stamboom bekeken? */
+  stamboom_bekeken: boolean;
   omschrijving: string | null;
   voorwaarden: string | null;
   whatsapp: boolean;
   testen: { test: string; uitslag: string; datum?: string; link?: string; bekeken?: boolean }[];
 };
 
-/** Wat er nog mist voordat Nestje een dekkater kan bekijken. Leeg = compleet. */
-export function katerMist(k: Pick<Dekkater, 'naam' | 'ras' | 'foto' | 'stamboom_organisatie' | 'stamboomnummer' | 'stamboom_bewijs' | 'stamboom_bekeken_op' | 'testen'>) {
-  const testenMetBewijs = k.testen.filter((t) => t.test.trim() && (t.bewijs || t.status === 'bekeken'));
+/**
+ * Wat er nog mist voordat Nestje een dekkater kan bekijken. Leeg = compleet.
+ * Stamboomgegevens, testuitslagen en bewijzen zijn optioneel (besluit 15 dec 2026).
+ */
+export function katerMist(k: Pick<Dekkater, 'naam' | 'ras' | 'foto'>) {
   return [
     !k.naam.trim() ? 'naam' : '',
     !k.ras.trim() ? 'ras' : '',
     !k.foto ? 'foto' : '',
-    !k.stamboom_organisatie?.trim() ? 'stamboomorganisatie' : '',
-    !k.stamboomnummer?.trim() ? 'stamboomnummer' : '',
-    !k.stamboom_bewijs && !k.stamboom_bekeken_op ? 'bewijs van de stamboom' : '',
-    testenMetBewijs.length === 0 ? 'minstens één testuitslag met bewijs' : '',
   ].filter(Boolean);
 }
 

@@ -739,22 +739,28 @@ export function mailAdminDekkater(o: { naam: string; ras: string; verkoper: stri
     html: opmaak(
       'Nieuwe dekkater om te bekijken',
       [
-        `<strong>${esc(o.naam)}</strong> (${esc(o.ras)}) is compleet en wacht op controle: stamboom en testuitslagen.<br>Verkoper: ${esc(o.verkoper)}`,
+        `<strong>${esc(o.naam)}</strong> (${esc(o.ras)}) is compleet en wacht op controle.<br>Verkoper: ${esc(o.verkoper)}`,
       ],
       { tekst: 'Naar de controle', href: url('/beheer/controle#dekkaters') },
     ),
   };
 }
 
-export function mailDekkaterGoedgekeurd(o: { naam: string; slug: string | null }) {
+/** vinkje: er staat iets met "Bekeken door Nestje" op de kaart; verwijderd: we hebben nu bestanden weggegooid. */
+export function mailDekkaterGoedgekeurd(o: { naam: string; slug: string | null; vinkje: boolean; verwijderd: boolean }) {
   return {
     onderwerp: `${o.naam} staat op je catterypagina`,
     html: opmaak(
-      'Je dekkater is bekeken',
+      'Je dekkater is goedgekeurd',
       [
-        `We hebben de stamboom en de testuitslagen van <strong>${esc(o.naam)}</strong> bekeken. Hij staat nu op je catterypagina, met het vinkje “Bekeken door Nestje”.`,
-        'De bestanden die je had geüpload, hebben we verwijderd.',
-      ],
+        o.vinkje
+          ? `We hebben <strong>${esc(o.naam)}</strong> bekeken. Hij staat nu op je catterypagina. Bij wat je met bewijs had geüpload, staat het vinkje “Bekeken door Nestje”.`
+          : `We hebben <strong>${esc(o.naam)}</strong> bekeken. Hij staat nu op je catterypagina.`,
+        o.verwijderd ? 'De bestanden die je had geüpload, hebben we verwijderd.' : '',
+        o.vinkje
+          ? ''
+          : 'Wil je bij de stamboom of een testuitslag het vinkje “Bekeken door Nestje”? Upload dan een bewijs bij je dekkater, dan kijken we het na.',
+      ].filter(Boolean),
       o.slug ? { tekst: 'Bekijk je pagina', href: url(`/van/${o.slug}#dekkaters`) } : { tekst: 'Naar je dekkaters', href: url('/beheer/dekkaters') },
       'Vragen? Beantwoord deze mail.',
     ),

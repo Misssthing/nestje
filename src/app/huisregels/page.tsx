@@ -118,9 +118,10 @@ export default function Huisregels() {
         <h2 id="dekkaters">8. Dekkaters</h2>
         <p>
           Dekkaters staan alleen op de catterypagina van een cattery die Nestje heeft gecontroleerd, nooit als losse
-          advertentie. Een dekkater heeft een stamboom en testuitslagen die Nestje heeft bekeken, en dekt alleen poezen met
-          stamboom. Dekkaters zonder stamboom, of aanbod aan particulieren die &ldquo;een keer een nestje&rdquo; willen, horen
-          niet op Nestje.
+          advertentie. Een dekkater heeft een stamboom en dekt alleen poezen met stamboom. Nestje bekijkt elke dekkater
+          voordat hij op de pagina komt. Een bewijs van de stamboom of van testuitslagen is niet verplicht: alleen bij wat
+          Nestje met bewijs heeft bekeken, staat &ldquo;✓ bekeken door Nestje&rdquo;. Dekkaters zonder stamboom, of aanbod aan
+          particulieren die &ldquo;een keer een nestje&rdquo; willen, horen niet op Nestje.
         </p>
 
         <h2>9. Eerlijk en samen opletten</h2>

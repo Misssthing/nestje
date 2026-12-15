@@ -738,7 +738,7 @@ function KaterKaart({
             {x.email ? ` · ${x.email}` : ''}
           </p>
           <p className="hint">
-            Stamboom: {k.stamboom_organisatie} · nr. {k.stamboomnummer}
+            Stamboom: {[k.stamboom_organisatie, k.stamboomnummer ? `nr. ${k.stamboomnummer}` : ''].filter(Boolean).join(' · ') || 'niet ingevuld'}
             {k.geboortedatum ? ` · geboren ${datumNL(new Date(k.geboortedatum))}` : ''}
           </p>
         </div>
@@ -747,16 +747,19 @@ function KaterKaart({
       <h4 style={{ margin: '10px 0 6px' }}>Stamboom</h4>
       {k.stamboom_bewijs ? (
         <div className="ctl-uitslag"><Bestand url={x.stamboom} pad={k.stamboom_bewijs} alt={`Stamboom ${k.naam}`} /></div>
-      ) : (
+      ) : k.stamboom_bekeken_op ? (
         <p className="hint">✓ Al eerder bekeken.</p>
+      ) : (
+        <p className="hint">Geen bewijs. Mag (sinds 15 dec): op de pagina staat dan geen vinkje bij de stamboom.</p>
       )}
 
       <h4 style={{ margin: '10px 0 6px' }}>Testuitslagen</h4>
+      {x.testen.length === 0 && <p className="hint">Geen testuitslagen ingevuld.</p>}
       <ul className="ctl-katertesten">
         {x.testen.map(({ t, url }, i) => (
           <li key={`${t.test}-${i}`}>
             <strong>{t.test}</strong>: {t.uitslag}{t.datum ? ` (${t.datum})` : ''}
-            {t.status === 'bekeken' ? ' · ✓ al bekeken' : t.bewijs ? '' : ' · geen bewijs'}
+            {t.status === 'bekeken' ? ' · ✓ al bekeken' : t.bewijs ? '' : ' · geen bewijs (geen vinkje)'}
             {t.bewijs && <div className="ctl-uitslag"><Bestand url={url} pad={t.bewijs} alt={`${t.test} ${k.naam}`} /></div>}
           </li>
         ))}

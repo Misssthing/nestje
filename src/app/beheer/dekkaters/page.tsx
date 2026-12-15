@@ -35,8 +35,9 @@ export default async function DekkatersPagina() {
       <section className="hero">
         <h1>Dekkaters</h1>
         <p>
-          Je dekkaters staan op je catterypagina, niet als losse advertentie in het overzicht. Een dekkater verschijnt pas
-          nadat Nestje de stamboom en de testuitslagen heeft bekeken. Zo weten andere fokkers dat het klopt.
+          Je dekkaters staan op je catterypagina, niet als losse advertentie in het overzicht. Een dekkater verschijnt
+          nadat Nestje hem heeft goedgekeurd. Upload je een bewijs van de stamboom of van een testuitslag, dan staat daar
+          &ldquo;✓ bekeken door Nestje&rdquo; bij. Zo weten andere fokkers wat Nestje echt heeft gezien.
         </p>
       </section>
 
