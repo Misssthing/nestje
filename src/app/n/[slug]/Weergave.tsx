@@ -769,6 +769,28 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             </p>
           </section>
 
+          <section className="panel letop overdracht" aria-labelledby="overdracht-kop">
+            <h2 id="overdracht-kop">Zo regel je de overdracht</h2>
+            <ul>
+              <li>
+                <strong>Papieren mee:</strong> je krijgt het dierenpaspoort of vaccinatieboekje mee
+                {nest.stamboom === true ? ', en de stamboom of een afspraak wanneer die komt' : ''}.
+              </li>
+              <li>
+                <strong>Chip op jouw naam:</strong> zet de chipregistratie op jouw naam bij de databank waar de chip
+                geregistreerd is. Vraag de verkoper welke dat is.
+              </li>
+              <li>
+                <strong>Afspraken op papier:</strong> zet de prijs, de gezondheid
+                {herplaatsing ? '' : ', een eventuele aanbetaling'} en wat er gebeurt als het niet lukt in een{' '}
+                <Link href="/koopovereenkomst-kitten">koopovereenkomst</Link>.
+              </li>
+            </ul>
+            <p className="hint" style={{ marginBottom: 0 }}>
+              Voor daarna: <Link href="/eerste-dagen">de eerste dagen met je {dier}</Link>.
+            </p>
+          </section>
+
           <section className="klaar">
             <h2>Klaar voor je {dier}?</h2>
             <p>Van kattenbak tot krabpaal: lees wat je in huis wilt hebben voordat je {dier} komt.</p>

@@ -62,9 +62,10 @@ export default function Voet() {
 
       <div className="voet-onder">
         <span>
-          Gemaakt met <Link href="/">Nestje</Link> van{' '}
-          <a href={metUtm(CONFIG.moederSiteUrl, 'voet')}>kattenverzorging.com</a>
+          <Link href="/">Nestje</Link> is een initiatief van{' '}
+          <a href={metUtm(CONFIG.moederSiteUrl, 'voet')}>Kattenverzorging.com</a>
         </span>
+        <Link href="/huisregels">Huisregels</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/voorwaarden">Voorwaarden</Link>
         <a href="https://www.instagram.com/nestjespagina/" target="_blank" rel="noopener noreferrer">Instagram @nestjespagina</a>
