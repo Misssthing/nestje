@@ -54,7 +54,7 @@ export function kittenWeergaveNaam(k: KittenVoorNaam): string {
  * Voor een heel nestje: zelfde omschrijving bij twee kittens ("Zwarte kater" twee keer)? Dan een
  * nummer erachter, op volgorde: "Zwarte kater 1", "Zwarte kater 2".
  */
-export function metWeergaveNamen<T extends KittenVoorNaam>(kittens: T[]): T[] {
+export function metWeergaveNamen<T extends KittenVoorNaam>(kittens: T[]): (T & { naamUitVacht?: boolean })[] {
   const namen = kittens.map((k) => kittenWeergaveNaam(k));
   const aantal = new Map<string, number>();
   namen.forEach((n, i) => {
@@ -64,9 +64,9 @@ export function metWeergaveNamen<T extends KittenVoorNaam>(kittens: T[]): T[] {
   return kittens.map((k, i) => {
     const n = namen[i];
     if (n === k.naam) return k;
-    if ((aantal.get(n) ?? 0) < 2) return { ...k, naam: n };
+    if ((aantal.get(n) ?? 0) < 2) return { ...k, naam: n, naamUitVacht: true };
     const nr = (teller.get(n) ?? 0) + 1;
     teller.set(n, nr);
-    return { ...k, naam: `${n} ${nr}` };
+    return { ...k, naam: `${n} ${nr}`, naamUitVacht: true };
   });
 }

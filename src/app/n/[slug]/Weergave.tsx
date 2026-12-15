@@ -499,18 +499,22 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                 </div>
                 <div className="kbody">
                   <h2 className="kname">{k.naam}</h2>
-                  <p className="kmeta">
-                    {rasVanKitten(k) ? `${rasVanKitten(k)}${nest.stamboom !== true ? ' type' : ''} · ` : ''}
-                    {[k.geslacht === 'kater' ? 'Kater' : k.geslacht === 'poes' ? 'Poes' : '', k.vacht ?? ''].filter(Boolean).join(', ')}
-                    {verschillendeLeeftijd ? ` · ${nest.geboortedatum_geschat ? 'ca. ' : ''}${leeftijdTekst(geboorteVan(k))}` : ''}
-                    {samenHerplaatst
-                      ? ''
-                      : herplaatsing && (nest.prijs != null || nest.prijs_overleg)
-                        ? nest.prijs_overleg ? ' · Prijs in overleg' : ` · ${prijsNL(Number(nest.prijs))}`
-                        : k.prijs != null
-                          ? ` · ${prijsNL(Number(k.prijs))}`
-                          : k.prijs_overleg || nest.prijs_overleg ? ' · Prijs in overleg' : nest.prijs ? ` · ${prijsNL(Number(nest.prijs))}` : ''}
-                  </p>
+                  {(() => {
+                    // Naam gemaakt uit geslacht en vacht ("Zwarte kater")? Dan die twee hier niet nog eens herhalen.
+                    const meta = [
+                      rasVanKitten(k) ? `${rasVanKitten(k)}${nest.stamboom !== true ? ' type' : ''}` : '',
+                      k.naamUitVacht ? '' : [k.geslacht === 'kater' ? 'Kater' : k.geslacht === 'poes' ? 'Poes' : '', k.vacht ?? ''].filter(Boolean).join(', '),
+                      verschillendeLeeftijd ? `${nest.geboortedatum_geschat ? 'ca. ' : ''}${leeftijdTekst(geboorteVan(k))}` : '',
+                      samenHerplaatst
+                        ? ''
+                        : herplaatsing && (nest.prijs != null || nest.prijs_overleg)
+                          ? nest.prijs_overleg ? 'Prijs in overleg' : prijsNL(Number(nest.prijs))
+                          : k.prijs != null
+                            ? prijsNL(Number(k.prijs))
+                            : k.prijs_overleg || nest.prijs_overleg ? 'Prijs in overleg' : nest.prijs ? prijsNL(Number(nest.prijs)) : '',
+                    ].filter(Boolean).join(' · ');
+                    return meta ? <p className="kmeta">{meta}</p> : null;
+                  })()}
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
                   {herplaatsing && (() => {
                     // Eerlijke informatie per kat (herplaatsing stap 2): wat past er bij deze kat?

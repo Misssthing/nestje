@@ -3,7 +3,7 @@ import { metWeergaveNamen } from '@/lib/kittennaam';
 import { createPublicClient } from '@/lib/supabase/public';
 import type { Foto, Kitten, NestFoto, OpenbaarNest } from '@/lib/types';
 
-export type OpenbaarKitten = Omit<Kitten, 'nest_id' | 'notitie'> & { fotos: string[] };
+export type OpenbaarKitten = Omit<Kitten, 'nest_id' | 'notitie'> & { fotos: string[]; naamUitVacht?: boolean };
 
 /** Leest één nestje via de openbare views (geen owner_id, e-mail of telefoonnummer). */
 export const haalNestje = cache(async (slug: string) => {
