@@ -362,7 +362,10 @@ function CatteryPagina({
   const door = cattery.naam && !profiel.naam.toLowerCase().includes(cattery.naam.toLowerCase()) ? profiel.naam : null;
   const banner = cattery.foto ? fotoUrl(cattery.foto) : nesten.find((n) => n.foto)?.foto ? fotoUrl(nesten.find((n) => n.foto)!.foto!) : '/cattery-standaard.svg';
   const organisatie = cattery.organisatie && cattery.organisatie !== 'Anders' ? cattery.organisatie : null;
-  const kern = [cattery.plaats, sinds ? `fokt sinds ${sinds}` : ''].filter(Boolean).join(' · ');
+  // Eén regel met de feiten als lopende tekst, geen losse labels: zo blijven de knoppen de enige "knoppen" in de kop.
+  const kern = [cattery.plaats, sinds ? `fokt sinds ${sinds}` : '', 'met stamboom', organisatie ? `lid van ${organisatie}` : '']
+    .filter(Boolean)
+    .join(' · ');
   const wachtRassen = cattery.rassen.filter((r) => RASLIJST_RASSEN.includes(r)).slice(0, 3);
 
   return (
@@ -390,23 +393,28 @@ function CatteryPagina({
           </div>
           {door && <p className="ckop-door">door {door}</p>}
           {kern && <p className="ckop-kern">{kern.charAt(0).toUpperCase() + kern.slice(1)}</p>}
-          <div className="ckop-labels">
-            {cattery.gecontroleerd && <span className="chip vrij">✓ Cattery gecontroleerd</span>}
-            <span className="chip verkoper">Cattery · met stamboom</span>
-            {organisatie && <span className="chip verkoper">Lid van {organisatie}</span>}
-          </div>
           {cattery.rassen.length > 0 && (
-            <div className="ckop-rassen" aria-label="Rassen">
+            <p className="ckop-rassen">
               {/* Klik op een ras: alle beschikbare nestjes van dat ras op Nestje (vaste raspagina als die er is). */}
-              {cattery.rassen.map((r) => {
+              Fokt{' '}
+              {cattery.rassen.map((r, i) => {
                 const l = landingVoor('ras', r);
+                const tussen = i === 0 ? '' : i === cattery.rassen.length - 1 ? ' en ' : ', ';
                 return (
-                  <Link key={r} className="ckop-ras" href={l ? `/kittens/${l.slug}` : `/kittens?ras=${encodeURIComponent(r)}`} title={`Alle nestjes ${r} op Nestje`}>
-                    {r}
-                  </Link>
+                  <span key={r}>
+                    {tussen}
+                    <Link className="ckop-ras" href={l ? `/kittens/${l.slug}` : `/kittens?ras=${encodeURIComponent(r)}`} title={`Alle nestjes ${r} op Nestje`}>
+                      {r}
+                    </Link>
+                  </span>
                 );
               })}
-            </div>
+            </p>
+          )}
+          {cattery.gecontroleerd && (
+            <p className="ckop-labels">
+              <span className="chip vrij">✓ Cattery gecontroleerd</span>
+            </p>
           )}
           {/* Contact bovenaan: zonder deze knop kon een koper de cattery alleen via een nestje bereiken. */}
           {/* Altijd een manier om contact op te nemen: een bericht via Nestje werkt ook zonder WhatsApp-nummer. */}
@@ -421,6 +429,7 @@ function CatteryPagina({
                 Stuur een bericht
               </Link>
             </div>
+            {/* Website en sociale links in dezelfde rij, kleiner dan de contactknoppen. */}
             {links}
           </div>
         </div>
