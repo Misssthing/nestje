@@ -506,6 +506,10 @@ details.panel[open] summary { margin-bottom: 12px; }
 .filterknoppen { display: flex; align-items: center; gap: 14px; }
 .filterknoppen .btn { width: auto; }
 .wisfilters { font-size: 14px; color: var(--muted); }
+/* Met JavaScript filtert het formulier meteen (FilterDirect.tsx): dan is "Toon" overbodig. Zonder
+   actieve filters blijft er dan niets over in de knoppenrij, dus die valt helemaal weg. */
+.zoekfilters[data-direct] .filter-toon { display: none; }
+.zoekfilters[data-direct] .filterknoppen:not(:has(.wisfilters)) { display: none; }
 .overzicht-lijst .aantal { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
 /* Op mobiel, alleen op de vaste ras-/provinciepagina's (.is-landing, bijv. /kittens/ragdoll): eerst de
    nestjes laten zien, filters en ras-uitleg daaronder. Op de gewone /kittens-pagina (zelf zoeken/filteren)
@@ -1152,9 +1156,10 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .rastekst-vragen dt { font-weight: 700; margin-bottom: 4px; }
 .rastekst-vragen dd { margin: 0; color: var(--muted); line-height: 1.55; }
 
-/* Overzicht: link naar kopen-artikel in de kop en catteries in het zoekvak */
+/* Overzicht: link naar kopen-artikel in de kop en naar catteries naast het aantal nestjes */
 .kop-hero-klein a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.zoek-catteries { justify-self: start; margin-top: 4px; text-decoration: none; }
+.zoek-catteries { font-size: 14px; font-weight: 700; color: var(--free); text-decoration: none; }
+.zoek-catteries:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Lightbox: foto groot op een donker scherm, met swipen/pijltjes (zie Lightbox.tsx) */
 .lightbox {

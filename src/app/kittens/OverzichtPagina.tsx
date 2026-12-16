@@ -310,6 +310,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
                 <> met stamboom · {lijktOpNesten.length === 1 ? '1 zonder stamboom' : `${lijktOpNesten.length} zonder stamboom`}</>
               )}
             </p>
+            <Link href="/catteries" className="zoek-catteries">Bekijk alle catteries →</Link>
           </div>
       {nesten.length || verhuisdNesten.length ? (
         <>

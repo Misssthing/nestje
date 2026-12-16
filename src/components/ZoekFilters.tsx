@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { PROVINCIES, RASSEN, RASSEN_ALGEMEEN, rasDelen, rassenBijFilter } from '@/lib/nest';
 import { createPublicClient } from '@/lib/supabase/public';
+import FilterDirect from '@/components/FilterDirect';
 
 export const SOORTEN: Record<string, string> = {
   stamboom: 'Met stamboom',
@@ -21,7 +22,8 @@ type Props = {
   geslacht?: string;
 };
 
-/** Zoek- en filterformulier voor het overzicht. Verstuurt altijd naar /kittens. */
+/** Zoek- en filterformulier voor het overzicht. Verstuurt altijd naar /kittens; met JavaScript
+ *  meteen bij elke keuze (FilterDirect), zonder JavaScript via de knop "Toon". */
 export default async function ZoekFilters({
   zoekterm = '',
   ras = '',
@@ -80,9 +82,10 @@ export default async function ZoekFilters({
 
   return (
     <form className="zoekfilters" method="get" action="/kittens">
+      <FilterDirect />
       <h2>Zoeken</h2>
       <label className="veld breedveld">
-        <span>Zoekwoord</span>
+        <span className="sr-only">Zoekwoord</span>
         <input type="search" name="q" defaultValue={zoekterm} placeholder="Naam, ras of woonplaats" maxLength={40} />
       </label>
       <label className="veld">
@@ -141,10 +144,9 @@ export default async function ZoekFilters({
         <span>Nog verwacht (nog niet geboren)</span>
       </label>
       <div className="filterknoppen breedveld">
-        <button className="btn primary">Toon</button>
+        <button className="btn primary filter-toon">Toon</button>
         {filtersActief && <Link href="/kittens" className="wisfilters">Wis filters</Link>}
       </div>
-      <Link href="/catteries" className="btn ghost klein breedveld zoek-catteries">Bekijk alle catteries →</Link>
     </form>
   );
 }
