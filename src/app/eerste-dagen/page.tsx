@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import KopieerLink from '@/components/KopieerLink';
+import ArtikelInfo from '@/components/ArtikelInfo';
 import LeesOok from '@/components/LeesOok';
+import OverDeSchrijver from '@/components/OverDeSchrijver';
 import Voet from '@/components/Voet';
 import { CONFIG, metUtm } from '@/lib/config';
 import { EERSTE_DAGEN, EERSTE_DAGEN_INTRO, EERSTE_DAGEN_PDF, EERSTE_DAGEN_TITEL } from '@/lib/eerste-dagen';
@@ -26,6 +28,7 @@ export default function EersteDagen() {
       </nav>
 
       <h1>{EERSTE_DAGEN_TITEL}</h1>
+      <ArtikelInfo huidige="/eerste-dagen" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="artikel-hero" src="/kenniscentrum/eerste-dagen.jpg" alt="" />
       <p className="lead">{EERSTE_DAGEN_INTRO}</p>
@@ -79,6 +82,8 @@ export default function EersteDagen() {
           Wat heb je nodig voor een kitten? ↗
         </a>
       </section>
+
+      <OverDeSchrijver huidige="/eerste-dagen" />
 
       <LeesOok huidige="/eerste-dagen" />
 

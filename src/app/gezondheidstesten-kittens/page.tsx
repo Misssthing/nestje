@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import ArtikelInfo from '@/components/ArtikelInfo';
 import LeesOok from '@/components/LeesOok';
+import OverDeSchrijver from '@/components/OverDeSchrijver';
 import Voet from '@/components/Voet';
 import { TEST_UITLEG } from '@/lib/nest';
 
@@ -22,6 +24,7 @@ export default function GezondheidstestenKittens() {
       </nav>
 
       <h1>Gezondheidstesten bij kittens, uitgelegd</h1>
+      <ArtikelInfo huidige="/gezondheidstesten-kittens" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="artikel-hero" src="/kenniscentrum/gezondheidstesten.jpg" alt="" />
       <p className="lead">
@@ -92,6 +95,8 @@ export default function GezondheidstestenKittens() {
         <p>Bekijk alle nestjes die nu op Nestje staan.</p>
         <Link className="btn accent" href="/kittens">Bekijk kittens →</Link>
       </section>
+
+      <OverDeSchrijver huidige="/gezondheidstesten-kittens" />
 
       <LeesOok huidige="/gezondheidstesten-kittens" />
 

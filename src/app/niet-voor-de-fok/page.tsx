@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import ArtikelInfo from '@/components/ArtikelInfo';
 import LeesOok from '@/components/LeesOok';
+import OverDeSchrijver from '@/components/OverDeSchrijver';
 import Voet from '@/components/Voet';
 
 export const metadata: Metadata = {
@@ -21,6 +23,7 @@ export default function NietVoorDeFok() {
       </nav>
 
       <h1>Kitten niet voor de fok? Dit betekent het</h1>
+      <ArtikelInfo huidige="/niet-voor-de-fok" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="artikel-hero" src="/kenniscentrum/niet-voor-de-fok.jpg" alt="" />
       <p className="lead">
@@ -84,6 +87,8 @@ export default function NietVoorDeFok() {
         <p>Bekijk alle nestjes die nu op Nestje staan.</p>
         <Link className="btn accent" href="/kittens">Bekijk kittens →</Link>
       </section>
+
+      <OverDeSchrijver huidige="/niet-voor-de-fok" />
 
       <LeesOok huidige="/niet-voor-de-fok" />
 

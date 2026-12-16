@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Voet from '@/components/Voet';
 import { CONFIG } from '@/lib/config';
+import { AUTEURS } from '@/lib/auteurs';
 
 export const metadata: Metadata = {
   title: 'Over Nestje',
@@ -96,9 +97,27 @@ const VRAGEN: { v: string; a: React.ReactNode }[] = [
   },
 ];
 
+// Gestructureerde gegevens: deze pagina is de auteurspagina van Lisette (uitbreiding auteurs).
+const lisette = AUTEURS.lisette;
+const PERSOON = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: lisette.naam,
+    jobTitle: lisette.rol,
+    description: lisette.bio,
+    image: `${CONFIG.siteUrl}${lisette.foto}`,
+    url: `${CONFIG.siteUrl}${lisette.pagina}`,
+    worksFor: { '@type': 'Organization', name: CONFIG.appNaam, url: CONFIG.siteUrl },
+    ...(lisette.sameAs.length ? { sameAs: lisette.sameAs } : {}),
+  },
+};
+
 export default function Over() {
   return (
     <main className="wrap tekst">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSOON).replace(/</g, '\\u003c') }} />
       <div className="bar">
         <Link href="/kittens" className="brand">Nestje</Link>
       </div>

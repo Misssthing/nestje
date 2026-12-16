@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import ArtikelInfo from '@/components/ArtikelInfo';
 import LeesOok from '@/components/LeesOok';
+import OverDeSchrijver from '@/components/OverDeSchrijver';
 import Voet from '@/components/Voet';
 import { HERPLAATSING_PRIJS_SIGNAAL } from '@/lib/herplaatsing';
 
@@ -22,6 +24,7 @@ export default function KatHerplaatsen() {
       </nav>
 
       <h1>Een kat of kitten herplaatsen: zorgvuldig en eerlijk</h1>
+      <ArtikelInfo huidige="/kat-herplaatsen" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="artikel-hero" src="/kenniscentrum/kat-herplaatsen.jpg" alt="" />
       <p className="lead">
@@ -128,6 +131,8 @@ export default function KatHerplaatsen() {
         <p>Bekijk alle kittens en katten die nu een nieuw thuis zoeken.</p>
         <Link className="btn accent" href="/kittens?soort=herplaatsing">Bekijk herplaatsingen →</Link>
       </section>
+
+      <OverDeSchrijver huidige="/kat-herplaatsen" />
 
       <LeesOok huidige="/kat-herplaatsen" />
 

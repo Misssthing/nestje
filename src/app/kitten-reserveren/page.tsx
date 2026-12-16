@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CONFIG, metUtm } from '@/lib/config';
+import ArtikelInfo from '@/components/ArtikelInfo';
 import LeesOok from '@/components/LeesOok';
+import OverDeSchrijver from '@/components/OverDeSchrijver';
 import Voet from '@/components/Voet';
 
 export const metadata: Metadata = {
@@ -22,6 +24,7 @@ export default function KittenReserveren() {
       </nav>
 
       <h1>Een kitten reserveren voor hij geboren is</h1>
+      <ArtikelInfo huidige="/kitten-reserveren" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="artikel-hero" src="/kenniscentrum/kitten-reserveren.jpg" alt="" />
       <p className="lead">
@@ -109,6 +112,8 @@ export default function KittenReserveren() {
           Starterslijst voor nieuwe kittenbezitters ↗
         </a>
       </section>
+
+      <OverDeSchrijver huidige="/kitten-reserveren" />
 
       <LeesOok huidige="/kitten-reserveren" />
 

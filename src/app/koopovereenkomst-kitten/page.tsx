@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import ArtikelInfo from '@/components/ArtikelInfo';
 import LeesOok from '@/components/LeesOok';
+import OverDeSchrijver from '@/components/OverDeSchrijver';
 import Voet from '@/components/Voet';
 
 export const metadata: Metadata = {
@@ -46,6 +48,7 @@ export default function KoopovereenkomstKitten() {
       </nav>
 
       <h1>Een koopovereenkomst voor je kitten</h1>
+      <ArtikelInfo huidige="/koopovereenkomst-kitten" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="artikel-hero" src="/kenniscentrum/koopovereenkomst.jpg" alt="" />
       <p className="lead">
@@ -222,6 +225,8 @@ export default function KoopovereenkomstKitten() {
         <p>Bekijk alle nestjes die nu op Nestje staan.</p>
         <Link className="btn accent" href="/kittens">Naar het kittenoverzicht</Link>
       </section>
+
+      <OverDeSchrijver huidige="/koopovereenkomst-kitten" />
 
       <LeesOok huidige="/koopovereenkomst-kitten" />
 
