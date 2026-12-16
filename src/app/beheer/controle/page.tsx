@@ -89,7 +89,7 @@ export default async function Controle() {
   }
 
   const db = adminClient();
-  const { wachtend, afgekeurd, genegeerd, archief } = await controleLijsten<Rij>(db);
+  const { wachtend, wachtOpVerkoper, afgekeurd, genegeerd, archief } = await controleLijsten<Rij>(db);
   const rijen = [...wachtend, ...afgekeurd, ...genegeerd];
 
   // Extra informatie per nestje: e-mail verkoper, aantal nestjes in 12 maanden, aantal kittens, en of
@@ -265,6 +265,34 @@ export default async function Controle() {
           <Kaart key={r.id} r={r} i={info(r.id)} gc={gecontroleerd(r)} />
         ))}
       </div>
+
+      {wachtOpVerkoper.length > 0 && (
+        <details className="panel" style={{ marginTop: 28 }}>
+          <summary>Wacht op stamboomgegevens van de verkoper ({wachtOpVerkoper.length})</summary>
+          <p className="hint" style={{ margin: '8px 0' }}>
+            Stamboom op Ja, maar rasvereniging, catterynaam of naam van de vader ontbreekt nog. De verkoper ziet dit in de
+            checklist als verplichte stap; jij hoeft niets te doen of te mailen. Zodra het compleet is, komt het nestje
+            vanzelf in "Wacht op controle" en krijg je een mail.
+          </p>
+          <ul className="archief-lijst">
+            {wachtOpVerkoper.map((r) => (
+              <li key={r.id}>
+                <span>
+                  <a href={`/n/${r.slug}/voorbeeld`} target="_blank" rel="noopener">{nestTitel(r)}</a>
+                  {r.woonplaats ? ` · ${r.woonplaats}` : ''}
+                  <span className="hint">
+                    {' '}· mist{' '}
+                    {[!r.stamboom_organisatie?.trim() && 'rasvereniging', !r.cattery?.trim() && 'catterynaam', !r.vader_naam?.trim() && 'naam vader']
+                      .filter(Boolean)
+                      .join(', ')}{' '}
+                    · {dagen(dagenGeleden(laatsteWijziging(r)))} geleden aangepast
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {afgekeurd.length > 0 && (
         <details className="panel" style={{ marginTop: 28 }} open>

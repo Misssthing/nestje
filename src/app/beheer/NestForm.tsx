@@ -243,7 +243,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         !patch.vader_naam && 'naam van de vader',
       ].filter(Boolean);
       if (mist.length)
-        punten.push(`Vul ook ${mist.join(', ')} in voor het label “Cattery · met stamboom”. Zodra dat compleet is, tonen we ook de rasnaam en het label “met stamboom” op je pagina.`);
+        punten.push(`Vul ook ${mist.join(', ')} in. Dat is verplicht bij een stamboom: pas als het compleet is, bekijkt Nestje je nestje voor het overzicht en tonen we de rasnaam en het label “met stamboom”.`);
     }
     if (nestRef.current.in_overzicht && soort !== 'vondeling' && !nestRef.current.moeder_foto)
       punten.push('Je nestje verschijnt pas in het overzicht als er een foto van de moeder op staat.');
@@ -364,8 +364,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <JaNee label="Hebben de kittens een stamboom?" waarde={stamboom} onChange={setStamboom} />
             {stamboom === true && (
               <p className="hint">
-                Je rasnaam “{v.ras.trim() || 'Maine Coon'}” tonen we dan als bevestigd ras, zodra je hieronder ook de
-                rasvereniging, catterynaam en naam van de vader hebt ingevuld.
+                Vul dan hieronder ook de rasvereniging, catterynaam en naam van de vader in (verplicht). Dan tonen we
+                “{v.ras.trim() || 'Maine Coon'}” als bevestigd ras en kan Nestje je nestje bekijken voor het overzicht.
               </p>
             )}
           </fieldset>
@@ -420,10 +420,10 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
 
         {soort !== 'vondeling' && (
           <fieldset className="formblok">
-            <legend>De vader {!vraagtStamboom(v.ras) && <small className="opt">optioneel</small>}</legend>
+            <legend>De vader {!vraagtStamboom(v.ras) && stamboom !== true && <small className="opt">optioneel</small>}</legend>
             <div className="row stapel">
               <label className="veld">
-                <span>Naam</span>
+                <span>Naam{stamboom === true && <> <span className="verplicht" aria-hidden="true">*</span></>}</span>
                 <input value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
               </label>
             </div>
@@ -516,7 +516,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
               <div className="stamboomblok">
                 <div className="labelcheck" role="status">
                   <strong>
-                    {labelCompleet ? '✓ Je nestje krijgt het label “Cattery · met stamboom”' : 'Voor het label “Cattery · met stamboom” vul je deze drie in:'}
+                    {labelCompleet ? '✓ Je nestje krijgt het label “Cattery · met stamboom”' : 'Bij een stamboom zijn deze drie verplicht:'}
                   </strong>
                   <ul>
                     <li className={v.stamboom_organisatie ? 'ok' : ''}>Rasvereniging</li>
@@ -524,7 +524,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                     <li className={v.vader_naam.trim() ? 'ok' : ''}>Naam van de vader (bij “De vader”)</li>
                   </ul>
                   {!labelCompleet && (
-                    <p>Zonder deze drie staat je nestje er gewoon, maar als “Particulier” en zonder stamboomlabel.</p>
+                    <p>Zonder deze drie komt je nestje niet in het overzicht en kan Nestje het nog niet bekijken. Je eigen link werkt wel, maar zonder stamboomlabel.</p>
                   )}
                   <p className="labelcheck-extra">
                     Het label “Cattery gecontroleerd” (plus een plek bovenaan bij Catteries) krijg je door een bewijs
@@ -535,7 +535,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                 </div>
                 <div className="row stapel">
                   <label className="veld">
-                    <span>Rasvereniging</span>
+                    <span>Rasvereniging <span className="verplicht" aria-hidden="true">*</span></span>
                     <select
                       value={organisatieKeuze}
                       onChange={(e) => {
@@ -561,7 +561,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                     )}
                   </label>
                   <label className="veld">
-                    <span>Catterynaam</span>
+                    <span>Catterynaam <span className="verplicht" aria-hidden="true">*</span></span>
                     <input value={v.cattery} onChange={zet('cattery')} maxLength={80} />
                   </label>
                 </div>

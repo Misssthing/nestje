@@ -26,6 +26,16 @@ export function stamboomCompleet(nest: { soort: string; stamboom_organisatie: st
 }
 
 /**
+ * Stamboom op Ja, maar rasvereniging, catterynaam of naam van de vader ontbreekt nog. Dan ligt de bal
+ * bij de verkoper (de checklist toont het als verplichte stap met ster), niet bij Nestje: zo'n nestje
+ * staat niet in "Wacht op controle" en geeft geen mail aan de beheerder. Vult de verkoper het aan, dan
+ * zet de trigger nestje_controle het vanzelf opnieuw op "wacht" met een nieuwe ter_controle_op, en
+ * verschijnt het alsnog in de lijst (met mail).
+ */
+export const wachtOpStamboom = (r: { soort: string; stamboom: boolean | null; stamboom_organisatie: string | null; cattery: string | null; vader_naam: string | null }) =>
+  r.stamboom === true && !stamboomCompleet(r);
+
+/**
  * Een net aangemaakt, nog kaal nestje (zonder moederfoto, geen vondeling) heeft nog niets om te
  * controleren en hoeft dus nog niet in de controlelijst te verschijnen. Gebruikt zowel op de
  * controlepagina zelf als voor het aantal in het "Controle"-blokje op het beheerscherm, zodat die twee
@@ -163,14 +173,16 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
     voorOverzicht: false,
   });
   if (nest.stamboom === true) {
-    const kernKlaar = Boolean(nest.stamboom_organisatie && nest.cattery?.trim() && nest.vader_naam?.trim());
+    // Sinds 16 dec 2026 verplicht voor het overzicht (ster): zo ziet de verkoper meteen wat er nog
+    // ontbreekt, en komt het nestje pas in de controlelijst van Nestje als dit compleet is (zie
+    // wachtOpStamboom en controleLijsten). De eigen link hangt er niet van af (zie voorLink hieronder).
     lijst.push({
       id: 'stamboom',
       tekst: 'Stamboomgegevens',
-      uitleg: 'Rasvereniging, catterynaam en de naam van de vader. Zonder deze drie toont je pagina geen “met stamboom”. Vul in hetzelfde scherm ook de testuitslagen van de ouders in; een bewijs van inschrijving uploaden hoeft alleen als Nestje daarom vraagt.',
-      klaar: kernKlaar,
+      uitleg: 'Rasvereniging, catterynaam en de naam van de vader. Zonder deze drie komt je nestje niet in het overzicht en kan Nestje het nog niet bekijken. Vul in hetzelfde scherm ook de testuitslagen van de ouders in; een bewijs van inschrijving uploaden hoeft alleen als Nestje daarom vraagt.',
+      klaar: stamboomCompleet(nest),
       plek: 'gegevens',
-      voorOverzicht: false,
+      voorOverzicht: nest.soort !== 'herplaatsing',
     });
   }
   lijst.push({
@@ -207,6 +219,7 @@ export function stappen(nest: Nest, kittens: KittenMetFotos[], nestFotos: NestFo
   });
   // Elke stap die nodig is voor het overzicht is ook nodig voor de eigen link — behalve deze laatste
   // stap zelf ("In het overzicht van Nestje" aanzetten): dat gaat alleen over de vermelding, niet over
-  // of je pagina al bestaat.
-  return lijst.map((s) => ({ ...s, voorLink: s.voorOverzicht && s.id !== 'overzicht' }));
+  // of je pagina al bestaat. Ook de stamboomgegevens niet: zonder die drie staat je pagina er gewoon,
+  // alleen zonder het label "met stamboom" (de SQL-functie nestje_vrijgegeven kijkt er ook niet naar).
+  return lijst.map((s) => ({ ...s, voorLink: s.voorOverzicht && s.id !== 'overzicht' && s.id !== 'stamboom' }));
 }

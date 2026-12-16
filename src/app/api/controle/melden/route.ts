@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { fotoUrl } from '@/lib/config';
-import { ADMIN_EMAIL } from '@/lib/controle';
+import { ADMIN_EMAIL, wachtOpStamboom } from '@/lib/controle';
 import { rasTekst } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/server';
 import { mailAdminNieuwNestje, mailAdminNieuwNestjeLink, stuurMail } from '@/lib/wachtlijst/mail';
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const { data: n } = await db
     .from('nests')
     .select(
-      'id, owner_id, slug, moeder_naam, woonplaats, provincie, moeder_ras, vader_ras, stamboom, soort, moeder_foto, in_overzicht, afgerond, controle_status, ter_controle_op, controle_gemeld_op, nieuw_gemeld_op',
+      'id, owner_id, slug, moeder_naam, woonplaats, provincie, moeder_ras, vader_ras, stamboom, stamboom_organisatie, cattery, vader_naam, soort, moeder_foto, in_overzicht, afgerond, controle_status, ter_controle_op, controle_gemeld_op, nieuw_gemeld_op',
     )
     .eq('id', nestId)
     .maybeSingle();
@@ -36,7 +36,9 @@ export async function POST(req: Request) {
   const eersteNestje = (andereNestjes ?? 0) === 0;
 
   const basisKlaar = !n.afgerond && (n.soort === 'vondeling' || n.moeder_foto);
-  const klaar = n.controle_status === 'wacht' && basisKlaar && (eersteNestje || (n.in_overzicht && n.provincie));
+  // Stamboom op Ja maar nog onvolledig: eerst moet de verkoper dat aanvullen (checklist, ster). Pas daarna
+  // een mail; de trigger zet bij het aanvullen een nieuwe ter_controle_op, dus die mail komt dan vanzelf.
+  const klaar = n.controle_status === 'wacht' && basisKlaar && !wachtOpStamboom(n) && (eersteNestje || (n.in_overzicht && n.provincie));
   const alGemeld = n.controle_gemeld_op && (!n.ter_controle_op || n.controle_gemeld_op >= n.ter_controle_op);
   const nu = new Date().toISOString();
 

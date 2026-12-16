@@ -33,7 +33,12 @@ export default function Checklist({ nest, kittens, nestFotos, supabase, onNest, 
   const lijst = stappen(nest, kittens, nestFotos, profiel);
   const klaar = lijst.filter((s) => s.klaar).length;
   const alles = klaar === lijst.length;
-  const missendVoorOverzicht = lijst.filter((s) => s.voorOverzicht && !s.klaar);
+  // Een nestje dat al is goedgekeurd blijft in het overzicht, ook zonder complete stamboomgegevens (het
+  // label "met stamboom" ontbreekt dan alleen). Dan niet beweren dat er nog een stap tot het overzicht is.
+  const missendVoorOverzicht = lijst.filter(
+    (s) => s.voorOverzicht && !s.klaar && !(s.id === 'stamboom' && nest.controle_status === 'goedgekeurd'),
+  );
+  const alleenStamboom = missendVoorOverzicht.length === 1 && missendVoorOverzicht[0].id === 'stamboom';
   const missendVoorLink = lijst.filter((s) => s.voorLink && !s.klaar);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
@@ -60,6 +65,13 @@ export default function Checklist({ nest, kittens, nestFotos, supabase, onNest, 
       soort: 'actie',
       kop: 'Pas je nestje aan voor het overzicht',
       tekst: nest.controle_reden?.trim() || 'Bij de controle viel ons iets op. Kijk je gegevens na.',
+    };
+  } else if (alleenStamboom) {
+    stand = {
+      soort: 'info',
+      kop: 'Nog 1 stap: je stamboomgegevens',
+      tekst: `Vul de rasvereniging, catterynaam en naam van de vader in. Daarna bekijkt Nestje je nestje voor het overzicht, meestal binnen 24 uur.${linkWerkt ? ' Je link werkt al en je kunt hem delen.' : ''}`,
+      knopPlek: 'gegevens',
     };
   } else if (missendVoorOverzicht.length) {
     stand = {

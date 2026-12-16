@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ARCHIEF_NA_DAGEN, gearchiveerdActief, genegeerdActief, klaarVoorControle } from '@/lib/controle';
+import { ARCHIEF_NA_DAGEN, gearchiveerdActief, genegeerdActief, klaarVoorControle, wachtOpStamboom } from '@/lib/controle';
 
 /** De velden die nodig zijn om te bepalen in welke controlelijst een nestje hoort. */
 export type ControleBasis = {
@@ -7,6 +7,7 @@ export type ControleBasis = {
   soort: string; moeder_foto: string | null; in_overzicht: boolean; controle_status: string;
   ter_controle_op: string | null; gecontroleerd_op: string | null;
   aanpassen_genegeerd_op: string | null; controle_gearchiveerd_op: string | null;
+  stamboom: boolean | null; stamboom_organisatie: string | null; cattery: string | null; vader_naam: string | null;
 };
 
 /**
@@ -45,7 +46,10 @@ export async function controleLijsten<T extends ControleBasis>(db: SupabaseClien
     .filter((r) => gearchiveerdActief(r))
     .sort((a, b) => (b.controle_gearchiveerd_op ?? '').localeCompare(a.controle_gearchiveerd_op ?? ''));
   const actief = rijen.filter((r) => !gearchiveerdActief(r));
-  const wachtend = actief.filter((r) => r.controle_status === 'wacht' && !genegeerdActief(r));
+  // Stamboom op Ja maar nog niet compleet: eerst de verkoper (checklist met ster), dan pas Nestje.
+  // Staat apart, telt niet mee in het aantal op het beheerscherm en niet in de ochtendmail.
+  const wachtOpVerkoper = actief.filter((r) => r.controle_status === 'wacht' && !genegeerdActief(r) && wachtOpStamboom(r));
+  const wachtend = actief.filter((r) => r.controle_status === 'wacht' && !genegeerdActief(r) && !wachtOpStamboom(r));
   const afgekeurd = actief
     .filter((r) => r.controle_status === 'aanpassen' && !genegeerdActief(r))
     .sort((a, b) => (a.gecontroleerd_op ?? '').localeCompare(b.gecontroleerd_op ?? ''));
@@ -54,7 +58,7 @@ export async function controleLijsten<T extends ControleBasis>(db: SupabaseClien
     .filter((r) => genegeerdActief(r))
     .sort((a, b) => laatsteWijziging(a).localeCompare(laatsteWijziging(b)));
 
-  return { wachtend, afgekeurd, genegeerd, archief };
+  return { wachtend, wachtOpVerkoper, afgekeurd, genegeerd, archief };
 }
 
 /** Laatste moment dat de verkoper iets aanpaste dat opnieuw controle nodig had (of het aanmaken). */
