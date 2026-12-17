@@ -20,10 +20,11 @@ export const HERPLAATSING_STAPPEN = ['Herplaatsing', 'Compleet maken', 'Delen'];
 export const VOLGEND_STAPPEN = ['Nestje', 'Compleet maken', 'Promoten'];
 
 /** Een volgend nestje toont de stappen zolang het nog vers is (twee weken na aanmaken) en niet
- *  afgesloten: daarna is het gewoon een lopend nestje en zou de balk alleen in de weg zitten. */
+ *  afgesloten: daarna is het gewoon een lopend nestje en zou de balk alleen in de weg zitten.
+ *  Geldt sinds 17 dec 2026 ook voor een volgende herplaatsing (met HERPLAATSING_STAPPEN). */
 export const VOLGEND_DAGEN = 14;
 export function inVolgendProces(nest: { afgerond: boolean; soort?: string | null; aangemaakt_op?: string | null }, nu = Date.now()) {
-  if (nest.afgerond || nest.soort === 'herplaatsing' || !nest.aangemaakt_op) return false;
+  if (nest.afgerond || !nest.aangemaakt_op) return false;
   return nu - new Date(nest.aangemaakt_op).getTime() < VOLGEND_DAGEN * 864e5;
 }
 

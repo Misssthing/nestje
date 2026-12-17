@@ -82,7 +82,7 @@ export default async function PromotenPagina({ params }: { params: Promise<{ id:
         </div>
       </div>
 
-      {eersteNestje && herplaatsing && (
+      {herplaatsing && (eersteNestje || inVolgendProces(nest)) && (
         <OnboardingStepper
           huidige={3}
           stappen={[

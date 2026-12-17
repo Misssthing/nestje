@@ -14,7 +14,7 @@ import { vernieuwPagina } from '@/lib/vernieuw';
 import type { Foto, Kitten, KittenMetFotos, Nest } from '@/lib/types';
 import KittenKaart from '../KittenKaart';
 import Zichtbaarheid from '../Zichtbaarheid';
-import OnboardingStepper, { HERPLAATSING_STAPPEN } from '@/components/OnboardingStepper';
+import OnboardingStepper, { HERPLAATSING_STAPPEN, inVolgendProces } from '@/components/OnboardingStepper';
 import HerplaatsingChecklist, { herplaatsingStappen, linkWerktMet } from './HerplaatsingChecklist';
 import HerplaatsingForm from './HerplaatsingForm';
 import HerplaatsingGezondheid from './HerplaatsingGezondheid';
@@ -56,6 +56,9 @@ export default function HerplaatsingBeheer({
   const linkWerkt = linkWerktMet(stappen);
   const nogTeDoen = stappen.filter((s) => s.voorOverzicht && !s.alleenOverzicht && s.id !== 'overzicht' && !s.klaar);
   const naarDelen = `/beheer/${nest.id}/promoten`;
+  // Stappenbalk en de knop "Verder: je pagina delen": bij de eerste herplaatsing van een account, en
+  // (sinds 17 dec 2026) ook bij een volgende, zolang die vers is (zie inVolgendProces).
+  const inProces = eerste || inVolgendProces(nest);
 
   /** De titel van de pagina ("Flip" of "Flip en Floor") volgt de namen van de kittens. */
   async function werkNaamBij(lijst: KittenMetFotos[]) {
@@ -191,7 +194,7 @@ export default function HerplaatsingBeheer({
         </div>
       </div>
 
-      {eerste && (
+      {inProces && (
         <OnboardingStepper
           huidige={2}
           stappen={[
@@ -296,7 +299,7 @@ export default function HerplaatsingBeheer({
           ? '“Kitten verwijderen” haalt alleen dat kitten uit deze herplaatsing.'
           : `Moet dit kitten samen met een of meer andere kittens verhuizen, bijvoorbeeld broertjes of zusjes? Voeg ze dan hierboven toe (tot ${MAX_SAMEN} in totaal). Mogen ze ook los weg, maak dan liever aparte herplaatsingen. “Kitten verwijderen” verwijdert de hele herplaatsing.`}
       </p>
-      {eerste && (
+      {inProces && (
         <section className="panel" aria-label="Verder naar delen" style={{ marginTop: 22 }}>
           {linkWerkt ? (
             <>
