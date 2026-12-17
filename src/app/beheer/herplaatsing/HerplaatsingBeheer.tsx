@@ -59,6 +59,7 @@ export default function HerplaatsingBeheer({
   // Stappenbalk en de knop "Verder: je pagina delen": bij de eerste herplaatsing van een account, en
   // (sinds 17 dec 2026) ook bij een volgende, zolang die vers is (zie inVolgendProces).
   const inProces = eerste || inVolgendProces(nest);
+  const linkOnline = linkWerkt || nest.controle_status === 'goedgekeurd';
 
   /** De titel van de pagina ("Flip" of "Flip en Floor") volgt de namen van de kittens. */
   async function werkNaamBij(lijst: KittenMetFotos[]) {
@@ -211,8 +212,17 @@ export default function HerplaatsingBeheer({
         <p>{kittens[0] ? STATUS_LABEL[kittens[0].status] : ''}{samen ? ' · verhuizen samen' : ''}</p>
       </section>
 
-      {/* Tijdens de onboarding staat het delen in een eigen stap (Delen), net als bij een eerste nestje. */}
-      {!eerste && (
+      {/* Tijdens de onboarding staat het delen in een eigen stap (Delen), net als bij een eerste nestje.
+          Ook bij een volgende herplaatsing zolang de stappenbalk staat. Daarna alleen als de link al werkt (of Nestje hem heeft goedgekeurd, zie nestje_vrijgegeven). */}
+      {!inProces && !linkOnline && (
+        <section className="linkkaart" aria-label="Je openbare pagina">
+          <span className="hint" style={{ margin: 0 }}>Je pagina voor kopers</span>
+          <p style={{ margin: '6px 0 0' }}>
+            Je link werkt zodra de stappen met een ster hieronder klaar zijn. Daarna kun je hem hier kopiëren en delen.
+          </p>
+        </section>
+      )}
+      {!inProces && linkOnline && (
       <section className="linkkaart" aria-label="Je openbare pagina">
         <span className="hint" style={{ margin: 0 }}>Je pagina voor kopers</span>
         <code>{url.replace(/^https?:\/\//, '')}</code>
@@ -232,7 +242,7 @@ export default function HerplaatsingBeheer({
         </p>
       </section>
       )}
-      {eerste && (
+      {inProces && (
         <p className="hint" style={{ marginTop: 0 }}>
           Vul hieronder alles in. Zijn de onderdelen met een ster klaar, dan werkt je pagina en ga je onderaan verder naar
           Delen.

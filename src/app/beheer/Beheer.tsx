@@ -380,8 +380,18 @@ export default function Beheer({
       </section>
 
       {/* Tijdens het onboardingproces van het allereerste nestje staat dit blok (link kopiëren, delen)
-          pas op de promotiepagina (stap 5, na goedkeuring) — hier zou het nog niets om te delen hebben. */}
-      {!toonStepper && (
+          pas op de promotiepagina (stap 5, na goedkeuring) — hier zou het nog niets om te delen hebben.
+          Bij een volgend nestje (zolang de stappenbalk staat) net zo: delen zit dan in de stap Promoten.
+          Daarna alleen als de link al werkt: geen kopieer- of deelknop voor een pagina die nog niet online is. */}
+      {!inProces && !linkWerktNu && (
+        <section className="linkkaart" aria-label="Je openbare pagina">
+          <span className="hint" style={{ margin: 0 }}>Je pagina voor kopers</span>
+          <p style={{ margin: '6px 0 0' }}>
+            Je link werkt zodra de stappen met een ster hieronder klaar zijn. Daarna kun je hem hier kopiëren en delen.
+          </p>
+        </section>
+      )}
+      {!inProces && linkWerktNu && (
         <section className="linkkaart" aria-label="Je openbare pagina">
           <span className="hint" style={{ margin: 0 }}>Je pagina voor kopers</span>
           <code>{url.replace(/^https?:\/\//, '')}</code>
