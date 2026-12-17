@@ -539,7 +539,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                           <p className="komschrijving"><strong>In huis:</strong> {k.gedrag.trim()}</p>
                         )}
                         {rijen.length > 0 && (
-                          <details className="kit-kenmerken" open={kittens.length === 1 || rijen.length <= 4}>
+                          <details className="kit-kenmerken" open={rijen.length <= 4}>
                             <summary>Wat je moet weten over {k.naam}</summary>
                             <dl>
                               {rijen.map(([vraag, antwoord]) => (
