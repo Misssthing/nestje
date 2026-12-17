@@ -90,8 +90,8 @@ export default function Clarity() {
   return (
     <div className="clarity-balk" role="region" aria-label="Toestemming statistieken">
       <p>
-        Mogen we anoniem meekijken hoe je Nestje gebruikt? Zo zien we wat beter kan. Wat je in formulieren typt, zien we
-        niet. <Link href="/privacy#statistieken">Meer uitleg</Link>
+        Wij gebruiken functionele cookies voor een goed werkende website en Microsoft Clarity om het bezoekersgedrag te
+        analyseren en de site te verbeteren. <Link href="/privacy#statistieken">Meer uitleg</Link>
       </p>
       <div className="clarity-knoppen">
         <button type="button" className="btn ghost" onClick={() => bewaarKeuze('nee')}>Liever niet</button>
