@@ -120,7 +120,7 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
     lijst.push({
       id: 'eerlijk',
       tekst: samen ? 'Wat past bij ze' : `Wat past bij ${wie}`,
-      uitleg: 'Vul per kat in of hij of zij kan met andere katten, honden en kinderen, en beschrijf het gedrag en de achtergrond.',
+      uitleg: 'Vul per kat in of hij of zij kan met andere katten, honden en kinderen, en vertel hoe hij of zij in huis is.',
       klaar: kittens.every(eerlijkCompleet),
       plek: 'sectie-kitten',
       voorOverzicht: true,

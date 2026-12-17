@@ -318,8 +318,11 @@ export default function KittenKaart({
       </div>
       )}
 
+      {/* Bij een herplaatsing staat het karakter in "Wat past bij …" (karakterwoorden + "Hoe is … in
+          huis?"). Het oude tekstvak blijft alleen zichtbaar als er al iets in staat, zodat het aan te passen of te legen is. */}
+      {(!herplaatsing || Boolean(kitten.omschrijving?.trim())) && (
       <label className="veld" style={{ margin: 0 }}>
-        <span>Karakter</span>
+        <span>{herplaatsing ? 'Karakter (oud veld, leeg maken mag)' : 'Karakter'}</span>
         <textarea
           value={omschrijving}
           maxLength={CONFIG.maxOmschrijving}
@@ -330,6 +333,7 @@ export default function KittenKaart({
         />
         <p className="hint teller">{omschrijving.length}/{CONFIG.maxOmschrijving}</p>
       </label>
+      )}
 
       {herplaatsing && eerlijk && <EerlijkeInfo kitten={kitten} onWijzig={onWijzig} verplicht={eerlijk.verplicht} />}
 

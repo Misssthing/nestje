@@ -535,7 +535,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                           </ul>
                         )}
                         {k.gedrag?.trim() && (
-                          <p className="komschrijving"><strong>Gedrag en achtergrond:</strong> {k.gedrag.trim()}</p>
+                          <p className="komschrijving"><strong>In huis:</strong> {k.gedrag.trim()}</p>
                         )}
                         {rijen.length > 0 && (
                           <details className="kit-kenmerken" open={rijen.length <= 4}>

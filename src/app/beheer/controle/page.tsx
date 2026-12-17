@@ -727,7 +727,7 @@ function herplaatsingSignalen(
     i.volwassenHerplaatsingen > 3 ? `${i.volwassenHerplaatsingen} herplaatsingen van volwassen katten in 12 maanden bij deze verkoper` : '',
     nieuw && !r.herplaatsing_verhaal?.trim() ? 'Geen verhaal bij de herplaatsing ingevuld' : '',
     redenVerplicht(r) && !r.herplaatsing_reden ? 'Geen reden van herplaatsing gekozen' : '',
-    nieuw && i.eerlijkMist ? 'Niet alles ingevuld bij “Wat past bij …” (andere katten, honden, kinderen, gedrag)' : '',
+    nieuw && i.eerlijkMist ? 'Niet alles ingevuld bij “Wat past bij …” (andere katten, honden, kinderen, hoe in huis)' : '',
   ].filter(Boolean);
 }
 

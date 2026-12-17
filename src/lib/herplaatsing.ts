@@ -104,7 +104,7 @@ export const THUIS_NODIG: [string, string][] = [
   ['enige_kat', 'Enige kat in huis'],
   ['maatje', 'Een andere kat als maatje'],
   ['vaak_thuis', 'Vaak iemand thuis'],
-  ['ervaring', 'Ervaring met katten'],
+  ['ervaring', 'Baasje met kattenervaring'],
   ['rustig_huis', 'Rustig huishouden'],
 ];
 export const PAST_NIET: [string, string][] = [

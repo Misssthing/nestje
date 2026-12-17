@@ -103,27 +103,27 @@ export default function EerlijkeInfo({ kitten, onWijzig, verplicht }: Props) {
 
       {chips('karakter', <>Karakter in een paar woorden {opt}</>, KARAKTER, 'Karakter', MAX_KARAKTER)}
 
+      <label className="veld" style={{ margin: 0 }}>
+        <span>Hoe is {naam} in huis? {ster}</span>
+        <textarea
+          value={gedrag}
+          maxLength={1000}
+          rows={4}
+          placeholder="Bijv. “Heeft een paar weken nodig om te wennen, daarna heel aanhankelijk. Ligt graag op schoot, schrikt van harde geluiden en plast soms naast de bak bij stress.”"
+          onChange={(e) => setGedrag(e.target.value)}
+          onBlur={() => {
+            const g = gedrag.trim();
+            if (g !== (kitten.gedrag ?? '')) onWijzig({ gedrag: g || null }, 'Opgeslagen');
+          }}
+        />
+        <p className="hint">Karakter en gedrag, ook de minder makkelijke kanten. Waarom {naam} weg moet, vertel je bij Gegevens.</p>
+      </label>
+
       {seg('binnen_buiten', 'Binnen of buiten', BINNEN_BUITEN, 'Binnen of buiten')}
 
       {KAN_MET_VELDEN.map(([veld, wie]) => (
         <div key={veld}>{seg(veld, <>Kan met {wie} {ster}</>, KAN_MET, `Kan met ${wie}`)}</div>
       ))}
-
-      <label className="veld" style={{ margin: 0 }}>
-        <span>Gedrag en achtergrond {ster}</span>
-        <textarea
-          value={gedrag}
-          maxLength={1000}
-          rows={4}
-          placeholder="Bijv. “Een paar weken nodig om te wennen, daarna heel aanhankelijk. Schrikt van drukke kinderen en plast soms naast de bak bij stress. Kwam als zwerfkat bij ons.”"
-          onChange={(e) => setGedrag(e.target.value)}
-          onBlur={() => {
-            const g = gedrag.trim();
-            if (g !== (kitten.gedrag ?? '')) onWijzig({ gedrag: g || null }, 'Gedrag opgeslagen');
-          }}
-        />
-        <p className="hint">Ook de minder makkelijke kanten. Iemand die het vooraf weet, kan er rekening mee houden.</p>
-      </label>
 
       <h3 className="gv-sub">Meer over {naam} {opt}</h3>
       <p className="hint" style={{ marginTop: -4 }}>

@@ -318,7 +318,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
           </label>
         )}
         <label className="veld">
-          <span>Reden van herplaatsing</span>
+          <span>{samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis?</span>
           <select value={reden} onChange={(e) => setReden(e.target.value)} style={{ maxWidth: 420 }}>
             <option value="">Kies een reden</option>
             {HERPLAATSING_REDENEN.map(([w, label]) => (
@@ -327,7 +327,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
           </select>
         </label>
         <label className="veld">
-          <span>{samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis?</span>
+          <span>Vertel er iets meer over</span>
           <textarea
             value={verhaal}
             onChange={(e) => setVerhaal(e.target.value)}

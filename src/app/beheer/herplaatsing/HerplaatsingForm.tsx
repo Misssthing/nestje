@@ -316,7 +316,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
         )}
         <label className="veld">
           <span>
-            Reden van herplaatsing{' '}
+            {samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis?{' '}
             {redenVerplicht(nest) ? <span className="verplicht" aria-hidden="true">*</span> : <small className="opt">optioneel</small>}
           </span>
           <select value={v.herplaatsing_reden} onChange={zet('herplaatsing_reden')} style={{ maxWidth: 420 }}>
@@ -325,17 +325,16 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
               <option key={w} value={w}>{label}</option>
             ))}
           </select>
-          <p className="hint">Kopers zien de reden boven je verhaal. Vertel hieronder het hele verhaal.</p>
         </label>
         <label className="veld">
           <span>
-            {samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis?{' '}
+            Vertel er iets meer over{' '}
             {eerlijkVerplicht(nest) ? <span className="verplicht" aria-hidden="true">*</span> : <small className="opt">optioneel</small>}
           </span>
           <textarea value={v.herplaatsing_verhaal} onChange={zet('herplaatsing_verhaal')} maxLength={4000} rows={5} />
           <p className="hint">
-            Er is geen goede of foute reden: een allergie, een verhuizing, een kat die niet met de andere overweg kan. Hoe
-            eerlijker je het vertelt, hoe beter de nieuwe plek past.
+            Hoe is het zo gekomen? Er is geen goede of foute reden. Hoe eerlijker je het vertelt, hoe beter de nieuwe plek
+            past. Kopers zien de gekozen reden met dit verhaal eronder.
           </p>
         </label>
         <button type="submit" className="btn primary" disabled={status === 'bezig'} style={{ marginTop: 14 }}>
