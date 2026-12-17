@@ -16,7 +16,7 @@ export const CONFIG = {
   wennenArtikelUrl: 'https://www.kattenverzorging.com/kat-laten-wennen-in-huis/',
   optieArtikelUrl: 'https://www.kattenverzorging.com/interesselijst-optie-of-gereserveerd/',
   kennisbankUrl: 'https://www.kattenverzorging.com/kennisbank/',
-  juridischBijgewerkt: '13 november 2026',
+  juridischBijgewerkt: '17 december 2026',
   fotoBucket: 'kitten-fotos',
   maxFotosPerKitten: 5,
   maxNestFotos: 3,

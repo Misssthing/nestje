@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { ToastProvider } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
 import Meting from '@/components/Meting';
+import Clarity from '@/components/Clarity';
 import SiteKop from '@/components/SiteKop';
 import './globals.css';
 import './sitekop.css';
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </ToastProvider>
         <Meting />
+        <Clarity />
       </body>
     </html>
   );

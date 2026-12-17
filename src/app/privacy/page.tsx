@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Voet from '@/components/Voet';
 import { CONFIG } from '@/lib/config';
+import { ClarityKeuze } from '@/components/Clarity';
 
 export const metadata: Metadata = { title: 'Privacyverklaring' };
 
@@ -46,7 +47,8 @@ export default function Privacy() {
       <p>
         <strong>Van bezoekers van een nestjespagina:</strong> wij verzamelen geen persoonsgegevens. We tellen anoniem hoeveel
         bezoekers een pagina heeft en hoe vaak er op “Vraag naar …” wordt getikt, zonder cookies en zonder dat je als bezoeker
-        herkenbaar wordt opgeslagen. Onze dienstverleners houden korte tijd technische logbestanden bij, zoals het IP-adres, voor de
+        herkenbaar wordt opgeslagen. Geef je toestemming via de balk onderaan het scherm, dan kijken we ook mee met Microsoft
+        Clarity (zie hieronder). Onze dienstverleners houden korte tijd technische logbestanden bij, zoals het IP-adres, voor de
         beveiliging. Tik je op “Vraag naar …”, dan open je WhatsApp en vallen je gegevens onder de voorwaarden en het privacybeleid
         van WhatsApp.
       </p>
@@ -95,16 +97,33 @@ export default function Privacy() {
           zonder cookies). Vercel kan gegevens verwerken in de Verenigde Staten; doorgifte
           gebeurt op basis van het EU-VS Data Privacy Framework en/of standaardcontractbepalingen.
         </li>
+        <li>
+          <strong>Microsoft</strong>, alleen als je toestemming geeft, voor Microsoft Clarity (zie “Statistieken met Clarity”).
+          Microsoft kan gegevens verwerken in de Verenigde Staten; doorgifte gebeurt op basis van het EU-VS Data Privacy
+          Framework en/of standaardcontractbepalingen.
+        </li>
         <li><strong>Brevo</strong>, een Frans bedrijf, voor het versturen van de inlogmails, de wachtlijstmails en de nieuwsbrief, vanuit de Europese Unie.</li>
       </ul>
       <p>Met deze partijen gelden verwerkersafspraken. We verkopen je gegevens niet en gebruiken ze niet voor advertenties.</p>
 
       <h2>Cookies</h2>
       <p>
-        Nestje gebruikt alleen functionele cookies die nodig zijn om je ingelogd te houden. Er zijn geen tracking- of
-        advertentiecookies. De bezoekersstatistieken werken zonder cookies. Links naar kattenverzorging.com bevatten een
-        kenmerk in het webadres (UTM-tag), zodat kattenverzorging.com kan zien dat je via Nestje kwam.
+        Nestje gebruikt functionele cookies die nodig zijn om je ingelogd te houden. Er zijn geen advertentiecookies. De
+        gewone bezoekersstatistieken werken zonder cookies. Alleen als je toestemming geeft voor Microsoft Clarity, plaatst
+        Clarity twee cookies (_clck, één jaar, en _clsk, één dag). Je keuze zelf bewaren we in je browser (localStorage), niet
+        in een cookie. Links naar kattenverzorging.com bevatten een kenmerk in het webadres (UTM-tag), zodat
+        kattenverzorging.com kan zien dat je via Nestje kwam.
       </p>
+
+      <h2 id="statistieken">Statistieken met Clarity</h2>
+      <p>
+        Met je toestemming gebruiken we Microsoft Clarity om te zien hoe bezoekers de site gebruiken: waar je klikt, hoe ver je
+        scrolt en waar iets niet goed werkt. Clarity maakt daarvoor opnames van je bezoek en heatmaps. Wat je in formulieren
+        typt, wordt niet opgenomen, en inlog- en beheerpagina’s worden nooit opgenomen. We gebruiken dit alleen om Nestje te
+        verbeteren, niet voor advertenties. Opnames worden na 30 dagen gewist, heatmaps na 13 maanden. Je kunt je keuze altijd
+        wijzigen:
+      </p>
+      <ClarityKeuze />
 
       <h2>Hoe lang we gegevens bewaren</h2>
       <p>
