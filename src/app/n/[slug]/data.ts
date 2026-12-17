@@ -28,7 +28,9 @@ export const haalNestje = cache(async (slug: string) => {
       .returns<Pick<NestFoto, 'storage_path' | 'volgorde'>[]>(),
     supabase
       .from('openbare_kittens')
-      .select('id, naam, geslacht, vacht, status, volgorde, omschrijving, gechipt, enting1, enting2, ontwormd, ontvlooid, dierenarts, hartjes, prijs, prijs_overleg, geboortedatum, ras, samen_groep, samen_soort, binnen_buiten, met_katten, met_honden, met_kinderen, gedrag, medisch')
+      // '*': de view bevat alleen openbare kolommen, en zo breekt de pagina niet als de code eerder live
+      // staat dan een migratie die kolommen toevoegt (zoals herplaatsing dieper, 17 dec 2026).
+      .select('*')
       .eq('nest_id', nest.id)
       .order('volgorde')
       .returns<Omit<Kitten, 'nest_id' | 'notitie'>[]>(),

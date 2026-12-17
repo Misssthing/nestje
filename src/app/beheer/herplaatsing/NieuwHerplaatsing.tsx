@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { HERPLAATSING_REDENEN } from '@/lib/herplaatsing';
 import { HERPLAATSING_MIN_WEKEN, herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, vroegsteDatum, nestjeMelding, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
@@ -51,6 +52,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
   const [prijsOverleg, setPrijsOverleg] = useState(false);
   const [richtprijs, setRichtprijs] = useState('');
   const [verhaal, setVerhaal] = useState('');
+  const [reden, setReden] = useState('');
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
   const vandaag = new Date().toISOString().slice(0, 10);
@@ -120,6 +122,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         prijs_overleg: prijsOverleg,
         richtprijs: richtGetal,
         herplaatsing_verhaal: verhaal.trim() || null,
+        herplaatsing_reden: reden || null,
         whatsapp_nummer: nummer,
       })
       .select('id')
@@ -314,6 +317,15 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
             <p className="hint">Alleen Nestje ziet dit bedrag, kopers zien “Prijs in overleg”. Zo kunnen we zien of het om een redelijke vergoeding gaat.</p>
           </label>
         )}
+        <label className="veld">
+          <span>Reden van herplaatsing</span>
+          <select value={reden} onChange={(e) => setReden(e.target.value)} style={{ maxWidth: 420 }}>
+            <option value="">Kies een reden</option>
+            {HERPLAATSING_REDENEN.map(([w, label]) => (
+              <option key={w} value={w}>{label}</option>
+            ))}
+          </select>
+        </label>
         <label className="veld">
           <span>{samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis?</span>
           <textarea

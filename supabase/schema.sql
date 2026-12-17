@@ -85,7 +85,16 @@ create table public.kittens (
   met_honden text,
   met_kinderen text,
   gedrag text,
-  medisch text
+  medisch text,
+  karakter text[],
+  zindelijk text,
+  alleen_thuis text,
+  nieuwe_mensen text,
+  bang_dierenarts text,
+  medicijnen text,
+  speciaal_voer text,
+  thuis_nodig text[],
+  past_niet text[]
 );
 alter table public.kittens add constraint kittens_pkey PRIMARY KEY (id);
 alter table public.kittens add constraint kittens_samen_soort_check CHECK (samen_soort IS NULL OR samen_soort = ANY (ARRAY['alleen'::text, 'liefst'::text]));
@@ -96,6 +105,15 @@ alter table public.kittens add constraint kittens_met_honden_check CHECK (met_ho
 alter table public.kittens add constraint kittens_met_kinderen_check CHECK (met_kinderen IS NULL OR met_kinderen = ANY (ARRAY['ja'::text, 'nee'::text, 'onbekend'::text]));
 alter table public.kittens add constraint kittens_gedrag_check CHECK (char_length(gedrag) <= 1000);
 alter table public.kittens add constraint kittens_medisch_check CHECK (char_length(medisch) <= 500);
+alter table public.kittens add constraint kittens_karakter_check CHECK (karakter IS NULL OR (cardinality(karakter) <= 4 AND karakter <@ ARRAY['aanhankelijk'::text, 'speels'::text, 'rustig'::text, 'nieuwsgierig'::text, 'verlegen'::text, 'zelfstandig'::text, 'kletskous'::text, 'actief'::text, 'eigenwijs'::text, 'knuffelaar'::text]));
+alter table public.kittens add constraint kittens_zindelijk_check CHECK (zindelijk IS NULL OR zindelijk = ANY (ARRAY['ja'::text, 'meestal'::text, 'nee'::text]));
+alter table public.kittens add constraint kittens_alleen_thuis_check CHECK (alleen_thuis IS NULL OR alleen_thuis = ANY (ARRAY['ja'::text, 'nee'::text, 'onbekend'::text]));
+alter table public.kittens add constraint kittens_nieuwe_mensen_check CHECK (nieuwe_mensen IS NULL OR nieuwe_mensen = ANY (ARRAY['nieuwsgierig'::text, 'afwachtend'::text, 'verstopt'::text]));
+alter table public.kittens add constraint kittens_bang_dierenarts_check CHECK (bang_dierenarts IS NULL OR bang_dierenarts = ANY (ARRAY['ja'::text, 'nee'::text, 'onbekend'::text]));
+alter table public.kittens add constraint kittens_medicijnen_check CHECK (medicijnen IS NULL OR medicijnen = ANY (ARRAY['ja'::text, 'nee'::text]));
+alter table public.kittens add constraint kittens_speciaal_voer_check CHECK (speciaal_voer IS NULL OR speciaal_voer = ANY (ARRAY['ja'::text, 'nee'::text]));
+alter table public.kittens add constraint kittens_thuis_nodig_check CHECK (thuis_nodig IS NULL OR thuis_nodig <@ ARRAY['naar_buiten'::text, 'enige_kat'::text, 'maatje'::text, 'vaak_thuis'::text, 'ervaring'::text, 'rustig_huis'::text]);
+alter table public.kittens add constraint kittens_past_niet_check CHECK (past_niet IS NULL OR past_niet <@ ARRAY['jonge_kinderen'::text, 'drukke_weg'::text, 'hele_dag_alleen'::text, 'druk_huis'::text, 'geen_buitenruimte'::text]);
 alter table public.kittens add constraint kittens_geslacht_check CHECK ((geslacht = ANY (ARRAY['kater'::text, 'poes'::text])));
 alter table public.kittens add constraint kittens_ras_check CHECK ((ras IS NULL OR ras = ANY (ARRAY['Brits korthaar'::text, 'Brits langhaar'::text, 'Exotic'::text, 'Perzisch'::text, 'Oosterse korthaar'::text, 'Oosterse langhaar'::text, 'Siamees'::text, 'Balinees'::text, 'Abessijn'::text, 'Somali'::text, 'Burmilla'::text, 'Tiffanie'::text, 'Russisch blauw'::text, 'Nebelung'::text])));
 alter table public.kittens add constraint kittens_naam_check CHECK (((char_length(naam) >= 1) AND (char_length(naam) <= 40)));
@@ -211,7 +229,8 @@ create table public.nests (
   geboorte_mail_voor date,
   geboorte_laatste_mail_voor date,
   geboorte_bevestigd_op timestamp with time zone,
-  richtprijs numeric(8,2)
+  richtprijs numeric(8,2),
+  herplaatsing_reden text
 );
 alter table public.nests add constraint nests_slug_key UNIQUE (slug);
 alter table public.nests add constraint nests_pkey PRIMARY KEY (id);
@@ -224,6 +243,7 @@ alter table public.nests add constraint nests_over_moeder_check CHECK ((char_len
 alter table public.nests add constraint nests_over_vader_check CHECK ((char_length(over_vader) <= 1000));
 alter table public.nests add constraint nests_prijs_check CHECK ((prijs >= (0)::numeric));
 alter table public.nests add constraint nests_richtprijs_check CHECK (richtprijs IS NULL OR richtprijs >= (0)::numeric);
+alter table public.nests add constraint nests_herplaatsing_reden_check CHECK (herplaatsing_reden IS NULL OR herplaatsing_reden = ANY (ARRAY['allergie'::text, 'verhuizing'::text, 'gezin'::text, 'gezondheid'::text, 'overleden'::text, 'tijd'::text, 'andere_dieren'::text, 'gedrag'::text, 'opgevangen'::text, 'anders'::text]));
 alter table public.nests add constraint nests_provincie_check CHECK (((provincie IS NULL) OR (provincie = ANY (ARRAY['Drenthe'::text, 'Flevoland'::text, 'Friesland'::text, 'Gelderland'::text, 'Groningen'::text, 'Limburg'::text, 'Noord-Brabant'::text, 'Noord-Holland'::text, 'Overijssel'::text, 'Utrecht'::text, 'Zeeland'::text, 'Zuid-Holland'::text, 'België'::text, 'Spanje'::text, 'Overig buitenland'::text]))));
 alter table public.nests add constraint nests_slug_check CHECK ((slug ~ '^[a-z0-9-]{4,40}$'::text));
 alter table public.nests add constraint nests_soort_check CHECK ((soort = ANY (ARRAY['eigen'::text, 'vondeling'::text, 'herplaatsing'::text])));
@@ -937,7 +957,16 @@ create or replace view public.openbare_kittens with (security_invoker = false) a
     k.met_honden,
     k.met_kinderen,
     k.gedrag,
-    k.medisch
+    k.medisch,
+    k.karakter,
+    k.zindelijk,
+    k.alleen_thuis,
+    k.nieuwe_mensen,
+    k.bang_dierenarts,
+    k.medicijnen,
+    k.speciaal_voer,
+    k.thuis_nodig,
+    k.past_niet
    FROM kittens k
      JOIN nests n ON n.id = k.nest_id;
 
@@ -1416,7 +1445,9 @@ create or replace view public.openbare_nesten with (security_invoker=false) as
     bijzonderheden,
     verkoper_naam,
     niet_voor_fok,
-    nestje_vrijgegeven(id) AS vrijgegeven
+    nestje_vrijgegeven(id) AS vrijgegeven,
+    verkoper_tekst,
+    herplaatsing_reden
    FROM nests n
   WHERE (verwijderd_op IS NULL);
 

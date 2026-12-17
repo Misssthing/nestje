@@ -57,6 +57,8 @@ export interface Nest {
    *  dit kitten een nieuw thuis zoekt. Alleen van toepassing als soort = 'herplaatsing'. */
   prijs_overleg: boolean;
   herplaatsing_verhaal: string | null;
+  /** Herplaatsing: reden als keuze (sleutel uit HERPLAATSING_REDENEN), naast het verhaal. */
+  herplaatsing_reden?: string | null;
   /** Herplaatsing met "prijs in overleg": wat de verkoper ongeveer vraagt. Alleen voor de eigenaar en Nestje. */
   richtprijs?: number | null;
   /** Voornaam van de verkoper, alleen getoond op de eigen nestjespagina (nooit op de overzichtskaart) */
@@ -172,11 +174,25 @@ export interface Kitten {
   gedrag?: string | null;
   /** Medische bijzonderheden of dieet */
   medisch?: string | null;
+  /** Herplaatsing dieper (17 dec 2026), alles optioneel. Sleutels: zie lib/herplaatsing. */
+  karakter?: string[] | null;
+  zindelijk?: Zindelijk | null;
+  alleen_thuis?: KanMet | null;
+  nieuwe_mensen?: NieuweMensen | null;
+  bang_dierenarts?: KanMet | null;
+  medicijnen?: JaNee | null;
+  speciaal_voer?: JaNee | null;
+  /** Wat het nieuwe thuis nodig heeft, en wat niet bij deze kat past */
+  thuis_nodig?: string[] | null;
+  past_niet?: string[] | null;
 }
 
 export type SamenSoort = 'alleen' | 'liefst';
 export type BinnenBuiten = 'binnen' | 'buiten' | 'beide';
 export type KanMet = 'ja' | 'nee' | 'onbekend';
+export type Zindelijk = 'ja' | 'meestal' | 'nee';
+export type NieuweMensen = 'nieuwsgierig' | 'afwachtend' | 'verstopt';
+export type JaNee = 'ja' | 'nee';
 
 export type KittenMetFotos = Kitten & { kitten_photos: Foto[] };
 

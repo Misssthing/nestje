@@ -2,7 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
-import { castratieVerwacht, eerlijkCompleet, eerlijkVerplicht } from '@/lib/herplaatsing';
+import { castratieVerwacht, eerlijkCompleet, eerlijkVerplicht, redenVerplicht } from '@/lib/herplaatsing';
 import { samenWoord } from '@/lib/nest';
 import type { KittenMetFotos, Nest } from '@/lib/types';
 import { GEZONDHEID_NEST } from '@/lib/vertrouwen';
@@ -108,8 +108,11 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
     lijst.push({
       id: 'reden',
       tekst: `Waarom ${wie} een nieuw thuis ${samen ? 'zoeken' : 'zoekt'}`,
-      uitleg: 'Vertel bij Gegevens eerlijk waarom. Er is geen goede of foute reden.',
-      klaar: Boolean(nest.herplaatsing_verhaal?.trim()),
+      // Vanaf 18 dec 2026 ook de reden als keuze; oudere herplaatsingen alleen het verhaal.
+      uitleg: redenVerplicht(nest)
+        ? 'Kies bij Gegevens een reden en vertel eerlijk het verhaal. Er is geen goede of foute reden.'
+        : 'Vertel bij Gegevens eerlijk waarom. Er is geen goede of foute reden.',
+      klaar: Boolean(nest.herplaatsing_verhaal?.trim()) && (!redenVerplicht(nest) || Boolean(nest.herplaatsing_reden)),
       plek: 'sectie-gegevens',
       voorOverzicht: true,
       alleenOverzicht: true,

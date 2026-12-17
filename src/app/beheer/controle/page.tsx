@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { fotoUrl } from '@/lib/config';
 import { ARCHIEF_NA_DAGEN, genegeerdActief, isAdmin, stamboomCompleet } from '@/lib/controle';
 import { controleLijsten, dagenGeleden, laatsteWijziging } from '@/lib/controleLijst';
-import { castratieVerwacht, eerlijkCompleet, eerlijkVerplicht, HERPLAATSING_PRIJS_SIGNAAL } from '@/lib/herplaatsing';
+import { castratieVerwacht, eerlijkCompleet, eerlijkVerplicht, HERPLAATSING_PRIJS_SIGNAAL, redenVerplicht } from '@/lib/herplaatsing';
 import { aftelling, dagen, datumNL, maandJaarNL, nestTitel, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
 import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
@@ -28,7 +28,7 @@ type Rij = {
   bijzonderheden: string | null; over_moeder: string | null;
   controle_status: string; controle_reden: string | null; ter_controle_op: string | null;
   aangemaakt_op: string; prijs: number | null; in_overzicht: boolean;
-  prijs_overleg: boolean; richtprijs: number | null; herplaatsing_verhaal: string | null;
+  prijs_overleg: boolean; richtprijs: number | null; herplaatsing_verhaal: string | null; herplaatsing_reden?: string | null;
   gecastreerd: boolean; gechipt: boolean;
   zelf_gemaild_op: string | null; gecontroleerd_op: string | null; aanpassen_genegeerd_op: string | null;
   controle_gearchiveerd_op: string | null;
@@ -725,7 +725,8 @@ function herplaatsingSignalen(
     i.castratieVerwacht && !r.gecastreerd ? '⚠️ Kat vanaf een half jaar, niet gecastreerd of gesteriliseerd (mogelijk een fokdier). Staat er een medische reden bij?' : '',
     i.castratieVerwacht && !r.gechipt ? 'Kat vanaf een half jaar, niet gechipt' : '',
     i.volwassenHerplaatsingen > 3 ? `${i.volwassenHerplaatsingen} herplaatsingen van volwassen katten in 12 maanden bij deze verkoper` : '',
-    nieuw && !r.herplaatsing_verhaal?.trim() ? 'Geen reden van herplaatsing ingevuld' : '',
+    nieuw && !r.herplaatsing_verhaal?.trim() ? 'Geen verhaal bij de herplaatsing ingevuld' : '',
+    redenVerplicht(r) && !r.herplaatsing_reden ? 'Geen reden van herplaatsing gekozen' : '',
     nieuw && i.eerlijkMist ? 'Niet alles ingevuld bij “Wat past bij …” (andere katten, honden, kinderen, gedrag)' : '',
   ].filter(Boolean);
 }

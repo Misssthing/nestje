@@ -2,7 +2,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { eerlijkVerplicht } from '@/lib/herplaatsing';
+import { eerlijkVerplicht, HERPLAATSING_REDENEN, redenVerplicht } from '@/lib/herplaatsing';
 import { HERPLAATSING_MAX_JAAR, samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
@@ -33,6 +33,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     prijs: nest.prijs != null ? String(nest.prijs) : '',
     richtprijs: nest.richtprijs != null ? String(nest.richtprijs) : '',
     herplaatsing_verhaal: nest.herplaatsing_verhaal ?? '',
+    herplaatsing_reden: nest.herplaatsing_reden ?? '',
     stamboom_organisatie: nest.stamboom_organisatie ?? '',
     cattery: nest.cattery ?? '',
     vader_naam: nest.vader_naam ?? '',
@@ -61,7 +62,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   const [prijsOverleg, setPrijsOverleg] = useState(Boolean(nest.prijs_overleg));
   const [fout, setFout] = useState('');
   const [status, setStatus] = useState<'opgeslagen' | 'wijzigingen' | 'bezig' | 'fout'>('opgeslagen');
-  const zet = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const zet = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
   const laatste = useRef({ v, adres, geschat, stamboom, prijsOverleg, stamboomBewijs, stamboomBewijsReden });
@@ -134,6 +135,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
       prijs_overleg: prijsOverleg,
       richtprijs,
       herplaatsing_verhaal: v.herplaatsing_verhaal.trim() || null,
+      herplaatsing_reden: v.herplaatsing_reden || null,
       // Optioneel bewijs van stamboom: alleen van toepassing als Stamboom op Ja staat. Anders dan bij
       // een gewoon nestje is dit niet nodig voor het rasnaam-label (zie nestje_stamboom_compleet) —
       // het is puur voor wie de papieren heeft en wil dat Nestje ze kan controleren.
@@ -312,6 +314,19 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
             <p className="hint">Alleen Nestje ziet dit bedrag, kopers zien “Prijs in overleg”. Zo kunnen we zien of het om een redelijke vergoeding gaat.</p>
           </label>
         )}
+        <label className="veld">
+          <span>
+            Reden van herplaatsing{' '}
+            {redenVerplicht(nest) ? <span className="verplicht" aria-hidden="true">*</span> : <small className="opt">optioneel</small>}
+          </span>
+          <select value={v.herplaatsing_reden} onChange={zet('herplaatsing_reden')} style={{ maxWidth: 420 }}>
+            <option value="">Kies een reden</option>
+            {HERPLAATSING_REDENEN.map(([w, label]) => (
+              <option key={w} value={w}>{label}</option>
+            ))}
+          </select>
+          <p className="hint">Kopers zien de reden boven je verhaal. Vertel hieronder het hele verhaal.</p>
+        </label>
         <label className="veld">
           <span>
             {samen ? 'Waarom zoeken ze' : 'Waarom zoekt hij of zij'} een nieuw thuis?{' '}

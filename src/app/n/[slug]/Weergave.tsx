@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Aftelling from '@/components/Aftelling';
-import { BINNEN_BUITEN, KAN_MET_VELDEN, kanMetTekst } from '@/lib/herplaatsing';
+import { kenmerken, KARAKTER, labelsVan, PAST_NIET, redenLabel, THUIS_NODIG } from '@/lib/herplaatsing';
 import Fotostrip from '@/components/Fotostrip';
 import KlikbareFoto from '@/components/KlikbareFoto';
 import KopieerLink from '@/components/KopieerLink';
@@ -405,10 +405,13 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                     : ''}
               </p>
             )}
-            {herplaatsing && nest.herplaatsing_verhaal?.trim() && (
+            {herplaatsing && (nest.herplaatsing_verhaal?.trim() || redenLabel(nest.herplaatsing_reden)) && (
               <div className="nest-verhaal">
                 <h2>Het verhaal</h2>
-                <p>{nest.herplaatsing_verhaal.trim()}</p>
+                {redenLabel(nest.herplaatsing_reden) && (
+                  <p className="herplaats-reden"><strong>Reden van herplaatsing:</strong> {redenLabel(nest.herplaatsing_reden)}</p>
+                )}
+                {nest.herplaatsing_verhaal?.trim() && <p>{nest.herplaatsing_verhaal.trim()}</p>}
               </div>
             )}
             {herplaatsing && (
@@ -517,21 +520,41 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                   })()}
                   {k.omschrijving && <p className="komschrijving">{k.omschrijving}</p>}
                   {herplaatsing && (() => {
-                    // Eerlijke informatie per kat (herplaatsing stap 2): wat past er bij deze kat?
-                    const tags = [
-                      BINNEN_BUITEN.find(([w]) => w === k.binnen_buiten)?.[2] ?? '',
-                      ...KAN_MET_VELDEN.map(([veld, wie]) => kanMetTekst(wie, k[veld])),
-                    ].filter(Boolean);
-                    if (!tags.length && !k.gedrag?.trim() && !k.medisch?.trim()) return null;
+                    // Eerlijke informatie per kat (herplaatsing stap 2, dieper sinds 17 dec 2026): karakter,
+                    // een kenmerkenlijst ("Wat je moet weten"), wat het nieuwe thuis nodig heeft en wat niet past.
+                    const karakter = labelsVan(KARAKTER, k.karakter);
+                    const rijen = kenmerken(k);
+                    const nodig = labelsVan(THUIS_NODIG, k.thuis_nodig);
+                    const niet = labelsVan(PAST_NIET, k.past_niet);
+                    if (!karakter.length && !rijen.length && !nodig.length && !niet.length && !k.gedrag?.trim() && !k.medisch?.trim()) return null;
                     return (
                       <div className="kit-eerlijk">
-                        {tags.length > 0 && (
-                          <ul className="kit-past">
-                            {tags.map((t) => <li key={t}>{t}</li>)}
+                        {karakter.length > 0 && (
+                          <ul className="kit-past" aria-label="Karakter">
+                            {karakter.map((t) => <li key={t}>{t}</li>)}
                           </ul>
                         )}
                         {k.gedrag?.trim() && (
                           <p className="komschrijving"><strong>Gedrag en achtergrond:</strong> {k.gedrag.trim()}</p>
+                        )}
+                        {rijen.length > 0 && (
+                          <details className="kit-kenmerken" open={rijen.length <= 4}>
+                            <summary>Wat je moet weten over {k.naam}</summary>
+                            <dl>
+                              {rijen.map(([vraag, antwoord]) => (
+                                <div key={vraag}>
+                                  <dt>{vraag}</dt>
+                                  <dd>{antwoord}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </details>
+                        )}
+                        {nodig.length > 0 && (
+                          <p className="komschrijving"><strong>Het nieuwe thuis heeft nodig:</strong> {nodig.join(', ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</p>
+                        )}
+                        {niet.length > 0 && (
+                          <p className="komschrijving"><strong>Past niet bij {k.naam}:</strong> {niet.join(', ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</p>
                         )}
                         {k.medisch?.trim() && (
                           <p className="komschrijving"><strong>Medisch:</strong> {k.medisch.trim()}</p>
@@ -749,6 +772,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             </section>
           )}
 
+          {/* Bij herplaatsingen staat dit in "Zo regel je de overdracht" hieronder. */}
+          {!herplaatsing && (
           <section className="panel letop">
             <h2>Waar let je op?</h2>
             <ul>
@@ -772,12 +797,17 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               Lees ook de <Link href="/huisregels">huisregels van Nestje</Link>.
             </p>
           </section>
+          )}
 
           {/* Alleen bij herplaatsingen: bij een nestje staat dit al genoeg onder "Waar let je op?". */}
           {herplaatsing && (
             <section className="panel letop overdracht" aria-labelledby="overdracht-kop">
               <h2 id="overdracht-kop">Zo regel je de overdracht</h2>
               <ul>
+                <li>
+                  <strong>Eerst kennismaken:</strong> kom altijd eerst kijken, en betaal nooit vooruit aan iemand die je
+                  niet hebt ontmoet.
+                </li>
                 <li>
                   <strong>Papieren mee:</strong> je krijgt het dierenpaspoort of vaccinatieboekje mee
                   {nest.stamboom === true ? ', en het stamboombewijs' : ''}.
@@ -792,7 +822,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                 </li>
               </ul>
               <p className="hint" style={{ marginBottom: 0 }}>
-                Voor daarna: <Link href="/eerste-dagen">de eerste dagen met je {dier}</Link>.
+                Voor daarna: <Link href="/eerste-dagen">de eerste dagen met je {dier}</Link>. Lees ook de{' '}
+                <Link href="/huisregels">huisregels van Nestje</Link>.
               </p>
             </section>
           )}

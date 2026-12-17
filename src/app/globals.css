@@ -119,6 +119,13 @@ img { max-width: 100%; display: block; }
 .kit-eerlijk { display: grid; gap: 8px; margin: 4px 0 8px; }
 .kit-past { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .kit-past li { font-size: 13.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.kit-kenmerken { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--bg); }
+.kit-kenmerken summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+.kit-kenmerken dl { margin: 8px 0 2px; display: grid; gap: 0; }
+.kit-kenmerken dl div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.kit-kenmerken dt { color: var(--muted); }
+.kit-kenmerken dd { margin: 0; font-weight: 600; text-align: right; }
+.herplaats-reden { margin: 0 0 8px; }
 .herplaats-begrip { margin: 4px 0 0; font-style: italic; }
 .health { display: flex; gap: 5px; flex-wrap: wrap; }
 .health span { font-size: 12.5px; padding: 2px 8px; border-radius: 6px; background: var(--free-bg); color: var(--free); font-weight: 600; }
