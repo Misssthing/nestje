@@ -488,8 +488,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
           <div className="kittens-kop">
             <BewerkIcoon slug={nest.slug} anchor="sectie-kittens" label="Kittens aanpassen" />
           </div>
-          {/* Eén kitten: brede kaart (foto naast de tekst) in plaats van één smal kaartje. Zie .kittens.een. */}
-          <div className={`kittens${kittens.length === 1 ? ' een' : ''}`}>
+          {/* Eén of twee kittens: bredere kaarten in plaats van smalle kaartjes met lege ruimte ernaast. Zie .kittens.een/.twee. */}
+          <div className={`kittens${kittens.length === 1 ? ' een' : kittens.length === 2 ? ' twee' : ''}`}>
             {kittens.map((k) => {
               // Gewoon nestje of vondelingen: kittens die samen verhuizen (alleen samen = één gezamenlijke vraag).
               const sg = herplaatsing || heelNestSamen ? null : samenGroep(k, kittens);
@@ -539,7 +539,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                           <p className="komschrijving"><strong>In huis:</strong> {k.gedrag.trim()}</p>
                         )}
                         {rijen.length > 0 && (
-                          <details className="kit-kenmerken" open={rijen.length <= 4}>
+                          <details className="kit-kenmerken" open={kittens.length === 1 || rijen.length <= 4}>
                             <summary>Wat je moet weten over {k.naam}</summary>
                             <dl>
                               {rijen.map(([vraag, antwoord]) => (
