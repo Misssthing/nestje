@@ -474,6 +474,10 @@ details.panel[open] summary { margin-bottom: 12px; }
 .waarom summary::-webkit-details-marker { display: none; }
 .waarom summary::before { content: 'ⓘ '; }
 .waarom p { color: var(--muted); margin: 8px 0 0; line-height: 1.5; }
+/* Herplaatsing: optionele stamboomgegevens, standaard ingeklapt */
+.stamboom-inklap { margin: -4px 0 12px; }
+.stamboom-inklap > summary { cursor: pointer; color: var(--free); font-weight: 600; font-size: 15px; padding: 4px 0; }
+.stamboom-inklap[open] > summary { margin-bottom: 8px; }
 
 /* Beheeroverzicht: staat het nestje in het overzicht? */
 .nestkaart .overzichtlabel { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }

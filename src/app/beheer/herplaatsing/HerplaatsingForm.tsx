@@ -26,6 +26,8 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   // Alleen bij het laden bepalen of het blok open begint. Daarna regelt de bezoeker het zelf: anders
   // klapt het dicht zodra openStandaard tijdens het invullen verandert (bijv. woonplaats of ras ingevuld).
   const [beginOpen] = useState(openStandaard);
+  // Stamboomgegevens zijn bij een herplaatsing optioneel: ingeklapt, behalve als er al iets ingevuld is.
+  const [stamboomOpen] = useState(Boolean(nest.stamboom_organisatie || nest.cattery || nest.vader_naam || nest.stamboom_bewijs));
   const samen = aantal > 1;
   const [v, setV] = useState({
     geboortedatum: nest.geboortedatum,
@@ -233,12 +235,14 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
           </label>
         )}
         {stamboom && (
+          <details className="stamboom-inklap" open={stamboomOpen}>
+            <summary>
+              Heb je de stamboompapieren? <small className="opt">optioneel</small>
+            </summary>
           <div className="stamboomblok">
             <p className="hint" style={{ marginTop: 0 }}>
-              Optioneel: heb je de stamboompapieren van dit kitten? Vul hieronder in bij welke vereniging en cattery,
-              en wie de vader is, en upload eventueel een bewijs van inschrijving. Dit is niet verplicht — de
-              rasnaam staat al op je pagina met alleen “Stamboom: Ja” — maar het geeft Nestje iets om te
-              controleren.
+              Niet nodig: “Stamboom: Ja” staat al op je pagina. Vul je de vereniging, cattery en vader in, of upload je een
+              bewijs van inschrijving, dan kan Nestje het controleren.
             </p>
             <div className="row stapel">
               <label className="veld">
@@ -282,6 +286,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
               supabase={supabase}
             />
           </div>
+          </details>
         )}
         <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
           <input type="checkbox" checked={geschat} onChange={(e) => setGeschat(e.target.checked)} />
