@@ -87,6 +87,7 @@ img { max-width: 100%; display: block; }
   .kittens.een .kit { flex-direction: row; }
   .kittens.een .portrait { flex: 0 0 44%; aspect-ratio: auto; min-height: 420px; }
   .kittens.een .kbody { padding: 22px 26px 24px; }
+  .kittens.een .kit-kenmerken dl { grid-template-columns: 1fr 1fr; column-gap: 24px; }
 }
 .kit.is-verhuisd { opacity: .62; }
 .portrait { aspect-ratio: 4/5; position: relative; min-height: 0; overflow: hidden; background: color-mix(in srgb, var(--ginger) 18%, var(--surface)); }
