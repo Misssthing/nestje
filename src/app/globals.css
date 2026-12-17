@@ -81,6 +81,13 @@ img { max-width: 100%; display: block; }
 /* Kittenkaarten */
 .kittens { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
 .kit { background: var(--surface); border-radius: 20px; overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; }
+/* Eén kitten (vaak een herplaatsing): brede kaart, vanaf tabletbreedte foto links en tekst rechts */
+.kittens.een { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) {
+  .kittens.een .kit { flex-direction: row; }
+  .kittens.een .portrait { flex: 0 0 44%; aspect-ratio: auto; min-height: 420px; }
+  .kittens.een .kbody { padding: 22px 26px 24px; }
+}
 .kit.is-verhuisd { opacity: .62; }
 .portrait { aspect-ratio: 4/5; position: relative; min-height: 0; overflow: hidden; background: color-mix(in srgb, var(--ginger) 18%, var(--surface)); }
 .portrait > .chip { position: absolute; top: 12px; left: 12px; z-index: 2; }

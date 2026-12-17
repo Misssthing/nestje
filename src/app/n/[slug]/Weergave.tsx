@@ -488,7 +488,8 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
           <div className="kittens-kop">
             <BewerkIcoon slug={nest.slug} anchor="sectie-kittens" label="Kittens aanpassen" />
           </div>
-          <div className="kittens">
+          {/* Eén kitten: brede kaart (foto naast de tekst) in plaats van één smal kaartje. Zie .kittens.een. */}
+          <div className={`kittens${kittens.length === 1 ? ' een' : ''}`}>
             {kittens.map((k) => {
               // Gewoon nestje of vondelingen: kittens die samen verhuizen (alleen samen = één gezamenlijke vraag).
               const sg = herplaatsing || heelNestSamen ? null : samenGroep(k, kittens);
