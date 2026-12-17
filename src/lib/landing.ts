@@ -60,3 +60,6 @@ export function vindLanding(slug: string) {
 export function landingVoor(soort: Landing['soort'], naam: string) {
   return LANDINGS.find((l) => l.soort === soort && l.naam.toLowerCase() === naam.toLowerCase()) ?? null;
 }
+
+/** Tabbladen in de bovenbalk die als eigen pagina in Google mogen: /kittens?soort=… */
+export const SOORT_TABBLADEN = ['herplaatsing', 'vondeling'] as const;

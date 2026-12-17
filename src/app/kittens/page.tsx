@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { landingVoor } from '@/lib/landing';
+import { landingVoor, SOORT_TABBLADEN } from '@/lib/landing';
 import OverzichtPagina, { type Zoek } from './OverzichtPagina';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +17,26 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       : provincie && !ras && !q && !soort && !vrij && !binnen4 && !geslacht && !verwacht
         ? landingVoor('provincie', provincie)
         : null;
+  // Alleen het tabblad Herplaatsing of Vondelingen? Dat is een eigen rubriek: altijd in Google.
+  const tabblad =
+    soort && (SOORT_TABBLADEN as readonly string[]).includes(soort) && !q && !ras && !provincie && !vrij && !binnen4 && !geslacht && !verwacht
+      ? soort
+      : null;
+  if (tabblad) {
+    const titel = tabblad === 'herplaatsing' ? 'Kat of kitten herplaatsen: zoekt een nieuw thuis' : 'Vondelingen: kittens en katten zoeken een thuis';
+    const beschrijving =
+      tabblad === 'herplaatsing'
+        ? 'Kittens en katten die om een andere reden een nieuw thuis zoeken, in Nederland en België. Vaak al gewend aan een huishouden.'
+        : 'Gevonden kittens en katten die een nieuw thuis zoeken, in Nederland en België.';
+    return {
+      title: titel,
+      description: beschrijving,
+      alternates: { canonical: `/kittens?soort=${tabblad}` },
+      robots: { index: true, follow: true },
+      openGraph: { title: `${titel} | Nestje · kattenverzorging.com`, description: beschrijving, type: 'website', locale: 'nl_NL', siteName: 'Nestje van kattenverzorging.com', url: `/kittens?soort=${tabblad}`,
+        images: [{ url: '/kittens-header.jpg', width: 1600, height: 900, alt: 'Twee slapende kittens' }] },
+    };
+  }
   return {
     title: 'Kittens te koop',
     description:
