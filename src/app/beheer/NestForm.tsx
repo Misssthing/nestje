@@ -33,6 +33,9 @@ type Props = {
 };
 
 export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, eersteNestje, profielNaam, onVerder, knopTekst }: Props) {
+  // Alleen bij het laden bepalen of het blok open begint. Daarna regelt de bezoeker het zelf: anders
+  // klapt het dicht zodra openStandaard tijdens het invullen verandert (bijv. woonplaats of ras ingevuld).
+  const [beginOpen] = useState(openStandaard);
   const [v, setV] = useState({
     moeder_naam: nest.moeder_naam,
     geboortedatum: nest.geboortedatum,
@@ -306,7 +309,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
   const labelCompleet = Boolean(v.stamboom_organisatie && v.cattery.trim() && v.vader_naam.trim());
 
   return (
-    <details className="panel gegevens" open={openStandaard}>
+    <details className="panel gegevens" open={beginOpen}>
       <summary className="aanpassen">
         <span aria-hidden="true">✎</span> Gegevens van je nestje
         <small>De moeder, geboorte, contact en prijs, de vader en de stamboom</small>

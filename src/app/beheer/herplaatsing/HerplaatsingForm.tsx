@@ -23,6 +23,9 @@ type Props = {
 
 /** Lichte versie van NestForm, voor een herplaatsing: geen moeder/vader, stamboom of testen. */
 export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openStandaard, aantal = 1 }: Props) {
+  // Alleen bij het laden bepalen of het blok open begint. Daarna regelt de bezoeker het zelf: anders
+  // klapt het dicht zodra openStandaard tijdens het invullen verandert (bijv. woonplaats of ras ingevuld).
+  const [beginOpen] = useState(openStandaard);
   const samen = aantal > 1;
   const [v, setV] = useState({
     geboortedatum: nest.geboortedatum,
@@ -199,7 +202,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   }
 
   return (
-    <details className="panel gegevens" id="sectie-gegevens" open={openStandaard}>
+    <details className="panel gegevens" id="sectie-gegevens" open={beginOpen}>
       <summary className="aanpassen">
         <span aria-hidden="true">✎</span> Gegevens van deze herplaatsing
         <small>Woonplaats, geboorte, ras, contact, prijs en het verhaal</small>
