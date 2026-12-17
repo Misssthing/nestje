@@ -162,12 +162,11 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
           </form>
         </div>
       </div>
-      {eerste && (
-        <OnboardingStepper
-          huidige={1}
-          stappen={HERPLAATSING_STAPPEN.map((label) => ({ label, href: null }))}
-        />
-      )}
+      {/* Altijd, ook bij een volgende herplaatsing (17 dec 2026), net als NieuwNestje met VOLGEND_STAPPEN. */}
+      <OnboardingStepper
+        huidige={1}
+        stappen={HERPLAATSING_STAPPEN.map((label) => ({ label, href: null }))}
+      />
       <section className="hero">
         <h1>Kitten of kat herplaatsen</h1>
         <p>
