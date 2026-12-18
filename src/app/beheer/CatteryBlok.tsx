@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { catteryMist, type CatteryProfiel } from '@/lib/cattery';
 import { fotoThumbUrl } from '@/lib/config';
+import SlimmeFoto from '@/components/SlimmeFoto';
 
 /**
  * Vast blok bovenaan beheer voor een verkoper met een catteryprofiel (lib/cattery). Rustig (wit) zolang er niets
@@ -22,8 +23,12 @@ export default function CatteryBlok({
   // id="profiel": oude links naar /beheer#profiel (bewerkicoon, checklist) komen zo bij dit blok uit.
   return (
     <section className="panel cattery-blok" id="profiel" aria-label="Je cattery">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="cattery-blok-foto" src={c.foto ? fotoThumbUrl(c.foto) : '/cattery-standaard.svg'} alt="" />
+      {c.foto ? (
+        <SlimmeFoto className="cattery-blok-foto" src={fotoThumbUrl(c.foto)} alt="" loading="eager" />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="cattery-blok-foto" src="/cattery-standaard.svg" alt="" />
+      )}
       <div className="cattery-blok-tekst">
         <h2>{naam}</h2>
         {goed ? (
