@@ -140,7 +140,7 @@ export const RASSEN_ALGEMEEN = ['Huiskat', 'Kruising', 'Europese korthaar'];
 export const RASSEN_STAMBOOM = [
   'Abessijn', 'American Curl', 'Amerikaanse korthaar', 'Asian', 'Australian Mist', 'Balinees', 'Bengaal', 'Bombay',
   'Brits korthaar', 'Brits langhaar', 'Burmees', 'Burmilla', 'Chartreux', 'Cornish rex', 'Devon rex',
-  'Egyptische mau', 'Exotic', 'Havana', 'Heilige Birmaan', 'Japanse bobtail', 'Khao Manee', 'Korat',
+  'Egyptische mau', 'Exotic', 'German rex', 'Havana', 'Heilige Birmaan', 'Japanse bobtail', 'Khao Manee', 'Korat',
   'Kurilen bobtail', 'LaPerm', 'Maine Coon', 'Nebelung', 'Neva Masquerade', 'Noorse boskat', 'Ocicat',
   'Oosterse korthaar', 'Oosterse langhaar', 'Perzisch', 'Ragamuffin', 'Ragdoll', 'Russisch blauw', 'Savannah',
   'Selkirk rex', 'Seychellois', 'Siamees', 'Siberische kat', 'Singapura', 'Snowshoe', 'Sokoke', 'Somali', 'Thai',
@@ -171,6 +171,7 @@ export const RAS_ALIASSEN: Record<string, string> = {
   'siberische kat (neva masquerade)': 'Neva Masquerade', 'siberische boskat neva masquerade': 'Neva Masquerade',
   'neva masquerade siberische kat': 'Neva Masquerade', 'neva masquerade (siberische kat)': 'Neva Masquerade',
   'huis kat': 'Huiskat', 'gewone huiskat': 'Huiskat', 'russisch blauwe': 'Russisch blauw', okh: 'Oosterse korthaar',
+  'duitse rex': 'German rex', 'deutsch rex': 'German rex', 'german rex kat': 'German rex',
   'amerikaanse curl': 'American Curl', americancurl: 'American Curl', 'american curl shorthair': 'American Curl', 'american curl longhair': 'American Curl',
 };
 
