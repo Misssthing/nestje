@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_DAGEN_VOORUIT, metTimeout, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, toonNummer,
+  MAX_DAGEN_VOORUIT, metTimeout, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
   vandaagISO, VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import RasInput from '@/components/RasInput';
@@ -308,6 +308,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
 
   const labelCompleet = Boolean(v.stamboom_organisatie && v.cattery.trim() && v.vader_naam.trim());
 
+  // Eerste stamboomras in het rasveld (bijv. "German rex"), voor de melding bij Stamboom.
+  const stamboomRas = rasDelen(v.ras)
+    .map((r) => RASSEN_STAMBOOM.find((x) => x.toLowerCase() === r.toLowerCase()))
+    .find(Boolean);
+
   return (
     <details className="panel gegevens" open={beginOpen}>
       <summary className="aanpassen">
@@ -365,6 +370,15 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <fieldset className="formblok">
             <legend>Stamboom</legend>
             <JaNee label="Hebben de kittens een stamboom?" waarde={stamboom} onChange={setStamboom} />
+            {/* Een ras met stamboom gekozen maar Stamboom nog niet op Ja: dan wordt het opgeslagen als Huiskat
+                met "… type" (zie patch hierboven). Dat verraste verkopers (20 dec 2026), dus vooraf melden. */}
+            {stamboomRas && stamboom !== true && (
+              <p className="hint" style={{ color: 'var(--opt)', fontWeight: 600 }}>
+                {stamboom === false
+                  ? `Zonder stamboom staat ${stamboomRas} niet als ras op je pagina, maar als “${stamboomRas} type”. Hebben de kittens wel een stamboom? Kies dan Ja.`
+                  : `${stamboomRas} telt pas als ras als je hier Ja kiest. Zolang je niets kiest, staat je nestje als Huiskat op Nestje.`}
+              </p>
+            )}
             {stamboom === true && (
               <p className="hint">
                 Vul dan hieronder ook de rasvereniging, catterynaam en naam van de vader in (verplicht). Dan tonen we
