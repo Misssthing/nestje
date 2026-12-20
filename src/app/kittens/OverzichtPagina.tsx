@@ -327,7 +327,7 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           {uitgelicht.length > 0 && (
             <section className="tijd-blok tijd-uitgelicht" aria-labelledby="tijd-uitgelicht-kop">
               <div className="tijd-kop">
-                <h2 id="tijd-uitgelicht-kop">Uitgelicht</h2>
+                <h2 id="tijd-uitgelicht-kop"><span className="uitgelicht-ster" aria-hidden="true">★</span> Uitgelicht</h2>
                 <p>Deze week extra in de aandacht.</p>
               </div>
               <div className="kaart-grid">
