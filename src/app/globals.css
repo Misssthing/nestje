@@ -757,7 +757,10 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .nkaart-stippen span { width: 6px; height: 6px; border-radius: 999px; background: rgb(255 255 255 / .6); box-shadow: 0 0 2px rgb(0 0 0 / .3); transition: width .2s, background .2s; }
 .nkaart-stippen span.aan { width: 18px; background: #fff; }
 .nkaart-badge { position: absolute; top: 10px; left: 10px; background: var(--opt-bg); color: var(--opt); font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-.nkaart-badges-rechts { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+/* Stamboom/Cattery gecontroleerd linksonder op de foto (boven de stipjes), niet rechtsboven: daar zitten
+   meestal de kopjes van de kittens (20 dec 2026). De klassenaam "rechts" is gebleven. */
+.nkaart-badges-rechts { position: absolute; left: 10px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.nkaart-badges-rechts .nkaart-badge { font-size: 12px; padding: 3px 9px; }
 .nkaart-badge.stamboom, .nkaart-badge.gekeurd {
   position: static; display: inline-flex; align-items: center; gap: 4px;
   background: rgb(255 255 255 / .92); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .18);
