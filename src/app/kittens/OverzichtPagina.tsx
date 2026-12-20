@@ -137,7 +137,10 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
     else if (a.wekenTeGaan <= 4) tijdBlokken[1].nesten.push(n);
     else tijdBlokken[2].nesten.push(n);
   }
-  for (const b of tijdBlokken) b.nesten = stamboomEerst(b.nesten);
+  // Uitgelicht (een week, via /beheer/zoeken, hooguit 2): eigen blok bovenaan, en niet nog eens in hun
+  // gewone blok. Alleen als ze bij de gekozen filters horen en er nog iets te krijgen is (niet onder optie).
+  const uitgelicht = nesten.filter((n) => n.uitgelicht && !onderOptie.includes(n)).slice(0, 2);
+  for (const b of tijdBlokken) b.nesten = stamboomEerst(b.nesten.filter((n) => !uitgelicht.includes(n)));
   // Bij een gekozen ras (raspagina of rasfilter): geen indeling op verhuismoment, maar één lijst op
   // volgorde van plaatsing, nieuwste eerst (zo komt het al uit de database). Onder optie, "zonder
   // stamboom" en verhuisd blijven apart onderaan.
@@ -146,10 +149,10 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
         sleutel: 'alle',
         kop: 'Beschikbaar',
         uitleg: 'Nieuwste nestjes eerst. Op elke kaart zie je wanneer de kittens mogen verhuizen.',
-        nesten: nesten.filter((n) => !onderOptie.includes(n)),
+        nesten: nesten.filter((n) => !onderOptie.includes(n) && !uitgelicht.includes(n)),
       }]
     : tijdBlokken;
-  const beschikbaar = tijdBlokken.reduce((som, b) => som + b.nesten.length, 0);
+  const beschikbaar = uitgelicht.length + tijdBlokken.reduce((som, b) => som + b.nesten.length, 0);
   const verhuisdNesten = (verhuisdData ?? []).filter(
     (n) => !rasGezocht || rassenMetStamboom(n).some(rasPast),
   );
@@ -320,6 +323,19 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
                 ? 'Op dit moment geen beschikbare kittens met deze keuze. Hieronder nestjes die onder optie staan, al verhuisd of gereserveerd zijn.'
                 : 'Op dit moment zijn er geen kittens beschikbaar. Hieronder nestjes die onder optie staan, al verhuisd of gereserveerd zijn.'}
             </p>
+          )}
+          {uitgelicht.length > 0 && (
+            <section className="tijd-blok tijd-uitgelicht" aria-labelledby="tijd-uitgelicht-kop">
+              <div className="tijd-kop">
+                <h2 id="tijd-uitgelicht-kop">Uitgelicht</h2>
+                <p>Deze week extra in de aandacht.</p>
+              </div>
+              <div className="kaart-grid">
+                {uitgelicht.map((n) => (
+                  <NestKaart key={n.slug} n={naarKaart(n)} />
+                ))}
+              </div>
+            </section>
           )}
           {blokken
             .filter((b) => b.nesten.length > 0)

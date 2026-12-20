@@ -230,7 +230,8 @@ create table public.nests (
   geboorte_laatste_mail_voor date,
   geboorte_bevestigd_op timestamp with time zone,
   richtprijs numeric(8,2),
-  herplaatsing_reden text
+  herplaatsing_reden text,
+  uitgelicht_tot timestamp with time zone
 );
 alter table public.nests add constraint nests_slug_key UNIQUE (slug);
 alter table public.nests add constraint nests_pkey PRIMARY KEY (id);
@@ -534,6 +535,21 @@ begin
   then
     new.controle_status := 'wacht';
     new.ter_controle_op := now();
+  end if;
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.nestje_uitgelicht_beschermd()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  -- Alleen Nestje (service role) zet uitgelicht_tot; een verkoper kan het niet zelf aanpassen.
+  if coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') in ('authenticated', 'anon') then
+    new.uitgelicht_tot := case when tg_op = 'INSERT' then null else old.uitgelicht_tot end;
   end if;
   return new;
 end;
@@ -1367,7 +1383,8 @@ create or replace view public.openbare_overzicht_alles with (security_invoker = 
     ARRAY( SELECT k.vacht
            FROM kittens k
           WHERE k.nest_id = n.id AND NULLIF(TRIM(BOTH FROM k.vacht), ''::text) IS NOT NULL
-          ORDER BY k.volgorde) AS kitten_vachten
+          ORDER BY k.volgorde) AS kitten_vachten,
+    COALESCE(uitgelicht_tot > now(), false) AS uitgelicht
    FROM nests n
   WHERE in_overzicht AND verwijderd_op IS NULL AND controle_status = 'goedgekeurd'::text AND NOT verborgen AND NOT afgerond
     AND nestje_vrijgegeven(id)
@@ -1384,7 +1401,8 @@ create or replace view public.openbare_overzicht with (security_invoker = false)
  SELECT slug, moeder_naam, woonplaats, provincie, moeder_ras, vader_ras, vermoedelijk_ras, stamboom,
     geboortedatum, verhuisleeftijd_weken, prijs_van, prijs_tot, prijs_overleg, aangemaakt_op,
     kittens, vrij, optie, foto, soort, verkoper, verkoper_naam, is_opvang, lid_sinds, fotos,
-    cattery_gecontroleerd, vrij_katers, vrij_poezen, katers, poezen, kitten_rassen, samen_vrij, kitten_vachten
+    cattery_gecontroleerd, vrij_katers, vrij_poezen, katers, poezen, kitten_rassen, samen_vrij, kitten_vachten,
+    uitgelicht
    FROM openbare_overzicht_alles
   WHERE NOT verhuisd;
 
@@ -1461,6 +1479,8 @@ CREATE TRIGGER nest_photos_max BEFORE INSERT ON public.nest_photos FOR EACH ROW 
 CREATE TRIGGER nestje_aantal BEFORE INSERT ON public.nests FOR EACH ROW EXECUTE FUNCTION nestje_controleer_aantal();
 
 CREATE TRIGGER nestje_controle BEFORE INSERT OR UPDATE ON public.nests FOR EACH ROW EXECUTE FUNCTION nestje_controle();
+
+CREATE TRIGGER nestje_uitgelicht BEFORE INSERT OR UPDATE ON public.nests FOR EACH ROW EXECUTE FUNCTION nestje_uitgelicht_beschermd();
 
 CREATE TRIGGER nestje_herplaatsing_leeftijd BEFORE INSERT OR UPDATE OF geboortedatum, soort ON public.nests FOR EACH ROW EXECUTE FUNCTION nestje_herplaatsing_leeftijd();
 

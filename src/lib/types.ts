@@ -286,4 +286,6 @@ export interface OverzichtNest {
   verhuisd?: boolean;
   /** Elk kitten staat echt op "verhuisd" (anders zijn er nog gereserveerde bij) */
   alle_verhuisd?: boolean;
+  /** Een week uitgelicht door Nestje (nests.uitgelicht_tot in de toekomst): eigen blok bovenaan het overzicht */
+  uitgelicht?: boolean;
 }

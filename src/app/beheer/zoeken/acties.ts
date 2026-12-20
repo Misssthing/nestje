@@ -107,3 +107,49 @@ export async function wisselPrijsNegeren(f: FormData) {
   }
   redirect(`/beheer/zoeken?q=${encodeURIComponent(q)}&${prijsNegeren ? 'prijs-negeer-aan=1' : 'prijs-negeer-uit=1'}`);
 }
+
+/** Hoeveel nestjes er tegelijk uitgelicht mogen zijn: bij meer is het niet bijzonder meer. */
+const MAX_UITGELICHT = 2;
+const UITLICHT_DAGEN = 7;
+
+/**
+ * Nestje een week uitlichten: het staat dan bovenaan het overzicht (en de ras- en provinciepagina's waar
+ * het bij hoort) in een eigen blok "Uitgelicht". Na 7 dagen zakt het vanzelf terug. Hooguit
+ * MAX_UITGELICHT tegelijk. Met aan=0 stopt het uitlichten meteen. Alleen voor de beheerder.
+ */
+export async function wisselUitgelicht(f: FormData) {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!isAdmin(auth.user?.email)) redirect('/beheer');
+
+  const id = String(f.get('id') ?? '');
+  const q = String(f.get('q') ?? '');
+  const aan = f.get('aan') === '1';
+  const terug = `/beheer/zoeken?q=${encodeURIComponent(q)}`;
+  if (!isUuid(id)) redirect(terug);
+  const db = adminClient();
+
+  if (!aan) {
+    await db.from('nests').update({ uitgelicht_tot: null }).eq('id', id);
+    ververs();
+    redirect(`${terug}&uitgelicht-uit=1`);
+  }
+
+  const { count } = await db
+    .from('nests')
+    .select('id', { count: 'exact', head: true })
+    .gt('uitgelicht_tot', new Date().toISOString())
+    .neq('id', id);
+  if ((count ?? 0) >= MAX_UITGELICHT) redirect(`${terug}&uitgelicht-vol=1`);
+
+  const tot = new Date(Date.now() + UITLICHT_DAGEN * 24 * 60 * 60 * 1000).toISOString();
+  const { data: nest } = await db.from('nests').update({ uitgelicht_tot: tot }).eq('id', id).select('slug').single();
+  ververs();
+
+  // Staat het nestje nu niet in het overzicht (niet goedgekeurd, alleen als link, afgerond)?
+  // Dan telt het wel mee voor de 2, maar ziet niemand het. Even melden.
+  const { data: zichtbaar } = nest
+    ? await db.from('openbare_overzicht').select('slug').eq('slug', nest.slug).maybeSingle()
+    : { data: null };
+  redirect(`${terug}&uitgelicht-aan=1${zichtbaar ? '' : '&uitgelicht-onzichtbaar=1'}`);
+}
