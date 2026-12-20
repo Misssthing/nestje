@@ -1,5 +1,5 @@
 import { dagenOud } from '@/lib/nest';
-import type { BinnenBuiten, Kitten, KanMet } from '@/lib/types';
+import type { BinnenBuiten, Kitten, KanMet, KanMetKinderen } from '@/lib/types';
 
 /**
  * Herplaatsing stap 2 (10 dec 2026): eerlijke informatie per kat, verplicht voor het overzicht bij
@@ -25,6 +25,13 @@ export const KAN_MET: [KanMet, string][] = [
   ['nee', 'Nee'],
   ['onbekend', 'Weet ik niet'],
 ];
+/** Bij kinderen ook "Vanaf 12 jaar" (18 dec 2026). */
+export const KAN_MET_KINDEREN: [KanMetKinderen, string][] = [
+  ['ja', 'Ja'],
+  ['vanaf12', 'Vanaf 12 jaar'],
+  ['nee', 'Nee'],
+  ['onbekend', 'Weet ik niet'],
+];
 export const KAN_MET_VELDEN = [
   ['met_katten', 'andere katten'],
   ['met_honden', 'honden'],
@@ -37,8 +44,9 @@ export const eerlijkCompleet = (k: EerlijkeVelden) =>
   Boolean(k.met_katten && k.met_honden && k.met_kinderen && k.gedrag?.trim());
 
 /** "Kan met andere katten" / "Niet met honden" / "Met kinderen: onbekend" */
-export function kanMetTekst(wie: string, w: KanMet | null | undefined) {
+export function kanMetTekst(wie: string, w: KanMetKinderen | null | undefined) {
   if (!w) return '';
+  if (w === 'vanaf12') return `Met ${wie} vanaf 12 jaar`;
   return w === 'ja' ? `Kan met ${wie}` : w === 'nee' ? `Niet met ${wie}` : `Met ${wie}: onbekend`;
 }
 
@@ -100,7 +108,8 @@ export const JA_NEE: [string, string][] = [
 ];
 
 export const THUIS_NODIG: [string, string][] = [
-  ['naar_buiten', 'Tuin of veilig naar buiten'],
+  ['naar_buiten', 'Vrij naar buiten'],
+  ['afgeschermde_tuin', 'Afgeschermde tuin of balkon'],
   ['enige_kat', 'Enige kat in huis'],
   ['maatje', 'Een andere kat als maatje'],
   ['vaak_thuis', 'Vaak iemand thuis'],
@@ -131,7 +140,7 @@ export function kenmerken(k: KenmerkVelden): [string, string][] {
     ['Binnen of buiten', BINNEN_BUITEN.find(([w]) => w === k.binnen_buiten)?.[2] ?? ''],
     ['Met andere katten', kanMetKort(k.met_katten)],
     ['Met honden', kanMetKort(k.met_honden)],
-    ['Met kinderen', kanMetKort(k.met_kinderen)],
+    ['Met kinderen', k.met_kinderen === 'vanaf12' ? 'Vanaf 12 jaar' : kanMetKort(k.met_kinderen)],
     ['Zindelijk', derde(ZINDELIJK, k.zindelijk)],
     ['Kan alleen thuis zijn', kanMetKort(k.alleen_thuis)],
     ['Bij nieuwe mensen', derde(NIEUWE_MENSEN, k.nieuwe_mensen)],

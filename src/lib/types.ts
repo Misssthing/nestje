@@ -169,7 +169,7 @@ export interface Kitten {
   binnen_buiten?: BinnenBuiten | null;
   met_katten?: KanMet | null;
   met_honden?: KanMet | null;
-  met_kinderen?: KanMet | null;
+  met_kinderen?: KanMetKinderen | null;
   /** Gedrag en achtergrond, ook de minder makkelijke kanten */
   gedrag?: string | null;
   /** Medische bijzonderheden of dieet */
@@ -190,6 +190,8 @@ export interface Kitten {
 export type SamenSoort = 'alleen' | 'liefst';
 export type BinnenBuiten = 'binnen' | 'buiten' | 'beide';
 export type KanMet = 'ja' | 'nee' | 'onbekend';
+/** Kinderen: ook 'vanaf12' (alleen kinderen vanaf 12 jaar, zoals veel asielen het zeggen). */
+export type KanMetKinderen = KanMet | 'vanaf12';
 export type Zindelijk = 'ja' | 'meestal' | 'nee';
 export type NieuweMensen = 'nieuwsgierig' | 'afwachtend' | 'verstopt';
 export type JaNee = 'ja' | 'nee';

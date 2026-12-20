@@ -5,6 +5,7 @@ import {
   BINNEN_BUITEN,
   JA_NEE,
   KAN_MET,
+  KAN_MET_KINDEREN,
   KAN_MET_VELDEN,
   KARAKTER,
   MAX_KARAKTER,
@@ -122,7 +123,7 @@ export default function EerlijkeInfo({ kitten, onWijzig, verplicht }: Props) {
       {seg('binnen_buiten', 'Binnen of buiten', BINNEN_BUITEN, 'Binnen of buiten')}
 
       {KAN_MET_VELDEN.map(([veld, wie]) => (
-        <div key={veld}>{seg(veld, <>Kan met {wie} {ster}</>, KAN_MET, `Kan met ${wie}`)}</div>
+        <div key={veld}>{seg(veld, <>Kan met {wie} {ster}</>, veld === 'met_kinderen' ? KAN_MET_KINDEREN : KAN_MET, `Kan met ${wie}`)}</div>
       ))}
 
       <h3 className="gv-sub">Meer over {naam} {opt}</h3>
