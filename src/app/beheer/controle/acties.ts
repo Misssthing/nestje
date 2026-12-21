@@ -20,13 +20,25 @@ export async function keurGoed(f: FormData) {
   const id = String(f.get('id') ?? '');
   if (!isUuid(id) || !(await magControleren())) return;
   const db = adminClient();
+  // Was dit nestje al eerder goedgekeurd? Dan staat er een controledatum zonder reden: na "Aanpassing
+  // vragen" blijft de reden staan tot de volgende goedkeuring. Opnieuw goedkeuren na een wijziging door
+  // de verkoper (ras, vader, foto moeder e.d. zetten het terug op "wacht") stuurt dan geen tweede
+  // "goedgekeurd"-mail: voor de verkoper verandert er niets merkbaars (21 dec 2026).
+  const { data: vooraf } = await db
+    .from('nests')
+    .select('controle_status, controle_reden, gecontroleerd_op')
+    .eq('id', id)
+    .maybeSingle<{ controle_status: string; controle_reden: string | null; gecontroleerd_op: string | null }>();
+  const alEerderGoedgekeurd = Boolean(
+    vooraf && (vooraf.controle_status === 'goedgekeurd' || (vooraf.gecontroleerd_op && !vooraf.controle_reden)),
+  );
   const { data: nest } = await db
     .from('nests')
     .update({ controle_status: 'goedgekeurd', controle_reden: null, gecontroleerd_op: new Date().toISOString() })
     .eq('id', id)
     .select('id, slug, moeder_naam, owner_id, soort, in_overzicht')
     .single<{ id: string; slug: string; moeder_naam: string; owner_id: string; soort: string; in_overzicht: boolean }>();
-  if (nest) {
+  if (nest && !alEerderGoedgekeurd) {
     const aan = await verkoperEmail(nest.owner_id);
     if (aan) {
       const { count } = await db
