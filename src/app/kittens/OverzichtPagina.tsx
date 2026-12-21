@@ -5,12 +5,13 @@ import { CONFIG, metUtm } from '@/lib/config';
 import { aftelling, PROVINCIES, RASSEN_ALGEMEEN, rasDelen, rassenBijFilter } from '@/lib/nest';
 import { naarKaart } from '@/lib/kaart';
 import NestKaart from '@/components/NestKaart';
+import QuizKaart, { QUIZ_NA, quizActief } from '@/components/QuizKaart';
 import Artikelen from '@/components/Artikelen';
 import { createPublicClient } from '@/lib/supabase/public';
 import type { OverzichtNest } from '@/lib/types';
 import { RASLIJST_RASSEN } from '@/lib/wachtlijst/rassen';
 import { RAS_ARTIKEL_URL, rasUitleg } from '@/lib/rasuitleg';
-import { Suspense } from 'react';
+import { Fragment, Suspense } from 'react';
 import { OnthoudOverzicht } from '@/components/Overzichtgeheugen';
 import { LANDINGS, POPULAIRE_RASSEN, landingVoor, type Landing } from '@/lib/landing';
 import { ALGEMENE_VRAGEN, rasTekstVoor } from '@/lib/rasteksten';
@@ -339,21 +340,30 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           )}
           {blokken
             .filter((b) => b.nesten.length > 0)
-            .map((b) => (
-              <section key={b.sleutel} className={`tijd-blok tijd-${b.sleutel}`} aria-labelledby={`tijd-${b.sleutel}-kop`}>
-                <div className="tijd-kop">
-                  <h2 id={`tijd-${b.sleutel}-kop`}>
-                    {b.kop} <span className="tijd-aantal">{b.nesten.length}</span>
-                  </h2>
-                  <p>{b.uitleg}</p>
-                </div>
-                <div className="kaart-grid">
-                  {b.nesten.map((n) => (
-                    <NestKaart key={n.slug} n={naarKaart(n)} />
-                  ))}
-                </div>
-              </section>
-            ))}
+            .map((b, bi) => {
+              // Kerstquiz als kaart tussen de nestjes: één keer, in het eerste blok, na QUIZ_NA kaarten
+              // (of aan het eind als het blok kleiner is).
+              const quizNa = bi === 0 && quizActief() ? Math.min(QUIZ_NA, b.nesten.length) : -1;
+              return (
+                <section key={b.sleutel} className={`tijd-blok tijd-${b.sleutel}`} aria-labelledby={`tijd-${b.sleutel}-kop`}>
+                  <div className="tijd-kop">
+                    <h2 id={`tijd-${b.sleutel}-kop`}>
+                      {b.kop} <span className="tijd-aantal">{b.nesten.length}</span>
+                    </h2>
+                    <p>{b.uitleg}</p>
+                  </div>
+                  <div className="kaart-grid">
+                    {b.nesten.map((n, i) => (
+                      <Fragment key={n.slug}>
+                        {i === quizNa && <QuizKaart />}
+                        <NestKaart n={naarKaart(n)} />
+                      </Fragment>
+                    ))}
+                    {quizNa === b.nesten.length && <QuizKaart />}
+                  </div>
+                </section>
+              );
+            })}
         </>
       ) : lijktOpNesten.length ? null : (
         // Geen "geen nestjes gevonden"-melding als er wél iets gevonden is, maar dan alleen in het
