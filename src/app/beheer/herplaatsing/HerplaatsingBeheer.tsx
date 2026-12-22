@@ -293,6 +293,7 @@ export default function HerplaatsingBeheer({
             onVerplaats={() => {}}
             magVerhuizen
             herplaatsing
+            toonStory={!inProces}
             eerlijk={{ verplicht: eerlijkVerplicht(nest) }}
             rasKeuze={kittens.length > 1 ? rasPaarVoor(rassenVoorKittens(nest, nest.stamboom === true && stamboomCompleet(nest))) : null}
             {...(samen ? { geboortedatum: geborenOp(k), onGeboortedatum: (d: string) => zetGeboortedatum(k, d) } : {})}

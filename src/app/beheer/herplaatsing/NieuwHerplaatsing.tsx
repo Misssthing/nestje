@@ -65,7 +65,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
       if (!k.vacht.trim()) return setFout(`Vul de vacht van ${welk} in, bijvoorbeeld zwart/wit.`);
     }
     if (!heeftProfiel && !verkoperNaam.trim())
-      return setFout('Vul je naam in, of de naam van je opvang. Die zien kopers op je pagina.');
+      return setFout('Vul je naam in, of de naam van je cattery of opvang. Die zien kopers op je pagina.');
     if (!ras.trim()) return setFout('Vul het ras in. Is het een gewone huiskat, vul dan “Huiskat” in.');
     if (perKitten) {
       for (const k of kittens) {
@@ -179,7 +179,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
       <form className="panel" onSubmit={maak}>
         {!heeftProfiel && (
           <label className="veld">
-            <span>Jouw naam, of de naam van je opvang <span className="verplicht" aria-hidden="true">*</span></span>
+            <span>Jouw naam, of de naam van je cattery of opvang <span className="verplicht" aria-hidden="true">*</span></span>
             <input
               value={verkoperNaam}
               onChange={(e) => setVerkoperNaam(e.target.value)}

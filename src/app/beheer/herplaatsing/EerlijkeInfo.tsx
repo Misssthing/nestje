@@ -23,7 +23,7 @@ type Props = {
   verplicht: boolean;
 };
 
-type EenKeuze = 'binnen_buiten' | 'met_katten' | 'met_honden' | 'met_kinderen' | 'zindelijk' | 'alleen_thuis' | 'nieuwe_mensen' | 'bang_dierenarts' | 'medicijnen' | 'speciaal_voer';
+type EenKeuze = 'binnen_buiten' | 'met_katten' | 'met_honden' | 'met_kinderen' | 'zindelijk' | 'alleen_thuis' | 'nieuwe_mensen' | 'medicijnen' | 'speciaal_voer';
 type Lijst = 'karakter' | 'thuis_nodig' | 'past_niet';
 
 /**
@@ -133,7 +133,6 @@ export default function EerlijkeInfo({ kitten, onWijzig, verplicht }: Props) {
       {seg('zindelijk', 'Zindelijk', ZINDELIJK, 'Zindelijk')}
       {seg('alleen_thuis', 'Kan een dag alleen thuis zijn', KAN_MET, 'Kan alleen thuis zijn')}
       {seg('nieuwe_mensen', 'Bij nieuwe mensen', NIEUWE_MENSEN, 'Bij nieuwe mensen')}
-      {seg('bang_dierenarts', 'Bang bij de dierenarts', KAN_MET, 'Bang bij de dierenarts')}
 
       {chips('thuis_nodig', `Wat ${naam} nodig heeft in het nieuwe thuis`, THUIS_NODIG, 'Wat het nieuwe thuis nodig heeft')}
       {chips('past_niet', `Wat niet bij ${naam} past`, PAST_NIET, 'Wat niet past')}

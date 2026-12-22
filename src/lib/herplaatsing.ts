@@ -129,9 +129,10 @@ export const labelsVan = (lijst: [string, string][], waarden: string[] | null | 
 
 type KenmerkVelden = Pick<
   Kitten,
-  'binnen_buiten' | 'met_katten' | 'met_honden' | 'met_kinderen' | 'zindelijk' | 'alleen_thuis' | 'nieuwe_mensen' | 'bang_dierenarts' | 'medicijnen' | 'speciaal_voer'
+  'binnen_buiten' | 'met_katten' | 'met_honden' | 'met_kinderen' | 'zindelijk' | 'alleen_thuis' | 'nieuwe_mensen' | 'medicijnen' | 'speciaal_voer'
 >;
-const kanMetKort = (w: KanMet | null | undefined) => (w === 'ja' ? 'Ja' : w === 'nee' ? 'Nee' : w === 'onbekend' ? 'Weet de eigenaar niet' : '');
+/** "Weet ik niet" (onbekend) komt bewust niet op de pagina (22 dec 2026). */
+const kanMetKort = (w: KanMet | null | undefined) => (w === 'ja' ? 'Ja' : w === 'nee' ? 'Nee' : '');
 const derde = (lijst: [string, string, string][], w: string | null | undefined) => lijst.find(([k]) => k === w)?.[2] ?? '';
 
 /** De kenmerkenlijst voor de nestjespagina: [vraag, antwoord]. Niet ingevulde vragen vallen weg. */
@@ -144,7 +145,6 @@ export function kenmerken(k: KenmerkVelden): [string, string][] {
     ['Zindelijk', derde(ZINDELIJK, k.zindelijk)],
     ['Kan alleen thuis zijn', kanMetKort(k.alleen_thuis)],
     ['Bij nieuwe mensen', derde(NIEUWE_MENSEN, k.nieuwe_mensen)],
-    ['Bang bij de dierenarts', kanMetKort(k.bang_dierenarts)],
     ['Gebruikt medicijnen', k.medicijnen === 'ja' ? 'Ja' : k.medicijnen === 'nee' ? 'Nee' : ''],
     ['Speciaal voer', k.speciaal_voer === 'ja' ? 'Ja' : k.speciaal_voer === 'nee' ? 'Nee' : ''],
   ];
