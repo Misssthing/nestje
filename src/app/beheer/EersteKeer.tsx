@@ -58,7 +58,7 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
           <Link className="start-keuze" href="/beheer/herplaatsing/nieuw">
             <span className="start-keuze-tekst">
               <strong>Een kitten of kat herplaatsen</strong>
-              <span>Eén dier, of twee die samen verhuizen. Snel online in 3 stappen.</span>
+              <span>Eén kitten of kat, of twee die samen verhuizen. Snel online in 3 stappen.</span>
             </span>
             <span className="start-keuze-pijl" aria-hidden="true">→</span>
           </Link>
