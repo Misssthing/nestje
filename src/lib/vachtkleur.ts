@@ -25,6 +25,7 @@ export type VachtKleur = {
 
 export const VACHTKLEUREN: VachtKleur[] = [
   { id: 'zwart', label: 'Zwart', woord: 'zwart', plek: 1, ook: ['black', 'seal'] },
+  { id: 'bruin', label: 'Bruin', woord: 'bruin', plek: 1, ook: ['bruine', 'brown'] },
   { id: 'blauw', label: 'Grijs/blauw', woord: 'blauw', plek: 1, ook: ['grijs', 'blue'] },
   { id: 'rood', label: 'Rood', woord: 'rood', plek: 1, ook: ['oranje', 'red'] },
   { id: 'creme', label: 'Creme', woord: 'creme', plek: 1, ook: ['crème', 'cream'] },

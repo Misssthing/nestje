@@ -12,6 +12,7 @@ export const isStandaardNaam = (naam: string) => /^kitten \d+$/i.test(naam.trim(
 /** Bijvoeglijk naamwoord voor een de-woord (kater, poes). Zilver en goud worden altijd "zilveren", "gouden". */
 const VERBOGEN_DE: Record<string, string> = {
   zwart: 'zwarte',
+  bruin: 'bruine',
   blauw: 'blauwe',
   rood: 'rode',
   wit: 'witte',
