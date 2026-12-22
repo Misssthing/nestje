@@ -168,10 +168,8 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
       <section className="hero">
         <h1>Kitten of kat herplaatsen</h1>
         <p>
-          Voor een kitten of volwassen kat die (opnieuw) een nieuw thuis zoekt, of een paar die samen moeten verhuizen. Geen nieuwe
-          worp, dus geen aftelling en geen foto van de moeder nodig. Vul je een ras in zonder stamboom, dan is dat je
-          eigen inschatting en verschijnt het met het label “Zonder stamboom”. Foto&apos;s, kleur en gezondheidsgegevens vul je
-          na het aanmaken aan. Voordat de herplaatsing in het overzicht komt, bekijken we hem eerst even.
+          Voor een kitten of volwassen kat die (opnieuw) een nieuw thuis zoekt, of twee die samen moeten verhuizen.
+          Voordat de herplaatsing in het overzicht komt, bekijken we hem eerst even.
         </p>
       </section>
       <form className="panel" onSubmit={maak}>
