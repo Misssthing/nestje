@@ -390,10 +390,10 @@ export default function Handboek() {
         (je link en een afbeelding voor je story). Je naam komt op de pagina, zodat kopers zien bij wie het kitten woont.
       </p>
       <p>
-        Moeten een paar kittens samen verhuizen, bijvoorbeeld broertjes en zusjes die aan elkaar gehecht zijn? Kies dan bij
-        het aanmaken hoeveel (tot 4), of voeg later kittens toe met <strong>“+ Kitten dat samen verhuist”</strong>. Ze staan
-        dan samen op één pagina, met één prijs voor allemaal, en kopers zien duidelijk dat ze alleen samen weggaan. Zet je
-        er één op “Gereserveerd” of “Verhuisd”, dan gaan de anderen vanzelf mee. Zijn ze niet op dezelfde dag geboren?
+        Moeten twee kittens samen verhuizen, bijvoorbeeld een broertje en zusje die aan elkaar gehecht zijn? Kies dan bij
+        het aanmaken 2, of voeg later het tweede kitten toe met <strong>“+ Kitten dat samen verhuist”</strong>. Ze staan
+        dan samen op één pagina, met één prijs voor beide, en kopers zien duidelijk dat ze alleen samen weggaan. Zet je
+        er één op “Gereserveerd” of “Verhuisd”, dan gaat de ander vanzelf mee. Zijn ze niet op dezelfde dag geboren?
         Vink dan bij het aanmaken “Ze zijn niet op dezelfde dag geboren” aan; daarna pas je de geboortedatum per kitten aan
         in de kaart van dat kitten. Mogen ze ook los weg? Maak dan liever aparte herplaatsingen.
       </p>

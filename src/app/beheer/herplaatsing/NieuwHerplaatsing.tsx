@@ -198,10 +198,10 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
               </button>
             ))}
           </div>
-          {!samen && <p className="hint">Moeten er een paar kittens of katten samen verhuizen? Kies dan hoeveel.</p>}
+          {!samen && <p className="hint">Moeten er twee samen verhuizen? Kies dan 2.</p>}
           {samen && (
             <p className="hint">
-              Ze verhuizen samen, bijvoorbeeld broertjes en zusjes of twee katten die aan elkaar gehecht zijn. Ze komen op één pagina,
+              Ze verhuizen samen, bijvoorbeeld een broertje en zusje of twee katten die aan elkaar gehecht zijn. Ze komen op één pagina,
               met één prijs voor {samenWoord(kittens.length)}. Mogen ze ook los weg? Maak dan liever aparte herplaatsingen.
             </p>
           )}

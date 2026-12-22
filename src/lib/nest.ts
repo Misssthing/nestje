@@ -346,8 +346,8 @@ export const isDuo = (naam: string) => / (en|&) /.test(naam.trim());
 /** "Flip zoekt een nieuw thuis" of "Flip en Floor zoeken een nieuw thuis". */
 export const zoektThuis = (naam: string) => `${naam} ${isDuo(naam) ? 'zoeken' : 'zoekt'} een nieuw thuis`;
 
-/** Zoveel kittens kunnen samen in één herplaatsing; meer is eigenlijk een nestje. */
-export const MAX_SAMEN = 4;
+/** Zoveel dieren kunnen samen in één herplaatsing (22 dec 2026: van 4 naar 2). Oudere herplaatsingen met 3 of 4 blijven werken. */
+export const MAX_SAMEN = 2;
 
 /**
  * De naam van een herplaatsing: de naam van het kitten, "Flip en Floor", of "Flip, Floor en Fien" bij

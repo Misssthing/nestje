@@ -274,7 +274,7 @@ export default function HerplaatsingBeheer({
       <h2 className="kop2" id="sectie-kitten">{(() => { const w = dierWoord(kat, kittens.length); return w.charAt(0).toUpperCase() + w.slice(1); })()}</h2>
       {samen && (
         <p className="hint" style={{ marginTop: -4 }}>
-          Deze {dierWoord(kat, 2)} verhuizen samen. Zet je er één op Optie, Gereserveerd of Verhuisd, dan gaan de anderen vanzelf mee. De
+          Deze {dierWoord(kat, 2)} verhuizen samen. Zet je er één op Optie, Gereserveerd of Verhuisd, dan {kittens.length > 2 ? 'gaan de anderen' : 'gaat de ander'} vanzelf mee. De
           prijs voor {samenWoord(kittens.length)} samen staat bij Gegevens.
         </p>
       )}
@@ -310,7 +310,7 @@ export default function HerplaatsingBeheer({
       <p className="hint" style={{ marginTop: samen ? -4 : 8 }}>
         {samen
           ? `“${kat ? 'Kat' : 'Kitten'} verwijderen” haalt alleen ${kat ? 'die kat' : 'dat kitten'} uit deze herplaatsing.`
-          : `Moet ${kat ? 'deze kat' : 'dit kitten'} samen met een of meer andere ${dierWoord(kat, 2)} verhuizen, bijvoorbeeld broertjes of zusjes? Voeg ze dan hierboven toe (tot ${MAX_SAMEN} in totaal). Mogen ze ook los weg, maak dan liever aparte herplaatsingen. “${kat ? 'Kat' : 'Kitten'} verwijderen” verwijdert de hele herplaatsing.`}
+          : `Moet ${kat ? 'deze kat' : 'dit kitten'} samen met ${kat ? 'een andere kat' : 'een ander kitten'} verhuizen, bijvoorbeeld een broertje of zusje? Voeg ${kat ? 'die' : 'dat'} dan hierboven toe. Mogen ze ook los weg, maak dan liever aparte herplaatsingen. “${kat ? 'Kat' : 'Kitten'} verwijderen” verwijdert de hele herplaatsing.`}
       </p>
       {inProces && (
         <section className="panel" aria-label="Verder naar delen" style={{ marginTop: 22 }}>
