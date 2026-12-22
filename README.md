@@ -127,3 +127,5 @@ Gratis Supabase-projecten worden na een week zonder activiteit gepauzeerd. `verc
 
 - **Gewichtslog en gezondheidschecklist:** het prototype heeft hier al een ontwerp voor; voeg tabellen `kitten_gewichten` en een `gezondheid jsonb`-kolom toe, met dezelfde RLS-aanpak.
 - **Account verwijderen door de gebruiker zelf:** vraagt een server-route met de service-role key (`auth.admin.deleteUser`).
+
+- Bijgewerkt op 22 december 2026
