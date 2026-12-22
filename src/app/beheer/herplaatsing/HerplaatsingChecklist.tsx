@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { castratieVerwacht, eerlijkCompleet, eerlijkVerplicht, redenVerplicht } from '@/lib/herplaatsing';
-import { samenWoord } from '@/lib/nest';
+import { dierWoord, isKatHerplaatsing, samenWoord } from '@/lib/nest';
 import type { KittenMetFotos, Nest } from '@/lib/types';
 import { GEZONDHEID_NEST } from '@/lib/vertrouwen';
 
@@ -43,6 +43,7 @@ function ganaar(plek: string) {
 /** De stappen van de checklist; ook gebruikt door de onboarding (HerplaatsingBeheer) om te weten of de link al werkt. */
 export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap[] {
   const samen = kittens.length > 1;
+  const kat = isKatHerplaatsing(nest);
   const naamVachtVerplicht = !nest.aangemaakt_op || Date.parse(nest.aangemaakt_op) >= Date.parse(NAAM_VACHT_VERPLICHT_VANAF);
   // Nieuwe herplaatsingen (stap 2, zie lib/herplaatsing): geen gratis katten, en bij "in overleg" een
   // richtbedrag dat alleen Nestje ziet. Eerlijke informatie, reden en castratie zijn nodig voor het overzicht.
@@ -61,9 +62,9 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
     },
     {
       id: 'foto',
-      tekst: samen ? 'Foto’s van de kittens' : `Foto van ${kittens[0]?.naam ?? 'het kitten'}`,
+      tekst: samen ? `Foto’s van de ${dierWoord(kat, 2)}` : `Foto van ${kittens[0]?.naam ?? (kat ? 'de kat' : 'het kitten')}`,
       uitleg: samen
-        ? 'Minstens één foto, het liefst van elk kitten, en ook eentje van ze samen.'
+        ? `Minstens één foto, het liefst van ${kat ? 'elke kat' : 'elk kitten'}, en ook eentje van ze samen.`
         : 'Minstens één foto. Zonder foto werkt je link nog niet.',
       klaar: Boolean(nest.kittenfoto_negeren) || kittens.some((k) => k.kitten_photos.length > 0),
       plek: 'sectie-kitten',
@@ -73,8 +74,8 @@ export function herplaatsingStappen(nest: Nest, kittens: KittenMetFotos[]): Stap
   if (naamVachtVerplicht) {
     lijst.push({
       id: 'namen',
-      tekst: samen ? `Vacht van ${samenWoord(kittens.length)} kittens` : 'Vacht',
-      uitleg: 'De kleur van de vacht. Een eigen naam mag, maar hoeft niet: zonder naam tonen we bijv. “Zwarte kater”.',
+      tekst: samen ? `Kleur van ${samenWoord(kittens.length)} ${dierWoord(kat, 2)}` : 'Kleur',
+      uitleg: 'Klik de kleur van de vacht aan. Een eigen naam mag, maar hoeft niet: zonder naam tonen we bijv. “Zwarte kater”.',
       klaar: kittens.every((k) => Boolean(k.vacht?.trim())),
       plek: 'sectie-kitten',
       voorOverzicht: true,

@@ -58,6 +58,7 @@ export default function HerplaatsingBeheer({
   const naarDelen = `/beheer/${nest.id}/promoten`;
   // Stappenbalk en de knop "Verder: je pagina delen": bij de eerste herplaatsing van een account, en
   // (sinds 17 dec 2026) ook bij een volgende, zolang die vers is (zie inVolgendProces).
+  const kat = isKatHerplaatsing(nest);
   const inProces = eerste || inVolgendProces(nest);
   const linkOnline = linkWerkt || nest.controle_status === 'goedgekeurd';
 
@@ -148,7 +149,7 @@ export default function HerplaatsingBeheer({
       .single<KittenMetFotos>();
     if (error || !data) return toast('Toevoegen lukte niet');
     setKittens((ks) => [...ks, data]);
-    toast('Kitten toegevoegd. Vul de naam, vacht en foto’s in.');
+    toast(`${kat ? 'Kat' : 'Kitten'} toegevoegd. Vul de naam, kleur en foto’s in.`);
   }
 
   async function verwijderKitten(k: KittenMetFotos) {
@@ -268,12 +269,12 @@ export default function HerplaatsingBeheer({
 
       <Zichtbaarheid nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
 
-      <HerplaatsingGezondheid nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
+      <HerplaatsingGezondheid aantal={kittens.length} nest={nest} supabase={supabase} onNest={(patch) => setNest((n) => ({ ...n, ...patch }))} />
 
-      <h2 className="kop2" id="sectie-kitten">{(() => { const w = dierWoord(isKatHerplaatsing(nest), kittens.length); return w.charAt(0).toUpperCase() + w.slice(1); })()}</h2>
+      <h2 className="kop2" id="sectie-kitten">{(() => { const w = dierWoord(kat, kittens.length); return w.charAt(0).toUpperCase() + w.slice(1); })()}</h2>
       {samen && (
         <p className="hint" style={{ marginTop: -4 }}>
-          Deze kittens verhuizen samen. Zet je er één op Optie, Gereserveerd of Verhuisd, dan gaan de anderen vanzelf mee. De
+          Deze {dierWoord(kat, 2)} verhuizen samen. Zet je er één op Optie, Gereserveerd of Verhuisd, dan gaan de anderen vanzelf mee. De
           prijs voor {samenWoord(kittens.length)} samen staat bij Gegevens.
         </p>
       )}
@@ -293,6 +294,7 @@ export default function HerplaatsingBeheer({
             onVerplaats={() => {}}
             magVerhuizen
             herplaatsing
+            kat={kat}
             toonStory={!inProces}
             eerlijk={{ verplicht: eerlijkVerplicht(nest) }}
             rasKeuze={kittens.length > 1 ? rasPaarVoor(rassenVoorKittens(nest, nest.stamboom === true && stamboomCompleet(nest))) : null}
@@ -302,13 +304,13 @@ export default function HerplaatsingBeheer({
       </div>
       {kittens.length < MAX_SAMEN && (
         <div className="actions">
-          <button className="btn ghost" onClick={voegToe}>{isKatHerplaatsing(nest) ? '+ Kat die samen verhuist' : '+ Kitten dat samen verhuist'}</button>
+          <button className="btn ghost" onClick={voegToe}>{kat ? '+ Kat die samen verhuist' : '+ Kitten dat samen verhuist'}</button>
         </div>
       )}
       <p className="hint" style={{ marginTop: samen ? -4 : 8 }}>
         {samen
-          ? '“Kitten verwijderen” haalt alleen dat kitten uit deze herplaatsing.'
-          : `Moet dit kitten samen met een of meer andere kittens verhuizen, bijvoorbeeld broertjes of zusjes? Voeg ze dan hierboven toe (tot ${MAX_SAMEN} in totaal). Mogen ze ook los weg, maak dan liever aparte herplaatsingen. “Kitten verwijderen” verwijdert de hele herplaatsing.`}
+          ? `“${kat ? 'Kat' : 'Kitten'} verwijderen” haalt alleen ${kat ? 'die kat' : 'dat kitten'} uit deze herplaatsing.`
+          : `Moet ${kat ? 'deze kat' : 'dit kitten'} samen met een of meer andere ${dierWoord(kat, 2)} verhuizen, bijvoorbeeld broertjes of zusjes? Voeg ze dan hierboven toe (tot ${MAX_SAMEN} in totaal). Mogen ze ook los weg, maak dan liever aparte herplaatsingen. “${kat ? 'Kat' : 'Kitten'} verwijderen” verwijdert de hele herplaatsing.`}
       </p>
       {inProces && (
         <section className="panel" aria-label="Verder naar delen" style={{ marginTop: 22 }}>

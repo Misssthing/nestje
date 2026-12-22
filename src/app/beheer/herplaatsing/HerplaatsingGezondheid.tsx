@@ -2,18 +2,19 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useToast } from '@/components/Toast';
+import { isKatHerplaatsing } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
-import { GEZONDHEID_NEST, VERTROUWEN_HERPLAATSING, type VertrouwenVeld } from '@/lib/vertrouwen';
+import { GEZONDHEID_NEST, vertrouwenHerplaatsing, type VertrouwenVeld } from '@/lib/vertrouwen';
 
-type Props = { nest: Nest; supabase: SupabaseClient; onNest: (patch: Partial<Nest>) => void };
+type Props = { nest: Nest; supabase: SupabaseClient; onNest: (patch: Partial<Nest>) => void; aantal: number };
 
 /**
  * Gezondheid en kennismaken voor een herplaatsing: dezelfde vinkjes als bij een gewoon nestje
- * (GezondheidPaneel), maar "Kennismaken" gebruikt VERTROUWEN_HERPLAATSING voor passende tekst (geen
+ * (GezondheidPaneel), maar "Kennismaken" gebruikt vertrouwenHerplaatsing voor passende tekst (geen
  * "moeder", maar het kitten zelf) en laat "Stamboompapieren gaan mee" alleen zien als Stamboom aan
  * staat. Elk vinkje wordt direct opgeslagen, net als bij een gewoon nestje.
  */
-export default function HerplaatsingGezondheid({ nest, supabase, onNest }: Props) {
+export default function HerplaatsingGezondheid({ nest, supabase, onNest, aantal }: Props) {
   const toast = useToast();
 
   async function zet(patch: Partial<Nest>, melding: string) {
@@ -36,7 +37,7 @@ export default function HerplaatsingGezondheid({ nest, supabase, onNest }: Props
     );
   };
 
-  const kennismaken = VERTROUWEN_HERPLAATSING.filter(([v]) => v !== 'stamboom_papieren' || nest.stamboom === true);
+  const kennismaken = vertrouwenHerplaatsing(isKatHerplaatsing(nest), aantal).filter(([v]) => v !== 'stamboom_papieren' || nest.stamboom === true);
 
   return (
     <section className="panel" id="sectie-gezondheid" aria-labelledby="gv-kop">

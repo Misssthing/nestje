@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { eerlijkVerplicht, HERPLAATSING_REDENEN, redenVerplicht } from '@/lib/herplaatsing';
-import { HERPLAATSING_MAX_JAAR, samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { HERPLAATSING_MAX_JAAR, isKatHerplaatsing, samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 import RasInput from '@/components/RasInput';
@@ -29,6 +29,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   // Stamboomgegevens zijn bij een herplaatsing optioneel: ingeklapt, behalve als er al iets ingevuld is.
   const [stamboomOpen] = useState(Boolean(nest.stamboom_organisatie || nest.cattery || nest.vader_naam || nest.stamboom_bewijs));
   const samen = aantal > 1;
+  const kat = isKatHerplaatsing(nest);
   const [v, setV] = useState({
     geboortedatum: nest.geboortedatum,
     // Eén ras-veld, net als bij een gewoon nestje (NestForm): mét stamboom de bevestigde rasnaam
@@ -215,7 +216,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
           {samen ? (
             <div className="veld">
               <span>Geboren op, of ongeveer</span>
-              <p className="hint" style={{ margin: 0 }}>Vul je per kitten in, onder Kittens.</p>
+              <p className="hint" style={{ margin: 0 }}>Vul je per {kat ? 'kat' : 'kitten'} in, onder {kat ? 'Katten' : 'Kittens'}.</p>
             </div>
           ) : (
             <label className="veld">
@@ -231,7 +232,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
         {vraagtStamboom(v.ras) && (
           <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
             <input type="checkbox" checked={stamboom} onChange={(e) => setStamboom(e.target.checked)} />
-            <span>{samen ? 'Deze kittens hebben een stamboom (pedigree)' : 'Dit kitten heeft een stamboom (pedigree)'}</span>
+            <span>{samen ? 'Ze hebben een stamboom (pedigree)' : 'Heeft een stamboom (pedigree)'}</span>
           </label>
         )}
         {stamboom && (

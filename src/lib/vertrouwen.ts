@@ -1,3 +1,4 @@
+import { dierWoord } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 
 export type VertrouwenVeld =
@@ -28,10 +29,10 @@ export const VERTROUWEN_NEST: [VertrouwenVeld, string][] = [
 
 /**
  * Zelfde velden als VERTROUWEN_NEST, maar met een tekst die past bij een herplaatsing: er is geen
- * nestje met een moeder, maar één kitten dat al los van zijn geboortenestje woont.
+ * nestje met een moeder, maar een kitten of volwassen kat die al los van het geboortenestje woont.
  */
-export const VERTROUWEN_HERPLAATSING: [VertrouwenVeld, string][] = [
-  ['ouders_te_zien', 'Je ziet bij wie het kitten nu woont'],
+export const vertrouwenHerplaatsing = (kat: boolean, aantal = 1): [VertrouwenVeld, string][] => [
+  ['ouders_te_zien', aantal > 1 ? `Je ziet bij wie de ${dierWoord(kat, aantal)} nu wonen` : `Je ziet bij wie ${kat ? 'de kat' : 'het kitten'} nu woont`],
   ['bezoek_mogelijk', 'Je kunt eerst komen kijken of videobellen'],
   ['gesocialiseerd', 'Opgegroeid in huis, gewend aan mensen'],
   ['koopovereenkomst', 'Met koopovereenkomst'],

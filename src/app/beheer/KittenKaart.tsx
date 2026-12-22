@@ -37,6 +37,8 @@ type Props = {
   /** Bij een herplaatsing staat de prijs bij Gegevens (één prijs, ook voor twee kittens samen), en is
    *  het geslacht niet verplicht. */
   herplaatsing?: boolean;
+  /** Herplaatsing van een volwassen kat (zie isKatHerplaatsing): "kat" in plaats van "kitten" in de teksten. */
+  kat?: boolean;
   /** Herplaatsing met meerdere kittens: eigen geboortedatum per kitten (die van het kitten zelf, of
    *  anders die van de herplaatsing). Weggelaten → geen datumveld in de kaart. */
   geboortedatum?: string;
@@ -61,7 +63,7 @@ type Props = {
 
 export default function KittenKaart({
   kitten, nestId, nestSlug, supabase, eerste, laatste, onWijzig, onFotos, onVerwijder, onVerplaats, magVerhuizen,
-  onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false, herplaatsing = false,
+  onHerplaatsen, herplaatsenBezig, toonStory = true, verwacht = false, herplaatsing = false, kat = false,
   geboortedatum, onGeboortedatum, rasKeuze, samen, eerlijk,
 }: Props) {
   const [geboren, setGeboren] = useState(geboortedatum ?? '');
@@ -142,8 +144,8 @@ export default function KittenKaart({
       {!verwacht && isStandaardNaam(naam) && (
         <p className="hint" style={{ marginTop: -8 }}>
           {kittenWeergaveNaam({ naam, geslacht: kitten.geslacht, vacht: kitten.vacht }) !== naam
-            ? <>Geen eigen naam? Dan staat dit kitten op je pagina als “{kittenWeergaveNaam({ naam, geslacht: kitten.geslacht, vacht: kitten.vacht })}”.</>
-            : <>Een eigen naam hoeft niet. Kies hieronder een vachtkleur, dan staat dit kitten op je pagina als bijv. “Zwarte kater”.</>}
+            ? <>Geen eigen naam? Dan staat {kat ? 'deze kat' : 'dit kitten'} op je pagina als “{kittenWeergaveNaam({ naam, geslacht: kitten.geslacht, vacht: kitten.vacht })}”.</>
+            : <>Een eigen naam hoeft niet. Kies hieronder een vachtkleur, dan staat {kat ? 'deze kat' : 'dit kitten'} op je pagina als bijv. “Zwarte kater”.</>}
         </p>
       )}
 
@@ -402,7 +404,7 @@ export default function KittenKaart({
         </div>
       )}
       <button className="btn danger klein" style={{ alignSelf: 'flex-start' }} onClick={onVerwijder}>
-        Kitten verwijderen
+        {kat ? 'Kat' : 'Kitten'} verwijderen
       </button>
     </article>
   );

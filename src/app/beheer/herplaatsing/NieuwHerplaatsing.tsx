@@ -60,9 +60,8 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
   async function maak(e: React.FormEvent) {
     e.preventDefault();
     for (const [i, k] of kittens.entries()) {
-      const welk = samen ? `het ${RANG[i]} kitten` : 'de kitten';
+      const welk = samen ? `de ${RANG[i]} kat of het ${RANG[i]} kitten` : 'het kitten of de kat';
       if (!k.naam.trim()) return setFout(`Vul de naam van ${welk} in.`);
-      if (!k.vacht.trim()) return setFout(`Vul de vacht van ${welk} in, bijvoorbeeld zwart/wit.`);
     }
     if (!heeftProfiel && !verkoperNaam.trim())
       return setFout('Vul je naam in, of de naam van je cattery of opvang. Die zien kopers op je pagina.');
@@ -139,7 +138,6 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         nest_id: nest.id,
         naam: k.naam.trim(),
         geslacht: k.geslacht || null,
-        vacht: k.vacht.trim() || null,
         volgorde: i,
         geboortedatum: perKitten ? k.geboortedatum : null,
       })),
@@ -172,7 +170,7 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
         <p>
           Voor een kitten of volwassen kat die (opnieuw) een nieuw thuis zoekt, of een paar die samen moeten verhuizen. Geen nieuwe
           worp, dus geen aftelling en geen foto van de moeder nodig. Vul je een ras in zonder stamboom, dan is dat je
-          eigen inschatting en verschijnt het met het label “Zonder stamboom”. Foto&apos;s en gezondheidsgegevens vul je
+          eigen inschatting en verschijnt het met het label “Zonder stamboom”. Foto&apos;s, kleur en gezondheidsgegevens vul je
           na het aanmaken aan. Voordat de herplaatsing in het overzicht komt, bekijken we hem eerst even.
         </p>
       </section>
@@ -214,7 +212,6 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
             kop={samen ? `${RANG[i].charAt(0).toUpperCase()}${RANG[i].slice(1)} kitten of kat` : null}
             naam={k.naam} setNaam={(v) => wijzigKitten(i, { naam: v })}
             geslacht={k.geslacht} setGeslacht={(v) => wijzigKitten(i, { geslacht: v })}
-            vacht={k.vacht} setVacht={(v) => wijzigKitten(i, { vacht: v })}
           />
         ))}
         <label className="veld">
@@ -351,20 +348,19 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
   );
 }
 
-type KittenInvoer = { naam: string; geslacht: 'kater' | 'poes' | ''; vacht: string; geboortedatum: string };
-const leegKitten = (): KittenInvoer => ({ naam: '', geslacht: '', vacht: '', geboortedatum: '' });
+type KittenInvoer = { naam: string; geslacht: 'kater' | 'poes' | ''; geboortedatum: string };
+// De kleur vragen we hier niet: die klik je na het aanmaken aan, bij "Compleet maken" (22 dec 2026).
+const leegKitten = (): KittenInvoer => ({ naam: '', geslacht: '', geboortedatum: '' });
 const RANG = ['eerste', 'tweede', 'derde', 'vierde'];
 
 function KittenVelden({
-  kop, naam, setNaam, geslacht, setGeslacht, vacht, setVacht,
+  kop, naam, setNaam, geslacht, setGeslacht,
 }: {
   kop: string | null;
   naam: string;
   setNaam: (v: string) => void;
   geslacht: 'kater' | 'poes' | '';
   setGeslacht: (v: 'kater' | 'poes') => void;
-  vacht: string;
-  setVacht: (v: string) => void;
 }) {
   return (
     <>
@@ -385,10 +381,6 @@ function KittenVelden({
           </div>
         </div>
       </div>
-      <label className="veld">
-        <span>Vacht <span className="verplicht" aria-hidden="true">*</span></span>
-        <input value={vacht} onChange={(e) => setVacht(e.target.value)} maxLength={60} placeholder="Bijv. zwart/wit" required />
-      </label>
     </>
   );
 }
