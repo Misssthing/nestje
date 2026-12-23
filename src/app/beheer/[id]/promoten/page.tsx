@@ -32,7 +32,7 @@ export default async function PromotenPagina({ params }: { params: Promise<{ id:
   if (!nest || nest.verwijderd_op) notFound();
   const herplaatsing = nest.soort === 'herplaatsing';
 
-  const [{ data: openbaar }, { data: kittens }, { data: nesten }] = await Promise.all([
+  const [{ data: openbaar }, { data: kittens }, { data: nesten }, { data: cattery, error: catteryFout }] = await Promise.all([
     supabase.from('openbare_nesten').select('vrijgegeven').eq('slug', nest.slug).maybeSingle<{ vrijgegeven: boolean }>(),
     supabase
       .from('kittens')
@@ -41,6 +41,7 @@ export default async function PromotenPagina({ params }: { params: Promise<{ id:
       .order('volgorde')
       .returns<Pick<Kitten, 'id' | 'naam' | 'status'>[]>(),
     supabase.from('nests').select('id').is('verwijderd_op', null).returns<{ id: string }[]>(),
+    supabase.from('cattery_profielen').select('owner_id').eq('owner_id', user.id).maybeSingle<{ owner_id: string }>(),
   ]);
   if (!openbaar?.vrijgegeven) redirect(`/beheer/${id}`);
 
@@ -162,6 +163,20 @@ export default async function PromotenPagina({ params }: { params: Promise<{ id:
           )}
         </div>
       </section>
+
+      {/* Een cattery die via een herplaatsing binnenkomt, zag nergens dat een catterypagina kan (23 dec 2026).
+          Als vraag, want veel herplaatsers zijn particulier. De catterynaam van de herplaatsing nemen we bewust
+          niet over: de kat kan bij een andere fokker geboren zijn. */}
+      {herplaatsing && !cattery && !catteryFout && (
+        <section className="panel" aria-labelledby="cattery-kop">
+          <h2 id="cattery-kop">Heb je een cattery?</h2>
+          <p className="hint" style={{ marginTop: -4 }}>
+            Maak gratis je eigen catterypagina op Nestje, ook als je nu geen nestje hebt. Nadat we hem hebben bekeken, sta je
+            bij Catteries en vinden mensen je ook tussen je nestjes door.
+          </p>
+          <Link className="btn ghost klein" style={{ marginTop: 10 }} href="/beheer/cattery">Maak je catterypagina</Link>
+        </section>
+      )}
 
       {storyKittens.length > 0 && (
         <section className="panel" aria-labelledby="story-kop">
