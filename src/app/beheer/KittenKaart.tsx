@@ -9,7 +9,7 @@ import { CONFIG } from '@/lib/config';
 import { prijsVerplicht, STATUS_LABEL, STATUSSEN } from '@/lib/nest';
 import type { Foto, Kitten, KittenMetFotos, SamenSoort } from '@/lib/types';
 
-import { MAX_VACHTKLEUREN, VACHTKLEUREN, vachtKnoppen, vachtZin } from '@/lib/vachtkleur';
+import { MAX_VACHTKLEUREN, metSealPoint, VACHTKLEUREN, vachtKnoppen, vachtZin, wisselVachtKleur } from '@/lib/vachtkleur';
 
 type Props = {
   kitten: KittenMetFotos;
@@ -91,13 +91,12 @@ export default function KittenKaart({
     // Een oude, vrij getypte vacht die we niet helemaal herkennen, telt bij de eerste klik niet mee:
     // dan begin je opnieuw met alleen de aangeklikte kleur.
     const huidig = vachtStart.herkend ? vachtStart.ids : [];
-    const aan = huidig.includes(id);
-    if (!aan && huidig.length >= MAX_VACHTKLEUREN) {
+    const nieuw = wisselVachtKleur(huidig, id);
+    if (nieuw.length > MAX_VACHTKLEUREN) {
       setVachtMelding(`Kies er maximaal ${MAX_VACHTKLEUREN}. Klik eerst een andere kleur uit.`);
       return;
     }
     setVachtMelding('');
-    const nieuw = aan ? huidig.filter((x) => x !== id) : [...huidig, id];
     onWijzig({ vacht: vachtZin(nieuw) || null }, 'Kleur opgeslagen');
   }
 
@@ -232,7 +231,7 @@ export default function KittenKaart({
         )}
         <div className="gz" role="group" aria-label="Kleur van de vacht">
           {VACHTKLEUREN.filter((k) => !k.meer || meerKleuren).map((k) => (
-            <button key={k.id} type="button" aria-pressed={vachtStart.herkend && vachtStart.ids.includes(k.id)} onClick={() => wisselKleur(k.id)}>
+            <button key={k.id} type="button" aria-pressed={vachtStart.herkend && metSealPoint(vachtStart.ids).includes(k.id)} onClick={() => wisselKleur(k.id)}>
               {k.label}
             </button>
           ))}

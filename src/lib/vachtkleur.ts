@@ -24,7 +24,7 @@ export type VachtKleur = {
 };
 
 export const VACHTKLEUREN: VachtKleur[] = [
-  { id: 'zwart', label: 'Zwart', woord: 'zwart', plek: 1, ook: ['black', 'seal'] },
+  { id: 'zwart', label: 'Zwart', woord: 'zwart', plek: 1, ook: ['black'] },
   { id: 'bruin', label: 'Bruin', woord: 'bruin', plek: 1, ook: ['bruine', 'brown'] },
   { id: 'blauw', label: 'Grijs/blauw', woord: 'blauw', plek: 1, ook: ['grijs', 'blue'] },
   { id: 'rood', label: 'Rood', woord: 'rood', plek: 1, ook: ['oranje', 'red'] },
@@ -37,6 +37,8 @@ export const VACHTKLEUREN: VachtKleur[] = [
   { id: 'chocolade', label: 'Chocolade', woord: 'chocolade', plek: 1, meer: true, bijzonder: true, ook: ['choco', 'chocolate'] },
   { id: 'lilac', label: 'Lilac', woord: 'lilac', plek: 1, meer: true, bijzonder: true, ook: ['lila'] },
   { id: 'cinnamon', label: 'Cinnamon', woord: 'cinnamon', plek: 1, meer: true, bijzonder: true, ook: ['kaneel'] },
+  // Seal is altijd colourpoint: vachtZin zet dat woord er vanzelf bij (zie metSealPoint).
+  { id: 'seal', label: 'Seal', woord: 'seal', plek: 1, meer: true, bijzonder: true },
   { id: 'colourpoint', label: 'Colourpoint', woord: 'colourpoint', plek: 3, meer: true, bijzonder: true, ook: ['colorpoint', 'point'] },
   { id: 'zilver', label: 'Zilver', woord: 'zilver', plek: 2, meer: true, bijzonder: true, ook: ['silver'] },
   { id: 'goud', label: 'Goud', woord: 'goud', plek: 2, meer: true, bijzonder: true, ook: ['golden', 'gold'] },
@@ -50,9 +52,23 @@ export const MAX_VACHTKLEUREN = 3;
 
 const PER_ID = new Map(VACHTKLEUREN.map((k) => [k.id, k]));
 
+/** Bij seal hoort colourpoint; in de lijst met ids staat dan alleen "seal", zodat het voor één kleur telt. */
+const zonderDubbelePoint = (ids: string[]) => (ids.includes('seal') ? ids.filter((id) => id !== 'colourpoint') : ids);
+
+/** De ids zoals je ze ziet (knoppen, labels): bij seal ook colourpoint. */
+export const metSealPoint = (ids: string[]) =>
+  ids.includes('seal') && !ids.includes('colourpoint') ? [...ids, 'colourpoint'] : ids;
+
+/** Eén knop aan of uit klikken. Colourpoint uitzetten zet ook seal uit: seal zonder colourpoint bestaat niet. */
+export function wisselVachtKleur(ids: string[], id: string): string[] {
+  if (ids.includes(id)) return ids.filter((x) => x !== id);
+  if (id === 'colourpoint' && ids.includes('seal')) return ids.filter((x) => x !== 'seal');
+  return zonderDubbelePoint([...ids, id]);
+}
+
 /** Van gekozen knoppen naar de zin die in kittens.vacht komt: ["metwit","rood","cypers"] → "rood cypers met wit". */
 export function vachtZin(ids: string[]): string {
-  const kleuren = ids.map((id) => PER_ID.get(id)).filter((k): k is VachtKleur => Boolean(k));
+  const kleuren = metSealPoint(ids).map((id) => PER_ID.get(id)).filter((k): k is VachtKleur => Boolean(k));
   // Helemaal wit én "met wit" zegt hetzelfde: dan alleen "wit".
   const zonderDubbel = kleuren.some((k) => k.id === 'wit') ? kleuren.filter((k) => k.id !== 'metwit') : kleuren;
   return zonderDubbel
@@ -60,6 +76,14 @@ export function vachtZin(ids: string[]): string {
     .sort((a, b) => a.k.plek - b.k.plek || a.i - b.i)
     .map(({ k }) => k.woord)
     .join(' ');
+}
+
+const zoekKleur = (w: string) => VACHTKLEUREN.find((x) => x.woord === w || x.id === w || x.ook?.includes(w));
+
+/** "sealpoint", "bluepoint", "tabbypoint" → ["seal", "point"] enz. Andere woorden blijven zoals ze zijn. */
+function splitsPoint(w: string): string[] {
+  const kleur = w.match(/^(.+)point$/)?.[1];
+  return kleur && !zoekKleur(w) && zoekKleur(kleur) ? [kleur, 'point'] : [w];
 }
 
 /**
@@ -70,19 +94,20 @@ export function vachtZin(ids: string[]): string {
 export function vachtKnoppen(vacht?: string | null): { ids: string[]; herkend: boolean } {
   const tekst = (vacht ?? '').toLowerCase().trim();
   if (!tekst) return { ids: [], herkend: true };
-  const woorden = tekst.split(/[\s/,&+\-]+|\ben\b/).map((w) => w.trim()).filter(Boolean);
-  const ids: string[] = [];
+  const woorden = tekst.split(/[\s/,&+\-]+|\ben\b/).map((w) => w.trim()).filter(Boolean).flatMap(splitsPoint);
+  const gevonden: string[] = [];
   let herkend = true;
   let vorigeMet = false;
   for (const w of woorden) {
     if (w === 'met') { vorigeMet = true; continue; }
-    const k = VACHTKLEUREN.find((x) => x.woord === w || x.id === w || x.ook?.includes(w));
+    const k = zoekKleur(w);
     if (!k) { herkend = false; vorigeMet = false; continue; }
     // "wit" na een andere kleur ("zwart/wit", "rood met wit") is "met wit", niet een witte kat.
-    const id = k.id === 'wit' && (vorigeMet || ids.length > 0) ? 'metwit' : k.id;
-    if (!ids.includes(id)) ids.push(id);
+    const id = k.id === 'wit' && (vorigeMet || gevonden.length > 0) ? 'metwit' : k.id;
+    if (!gevonden.includes(id)) gevonden.push(id);
     vorigeMet = false;
   }
+  const ids = zonderDubbelePoint(gevonden);
   return { ids: ids.slice(0, MAX_VACHTKLEUREN), herkend: herkend && ids.length <= MAX_VACHTKLEUREN };
 }
 
@@ -93,7 +118,7 @@ export function vachtKnoppen(vacht?: string | null): { ids: string[]; herkend: b
 export function vachtLabels(vachten: (string | null)[] | null | undefined, max = 3): string[] {
   const telling = new Map<string, number>();
   for (const v of vachten ?? []) {
-    for (const id of vachtKnoppen(v).ids) telling.set(id, (telling.get(id) ?? 0) + 1);
+    for (const id of metSealPoint(vachtKnoppen(v).ids)) telling.set(id, (telling.get(id) ?? 0) + 1);
   }
   return [...telling.entries()]
     .map(([id, n]) => ({ k: PER_ID.get(id)!, n }))
