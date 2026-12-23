@@ -35,6 +35,15 @@ export function stamboomCompleet(nest: { soort: string; stamboom_organisatie: st
 export const wachtOpStamboom = (r: { soort: string; stamboom: boolean | null; stamboom_organisatie: string | null; cattery: string | null; vader_naam: string | null }) =>
   r.stamboom === true && !stamboomCompleet(r);
 
+/** Welke van de drie verplichte stamboomvelden zijn nog leeg? `veld` is het id van het invoerveld in NestForm. */
+export function stamboomMist(n: { stamboom_organisatie: string | null; cattery: string | null; vader_naam: string | null }): { naam: string; veld: string }[] {
+  return [
+    ...(n.stamboom_organisatie ? [] : [{ naam: 'je rasvereniging', veld: 'veld-rasvereniging' }]),
+    ...(n.cattery?.trim() ? [] : [{ naam: 'je catterynaam', veld: 'veld-cattery' }]),
+    ...(n.vader_naam?.trim() ? [] : [{ naam: 'de naam van de vader', veld: 'veld-vader' }]),
+  ];
+}
+
 /**
  * Een net aangemaakt, nog kaal nestje (zonder moederfoto, geen vondeling) heeft nog niets om te
  * controleren en hoeft dus nog niet in de controlelijst te verschijnen. Gebruikt zowel op de

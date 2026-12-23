@@ -9,7 +9,7 @@ import KopieerLink from '@/components/KopieerLink';
 import OuderFoto from '@/components/OuderFoto';
 import { useToast } from '@/components/Toast';
 import { CONFIG } from '@/lib/config';
-import { stamboomCompleet, stappen } from '@/lib/controle';
+import { stamboomCompleet, stamboomMist, stappen, type Stap } from '@/lib/controle';
 import { aantalKittens, datumISONL, geboorteMarge, herplaatsingNaam, metTimeout, rasPaarVoor, rassenVoorKittens, samenGroep, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import { vernieuwPagina } from '@/lib/vernieuw';
@@ -318,7 +318,7 @@ export default function Beheer({
     : ` Je pagina staat nog niet online: maak eerst de stappen met een ster hieronder af, zoals de moederfoto. De kittens hebben tot ${datumISONL(marge.tot)} de tijd.`;
 
   // "Opslaan en verder" (onboarding): na het opslaan van de gegevens controleren we alle verplichte
-  // onderdelen (dezelfde als voor je eigen link: de stappen met een ster). Mist er iets, dan een
+  // onderdelen (dezelfde als voor je eigen link, plus de stamboomgegevens: zie nodigVoorVerder). Mist er iets, dan een
   // waarschuwing met "Naar invullen"; anders door naar "Over jou" (of, als dat al klaar is, Promoten).
   // Via refs, omdat een kitten-veld net vóór de klik (bij blur) nog kan zijn bijgewerkt.
   const kittensRef = useRef(kittens);
@@ -326,13 +326,27 @@ export default function Beheer({
   const nestFotosRef = useRef(nestFotos);
   nestFotosRef.current = nestFotos;
   const [verderGeprobeerd, setVerderGeprobeerd] = useState(0);
-  const mistVoorVerder = stappen(nest, kittens, nestFotos, profiel).filter((s) => s.voorLink && !s.klaar);
+  // De stamboomgegevens zijn niet nodig voor de link, maar wel verplicht voor het overzicht. Wie doorging
+  // zonder bijv. de naam van de vader, dacht klaar te zijn (23 dec 2026). Niet bij vondelingen (die hebben
+  // deze velden niet) en niet bij een al goedgekeurd nestje.
+  const nodigVoorVerder = (n: Nest) => (s: Stap) =>
+    !s.klaar && (s.voorLink || (s.id === 'stamboom' && n.soort === 'eigen' && n.controle_status !== 'goedgekeurd'));
+  const mistVoorVerder = stappen(nest, kittens, nestFotos, profiel).filter(nodigVoorVerder(nest));
+  const stamboomLeeg = stamboomMist(nest);
+  function naarStamboomveld() {
+    const veld = document.getElementById(stamboomLeeg[0]?.veld ?? '');
+    if (!veld) return ganaar('gegevens');
+    const blok = veld.closest('details');
+    if (blok) blok.open = true;
+    veld.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    veld.focus({ preventScroll: true });
+  }
   useEffect(() => {
     if (verderGeprobeerd) document.getElementById('verder-mist')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [verderGeprobeerd]);
 
   function verderNaOpslaan(opgeslagen: Nest) {
-    const mist = stappen(opgeslagen, kittensRef.current, nestFotosRef.current, profiel).filter((s) => s.voorLink && !s.klaar);
+    const mist = stappen(opgeslagen, kittensRef.current, nestFotosRef.current, profiel).filter(nodigVoorVerder(opgeslagen));
     if (mist.length) {
       setVerderGeprobeerd((x) => x + 1);
       return;
@@ -574,9 +588,13 @@ export default function Beheer({
                     {s.tekst}
                     <span className="cl-ster"> *</span>
                   </strong>
-                  <span className="cl-uitleg">{s.uitleg}</span>
+                  <span className="cl-uitleg">
+                    {s.id === 'stamboom'
+                      ? `Vul nog in: ${stamboomLeeg.map((m) => m.naam).join(', ')}. Dat is verplicht bij een stamboom; daarna kan Nestje je nestje bekijken.`
+                      : s.uitleg}
+                  </span>
                 </div>
-                <button className="linkknop" onClick={() => ganaar(s.plek)}>
+                <button type="button" className="linkknop" onClick={() => (s.id === 'stamboom' ? naarStamboomveld() : ganaar(s.plek))}>
                   Naar invullen
                 </button>
               </li>

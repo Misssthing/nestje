@@ -466,7 +466,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <div className="row stapel">
               <label className="veld">
                 <span>Naam{stamboom === true && <> <span className="verplicht" aria-hidden="true">*</span></>}</span>
-                <input value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
+                <input id="veld-vader" value={v.vader_naam} onChange={zet('vader_naam')} maxLength={60} />
               </label>
             </div>
             <label className="veld">
@@ -476,7 +476,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <label className="veld">
               <span>Over de vader</span>
               <textarea value={v.over_vader} onChange={zet('over_vader')} maxLength={1000} placeholder="Karakter, uiterlijk, hoe groot hij is…" />
-              <p className="hint">Is de vader onbekend? Laat dit blok leeg, dan staat er niets over hem op je pagina.</p>
+              <p className="hint">
+                {stamboom === true
+                  ? 'Alleen de naam is verplicht, omdat je kittens een stamboom hebben. De rest mag je leeg laten.'
+                  : 'Is de vader onbekend? Laat dit blok leeg, dan staat er niets over hem op je pagina.'}
+              </p>
             </label>
           </fieldset>
         )}
@@ -581,6 +585,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                   <label className="veld">
                     <span>Rasvereniging <span className="verplicht" aria-hidden="true">*</span></span>
                     <select
+                      id="veld-rasvereniging"
                       value={organisatieKeuze}
                       onChange={(e) => {
                         const keuze = e.target.value;
@@ -606,7 +611,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                   </label>
                   <label className="veld">
                     <span>Catterynaam <span className="verplicht" aria-hidden="true">*</span></span>
-                    <input value={v.cattery} onChange={zet('cattery')} maxLength={80} />
+                    <input id="veld-cattery" value={v.cattery} onChange={zet('cattery')} maxLength={80} />
                     {andereNaam && (
                       <p className="hint">
                         Nestje heeft “{catteryBekend.gecontroleerd}” gecontroleerd. Schrijf je de naam anders, dan krijgt dit
