@@ -855,7 +855,7 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 @media (max-width: 700px) {
   .kop-hero { margin-inline: -18px; border-radius: 0; min-height: 420px; }
   .kop-hero img { object-position: 75% 20%; }
-  .kop-hero::after { background: linear-gradient(0deg, rgb(26 52 39 / .95) 0%, rgb(26 52 39 / .8) 42%, rgb(26 52 39 / 0) 75%); }
+  .kop-hero::after { background: linear-gradient(0deg, rgb(26 52 39 / .95) 0%, rgb(26 52 39 / .8) 45%, rgb(26 52 39 / .62) 88%, rgb(26 52 39 / .3) 100%); }
   .kop-hero-tekst { padding: 24px 20px 26px; }
   .kop-hero p { font-size: 16.5px; }
 }

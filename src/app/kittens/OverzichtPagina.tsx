@@ -238,7 +238,8 @@ export default async function OverzichtPagina({ sp, landing }: { sp: Zoek; landi
           <img src="/kittens-header.jpg" alt="" fetchPriority="high" />
         </picture>
         <div className="kop-hero-tekst">
-          <h1>{landing?.kop ?? soortKop?.kop ?? 'Kittens te koop'}</h1>
+          {/* Bewust warmer dan de titel voor Google ("Kittens te koop", zie page.tsx): besluit 23 dec 2026. */}
+          <h1>{landing?.kop ?? soortKop?.kop ?? 'Kittens die een thuis zoeken'}</h1>
           <p>
             {landing?.intro ?? soortKop?.intro ??
               'Kittens te koop bij verantwoordelijke fokkers en aanbieders. Met aandacht voor gezondheid, verzorging en een goede start. Kittens verhuizen vanaf 13 weken en toekomstige personeelsleden krijgen de ruimte om eerst iets over zichzelf te vertellen. Zo vinden kittens een fijn mandje.'}
