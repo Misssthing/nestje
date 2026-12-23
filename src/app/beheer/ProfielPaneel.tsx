@@ -18,6 +18,7 @@ export default function ProfielPaneel({
   eersteKeer = false,
   onOpgeslagen,
   catteryProfiel = false,
+  catteryLink = false,
   ingebed = false,
   naFoto,
 }: {
@@ -25,6 +26,8 @@ export default function ProfielPaneel({
   eersteKeer?: boolean;
   /** Heeft deze verkoper een catteryprofiel (lib/cattery)? Dan staan de rassen daar al en vragen we ze hier niet nog eens. */
   catteryProfiel?: boolean;
+  /** Op "Je nestjes": wijs de weg naar /beheer/cattery. Niet tijdens het aanmaakproces, daar leidt het af. */
+  catteryLink?: boolean;
   /** Voor de onboarding-stap "Over jou compleet maken": zo weet die pagina wanneer opslaan is gelukt. */
   onOpgeslagen?: (p: Profiel) => void;
   /** Als tweede deel op de pagina "Je cattery" (/beheer/cattery): geen inklapbaar paneel, eigen kop. */
@@ -222,7 +225,14 @@ export default function ProfielPaneel({
             <p className="hint">
               Fok je met stamboom? Je catterynaam en vereniging vul je in bij de stamboomgegevens van je nestje. Zijn die compleet en is
               je nestje goedgekeurd, dan krijg je het label “Cattery · met stamboom” en sta je op de pagina{' '}
-              <a href="/catteries">Catteries</a>. Hieronder vertel je kopers nog iets meer over jezelf.
+              <a href="/catteries">Catteries</a>.{' '}
+              {catteryLink && (
+                <>
+                  Nu geen nestje?{' '}
+                  <a href="/beheer/cattery" target="_blank" rel="noopener">Maak dan alvast je catterypagina</a>.{' '}
+                </>
+              )}
+              Hieronder vertel je kopers nog iets meer over jezelf.
             </p>
           )}
         </div>

@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { isAdmin } from '@/lib/controle';
 import { controleLijsten } from '@/lib/controleLijst';
-import { aantalKittens, aftelling, dagen, datumNL, nestTitel } from '@/lib/nest';
+import { aantalDieren, aantalKittens, aftelling, dagen, datumNL, isKatHerplaatsing, nestTitel, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/server';
-import type { Nest, Profiel } from '@/lib/types';
+import type { Nest, Profiel, Status } from '@/lib/types';
 import { adminClient } from '@/lib/wachtlijst/server';
 import AppIcoonTip from '@/components/AppIcoonTip';
 import SlimmeFoto from '@/components/SlimmeFoto';
@@ -21,14 +21,20 @@ export const dynamic = 'force-dynamic';
 type NestRij = Nest & {
   aangemaakt_op: string;
   afgerond: boolean;
-  kittens: { status: string }[];
+  kittens: { status: Status; volgorde: number; kitten_photos: { storage_path: string; volgorde: number }[] }[];
   nest_photos: { storage_path: string; volgorde: number }[];
 };
 
-/** Eerste nestfoto (laagste volgorde), voor het duimnageltje in het overzicht. */
+const opVolgorde = <T extends { volgorde: number }>(rijen: T[]) => [...rijen].sort((a, b) => a.volgorde - b.volgorde);
+
+/**
+ * Eerste nestfoto (laagste volgorde), voor het duimnageltje in het overzicht. Een herplaatsing heeft meestal
+ * geen nestfoto: dan de eerste foto van de kat zelf.
+ */
 function coverFoto(n: NestRij): string | null {
-  if (!n.nest_photos.length) return null;
-  return [...n.nest_photos].sort((a, b) => a.volgorde - b.volgorde)[0].storage_path;
+  const nestfoto = opVolgorde(n.nest_photos)[0]?.storage_path;
+  if (nestfoto || n.soort !== 'herplaatsing') return nestfoto ?? null;
+  return opVolgorde(n.kittens).flatMap((k) => opVolgorde(k.kitten_photos))[0]?.storage_path ?? null;
 }
 
 /** Korte stand voor het overzicht, zodat de verkoper ziet wat er met zijn nestje aan de hand is. */
@@ -59,7 +65,7 @@ export default async function Overzicht() {
 
   const { data } = await supabase
     .from('nests')
-    .select('*, kittens(status), nest_photos(storage_path, volgorde)')
+    .select('*, kittens(status, volgorde, kitten_photos(storage_path, volgorde)), nest_photos(storage_path, volgorde)')
     .is('verwijderd_op', null)
     .order('afgerond')
     .order('aangemaakt_op', { ascending: false })
@@ -94,6 +100,9 @@ export default async function Overzicht() {
   // Wel een nestje met stamboom, nog geen catteryprofiel: dan wijzen we de weg (het formulier is al ingevuld).
   const nodigCatteryUit =
     !catteryProfiel && nesten.some((n) => n.soort === 'eigen' && n.stamboom === true && n.cattery?.trim() && n.stamboom_organisatie?.trim());
+
+  // Alleen een herplaatsing: dat kan een particulier zijn, maar ook een cattery. Dan één rustige regel als vraag.
+  const vraagCattery = !catteryProfiel && !nodigCatteryUit && nesten.some((n) => n.soort === 'herplaatsing');
 
   if (!nesten.length && !admin && !catteryProfiel) return <EersteKeer profiel={profiel ?? null} />;
 
@@ -168,6 +177,9 @@ export default async function Overzicht() {
           const vrij = n.kittens.filter((k) => k.status === 'vrij').length;
           const label = overzichtLabel(n);
           const foto = coverFoto(n);
+          const herplaatsing = n.soort === 'herplaatsing';
+          // Dieren in één herplaatsing verhuizen samen en hebben dus dezelfde status.
+          const status: Status = opVolgorde(n.kittens)[0]?.status ?? 'vrij';
           return (
             <Link key={n.id} href={`/beheer/${n.id}`} className={`nestkaart${n.afgerond ? ' is-afgerond' : ''}`}>
               <div className="nestkaart-info">
@@ -179,7 +191,10 @@ export default async function Overzicht() {
                 <div>
                   <strong>{nestTitel(n)}</strong>
                   <span>
-                    {a.verwacht
+                    {herplaatsing
+                      ? // Met jaartal: een herplaatste kat kan jaren oud zijn.
+                        `${aantalDieren(n.kittens.length, isKatHerplaatsing(n))}, geboren ${datumNL(a.geboren)} ${n.geboortedatum.slice(0, 4)}`
+                      : a.verwacht
                       ? `Verwacht rond ${datumNL(a.geboren)}`
                       : `${aantalKittens(n.kittens.length)}, geboren ${datumNL(a.geboren)}${n.afgerond ? '' : `, ${vrij} vrij`}`}
                   </span>
@@ -190,9 +205,11 @@ export default async function Overzicht() {
                   <span className="aanpassen-label" aria-hidden="true">✎ Aanpassen ›</span>
                 </div>
               </div>
-              <span className={`chip ${n.afgerond ? 'verhuisd' : 'vrij'}`}>
+              <span className={`chip ${n.afgerond ? 'verhuisd' : herplaatsing ? status : 'vrij'}`}>
                 {n.afgerond
                   ? 'Afgerond'
+                  : herplaatsing
+                  ? STATUS_LABEL[status]
                   : a.verwacht
                     ? `Over ${dagen(a.dagenTotGeboorte)}`
                     : a.wekenTeGaan > 0
@@ -226,6 +243,13 @@ export default async function Overzicht() {
         </section>
       )}
 
+      {vraagCattery && (
+        <Link href="/beheer/cattery" className="ctl-melding rustig" style={{ marginTop: 22 }}>
+          <strong>Heb je een cattery?</strong>
+          <span>Maak je eigen catterypagina →</span>
+        </Link>
+      )}
+
       {/* Met een catteryprofiel staat de knop Dekkaters al in het catteryblok bovenaan. */}
       {magDekkaters === true && !catteryProfiel && (
         <Link href="/beheer/dekkaters" className="ctl-melding" style={{ marginTop: 22 }}>
@@ -237,7 +261,7 @@ export default async function Overzicht() {
       {/* Met een catteryprofiel staat "Over jou" op de pagina Je cattery (/beheer/cattery), samen met de catterygegevens. */}
       {!catteryProfiel && (
         <div style={{ marginTop: 22 }}>
-          <ProfielPaneel profiel={profiel ?? null} />
+          <ProfielPaneel profiel={profiel ?? null} catteryLink />
         </div>
       )}
     </main>
