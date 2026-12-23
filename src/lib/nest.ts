@@ -260,7 +260,7 @@ export function vraagtStamboom(ras: string) {
 /** Fokverbod in Nederland: naaktkatten en katten met vouworen (ook de rechteorige varianten die het gen dragen). */
 export const VERBODEN_RAS = /(sphynx|naakt|fold|straight|levkoy|bambino|donskoy|peterbald|\bdwelf\b|\belf\b)/i;
 
-export const ORGANISATIES_BEKEND = ['Felikat (FIFe)', 'Mundikat (FIFe)', 'WCF', 'TICA'];
+export const ORGANISATIES_BEKEND = ['Felikat (FIFe)', 'Mundikat (FIFe)', 'WCF', 'TICA', 'NLKV', 'NRKV'];
 export const ORGANISATIES = [...ORGANISATIES_BEKEND, 'Anders'];
 
 /** Gebruikelijke testen per ras, als suggestie. De verkoper kiest zelf wat er gedaan is. */

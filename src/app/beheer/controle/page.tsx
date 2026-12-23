@@ -60,6 +60,8 @@ function zoekLinks(cattery: string, organisatie: string | null) {
     }
   }
   if (o.includes('wcf')) links.push(['WCF', `https://www.google.com/search?q=${q}+WCF+cattery`]);
+  if (o.includes('nlkv')) links.push(['NLKV', `https://www.google.com/search?q=${q}+NLKV`]);
+  if (o.includes('nrkv')) links.push(['NRKV', `https://www.google.com/search?q=${q}+NRKV`]);
   links.push(['PawPeds', `https://www.google.com/search?q=${q}+site%3Apawpeds.com`]);
   return links;
 }
