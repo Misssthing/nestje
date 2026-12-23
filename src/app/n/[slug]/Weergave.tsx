@@ -824,7 +824,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               </ul>
               <p className="hint" style={{ marginBottom: 0 }}>
                 Voor daarna: <Link href="/eerste-dagen">de eerste dagen met je {dier}</Link>. Lees ook de{' '}
-                <Link href="/huisregels">huisregels van Nestje</Link>.
+                <Link href="/huisregels#herplaatsen">huisregels voor herplaatsen</Link>.
               </p>
             </section>
           )}

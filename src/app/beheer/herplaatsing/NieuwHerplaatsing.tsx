@@ -335,7 +335,9 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
           </p>
         </label>
         <p className="hint">
-          Door een herplaatsing aan te maken, ga je akkoord met de <a href="/huisregels">huisregels</a>.
+          Door een herplaatsing aan te maken, ga je akkoord met de{' '}
+          <a href="/huisregels" target="_blank" rel="noopener">huisregels</a>. Lees vooral{' '}
+          <a href="/huisregels#herplaatsen" target="_blank" rel="noopener">regel 7, over herplaatsen</a>.
         </p>
         {fout && <p className="fout">{fout}</p>}
         <button className="btn groen" disabled={bezig}>
