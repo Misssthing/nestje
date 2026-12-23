@@ -1420,3 +1420,11 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .schrijver .schrijver-naam { font-size: 17px; }
 .schrijver a { color: var(--free); font-weight: 600; text-decoration: none; }
 @media (max-width: 480px) { .schrijver { flex-direction: column; } }
+
+/* Beheer, je cattery: bevestiging na opslaan (23 dec 2026) */
+.cattery-bevestiging { margin: 14px 0 4px; padding: 14px 16px; border-radius: 14px; background: var(--free-bg); border: 1px solid var(--free); scroll-margin: 24px; }
+.cattery-bevestiging strong { display: block; font-size: 17px; line-height: 1.3; }
+.cattery-bevestiging p { margin: 4px 0 0; font-size: 15px; }
+.cattery-bevestiging.let { background: var(--opt-bg); border-color: var(--opt); }
+.cattery-bevestiging-knoppen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cattery-bevestiging-knoppen:empty { display: none; }

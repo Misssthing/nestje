@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { CONFIG, fotoUrl } from '@/lib/config';
 import { verkleinFoto } from '@/lib/foto';
@@ -55,6 +55,11 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
   const [fout, setFout] = useState('');
   /** Net opgeslagen: dan staat onder de knop wat er is gebeurd en wat er eventueel nog nodig is. */
   const [netOpgeslagen, setNetOpgeslagen] = useState(false);
+  const bevestigingRef = useRef<HTMLDivElement>(null);
+  // Valt de bevestiging buiten beeld (telefoon), schuif hem dan in beeld.
+  useEffect(() => {
+    if (netOpgeslagen) bevestigingRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [netOpgeslagen]);
   const zet = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
@@ -172,6 +177,15 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
   const geenBewijsNodig = alGecontroleerd && !bewijs && opgeslagen?.controle_status !== 'aanpassen';
   const nogNodig = opgeslagen ? catteryMist(opgeslagen) : [];
   const inLijst = opgeslagen?.controle_status === 'goedgekeurd' || uitNestje.viaNestje;
+  const bevestiging = !netOpgeslagen || !opgeslagen
+    ? null
+    : opgeslagen.controle_status === 'aanpassen'
+      ? { let: true, kop: 'Opgeslagen, maar Nestje wacht nog op een aanpassing', tekst: opgeslagen.controle_reden || 'Kijk bovenaan wat er nog nodig is.' }
+      : nogNodig.length > 0
+        ? { let: true, kop: 'Opgeslagen, maar nog niet compleet', tekst: `Nog nodig: ${nogNodig.join(', ')}. Vul dit in en sla opnieuw op.${inLijst ? '' : ' Daarna gaat je cattery in controle.'}` }
+        : inLijst
+          ? { let: false, kop: '✓ Opgeslagen: je cattery staat bij Catteries', tekst: opgeslagen.bewijs ? 'Je bewijs van inschrijving staat in controle. Je krijgt een mail zodra Nestje het heeft bekeken.' : 'Je hoeft verder niets te doen.' }
+          : { let: false, kop: '✓ Opgeslagen: je cattery staat in controle', tekst: 'Nestje bekijkt je gegevens. Je krijgt een mail zodra je cattery bij Catteries staat, of als we nog iets van je nodig hebben. Je hoeft nu niets te doen.' };
   const status = opgeslagen ? catteryStatus(opgeslagen, uitNestje.viaNestje) : null;
 
   const kaartfoto = (
@@ -329,19 +343,15 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
         <div className="actions">
           <button type="submit" className="btn primary" disabled={bezig !== ''}>{bezig === 'opslaan' ? 'Bezig…' : 'Cattery opslaan'}</button>
         </div>
-        {netOpgeslagen && opgeslagen && !fout && (
-          <p className={`teststand ${opgeslagen.controle_status !== 'aanpassen' && nogNodig.length === 0 ? 'bekeken' : 'wacht'}`} role="status">
-            {opgeslagen.controle_status === 'aanpassen'
-              ? 'Opgeslagen. Nestje vraagt nog een aanpassing, zie bovenaan.'
-              : nogNodig.length > 0
-                ? `Opgeslagen.${inLijst ? '' : ' Je cattery staat nog niet bij Catteries.'} Nog nodig: ${nogNodig.join(', ')}.`
-                : inLijst
-                  ? '✓ Opgeslagen. Je cattery staat bij Catteries.'
-                  : '✓ Opgeslagen. Nestje bekijkt je gegevens. Daarna staat je cattery bij Catteries.'}
-            {inLijst && (
-              <> <a href={`/van/${profiel.slug}`} target="_blank" rel="noopener">Bekijk je catterypagina</a></>
-            )}
-          </p>
+        {bevestiging && !fout && (
+          <div ref={bevestigingRef} className={`cattery-bevestiging${bevestiging.let ? ' let' : ''}`} role="status">
+            <strong>{bevestiging.kop}</strong>
+            <p>{bevestiging.tekst}</p>
+            <div className="cattery-bevestiging-knoppen">
+              {inLijst && <a className="btn ghost klein" href={`/van/${profiel.slug}`} target="_blank" rel="noopener">Bekijk je catterypagina</a>}
+              {!bevestiging.let && <a className="btn ghost klein" href="/beheer">Naar je nestjes</a>}
+            </div>
+          </div>
         )}
         <p className="hint">
           {uitNestje.viaNestje

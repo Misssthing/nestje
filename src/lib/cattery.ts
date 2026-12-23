@@ -92,5 +92,5 @@ export function catteryStatus(c: CatteryProfiel, viaNestje = false) {
   if (mist.length) return { tekst: `Nog niet compleet: ${mist.join(', ')}`, klasse: 'let' };
   // Met een goedgekeurd nestje staat de cattery al in de lijst.
   if (viaNestje) return { tekst: '✓ Staat bij Catteries via je nestje', klasse: 'aan' };
-  return { tekst: 'Wacht op controle door Nestje', klasse: '' };
+  return { tekst: 'In controle bij Nestje. Je krijgt een mail zodra we hebben gekeken.', klasse: '' };
 }
