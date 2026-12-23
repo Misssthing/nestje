@@ -370,13 +370,12 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
           <fieldset className="formblok">
             <legend>Stamboom</legend>
             <JaNee label="Hebben de kittens een stamboom?" waarde={stamboom} onChange={setStamboom} />
-            {/* Een ras met stamboom gekozen maar Stamboom nog niet op Ja: dan wordt het opgeslagen als Huiskat
-                met "… type" (zie patch hierboven). Dat verraste verkopers (20 dec 2026), dus vooraf melden. */}
-            {stamboomRas && stamboom !== true && (
+            {/* Een ras met stamboom gekozen maar deze vraag nog niet beantwoord: dan wordt het opgeslagen als
+                Huiskat (zie patch hierboven). Dat verraste verkopers (20 dec 2026), dus vooraf melden.
+                Bij Nee bewust geen melding: dat schrikt verkopers zonder stamboom af (23 dec 2026). */}
+            {stamboomRas && stamboom == null && (
               <p className="hint" style={{ color: 'var(--opt)', fontWeight: 600 }}>
-                {stamboom === false
-                  ? `Zonder stamboom staat ${stamboomRas} niet als ras op je pagina, maar als “${stamboomRas} type”. Hebben de kittens wel een stamboom? Kies dan Ja.`
-                  : `${stamboomRas} telt pas als ras als je hier Ja kiest. Zolang je niets kiest, staat je nestje als Huiskat op Nestje.`}
+                {`${stamboomRas} telt pas als ras als je hier Ja kiest. Zolang je niets kiest, staat je nestje als Huiskat op Nestje.`}
               </p>
             )}
             {stamboom === true && (
