@@ -58,7 +58,7 @@ export default async function NestBeheer({ params }: { params: Promise<{ id: str
     supabase.from('cattery_profielen').select('cattery, stamboom_organisatie').eq('owner_id', user.id)
       .maybeSingle<{ cattery: string; stamboom_organisatie: string | null }>(),
     supabase.from('nests').select('cattery, stamboom_organisatie').eq('owner_id', user.id).neq('id', nest.id)
-      .is('verwijderd_op', null).is('stamboom', true).not('cattery', 'is', null).not('stamboom_organisatie', 'is', null)
+      .eq('soort', 'eigen').is('verwijderd_op', null).is('stamboom', true).not('cattery', 'is', null).not('stamboom_organisatie', 'is', null)
       .order('aangemaakt_op', { ascending: false }).limit(1)
       .maybeSingle<{ cattery: string; stamboom_organisatie: string }>(),
     // Alleen de server mag deze tabel lezen; we halen alleen de regel van de ingelogde verkoper zelf op.

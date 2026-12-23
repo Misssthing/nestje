@@ -12,10 +12,17 @@ import { GERESERVEERD, maakSlug, platformLink } from '@/lib/profielSlug';
  * De profielpagina staat meteen aan (zichtbaar); of stap 4 klaar is, staat daar los van in
  * over_jou_ingevuld.
  */
-export default function ProfielBasis({ profiel, onOpgeslagen }: { profiel: Profiel | null; onOpgeslagen: (p: Profiel) => void }) {
+export default function ProfielBasis({
+  profiel, beginNaam = '', onOpgeslagen,
+}: {
+  profiel: Profiel | null;
+  /** Voorstel voor de naam als er nog geen profiel is, bijv. de catterynaam uit een nestje. */
+  beginNaam?: string;
+  onOpgeslagen: (p: Profiel) => void;
+}) {
   const supabase = useMemo(() => createClient(), []);
-  const [naam, setNaam] = useState(profiel?.naam ?? '');
-  const [slug, setSlug] = useState(profiel?.slug ?? '');
+  const [naam, setNaam] = useState(profiel?.naam ?? beginNaam);
+  const [slug, setSlug] = useState(profiel?.slug ?? maakSlug(beginNaam));
   const [slugAangepast, setSlugAangepast] = useState(Boolean(profiel));
   const [slugFout, setSlugFout] = useState('');
   const [fout, setFout] = useState('');

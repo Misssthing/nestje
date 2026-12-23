@@ -1,4 +1,4 @@
-import type { CatteryProfiel } from '@/lib/cattery';
+import { nestjeBijCatteries, type CatteryProfiel } from '@/lib/cattery';
 import CatteryBlok from './CatteryBlok';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -90,6 +90,11 @@ export default async function Overzicht() {
   // Catteryprofiel zonder nestje (zie lib/cattery): dan wél het gewone beheer, met de cattery erin.
   const { data: catteryProfiel } = await supabase.from('cattery_profielen').select('*').maybeSingle<CatteryProfiel>();
 
+  const viaNestje = nesten.some(nestjeBijCatteries);
+  // Wel een nestje met stamboom, nog geen catteryprofiel: dan wijzen we de weg (het formulier is al ingevuld).
+  const nodigCatteryUit =
+    !catteryProfiel && nesten.some((n) => n.soort === 'eigen' && n.stamboom === true && n.cattery?.trim() && n.stamboom_organisatie?.trim());
+
   if (!nesten.length && !admin && !catteryProfiel) return <EersteKeer profiel={profiel ?? null} />;
 
   return (
@@ -146,7 +151,7 @@ export default async function Overzicht() {
 
       {catteryProfiel && (
         <>
-          <CatteryBlok c={catteryProfiel} profielSlug={profiel?.zichtbaar ? profiel.slug : null} magDekkaters={magDekkaters === true} />
+          <CatteryBlok c={catteryProfiel} profielSlug={profiel?.zichtbaar ? profiel.slug : null} magDekkaters={magDekkaters === true} viaNestje={viaNestje} />
           <h2 className="kop2" style={{ marginTop: 26 }}>Nestjes</h2>
         </>
       )}
@@ -203,6 +208,23 @@ export default async function Overzicht() {
         <Link className="btn groen" href="/beheer/nieuw">+ Nieuw nestje</Link>
         <Link className="btn ghost" href="/beheer/herplaatsing/nieuw">+ Kitten of kat herplaatsen</Link>
       </div>
+
+      {nodigCatteryUit && (
+        <section className="panel cattery-blok" style={{ marginTop: 22 }} aria-label="Maak je catterypagina">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="cattery-blok-foto" src="/cattery-standaard.svg" alt="" />
+          <div className="cattery-blok-tekst">
+            <h2>Maak je catterypagina</h2>
+            <p className="hint">
+              Dan kunnen kopers je ook tussen je nestjes door vinden bij Catteries. Je gegevens nemen we over van je nestje:
+              nakijken, opslaan en klaar.
+            </p>
+            <div className="cattery-blok-knoppen">
+              <Link className="btn klein primary" href="/beheer/cattery">Catterypagina maken</Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Met een catteryprofiel staat de knop Dekkaters al in het catteryblok bovenaan. */}
       {magDekkaters === true && !catteryProfiel && (
