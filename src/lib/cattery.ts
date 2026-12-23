@@ -53,9 +53,9 @@ export type CatteryUitNestje = {
     whatsapp_nummer: string | null;
     rassen: string[];
   } | null;
-  /** Al gecontroleerde catterynaam, met de verenigingen van goedgekeurde nestjes onder die naam. */
-  gecontroleerd: { cattery: string; organisaties: string[] } | null;
-  /** Staat de cattery al bij Catteries dankzij een goedgekeurd nestje? Dan is een bewijs niet verplicht. */
+  /** Catterynaam waarvan Nestje het bewijs van inschrijving al heeft gezien (label "Cattery gecontroleerd"). */
+  gecontroleerd: string | null;
+  /** Staat de cattery al bij Catteries dankzij een goedgekeurd nestje? */
   viaNestje: boolean;
 };
 
@@ -69,30 +69,28 @@ export const nestjeBijCatteries = (n: StamboomNest) =>
   n.soort === 'eigen' && n.stamboom === true && n.controle_status === 'goedgekeurd' && !n.verborgen &&
   Boolean(n.cattery?.trim() && n.stamboom_organisatie?.trim() && n.vader_naam?.trim());
 
-/** Wat er nog mist voordat Nestje het catteryprofiel kan bekijken. Leeg = compleet. */
-export function catteryMist(c: Pick<CatteryProfiel, 'cattery' | 'stamboom_organisatie' | 'provincie' | 'woonplaats' | 'rassen' | 'bewijs' | 'controle_status'>) {
+/**
+ * Wat er nog mist voordat Nestje het catteryprofiel kan bekijken. Leeg = compleet. Een bewijs van inschrijving hoort
+ * hier bewust niet bij (besluit 23 dec 2026): net als bij een nestje alleen nodig als Nestje erom vraagt, of voor
+ * het label "Cattery gecontroleerd".
+ */
+export function catteryMist(c: Pick<CatteryProfiel, 'cattery' | 'stamboom_organisatie' | 'provincie' | 'woonplaats' | 'rassen'>) {
   return [
     !c.cattery.trim() ? 'catterynaam' : '',
     !c.stamboom_organisatie?.trim() ? 'vereniging' : '',
     !c.woonplaats?.trim() ? 'woonplaats' : '',
     !c.provincie ? 'provincie' : '',
     c.rassen.length === 0 ? 'minstens één ras' : '',
-    // Na goedkeuring is het bestand verwijderd; dan hoeft er geen nieuw bewijs te komen.
-    !c.bewijs && c.controle_status !== 'goedgekeurd' ? 'bewijs van inschrijving' : '',
   ].filter(Boolean);
 }
-
-/** Mist alleen het bewijs nog, terwijl dat dankzij een goedgekeurd nestje niet verplicht is? */
-export const alleenBewijsMist = (mist: string[], viaNestje: boolean) =>
-  viaNestje && mist.length === 1 && mist[0] === 'bewijs van inschrijving';
 
 /** Korte status voor de verkoper (beheer). */
 export function catteryStatus(c: CatteryProfiel, viaNestje = false) {
   const mist = catteryMist(c);
-  if (c.controle_status === 'goedgekeurd') return { tekst: '✓ Gecontroleerd door Nestje, staat bij Catteries', klasse: 'aan' };
+  if (c.controle_status === 'goedgekeurd') return { tekst: '✓ Staat bij Catteries', klasse: 'aan' };
   if (c.controle_status === 'aanpassen') return { tekst: 'Nestje vraagt een aanpassing', klasse: 'let' };
-  // Met een goedgekeurd nestje staat de cattery al in de lijst; het bewijs is dan alleen voor het label.
-  if (alleenBewijsMist(mist, viaNestje)) return { tekst: '✓ Staat bij Catteries via je nestje', klasse: 'aan' };
   if (mist.length) return { tekst: `Nog niet compleet: ${mist.join(', ')}`, klasse: 'let' };
+  // Met een goedgekeurd nestje staat de cattery al in de lijst.
+  if (viaNestje) return { tekst: '✓ Staat bij Catteries via je nestje', klasse: 'aan' };
   return { tekst: 'Wacht op controle door Nestje', klasse: '' };
 }

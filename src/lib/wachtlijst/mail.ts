@@ -785,27 +785,31 @@ export function mailDekkaterAanpassen(o: { naam: string; reden: string }) {
   };
 }
 
-export function mailAdminCattery(o: { cattery: string; verkoper: string }) {
+export function mailAdminCattery(o: { cattery: string; verkoper: string; metBewijs: boolean }) {
   return {
     onderwerp: `Catteryprofiel om te bekijken: ${o.cattery}`,
     html: opmaak(
-      'Nieuw catteryprofiel om te bekijken',
+      'Catteryprofiel om te bekijken',
       [
-        `<strong>${esc(o.cattery)}</strong> heeft een catteryprofiel gemaakt (nog zonder nestje) en een bewijs van inschrijving geüpload.<br>Verkoper: ${esc(o.verkoper)}`,
+        `<strong>${esc(o.cattery)}</strong> ${o.metBewijs ? 'heeft een catteryprofiel met een bewijs van inschrijving.' : 'heeft een catteryprofiel ingevuld, zonder bewijs van inschrijving. Twijfel je? Vraag er dan om via de controlepagina.'}<br>Verkoper: ${esc(o.verkoper)}`,
       ],
       { tekst: 'Naar de controle', href: url('/beheer/controle#catteryprofielen') },
     ),
   };
 }
 
-export function mailCatteryGoedgekeurd(o: { cattery: string; slug: string | null }) {
+export function mailCatteryGoedgekeurd(o: { cattery: string; slug: string | null; label: boolean; metBewijs: boolean }) {
   return {
     onderwerp: `${o.cattery} staat bij Catteries op Nestje`,
     html: opmaak(
-      'Je cattery is gecontroleerd',
+      o.label ? 'Je cattery is gecontroleerd' : 'Je cattery staat op Nestje',
       [
-        `We hebben het bewijs van inschrijving van <strong>${esc(o.cattery)}</strong> bekeken. Je cattery staat nu bij Catteries op Nestje, met het label “Cattery gecontroleerd”.`,
-        'Het bestand dat je had geüpload, hebben we verwijderd. Je kunt nu ook je dekkaters op je catterypagina zetten. Heb je een nestje? Dan maak je dat gewoon aan via Je nestjes.',
+        `We hebben ${o.metBewijs ? 'het bewijs van inschrijving' : 'de gegevens'} van <strong>${esc(o.cattery)}</strong> bekeken. Je cattery staat nu bij Catteries op Nestje${o.label ? ', met het label “Cattery gecontroleerd”' : ''}.`,
+        `${o.metBewijs ? 'Het bestand dat je had geüpload, hebben we verwijderd. ' : ''}${
+          o.label
+            ? 'Je kunt nu ook je dekkaters op je catterypagina zetten.'
+            : 'Wil je ook het label “Cattery gecontroleerd” en dekkaters plaatsen? Upload dan een bewijs van inschrijving bij je catterygegevens. Dit hoeft niet.'
+        } Heb je een nestje? Dan maak je dat gewoon aan via Je nestjes.`,
       ],
       o.slug ? { tekst: 'Bekijk je catterypagina', href: url(`/van/${o.slug}`) } : { tekst: 'Naar je catteryprofiel', href: url('/beheer/cattery') },
       'Vragen? Beantwoord deze mail.',
@@ -813,17 +817,19 @@ export function mailCatteryGoedgekeurd(o: { cattery: string; slug: string | null
   };
 }
 
-export function mailCatteryAanpassen(o: { cattery: string; reden: string }) {
+export function mailCatteryAanpassen(o: { cattery: string; reden: string; blijftStaan: boolean }) {
   return {
     onderwerp: `Over je catteryprofiel ${o.cattery}`,
     html: opmaak(
       'Nog even iets aanpassen',
       [
-        `We hebben het catteryprofiel van <strong>${esc(o.cattery)}</strong> bekeken, maar er klopt nog iets niet. Daarom staat je cattery nog niet bij Catteries.`,
+        o.blijftStaan
+          ? `We hebben het bewijs van inschrijving van <strong>${esc(o.cattery)}</strong> bekeken, maar het was nog niet voldoende voor het label “Cattery gecontroleerd”. Je cattery blijft gewoon bij Catteries staan.`
+          : `We hebben het catteryprofiel van <strong>${esc(o.cattery)}</strong> bekeken en hebben nog iets van je nodig. Tot die tijd staat je catteryprofiel nog niet bij Catteries.`,
         o.reden
           ? `<span style="display:block;background:#FBE9CF;border-radius:12px;padding:12px 14px">${esc(o.reden).replace(/\n/g, '<br>')}</span>`
           : '',
-        'Pas het aan en sla op, dan kijken we opnieuw.',
+        o.blijftStaan ? 'Wil je het label toch? Upload dan een ander bewijs en sla op.' : 'Pas het aan en sla op, dan kijken we opnieuw.',
       ].filter(Boolean),
       { tekst: 'Naar je catteryprofiel', href: url('/beheer/cattery') },
       'Vragen? Beantwoord deze mail.',

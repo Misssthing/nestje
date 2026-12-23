@@ -47,7 +47,7 @@ export default async function DekkatersPagina() {
           <p style={{ marginBottom: 0 }}>
             Dekkaters kun je plaatsen zodra Nestje je cattery heeft gecontroleerd. Dat gebeurt bij een nestje met
             stamboom (upload daar bij Stamboom een bewijs van inschrijving bij je rasvereniging) of via je{' '}
-            <Link href="/beheer/cattery">catteryprofiel</Link>. Vragen? Mail naar{' '}
+            <Link href="/beheer/cattery">catteryprofiel</Link>, ook met een bewijs van inschrijving. Vragen? Mail naar{' '}
             <strong>nestje@kattenverzorging.com</strong>.
           </p>
         </div>

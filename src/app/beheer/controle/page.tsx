@@ -225,11 +225,11 @@ export default async function Controle() {
       }),
   );
 
-  // Catteryprofielen zonder nestje die compleet zijn en op controle wachten (zie lib/cattery).
+  // Catteryprofielen die compleet zijn en op controle wachten, of waar later een bewijs bij is gekomen (zie lib/cattery).
   const { data: catteryRijen } = await db
     .from('cattery_profielen')
     .select('*')
-    .eq('controle_status', 'wacht')
+    .or('controle_status.eq.wacht,and(controle_status.eq.goedgekeurd,bewijs.not.is.null)')
     .order('gewijzigd_op')
     .returns<CatteryProfiel[]>();
   const catteryProfielen = await Promise.all(
@@ -240,6 +240,7 @@ export default async function Controle() {
           .from('profielen').select('slug, naam').eq('owner_id', c.owner_id).maybeSingle<{ slug: string; naam: string }>();
         return {
           c,
+          eerder: (gc ?? []).find((g) => g.owner_id === c.owner_id)?.cattery ?? null,
           profiel: p ?? null,
           email: await verkoperEmail(c.owner_id),
           url: c.bewijs ? (await db.storage.from(BEWIJS_BUCKET).createSignedUrl(c.bewijs, 3600)).data?.signedUrl ?? null : null,
@@ -357,7 +358,7 @@ export default async function Controle() {
         ))}
       </div>
 
-      <h2 id="catteryprofielen" className="kop2" style={{ marginTop: 28 }}>Catteryprofielen zonder nestje ({catteryProfielen.length})</h2>
+      <h2 id="catteryprofielen" className="kop2" style={{ marginTop: 28 }}>Catteryprofielen ({catteryProfielen.length})</h2>
       {catteryProfielen.length === 0 && <p className="hint">Niets om te bekijken.</p>}
       <div className="lijst">
         {catteryProfielen.map((x) => (
@@ -826,7 +827,7 @@ function KaterKaart({
 function CatteryKaart({
   x,
 }: {
-  x: { c: CatteryProfiel; profiel: { slug: string; naam: string } | null; email: string | null; url: string | null };
+  x: { c: CatteryProfiel; eerder: string | null; profiel: { slug: string; naam: string } | null; email: string | null; url: string | null };
 }) {
   const { c } = x;
   return (
@@ -844,18 +845,30 @@ function CatteryKaart({
       {c.bewijs ? (
         <div className="ctl-uitslag"><Bestand url={x.url} pad={c.bewijs} alt={`Bewijs cattery ${c.cattery}`} /></div>
       ) : (
-        <p className="hint">Geen bestand.</p>
+        <p className="hint">Niet geüpload (optioneel). Twijfel je? Vraag er dan om via “Aanpassing of bewijs vragen”.</p>
       )}
-      <p className="hint">Klopt de catterynaam op het bewijs, en staat de cattery bij deze vereniging ingeschreven?</p>
+      {x.eerder && <p className="hint">✓ Bewijs al eerder gezien, als cattery “{x.eerder}”. Bij goedkeuren blijft het label staan.</p>}
+      <p className="hint">
+        {zoekLinks(c.cattery, c.stamboom_organisatie).map(([t, u], i) => (
+          <span key={t}>{i > 0 && ' · '}<a href={u} target="_blank" rel="noopener noreferrer">{t}</a></span>
+        ))}
+      </p>
+      <p className="hint">
+        {c.bewijs
+          ? 'Klopt de catterynaam op het bewijs, en staat de cattery bij deze vereniging ingeschreven? Dan krijgt de cattery ook het label “Cattery gecontroleerd”.'
+          : x.eerder
+            ? 'Is dit nog dezelfde cattery?'
+            : 'Zonder bewijs komt de cattery wel bij Catteries, maar zonder het label “Cattery gecontroleerd”.'}
+      </p>
 
       <div className="actions">
         <form action={keurGoedCattery}>
           <input type="hidden" name="owner_id" value={c.owner_id} />
-          <button className="btn primary klein" type="submit">✓ Klopt, zet bij Catteries</button>
+          <button className="btn primary klein" type="submit">{c.controle_status === 'goedgekeurd' ? '✓ Bewijs klopt, geef het label' : '✓ Klopt, zet bij Catteries'}</button>
         </form>
       </div>
       <details className="ctl-afkeur">
-        <summary>Klopt niet</summary>
+        <summary>{c.controle_status === 'goedgekeurd' ? 'Bewijs klopt niet' : 'Aanpassing of bewijs vragen'}</summary>
         <form action={keurAfCattery}>
           <input type="hidden" name="owner_id" value={c.owner_id} />
           <label className="veld">

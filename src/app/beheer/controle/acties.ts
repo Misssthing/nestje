@@ -304,8 +304,8 @@ export async function keurAfKater(f: FormData) {
 }
 
 /**
- * Catteryprofiel zonder nestje goedkeuren: het bewijs van inschrijving klopt. De cattery telt vanaf nu als
- * gecontroleerd (ook voor dekkaters) en staat bij Catteries. Het bestand gaat weg.
+ * Catteryprofiel goedkeuren: de cattery staat vanaf nu bij Catteries. Het label "Cattery gecontroleerd" (en dekkaters)
+ * komt er alleen bij als er een bewijs van inschrijving is bekeken, nu of eerder. Het bestand gaat weg.
  */
 export async function keurGoedCattery(f: FormData) {
   const owner = String(f.get('owner_id') ?? '');
@@ -319,12 +319,14 @@ export async function keurGoedCattery(f: FormData) {
     .from('cattery_profielen')
     .update({ controle_status: 'goedgekeurd', controle_reden: null, gecontroleerd_op: nu, bewijs: null })
     .eq('owner_id', owner);
-  await db.from('catteries_gecontroleerd').upsert({ owner_id: owner, cattery: c.cattery, gecontroleerd_op: nu });
+  const { data: eerder } = await db.from('catteries_gecontroleerd').select('owner_id').eq('owner_id', owner).maybeSingle<{ owner_id: string }>();
+  const label = Boolean(bewijs || eerder);
+  if (label) await db.from('catteries_gecontroleerd').upsert({ owner_id: owner, cattery: c.cattery, gecontroleerd_op: nu });
   if (bewijs) await db.storage.from(BEWIJS_BUCKET).remove([bewijs]);
   const aan = await verkoperEmail(owner);
   if (aan) {
     const { data: p } = await db.from('profielen').select('slug, zichtbaar').eq('owner_id', owner).maybeSingle<{ slug: string; zichtbaar: boolean }>();
-    const m = mailCatteryGoedgekeurd({ cattery: c.cattery, slug: p?.zichtbaar ? p.slug : null });
+    const m = mailCatteryGoedgekeurd({ cattery: c.cattery, slug: p?.zichtbaar ? p.slug : null, label, metBewijs: Boolean(bewijs) });
     await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
   }
   revalidatePath('/beheer/controle');
@@ -332,22 +334,30 @@ export async function keurGoedCattery(f: FormData) {
   revalidatePath('/catteries');
 }
 
-/** Catteryprofiel nog niet goed: reden naar de verkoper. Het bestand blijft staan tot hij iets nieuws uploadt. */
+/**
+ * Catteryprofiel nog niet goed: reden naar de verkoper. Het bestand blijft staan tot hij iets nieuws uploadt. Stond de
+ * cattery al bij Catteries en ging het alleen om het bewijs, dan blijft hij staan (zonder label) en gaat het bestand weg.
+ */
 export async function keurAfCattery(f: FormData) {
   const owner = String(f.get('owner_id') ?? '');
   const reden = String(f.get('reden') ?? '').trim().slice(0, 500);
   if (!isUuid(owner) || !(await magControleren())) return;
   const db = adminClient();
+  const { data: nu } = await db.from('cattery_profielen').select('controle_status, bewijs').eq('owner_id', owner)
+    .single<{ controle_status: string; bewijs: string | null }>();
+  if (!nu) return;
+  const blijftStaan = nu.controle_status === 'goedgekeurd';
   const { data: c } = await db
     .from('cattery_profielen')
-    .update({ controle_status: 'aanpassen', controle_reden: reden || null })
+    .update(blijftStaan ? { bewijs: null } : { controle_status: 'aanpassen', controle_reden: reden || null })
     .eq('owner_id', owner)
     .select('cattery')
     .single<{ cattery: string }>();
   if (c) {
+    if (blijftStaan && nu.bewijs?.startsWith(`${catteryMap(owner)}/`)) await db.storage.from(BEWIJS_BUCKET).remove([nu.bewijs]);
     const aan = await verkoperEmail(owner);
     if (aan) {
-      const m = mailCatteryAanpassen({ cattery: c.cattery, reden });
+      const m = mailCatteryAanpassen({ cattery: c.cattery, reden, blijftStaan });
       await stuurMail(aan, m.onderwerp, m.html, 'nestje@kattenverzorging.com');
     }
   }

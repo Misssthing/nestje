@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { alleenBewijsMist, catteryMist, type CatteryProfiel } from '@/lib/cattery';
+import { catteryMist, type CatteryProfiel } from '@/lib/cattery';
 import { fotoThumbUrl } from '@/lib/config';
 import SlimmeFoto from '@/components/SlimmeFoto';
 
@@ -15,15 +15,15 @@ export default function CatteryBlok({
 }: {
   c: CatteryProfiel;
   profielSlug: string | null;
+  /** Alleen waar als Nestje het bewijs van inschrijving heeft gezien (label "Cattery gecontroleerd"). */
   magDekkaters: boolean;
   /** Staat de cattery al bij Catteries dankzij een goedgekeurd nestje? */
   viaNestje: boolean;
 }) {
-  const alles = catteryMist(c);
-  const inLijst = alleenBewijsMist(alles, viaNestje);
-  const mist = inLijst ? [] : alles;
+  const mist = catteryMist(c);
   const naam = /^cattery\b/i.test(c.cattery) ? c.cattery : `Cattery ${c.cattery}`;
   const goed = c.controle_status === 'goedgekeurd';
+  const inLijst = goed || (viaNestje && mist.length === 0 && c.controle_status !== 'aanpassen');
 
   // id="profiel": oude links naar /beheer#profiel (bewerkicoon, checklist) komen zo bij dit blok uit.
   return (
@@ -36,19 +36,19 @@ export default function CatteryBlok({
       )}
       <div className="cattery-blok-tekst">
         <h2>{naam}</h2>
-        {goed ? (
+        {goed && magDekkaters ? (
           <span className="chip vrij">✓ Cattery gecontroleerd</span>
         ) : c.controle_status === 'aanpassen' ? (
           <p className="cattery-blok-let">Nestje vraagt een aanpassing{c.controle_reden ? `: ${c.controle_reden}` : '.'}</p>
         ) : inLijst ? (
-          <p className="hint">Je staat bij Catteries. Wil je ook het label “Cattery gecontroleerd”? Voeg dan een bewijs van inschrijving toe.</p>
+          <p className="hint">Je staat bij Catteries. {c.bewijs ? 'Nestje bekijkt je bewijs van inschrijving.' : magDekkaters ? '' : 'Wil je ook het label “Cattery gecontroleerd”? Voeg dan een bewijs van inschrijving toe.'}</p>
         ) : mist.length ? (
           <p className="cattery-blok-let">Nog niet compleet: {mist.join(', ')}.</p>
         ) : (
           <p className="hint">Wacht op controle door Nestje. Je krijgt een mail zodra je cattery bij Catteries staat.</p>
         )}
         <div className="cattery-blok-knoppen">
-          {(goed || inLijst) && profielSlug && (
+          {inLijst && profielSlug && (
             <a className="btn ghost klein" href={`/van/${profielSlug}`} target="_blank" rel="noopener">Bekijk je catterypagina</a>
           )}
           <Link className={`btn klein ${!goed && (mist.length || c.controle_status === 'aanpassen') ? 'primary' : 'ghost'}`} href="/beheer/cattery">

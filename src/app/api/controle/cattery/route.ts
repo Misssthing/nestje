@@ -4,7 +4,7 @@ import { ADMIN_EMAIL } from '@/lib/controle';
 import { createClient } from '@/lib/supabase/server';
 import { mailAdminCattery, stuurMail } from '@/lib/wachtlijst/mail';
 
-/** Een catteryprofiel is compleet opgeslagen en wacht op controle: stuur Nestje een seintje. */
+/** Een catteryprofiel is compleet en wacht op controle, of er is een bewijs bijgekomen: stuur Nestje een seintje. */
 export async function POST() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -12,9 +12,10 @@ export async function POST() {
 
   // RLS: alleen het eigen catteryprofiel is te lezen.
   const { data: c } = await supabase.from('cattery_profielen').select('*').maybeSingle<CatteryProfiel>();
-  if (!c || c.controle_status !== 'wacht' || catteryMist(c).length) return NextResponse.json({ ok: false }, { status: 404 });
+  const teBekijken = c?.controle_status === 'wacht' || (c?.controle_status === 'goedgekeurd' && Boolean(c.bewijs));
+  if (!c || !teBekijken || catteryMist(c).length) return NextResponse.json({ ok: false }, { status: 404 });
 
-  const m = mailAdminCattery({ cattery: c.cattery, verkoper: user.email ?? '' });
+  const m = mailAdminCattery({ cattery: c.cattery, verkoper: user.email ?? '', metBewijs: Boolean(c.bewijs) });
   await stuurMail(ADMIN_EMAIL, m.onderwerp, m.html);
   return NextResponse.json({ ok: true });
 }

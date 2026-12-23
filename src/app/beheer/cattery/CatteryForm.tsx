@@ -16,8 +16,8 @@ import ProfielPaneel from '../ProfielPaneel';
 type Props = { ownerId: string; profiel: Profiel | null; cattery: CatteryProfiel | null; uitNestje: CatteryUitNestje };
 
 /**
- * Catteryprofiel zonder nestje. Eerst naam en link van het profiel (als die er nog niet is), dan de catterygegevens
- * en een bewijs van inschrijving. Na controle door Nestje staat de cattery bij Catteries.
+ * Catteryprofiel zonder nestje. Eerst naam en link van het profiel (als die er nog niet is), dan de catterygegevens.
+ * Een bewijs van inschrijving is optioneel: voor het label, of als Nestje erom vraagt. Na controle door Nestje staat de cattery bij Catteries.
  */
 export default function CatteryForm({ ownerId, profiel: beginProfiel, cattery: begin, uitNestje }: Props) {
   const [profiel, setProfiel] = useState(beginProfiel);
@@ -53,6 +53,8 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
   const [foto, setFoto] = useState(begin?.foto ?? null);
   const [bezig, setBezig] = useState<'' | 'opslaan' | 'bewijs' | 'foto'>('');
   const [fout, setFout] = useState('');
+  /** Net opgeslagen: dan staat onder de knop wat er is gebeurd en wat er eventueel nog nodig is. */
+  const [netOpgeslagen, setNetOpgeslagen] = useState(false);
   const zet = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
@@ -126,6 +128,7 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
     const nummer = v.whatsapp.trim() ? normaliseerNummer(v.whatsapp) : null;
     if (v.whatsapp.trim() && !nummer) return setFout('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
     setFout('');
+    setNetOpgeslagen(false);
     setBezig('opslaan');
     const { data, error } = await supabase
       .from('cattery_profielen')
@@ -148,7 +151,9 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
     if (error || !data) return setFout(nestjeMelding(error, 'Opslaan lukte niet. Probeer het opnieuw.'));
     // Wordt het profiel nu pas compleet (of moet Nestje opnieuw kijken)? Dan één seintje naar Nestje.
     const wachtteAl = opgeslagen?.controle_status === 'wacht' && catteryMist(opgeslagen).length === 0;
-    if (!wachtteAl && data.controle_status === 'wacht' && catteryMist(data).length === 0) {
+    const teBekijken = data.controle_status === 'wacht' && !wachtteAl;
+    const nieuwBewijs = Boolean(data.bewijs && data.bewijs !== opgeslagen?.bewijs);
+    if ((teBekijken || nieuwBewijs) && data.controle_status !== 'aanpassen' && catteryMist(data).length === 0) {
       fetch('/api/controle/cattery', { method: 'POST' }).catch(() => {});
     }
     // De catterypagina hoort zichtbaar te zijn; anders valt de cattery uit de lijst zodra het nestje is afgerond.
@@ -158,16 +163,15 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
     }
     setOpgeslagen(data);
     setBewijs(data.bewijs);
+    setNetOpgeslagen(true);
     toast('Opgeslagen');
   }
 
-  // Al gecontroleerd via een nestje (zelfde naam en vereniging)? Dan keurt de database het meteen goed, zonder bewijs.
-  const alGecontroleerd = Boolean(
-    uitNestje.gecontroleerd &&
-      zelfdeCattery(v.cattery, uitNestje.gecontroleerd.cattery) &&
-      uitNestje.gecontroleerd.organisaties.some((o) => zelfdeCattery(o, v.stamboom_organisatie)),
-  );
+  // Heeft Nestje het bewijs van deze cattery al gezien? Dan heeft de cattery het label al.
+  const alGecontroleerd = zelfdeCattery(v.cattery, uitNestje.gecontroleerd ?? '');
   const geenBewijsNodig = alGecontroleerd && !bewijs && opgeslagen?.controle_status !== 'aanpassen';
+  const nogNodig = opgeslagen ? catteryMist(opgeslagen) : [];
+  const inLijst = opgeslagen?.controle_status === 'goedgekeurd' || uitNestje.viaNestje;
   const status = opgeslagen ? catteryStatus(opgeslagen, uitNestje.viaNestje) : null;
 
   const kaartfoto = (
@@ -205,7 +209,7 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
 
   return (
     <>
-      <form className="panel cattery-form" onSubmit={opslaan} aria-labelledby="cattery-kop">
+      <form className="panel cattery-form" onSubmit={opslaan} onChange={() => setNetOpgeslagen(false)} aria-labelledby="cattery-kop">
         <h2 id="cattery-kop" style={{ marginTop: 0 }}>1. Je cattery</h2>
         <p className="hint" style={{ marginTop: -4 }}>
           {voorstel && !opgeslagen
@@ -214,7 +218,7 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
               ? 'Nestje heeft je cattery al gecontroleerd.'
               : uitNestje.viaNestje
                 ? 'Je cattery staat al bij Catteries dankzij je nestje.'
-                : 'Deze gegevens bekijkt Nestje, samen met je bewijs van inschrijving.'}
+                : 'Deze gegevens bekijkt Nestje voordat je cattery bij Catteries komt.'}
         </p>
         {status && (
           <p className={`overzichtlabel ${status.klasse}`} style={{ marginBottom: 12 }}>{status.tekst}</p>
@@ -298,14 +302,14 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
           <p className="teststand bekeken" style={{ marginBottom: 12 }}>✓ Je cattery is al gecontroleerd door Nestje. Een nieuw bewijs is niet nodig.</p>
         ) : (
           <div className="veld">
-            <span>Bewijs van inschrijving {uitNestje.viaNestje ? <small className="opt">optioneel</small> : <span className="verplicht" aria-hidden="true">*</span>}</span>
+            <span>Bewijs van inschrijving {opgeslagen?.controle_status !== 'aanpassen' && <small className="opt">optioneel</small>}</span>
             <p className="hint" style={{ marginTop: 0 }}>
-              {uitNestje.viaNestje && 'Hiermee krijg je het label “Cattery gecontroleerd”. '}
-              Een foto of pdf waarop je catterynaam en je vereniging staan, bijvoorbeeld de registratie van je catterynaam of
+              Dit hoeft alleen als Nestje erom vraagt, of als je het label “Cattery gecontroleerd” wilt en dekkaters wilt
+              plaatsen. Een foto of pdf waarop je catterynaam en je vereniging staan, bijvoorbeeld de registratie van je catterynaam of
               je lidmaatschap. Alleen Nestje ziet dit bestand. Na het bekijken verwijderen we het.
             </p>
             <label className={`btn ghost klein uploadknop${bezig === 'bewijs' ? ' bezig' : ''}`} style={{ position: 'relative', display: 'inline-block' }}>
-              {bezig === 'bewijs' ? 'Bezig…' : bewijs || opgeslagen?.controle_status === 'goedgekeurd' ? 'Ander bewijs uploaden' : 'Bewijs uploaden'}
+              {bezig === 'bewijs' ? 'Bezig…' : bewijs ? 'Ander bewijs uploaden' : 'Bewijs uploaden'}
               <input
                 type="file"
                 accept="image/*,application/pdf"
@@ -317,11 +321,7 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
                 }}
               />
             </label>
-            {bewijs ? (
-              <p className="teststand wacht">Bewijs geüpload</p>
-            ) : opgeslagen?.controle_status === 'goedgekeurd' ? (
-              <p className="teststand bekeken">✓ Bekeken door Nestje</p>
-            ) : null}
+            {bewijs && <p className="teststand wacht">Bewijs geüpload</p>}
           </div>
         )}
 
@@ -329,6 +329,20 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
         <div className="actions">
           <button type="submit" className="btn primary" disabled={bezig !== ''}>{bezig === 'opslaan' ? 'Bezig…' : 'Cattery opslaan'}</button>
         </div>
+        {netOpgeslagen && opgeslagen && !fout && (
+          <p className={`teststand ${opgeslagen.controle_status !== 'aanpassen' && nogNodig.length === 0 ? 'bekeken' : 'wacht'}`} role="status">
+            {opgeslagen.controle_status === 'aanpassen'
+              ? 'Opgeslagen. Nestje vraagt nog een aanpassing, zie bovenaan.'
+              : nogNodig.length > 0
+                ? `Opgeslagen.${inLijst ? '' : ' Je cattery staat nog niet bij Catteries.'} Nog nodig: ${nogNodig.join(', ')}.`
+                : inLijst
+                  ? '✓ Opgeslagen. Je cattery staat bij Catteries.'
+                  : '✓ Opgeslagen. Nestje bekijkt je gegevens. Daarna staat je cattery bij Catteries.'}
+            {inLijst && (
+              <> <a href={`/van/${profiel.slug}`} target="_blank" rel="noopener">Bekijk je catterypagina</a></>
+            )}
+          </p>
+        )}
         <p className="hint">
           {uitNestje.viaNestje
             ? 'Pas je de catterynaam of de vereniging aan? Doe dat dan ook bij je nestje.'

@@ -33,15 +33,7 @@ function uitNestjes(nesten: StamboomNest[], naam: string | null): CatteryUitNest
           rassen,
         }
       : null,
-    gecontroleerd: naam
-      ? {
-          cattery: naam,
-          organisaties: nesten
-            .filter((x) => x.controle_status === 'goedgekeurd' && zelfdeCattery(x.cattery ?? '', naam))
-            .map((x) => x.stamboom_organisatie ?? '')
-            .filter(Boolean),
-        }
-      : null,
+    gecontroleerd: naam,
     viaNestje: nesten.some(nestjeBijCatteries),
   };
 }
@@ -82,8 +74,8 @@ export default async function CatteryPagina() {
       <section className="hero">
         <h1>Je cattery</h1>
         <p>
-          Alles over je cattery op één plek. In deel 1 staan de gegevens die Nestje controleert; daarna staat je cattery bij
-          Catteries met het label “Cattery gecontroleerd”. In deel 2 maak je je catterypagina persoonlijk: dat pas je
+          Alles over je cattery op één plek. In deel 1 staan de gegevens die Nestje bekijkt; daarna staat je cattery bij
+          Catteries. In deel 2 maak je je catterypagina persoonlijk: dat pas je
           altijd zelf aan.
         </p>
       </section>
