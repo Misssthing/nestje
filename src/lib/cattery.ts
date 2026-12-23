@@ -27,6 +27,20 @@ export type CatteryProfiel = {
   aangemaakt_op: string;
 };
 
+/**
+ * Wat we al van de cattery van deze verkoper weten, om bij een (nieuw) nestje met stamboom vooraf in te vullen
+ * (23 dec 2026). Komt uit het catteryprofiel, of anders uit het laatste nestje met stamboom.
+ */
+export type CatteryBekend = {
+  cattery: string;
+  stamboom_organisatie: string;
+  /** Catterynaam die Nestje heeft gecontroleerd, leeg als dat nog niet is gebeurd. */
+  gecontroleerd: string;
+};
+
+/** Zelfde vergelijking als in de database: hoofdletters en spaties eromheen tellen niet mee. */
+export const zelfdeCattery = (a: string, b: string) => Boolean(a.trim()) && a.trim().toLowerCase() === b.trim().toLowerCase();
+
 /** Wat er nog mist voordat Nestje het catteryprofiel kan bekijken. Leeg = compleet. */
 export function catteryMist(c: Pick<CatteryProfiel, 'cattery' | 'stamboom_organisatie' | 'provincie' | 'woonplaats' | 'rassen' | 'bewijs' | 'controle_status'>) {
   return [

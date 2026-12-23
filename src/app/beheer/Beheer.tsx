@@ -22,6 +22,7 @@ import { magVerhuizen } from '@/lib/vertrouwen';
 import { herplaatsKitten } from './herplaatsing/acties';
 import KittenKaart from './KittenKaart';
 import NestForm from './NestForm';
+import type { CatteryBekend } from '@/lib/cattery';
 
 const sorteer = (k: KittenMetFotos[]) =>
   [...k]
@@ -35,7 +36,10 @@ export default function Beheer({
   email,
   profiel = null,
   eersteNestje,
+  catteryBekend,
 }: {
+  /** Al bekende catterygegevens van deze verkoper, om bij een stamboom vooraf in te vullen. */
+  catteryBekend: CatteryBekend;
   nest: Nest;
   nestFotos: NestFoto[];
   kittens: KittenMetFotos[];
@@ -546,9 +550,10 @@ export default function Beheer({
           nest={nest}
           supabase={supabase}
           onOpgeslagen={(n) => { setNest(n); verversControle(); }}
-          openStandaard={toonStepper || !nest.whatsapp_nummer}
+          openStandaard={inProces || !nest.whatsapp_nummer}
           eersteNestje={eersteNestje}
           profielNaam={profiel?.naam ?? null}
+          catteryBekend={catteryBekend}
           onVerder={inProces ? verderNaOpslaan : undefined}
           knopTekst={inProces ? 'Opslaan en verder' : undefined}
         />

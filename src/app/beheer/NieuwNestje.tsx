@@ -3,13 +3,20 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CONFIG } from '@/lib/config';
-import { MAX_DAGEN_VOORUIT, nestjeMelding } from '@/lib/nest';
+import { MAX_DAGEN_VOORUIT, nestjeMelding, toonNummer } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import OnboardingStepper, { ONBOARDING_STAPPEN, VOLGEND_STAPPEN } from '@/components/OnboardingStepper';
 import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 import { maakSlug } from '@/lib/profielSlug';
 
-export default function NieuwNestje({ eerste = false, profielNaam = null }: { eerste?: boolean; profielNaam?: string | null }) {
+type Props = {
+  eerste?: boolean;
+  profielNaam?: string | null;
+  /** Nummer uit het catteryprofiel of het vorige nestje; komt meteen op het nieuwe nestje. */
+  whatsapp?: string | null;
+};
+
+export default function NieuwNestje({ eerste = false, profielNaam = null, whatsapp = null }: Props) {
   const router = useRouter();
   const [moeder, setMoeder] = useState('');
   const [geboren, setGeboren] = useState('');
@@ -50,6 +57,7 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
         moeder_naam: moeder.trim(),
         geboortedatum: geboren,
         verkoper_naam: eigenNaam || null,
+        whatsapp_nummer: whatsapp,
         postcode: adres.postcode.trim() || null,
         huisnummer: adres.huisnummer.trim() || null,
         woonplaats: adres.woonplaats.trim() || null,
@@ -160,6 +168,9 @@ export default function NieuwNestje({ eerste = false, profielNaam = null }: { ee
           </label>
         </div>
         <PostcodeVeld waarde={adres} onChange={setAdres} />
+        {whatsapp && (
+          <p className="hint">Je WhatsApp-nummer ({toonNummer(whatsapp)}) nemen we over. Aanpassen kan straks bij de gegevens van je nestje.</p>
+        )}
         <p className="afspraak-noot">
           <span aria-hidden="true">✓</span>
           <span>

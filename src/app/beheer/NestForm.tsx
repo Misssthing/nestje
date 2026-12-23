@@ -12,6 +12,7 @@ import StamboomBewijs from './StamboomBewijs';
 import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 import { veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import type { Nest } from '@/lib/types';
+import { zelfdeCattery, type CatteryBekend } from '@/lib/cattery';
 import { CONFIG } from '@/lib/config';
 
 const MAX_VERKOPER_TEKST = 120;
@@ -25,6 +26,8 @@ type Props = {
   eersteNestje: boolean;
   /** Naam uit "Over jou en je profielpagina" (Je nestjes), als die is ingevuld. */
   profielNaam: string | null;
+  /** Al bekende catterygegevens; worden ingevuld zodra de verkoper bij Stamboom op Ja tikt. */
+  catteryBekend: CatteryBekend;
   /** Onboarding (allereerste nestje): na een geslaagde opslag via de knop wordt dit aangeroepen met het
    *  opgeslagen nestje; Beheer controleert dan alle verplichte onderdelen en gaat door naar de volgende stap. */
   onVerder?: (n: Nest) => void;
@@ -32,7 +35,7 @@ type Props = {
   knopTekst?: string;
 };
 
-export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, eersteNestje, profielNaam, onVerder, knopTekst }: Props) {
+export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, eersteNestje, profielNaam, catteryBekend, onVerder, knopTekst }: Props) {
   // Alleen bij het laden bepalen of het blok open begint. Daarna regelt de bezoeker het zelf: anders
   // klapt het dicht zodra openStandaard tijdens het invullen verandert (bijv. woonplaats of ras ingevuld).
   const [beginOpen] = useState(openStandaard);
@@ -306,6 +309,27 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (nummer) setV((s) => ({ ...s, whatsapp: toonNummer(nummer) }));
   }
 
+  /** Stamboom op Ja: vul vereniging en catterynaam in als we die al kennen. Wat er al staat, blijft staan. */
+  function kiesStamboom(keuze: boolean | null) {
+    setStamboom(keuze);
+    if (keuze !== true) return;
+    const { cattery, stamboom_organisatie: organisatie } = catteryBekend;
+    if (!organisatieKeuze && organisatie) setOrganisatieKeuze(ORGANISATIES_BEKEND.includes(organisatie) ? organisatie : 'Anders');
+    setV((s) => ({
+      ...s,
+      stamboom_organisatie: s.stamboom_organisatie || (organisatieKeuze ? '' : organisatie),
+      cattery: s.cattery.trim() ? s.cattery : cattery,
+    }));
+  }
+
+  // Is deze cattery al door Nestje gecontroleerd? Dan is een nieuw bewijs niet nodig.
+  const alGecontroleerd = zelfdeCattery(v.cattery, catteryBekend.gecontroleerd);
+  const andereNaam = Boolean(catteryBekend.gecontroleerd && v.cattery.trim() && !alGecontroleerd);
+  const overgenomen =
+    Boolean(catteryBekend.cattery && catteryBekend.stamboom_organisatie) &&
+    zelfdeCattery(v.cattery, catteryBekend.cattery) &&
+    v.stamboom_organisatie === catteryBekend.stamboom_organisatie;
+
   const labelCompleet = Boolean(v.stamboom_organisatie && v.cattery.trim() && v.vader_naam.trim());
 
   // Eerste stamboomras in het rasveld (bijv. "German rex"), voor de melding bij Stamboom.
@@ -369,7 +393,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
         {soort === 'eigen' && (
           <fieldset className="formblok">
             <legend>Stamboom</legend>
-            <JaNee label="Hebben de kittens een stamboom?" waarde={stamboom} onChange={setStamboom} />
+            <JaNee label="Hebben de kittens een stamboom?" waarde={stamboom} onChange={kiesStamboom} />
             {/* Een ras met stamboom gekozen maar deze vraag nog niet beantwoord: dan wordt het opgeslagen als
                 Huiskat (zie patch hierboven). Dat verraste verkopers (20 dec 2026), dus vooraf melden.
                 Bij Nee bewust geen melding: dat schrikt verkopers zonder stamboom af (23 dec 2026). */}
@@ -380,7 +404,9 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             )}
             {stamboom === true && (
               <p className="hint">
-                Vul dan hieronder ook de rasvereniging, catterynaam en naam van de vader in (verplicht). Dan tonen we
+                {overgenomen
+                  ? 'Je rasvereniging en catterynaam zijn al voor je ingevuld. Vul hieronder nog wel de naam van de vader in (verplicht). Dan tonen we'
+                  : 'Vul dan hieronder ook de rasvereniging, catterynaam en naam van de vader in (verplicht). Dan tonen we'}{' '}
                 “{v.ras.trim() || 'Maine Coon'}” als bevestigd ras en kan Nestje je nestje bekijken voor het overzicht.
               </p>
             )}
@@ -542,12 +568,14 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                   {!labelCompleet && (
                     <p>Zonder deze drie komt je nestje niet in het overzicht en kan Nestje het nog niet bekijken. Je eigen link werkt wel, maar zonder stamboomlabel.</p>
                   )}
-                  <p className="labelcheck-extra">
-                    Het label “Cattery gecontroleerd” (plus een plek bovenaan bij Catteries) krijg je door een bewijs
-                    van inschrijving te uploaden dat wij goedkeuren. Dat mag je altijd uit jezelf doen, hieronder — je
-                    hoeft niet te wachten tot wij erom vragen. Zonder dit label is er niets mis met je nestje; het
-                    betekent alleen dat we nog geen bewijs van je hebben gezien.
-                  </p>
+                  {!alGecontroleerd && (
+                    <p className="labelcheck-extra">
+                      Het label “Cattery gecontroleerd” (plus een plek bovenaan bij Catteries) krijg je door een bewijs
+                      van inschrijving te uploaden dat wij goedkeuren. Dat mag je altijd uit jezelf doen, hieronder — je
+                      hoeft niet te wachten tot wij erom vragen. Zonder dit label is er niets mis met je nestje; het
+                      betekent alleen dat we nog geen bewijs van je hebben gezien.
+                    </p>
+                  )}
                 </div>
                 <div className="row stapel">
                   <label className="veld">
@@ -579,15 +607,25 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
                   <label className="veld">
                     <span>Catterynaam <span className="verplicht" aria-hidden="true">*</span></span>
                     <input value={v.cattery} onChange={zet('cattery')} maxLength={80} />
+                    {andereNaam && (
+                      <p className="hint">
+                        Nestje heeft “{catteryBekend.gecontroleerd}” gecontroleerd. Schrijf je de naam anders, dan krijgt dit
+                        nestje het label “Cattery gecontroleerd” niet.
+                      </p>
+                    )}
                   </label>
                 </div>
-                <StamboomBewijs
-                  nestId={nest.id}
-                  pad={stamboomBewijs}
-                  reden={stamboomBewijsReden}
-                  onChange={setStamboomBewijs}
-                  supabase={supabase}
-                />
+                {alGecontroleerd && !stamboomBewijs ? (
+                  <p className="teststand bekeken">✓ Je cattery is al gecontroleerd door Nestje. Een nieuw bewijs is niet nodig.</p>
+                ) : (
+                  <StamboomBewijs
+                    nestId={nest.id}
+                    pad={stamboomBewijs}
+                    reden={stamboomBewijsReden}
+                    onChange={setStamboomBewijs}
+                    supabase={supabase}
+                  />
+                )}
               </div>
             )}
             <TestenLijst
