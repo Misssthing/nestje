@@ -122,9 +122,9 @@ export default function NieuwNestje({ eerste = false, profielNaam = null, whatsa
       <section className="hero">
         <h1>{eerste ? 'Je nestje aanmaken' : 'Nieuw nestje'}</h1>
         <p>
-          Vul drie gegevens in en je nestjespagina bestaat, met een eigen link — maar is nog niet compleet. Daarna vul
-          je de rest aan, zoals foto&apos;s, gezondheidsgegevens en je WhatsApp-nummer, zodat 'm ook echt klaar is om te
-          delen. Pas als dat compleet is en wij je nestje hebben bekeken, verschijnt het ook in het openbare overzicht.
+          Begin met een paar gegevens. Daarna maak je je nestjespagina compleet met foto&apos;s, een omschrijving van je
+          nestje en gezondheidsgegevens. Zijn de verplichte stappen klaar, dan kun je je eigen link delen. Hebben wij je
+          nestje bekeken, dan komt het ook in het overzicht op Nestje.
         </p>
       </section>
       <form className="panel" onSubmit={maak}>
