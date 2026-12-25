@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { PROVINCIES } from '@/lib/nest';
+import { useEffect, useRef, useState } from 'react';
+import { metTimeout, PROVINCIES } from '@/lib/nest';
 import { haalAdresOp } from '@/app/beheer/postcode-actions';
 
 export type AdresWaarde = {
@@ -13,6 +13,28 @@ export type AdresWaarde = {
   lng: number | null;
 };
 
+const sleutel = (w: AdresWaarde) => `${w.postcode}|${w.huisnummer}`.replace(/\s+/g, '').toUpperCase();
+
+/** Zoekt het adres op; geeft altijd een antwoord, ook als de verbinding wegvalt of te traag is. */
+async function zoek(w: AdresWaarde) {
+  try {
+    return await metTimeout(haalAdresOp(w.postcode, w.huisnummer), 8000);
+  } catch {
+    return { fout: 'Adres opzoeken lukte niet. Vul je woonplaats en provincie hieronder zelf in.' };
+  }
+}
+
+/**
+ * Voor vlak vóór het opslaan: wie na het huisnummer meteen op de knop klikt, is het opzoeken te snel af.
+ * Dan zoeken we hier alsnog, anders komt het nestje zonder woonplaats en provincie in de database.
+ * Lukt dat niet, dan gaat het opslaan gewoon door met wat er staat.
+ */
+export async function metWoonplaats(w: AdresWaarde): Promise<AdresWaarde> {
+  if (w.woonplaats.trim() || !w.postcode.trim() || !w.huisnummer.trim()) return w;
+  const res = await zoek(w);
+  return 'fout' in res ? w : { ...w, ...res };
+}
+
 /**
  * Postcode + huisnummer, met een knop "Adres ophalen" die via PDOK (gratis, officieel, geen account
  * nodig) automatisch de woonplaats, provincie en coördinaten invult. Alleen de woonplaats komt ooit
@@ -23,15 +45,24 @@ export default function PostcodeVeld({ waarde, onChange }: { waarde: AdresWaarde
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
   const [handmatig, setHandmatig] = useState(false);
+  const laatste = useRef(waarde);
+  useEffect(() => {
+    laatste.current = waarde;
+  });
 
   async function ophalen() {
     setFout('');
-    if (!waarde.postcode.trim() || !waarde.huisnummer.trim()) {
-      setFout('Vul eerst postcode en huisnummer in.');
+    // Nog maar één van de twee ingevuld: de verkoper is gewoon bezig, dus geen foutmelding.
+    if (!waarde.postcode.trim() || !waarde.huisnummer.trim()) return;
+    // Er staat al een woonplaats bij dit adres (gevonden of zelf ingevuld): niet overschrijven.
+    if (waarde.woonplaats.trim()) return;
+    setBezig(true);
+    const res = await zoek(waarde);
+    // Intussen iets anders ingetypt? Dan hoort dit antwoord bij een oud adres.
+    if (sleutel(laatste.current) !== sleutel(waarde)) {
+      setBezig(false);
       return;
     }
-    setBezig(true);
-    const res = await haalAdresOp(waarde.postcode, waarde.huisnummer);
     setBezig(false);
     if ('fout' in res) {
       setFout(res.fout);
@@ -39,7 +70,9 @@ export default function PostcodeVeld({ waarde, onChange }: { waarde: AdresWaarde
       return;
     }
     setFout('');
-    onChange({ ...waarde, woonplaats: res.woonplaats, provincie: res.provincie, lat: res.lat, lng: res.lng });
+    // Geen (bekende) provincie gevonden: dan de velden tonen, zodat de verkoper die zelf kiest.
+    setHandmatig(!res.provincie);
+    onChange({ ...laatste.current, woonplaats: res.woonplaats, provincie: res.provincie, lat: res.lat, lng: res.lng });
   }
 
   return (

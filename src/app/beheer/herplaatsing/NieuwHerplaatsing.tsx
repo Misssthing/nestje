@@ -3,9 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { HERPLAATSING_REDENEN } from '@/lib/herplaatsing';
-import { HERPLAATSING_MIN_WEKEN, herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, vroegsteDatum, nestjeMelding, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { aanmaakFout, GEEN_ANTWOORD, HERPLAATSING_MIN_WEKEN, herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, vroegsteDatum, metTimeout, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
-import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
+import PostcodeVeld, { metWoonplaats, type AdresWaarde } from '@/components/PostcodeVeld';
 import RasInput from '@/components/RasInput';
 import OnboardingStepper, { HERPLAATSING_STAPPEN } from '@/components/OnboardingStepper';
 import { GERESERVEERD, maakSlug } from '@/lib/profielSlug';
@@ -93,60 +93,66 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
     setBezig(true);
     setFout('');
     const supabase = createClient();
-    if (!heeftProfiel && !(await maakProfiel(supabase, verkoperNaam.trim()))) {
-      setBezig(false);
-      setFout('Je naam opslaan lukte niet. Probeer het opnieuw.');
-      return;
-    }
-    const { data: nest, error } = await supabase
-      .from('nests')
-      .insert({
-        moeder_naam: herplaatsingNaam(kittens.map((k) => k.naam)),
-        // Mét stamboom de bevestigde rasnaam, zonder stamboom alleen de veilige "Huiskat" (de echte
-        // inschatting staat dan in vermoedelijk_ras) — zelfde aanpak als bij een gewoon nestje.
-        moeder_ras: stamboom ? netjesRas(ras) : ras.trim() ? 'Huiskat' : null,
-        vermoedelijk_ras: stamboom ? null : netjesRas(ras),
-        stamboom: ras.trim() ? stamboom : null,
-        postcode: adres.postcode.trim() || null,
-        huisnummer: adres.huisnummer.trim() || null,
-        woonplaats: adres.woonplaats.trim() || null,
-        provincie: adres.provincie.trim() || null,
-        lat: adres.lat,
-        lng: adres.lng,
-        // Verschillende geboortedata: de herplaatsing zelf krijgt die van het oudste kitten.
-        geboortedatum: perKitten ? vroegsteDatum(kittens.map((k) => k.geboortedatum)) : geboortedatum,
-        verhuisleeftijd_weken: VERHUISLEEFTIJD_WEKEN,
-        soort: 'herplaatsing',
-        prijs: prijsGetal,
-        prijs_overleg: prijsOverleg,
-        richtprijs: richtGetal,
-        herplaatsing_verhaal: verhaal.trim() || null,
-        herplaatsing_reden: reden || null,
-        whatsapp_nummer: nummer,
-      })
-      .select('id')
-      .single<{ id: string }>();
+    try {
+      const plek = await metWoonplaats(adres);
+      if (!heeftProfiel && !(await metTimeout(maakProfiel(supabase, verkoperNaam.trim())))) {
+        setBezig(false);
+        setFout('Je naam opslaan lukte niet. Probeer het opnieuw.');
+        return;
+      }
+      const { data: nest, error } = await metTimeout(supabase
+        .from('nests')
+        .insert({
+          moeder_naam: herplaatsingNaam(kittens.map((k) => k.naam)),
+          // Mét stamboom de bevestigde rasnaam, zonder stamboom alleen de veilige "Huiskat" (de echte
+          // inschatting staat dan in vermoedelijk_ras) — zelfde aanpak als bij een gewoon nestje.
+          moeder_ras: stamboom ? netjesRas(ras) : ras.trim() ? 'Huiskat' : null,
+          vermoedelijk_ras: stamboom ? null : netjesRas(ras),
+          stamboom: ras.trim() ? stamboom : null,
+          postcode: plek.postcode.trim() || null,
+          huisnummer: plek.huisnummer.trim() || null,
+          woonplaats: plek.woonplaats.trim() || null,
+          provincie: plek.provincie.trim() || null,
+          lat: plek.lat,
+          lng: plek.lng,
+          // Verschillende geboortedata: de herplaatsing zelf krijgt die van het oudste kitten.
+          geboortedatum: perKitten ? vroegsteDatum(kittens.map((k) => k.geboortedatum)) : geboortedatum,
+          verhuisleeftijd_weken: VERHUISLEEFTIJD_WEKEN,
+          soort: 'herplaatsing',
+          prijs: prijsGetal,
+          prijs_overleg: prijsOverleg,
+          richtprijs: richtGetal,
+          herplaatsing_verhaal: verhaal.trim() || null,
+          herplaatsing_reden: reden || null,
+          whatsapp_nummer: nummer,
+        })
+        .select('id')
+        .single<{ id: string }>());
 
-    if (error || !nest) {
-      setBezig(false);
-      setFout(nestjeMelding(error, 'Aanmaken lukte niet. Probeer het opnieuw.'));
-      return;
-    }
+      if (error || !nest) {
+        setBezig(false);
+        setFout(aanmaakFout(error));
+        return;
+      }
 
-    const { error: kFout } = await supabase.from('kittens').insert(
-      kittens.map((k, i) => ({
-        nest_id: nest.id,
-        naam: k.naam.trim(),
-        geslacht: k.geslacht || null,
-        volgorde: i,
-        geboortedatum: perKitten ? k.geboortedatum : null,
-      })),
-    );
-    if (kFout) {
+      const { error: kFout } = await supabase.from('kittens').insert(
+        kittens.map((k, i) => ({
+          nest_id: nest.id,
+          naam: k.naam.trim(),
+          geslacht: k.geslacht || null,
+          volgorde: i,
+          geboortedatum: perKitten ? k.geboortedatum : null,
+        })),
+      );
+      if (kFout) {
+        setBezig(false);
+        setFout('Het kitten zelf aanmaken lukte niet. Probeer het opnieuw via Gegevens op de volgende pagina.');
+      }
+      router.push(`/beheer/${nest.id}`);
+    } catch {
       setBezig(false);
-      setFout('Het kitten zelf aanmaken lukte niet. Probeer het opnieuw via Gegevens op de volgende pagina.');
+      setFout(GEEN_ANTWOORD);
     }
-    router.push(`/beheer/${nest.id}`);
   }
 
   return (

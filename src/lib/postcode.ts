@@ -4,6 +4,8 @@
  * (server action), nooit rechtstreeks vanuit de browser: zie src/app/beheer/postcode-actions.ts.
  */
 
+import { PROVINCIES } from '@/lib/nest';
+
 export type AdresResultaat = { woonplaats: string; provincie: string; lat: number | null; lng: number | null };
 
 const PDOK_URL = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
@@ -12,6 +14,15 @@ const PDOK_URL = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
 export function normaliseerPostcode(invoer: string): string | null {
   const p = invoer.replace(/\s+/g, '').toUpperCase();
   return /^[1-9]\d{3}[A-Z]{2}$/.test(p) ? p : null;
+}
+
+/**
+ * PDOK schrijft "Fryslân", Nestje en de database kennen alleen "Friesland" (nests_provincie_check).
+ * Zonder deze vertaling weigert de database elk nestje met een Fries adres. Onbekende provincie → leeg.
+ */
+export function netteProvincie(naam: string | undefined): string {
+  const p = /^frysl[aâ]n$/i.test(naam?.normalize('NFC').trim() ?? '') ? 'Friesland' : (naam?.trim() ?? '');
+  return (PROVINCIES as readonly string[]).includes(p) ? p : '';
 }
 
 type PdokDoc = {
@@ -49,7 +60,7 @@ export async function zoekAdres(postcode: string, huisnummer: string): Promise<A
   const punt = doc.centroide_ll?.match(/POINT\(([\d.-]+)\s+([\d.-]+)\)/);
   return {
     woonplaats: doc.woonplaatsnaam,
-    provincie: doc.provincienaam ?? '',
+    provincie: netteProvincie(doc.provincienaam),
     lat: punt ? Number(punt[2]) : null,
     lng: punt ? Number(punt[1]) : null,
   };

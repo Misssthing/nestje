@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CONFIG } from '@/lib/config';
-import { MAX_DAGEN_VOORUIT, nestjeMelding, toonNummer } from '@/lib/nest';
+import { aanmaakFout, GEEN_ANTWOORD, MAX_DAGEN_VOORUIT, metTimeout, toonNummer } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import OnboardingStepper, { ONBOARDING_STAPPEN, VOLGEND_STAPPEN } from '@/components/OnboardingStepper';
-import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
+import PostcodeVeld, { metWoonplaats, type AdresWaarde } from '@/components/PostcodeVeld';
 import { maakSlug } from '@/lib/profielSlug';
 
 type Props = {
@@ -38,58 +38,64 @@ export default function NieuwNestje({ eerste = false, profielNaam = null, whatsa
     setBezig(true);
     setFout('');
     const supabase = createClient();
-    if (!profielNaam && naamInvoer.trim()) {
-      // Best-effort: ook meteen het profiel aanmaken, zodat "Over jou" (stap 4) al een naam en link
-      // heeft. "slug" moet uniek zijn in de hele database (zie profielen-tabel) — zonder staartje zou
-      // dit bij een naam die (verschoond tot webadres) al door iemand anders gebruikt wordt, stil
-      // mislukken: geen foutmelding, en gewoon geen profiel/link voor deze verkoper. Daarom hier altijd
-      // een kort willekeurig staartje, zodat een botsing vrijwel nooit voorkomt. Lukt het alsnog niet
-      // (extreem zeldzaam), dan gaat het aanmaken van het nestje hieronder gewoon door — de verkoper
-      // kan de naam en link altijd nog navullen bij "Over jou", inclusief een nettere eigen link.
-      const basisSlug = `${maakSlug(naamInvoer) || 'verkoper'}-${Math.random().toString(36).slice(2, 7)}`;
-      await supabase
-        .from('profielen')
-        .upsert({ slug: basisSlug, naam: naamInvoer.trim() }, { onConflict: 'owner_id' });
-    }
-    const { data: nest, error } = await supabase
-      .from('nests')
-      .insert({
-        moeder_naam: moeder.trim(),
-        geboortedatum: geboren,
-        verkoper_naam: eigenNaam || null,
-        whatsapp_nummer: whatsapp,
-        postcode: adres.postcode.trim() || null,
-        huisnummer: adres.huisnummer.trim() || null,
-        woonplaats: adres.woonplaats.trim() || null,
-        provincie: adres.provincie.trim() || null,
-        lat: adres.lat,
-        lng: adres.lng,
-        verhuisleeftijd_weken: CONFIG.standaardVerhuisleeftijd,
-        soort,
-        // Standaard alvast "Huiskat" invullen (bij een gewoon nestje): zonder dit blijft het Ras-veld
-        // op de lege "Kies…" staan als een verkoper het nooit expliciet aanklikt (er is geen
-        // "Opslaan"-knop die dat afdwingt), en zonder ras verschijnt een nestje niet in het overzicht.
-        moeder_ras: soort === 'eigen' ? 'Huiskat' : null,
-      })
-      .select('id')
-      .single<{ id: string }>();
+    try {
+      const plek = await metWoonplaats(adres);
+      if (!profielNaam && naamInvoer.trim()) {
+        // Best-effort: ook meteen het profiel aanmaken, zodat "Over jou" (stap 4) al een naam en link
+        // heeft. "slug" moet uniek zijn in de hele database (zie profielen-tabel) — zonder staartje zou
+        // dit bij een naam die (verschoond tot webadres) al door iemand anders gebruikt wordt, stil
+        // mislukken: geen foutmelding, en gewoon geen profiel/link voor deze verkoper. Daarom hier altijd
+        // een kort willekeurig staartje, zodat een botsing vrijwel nooit voorkomt. Lukt het alsnog niet
+        // (extreem zeldzaam), dan gaat het aanmaken van het nestje hieronder gewoon door — de verkoper
+        // kan de naam en link altijd nog navullen bij "Over jou", inclusief een nettere eigen link.
+        const basisSlug = `${maakSlug(naamInvoer) || 'verkoper'}-${Math.random().toString(36).slice(2, 7)}`;
+        await metTimeout(
+          supabase.from('profielen').upsert({ slug: basisSlug, naam: naamInvoer.trim() }, { onConflict: 'owner_id' }),
+        );
+      }
+      const { data: nest, error } = await metTimeout(supabase
+        .from('nests')
+        .insert({
+          moeder_naam: moeder.trim(),
+          geboortedatum: geboren,
+          verkoper_naam: eigenNaam || null,
+          whatsapp_nummer: whatsapp,
+          postcode: plek.postcode.trim() || null,
+          huisnummer: plek.huisnummer.trim() || null,
+          woonplaats: plek.woonplaats.trim() || null,
+          provincie: plek.provincie.trim() || null,
+          lat: plek.lat,
+          lng: plek.lng,
+          verhuisleeftijd_weken: CONFIG.standaardVerhuisleeftijd,
+          soort,
+          // Standaard alvast "Huiskat" invullen (bij een gewoon nestje): zonder dit blijft het Ras-veld
+          // op de lege "Kies…" staan als een verkoper het nooit expliciet aanklikt (er is geen
+          // "Opslaan"-knop die dat afdwingt), en zonder ras verschijnt een nestje niet in het overzicht.
+          moeder_ras: soort === 'eigen' ? 'Huiskat' : null,
+        })
+        .select('id')
+        .single<{ id: string }>());
 
-    if (error || !nest) {
+      if (error || !nest) {
+        setBezig(false);
+        setFout(aanmaakFout(error));
+        return;
+      }
+
+      if (aantal > 0) {
+        await supabase.from('kittens').insert(
+          Array.from({ length: aantal }, (_, i) => ({
+            nest_id: nest.id,
+            naam: `Kitten ${i + 1}`,
+            volgorde: i,
+          })),
+        );
+      }
+      router.push(`/beheer/${nest.id}`);
+    } catch {
       setBezig(false);
-      setFout(nestjeMelding(error, 'Aanmaken lukte niet. Probeer het opnieuw.'));
-      return;
+      setFout(GEEN_ANTWOORD);
     }
-
-    if (aantal > 0) {
-      await supabase.from('kittens').insert(
-        Array.from({ length: aantal }, (_, i) => ({
-          nest_id: nest.id,
-          naam: `Kitten ${i + 1}`,
-          volgorde: i,
-        })),
-      );
-    }
-    router.push(`/beheer/${nest.id}`);
   }
 
   return (

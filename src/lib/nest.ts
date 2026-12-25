@@ -337,6 +337,17 @@ export function nestjeMelding(fout: { message?: string } | null | undefined, sta
   return i >= 0 ? m.slice(i + 7).trim() : standaard;
 }
 
+/** Foutmelding bij het aanmaken van een nestje of herplaatsing. De code erachter helpt als iemand ons mailt. */
+export const aanmaakFout = (fout: { message?: string; code?: string } | null | undefined) =>
+  nestjeMelding(
+    fout,
+    `Aanmaken lukte niet. Probeer het opnieuw. Blijft het misgaan? Mail nestje@kattenverzorging.com, dan helpen we je.${fout?.code ? ` (code ${fout.code})` : ''}`,
+  );
+
+/** Geen (of een te laat) antwoord: het nestje kan dan toch aangemaakt zijn, dus eerst laten kijken. */
+export const GEEN_ANTWOORD =
+  'We kregen geen antwoord, misschien viel je verbinding even weg. Kijk eerst bij “Mijn nestjes” of het er al staat, en probeer het anders opnieuw.';
+
 /**
  * Een herplaatsing van twee kittens die samen verhuizen heet "Flip en Floor" (zie
  * herplaatsingNaam): dan is het meervoud, "zoeken".
