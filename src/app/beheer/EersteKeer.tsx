@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { CONFIG } from '@/lib/config';
 import type { Profiel } from '@/lib/types';
 import OnboardingStepper, { ONBOARDING_STAPPEN } from '@/components/OnboardingStepper';
 import ProfielBasis from './ProfielBasis';
@@ -89,6 +90,15 @@ export default function EersteKeer({ profiel }: { profiel: Profiel | null }) {
           />
         </>
       )}
+
+      {/* Veel nieuwe accounts stopten op dit scherm (25 dec 2026): dan liever samen dan niet. Staat ook op de inlogpagina. */}
+      <p className="hint" style={{ marginTop: 18 }}>
+        Kom je er niet uit? Mail je foto&apos;s, de naam van de moeder en de geboortedatum naar{' '}
+        <a href={`mailto:${CONFIG.contactEmail}?subject=${encodeURIComponent('Hulp bij mijn nestje')}`}>
+          <strong>{CONFIG.contactEmail}</strong>
+        </a>
+        , dan zetten wij je pagina klaar.
+      </p>
     </main>
   );
 }
