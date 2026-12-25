@@ -20,13 +20,17 @@ export async function POST(req: Request) {
   if (!nestId || !isUuid(nestId)) return NextResponse.json({ gemeld: false }, { status: 400 });
 
   const db = adminClient();
-  const { data: n } = await db
+  const { data: n, error } = await db
     .from('nests')
     .select(
       'id, owner_id, slug, moeder_naam, woonplaats, provincie, moeder_ras, vader_ras, stamboom, stamboom_organisatie, cattery, vader_naam, soort, moeder_foto, in_overzicht, afgerond, controle_status, ter_controle_op, controle_gemeld_op, nieuw_gemeld_op',
     )
     .eq('id', nestId)
     .maybeSingle();
+  if (error) {
+    console.error('controle/melden: nestje lezen mislukt', error.message);
+    return NextResponse.json({ gemeld: false }, { status: 500 });
+  }
   if (!n || n.owner_id !== auth.user.id) return NextResponse.json({ gemeld: false }, { status: 403 });
 
   // Het allereerste nestje van een account (nog geen ander nestje op die naam) moet altijd langs de

@@ -231,7 +231,8 @@ create table public.nests (
   geboorte_bevestigd_op timestamp with time zone,
   richtprijs numeric(8,2),
   herplaatsing_reden text,
-  uitgelicht_tot timestamp with time zone
+  uitgelicht_tot timestamp with time zone,
+  nieuw_gemeld_op timestamp with time zone
 );
 alter table public.nests add constraint nests_slug_key UNIQUE (slug);
 alter table public.nests add constraint nests_pkey PRIMARY KEY (id);
@@ -1125,7 +1126,7 @@ begin
     new.controle_reden := old.controle_reden;
     new.gecontroleerd_op := old.gecontroleerd_op;
     if (lower(new.cattery), new.stamboom_organisatie) is distinct from (lower(old.cattery), old.stamboom_organisatie)
-       or (new.bewijs is not null and new.bewijs is distinct from old.bewijs) then
+       or (old.controle_status <> 'goedgekeurd' and new.bewijs is not null and new.bewijs is distinct from old.bewijs) then
       new.controle_status := 'wacht';
       new.controle_reden := null;
     end if;
@@ -1135,6 +1136,25 @@ begin
   map := 'cattery/' || new.owner_id::text || '/';
   if new.bewijs is not null and left(new.bewijs, length(map)) <> map then new.bewijs := null; end if;
   if new.foto is not null and left(new.foto, length(map)) <> map then new.foto := null; end if;
+
+  -- Al een goedgekeurd nestje met deze naam en vereniging? Dan meteen goed. Ligt er een bewijs, dan kijkt Nestje zelf.
+  if new.controle_status = 'wacht'
+     and new.bewijs is null
+     and nullif(trim(new.woonplaats), '') is not null
+     and nullif(trim(new.provincie), '') is not null
+     and cardinality(new.rassen) > 0
+     and exists (
+       select 1 from public.nests n
+       where n.owner_id = new.owner_id
+         and n.soort = 'eigen'
+         and n.stamboom is true
+         and n.controle_status = 'goedgekeurd'
+         and lower(trim(n.cattery)) = lower(new.cattery)
+         and lower(trim(n.stamboom_organisatie)) = lower(trim(new.stamboom_organisatie))
+     ) then
+    new.controle_status := 'goedgekeurd';
+    new.gecontroleerd_op := now();
+  end if;
   return new;
 end;
 $$;

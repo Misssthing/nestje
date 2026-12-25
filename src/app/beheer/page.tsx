@@ -48,7 +48,8 @@ function overzichtLabel(n: NestRij) {
 /** Aantal geüploade testuitslagen dat nog op de beheerder wacht. */
 async function aantalUitslagen() {
   const db = adminClient();
-  const wacht = [{ status: 'wacht' }];
+  // Als tekst: van een gewone array maakt supabase-js {[object Object]}, en dat is geen geldige json.
+  const wacht = JSON.stringify([{ status: 'wacht' }]);
   const [m, v] = await Promise.all([
     db.from('nests').select('id', { count: 'exact', head: true }).contains('moeder_testen', wacht),
     db.from('nests').select('id', { count: 'exact', head: true }).contains('vader_testen', wacht),
