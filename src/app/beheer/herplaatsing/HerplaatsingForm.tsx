@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { eerlijkVerplicht, HERPLAATSING_REDENEN, redenVerplicht } from '@/lib/herplaatsing';
-import { HERPLAATSING_MAX_JAAR, isKatHerplaatsing, samenWoord, nestjeMelding, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { HERPLAATSING_MAX_JAAR, isKatHerplaatsing, samenWoord, nestjeMelding, netjesRas, isBuitenland, nummerFout, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
 import PostcodeVeld, { type AdresWaarde } from '@/components/PostcodeVeld';
 import RasInput from '@/components/RasInput';
@@ -35,7 +35,7 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     // Eén ras-veld, net als bij een gewoon nestje (NestForm): mét stamboom de bevestigde rasnaam
     // (moeder_ras), zonder stamboom de eigen inschatting (vermoedelijk_ras).
     ras: nest.stamboom === true ? (nest.moeder_ras ?? '') : (nest.vermoedelijk_ras || nest.moeder_ras || ''),
-    whatsapp: toonNummer(nest.whatsapp_nummer),
+    whatsapp: toonNummer(nest.whatsapp_nummer, isBuitenland(nest)),
     prijs: nest.prijs != null ? String(nest.prijs) : '',
     richtprijs: nest.richtprijs != null ? String(nest.richtprijs) : '',
     herplaatsing_verhaal: nest.herplaatsing_verhaal ?? '',
@@ -107,8 +107,9 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
     }
     // Geen blokkade meer op een "echte" rasnaam zonder stamboom (zie NestForm): zonder stamboom is
     // dit gewoon de eigen inschatting van de verkoper, en verschijnt met het label "Zonder stamboom".
-    const nummer = v.whatsapp.trim() ? normaliseerNummer(v.whatsapp) : null;
-    if (v.whatsapp.trim() && !nummer) return stop('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
+    const nummerMelding = nummerFout(v.whatsapp, isBuitenland(adres));
+    if (nummerMelding) return stop(nummerMelding);
+    const nummer = normaliseerNummer(v.whatsapp);
     const prijs = !prijsOverleg && v.prijs.trim() ? Number(v.prijs.replace(',', '.')) : null;
     if (!prijsOverleg && v.prijs.trim() && (Number.isNaN(prijs) || (prijs ?? 0) < 0))
       return stop('Vul een geldige prijs in, of kies “In overleg”.');
@@ -200,8 +201,9 @@ export default function HerplaatsingForm({ nest, supabase, onOpgeslagen, openSta
   }, [opslaan]);
 
   function netjesNummer() {
-    const nummer = normaliseerNummer(v.whatsapp);
-    if (nummer) setV((s) => ({ ...s, whatsapp: toonNummer(nummer) }));
+    const buitenland = isBuitenland(adres);
+    const nummer = nummerFout(v.whatsapp, buitenland) ? null : normaliseerNummer(v.whatsapp);
+    if (nummer) setV((s) => ({ ...s, whatsapp: toonNummer(nummer, buitenland) }));
   }
 
   return (

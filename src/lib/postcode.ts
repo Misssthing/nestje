@@ -4,9 +4,12 @@
  * (server action), nooit rechtstreeks vanuit de browser: zie src/app/beheer/postcode-actions.ts.
  */
 
-import { PROVINCIES } from '@/lib/nest';
+import { lijktBuitenlandsePostcode, PROVINCIES } from '@/lib/nest';
 
 export type AdresResultaat = { woonplaats: string; provincie: string; lat: number | null; lng: number | null };
+
+/** `buitenland`: geen fout, maar uitleg. De verkoper kiest dan zelf woonplaats en land. */
+export type AdresFout = { fout: string; buitenland?: boolean };
 
 const PDOK_URL = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
 
@@ -33,9 +36,15 @@ type PdokDoc = {
 };
 
 /** Haalt woonplaats, provincie en coördinaten op bij een postcode + huisnummer. */
-export async function zoekAdres(postcode: string, huisnummer: string): Promise<AdresResultaat | { fout: string }> {
+export async function zoekAdres(postcode: string, huisnummer: string): Promise<AdresResultaat | AdresFout> {
   const schoon = normaliseerPostcode(postcode);
   const nr = huisnummer.trim().match(/^\d+/)?.[0];
+  if (!schoon && lijktBuitenlandsePostcode(postcode)) {
+    const uitleg = 'Woon je buiten Nederland? Vul hieronder je woonplaats in en kies je land.';
+    // Vier cijfers kan ook een Nederlandse postcode zijn waar de letters nog bij moeten.
+    const vier = /^\d{4}$/.test(postcode.replace(/\s+/g, ''));
+    return { fout: vier ? `${uitleg} Woon je in Nederland? Zet dan de twee letters achter je postcode, bijvoorbeeld 1012 JS.` : uitleg, buitenland: true };
+  }
   if (!schoon) return { fout: 'Dit lijkt geen geldige postcode (bijv. 1012 JS).' };
   if (!nr) return { fout: 'Vul een huisnummer in.' };
 

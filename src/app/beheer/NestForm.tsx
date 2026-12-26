@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MAX_DAGEN_VOORUIT, metTimeout, nestjeMelding, rasDelen, netjesRas, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
+  MAX_DAGEN_VOORUIT, metTimeout, nestjeMelding, rasDelen, netjesRas, isBuitenland, nummerFout, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
   vandaagISO, VERBODEN_RAS, vraagtStamboom,
 } from '@/lib/nest';
 import RasInput from '@/components/RasInput';
@@ -43,7 +43,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     moeder_naam: nest.moeder_naam,
     geboortedatum: nest.geboortedatum,
     verhuisleeftijd_weken: String(nest.verhuisleeftijd_weken),
-    whatsapp: toonNummer(nest.whatsapp_nummer),
+    whatsapp: toonNummer(nest.whatsapp_nummer, isBuitenland(nest)),
     over_moeder: nest.over_moeder ?? '',
     vader_naam: nest.vader_naam ?? '',
     // Nog geen eigen naam voor dit nestje ingevuld? Vul 'm dan alvast met de profielnaam, zodat die
@@ -125,8 +125,9 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (!v.geboortedatum) return stop('Vul de geboortedatum van de kittens in.');
     const uiterlijk = new Date(Date.now() + MAX_DAGEN_VOORUIT * 864e5).toISOString().slice(0, 10);
     if (v.geboortedatum > uiterlijk) return stop(`De uitgerekende datum mag maximaal ${MAX_DAGEN_VOORUIT} dagen vooruit liggen.`);
-    const nummer = v.whatsapp.trim() ? normaliseerNummer(v.whatsapp) : null;
-    if (v.whatsapp.trim() && !nummer) return stop('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
+    const nummerMelding = nummerFout(v.whatsapp, isBuitenland(adres));
+    if (nummerMelding) return stop(nummerMelding);
+    const nummer = normaliseerNummer(v.whatsapp);
     const weken = Number(v.verhuisleeftijd_weken);
     if (!Number.isInteger(weken) || weken < 12 || weken > 26) return stop('Kittens verhuizen volgens de huisregels op zijn vroegst na 12 weken. Kies tussen 12 en 26 weken. Onder het veld lees je waarom.');
     const kg = (t: string) => (t.trim() ? Number(t.replace(',', '.')) : null);
@@ -305,8 +306,9 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
   }
 
   function netjesNummer() {
-    const nummer = normaliseerNummer(v.whatsapp);
-    if (nummer) setV((s) => ({ ...s, whatsapp: toonNummer(nummer) }));
+    const buitenland = isBuitenland(adres);
+    const nummer = nummerFout(v.whatsapp, buitenland) ? null : normaliseerNummer(v.whatsapp);
+    if (nummer) setV((s) => ({ ...s, whatsapp: toonNummer(nummer, buitenland) }));
   }
 
   /** Stamboom op Ja: vul vereniging en catterynaam in als we die al kennen. Wat er al staat, blijft staan. */

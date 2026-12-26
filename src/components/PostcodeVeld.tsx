@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { metTimeout, PROVINCIES } from '@/lib/nest';
 import { haalAdresOp } from '@/app/beheer/postcode-actions';
+import type { AdresFout, AdresResultaat } from '@/lib/postcode';
 
 export type AdresWaarde = {
   postcode: string;
@@ -16,7 +17,7 @@ export type AdresWaarde = {
 const sleutel = (w: AdresWaarde) => `${w.postcode}|${w.huisnummer}`.replace(/\s+/g, '').toUpperCase();
 
 /** Zoekt het adres op; geeft altijd een antwoord, ook als de verbinding wegvalt of te traag is. */
-async function zoek(w: AdresWaarde) {
+async function zoek(w: AdresWaarde): Promise<AdresResultaat | AdresFout> {
   try {
     return await metTimeout(haalAdresOp(w.postcode, w.huisnummer), 8000);
   } catch {
@@ -44,6 +45,7 @@ export async function metWoonplaats(w: AdresWaarde): Promise<AdresWaarde> {
 export default function PostcodeVeld({ waarde, onChange }: { waarde: AdresWaarde; onChange: (w: AdresWaarde) => void }) {
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState('');
+  const [uitleg, setUitleg] = useState('');
   const [handmatig, setHandmatig] = useState(false);
   const laatste = useRef(waarde);
   useEffect(() => {
@@ -52,6 +54,7 @@ export default function PostcodeVeld({ waarde, onChange }: { waarde: AdresWaarde
 
   async function ophalen() {
     setFout('');
+    setUitleg('');
     // Nog maar één van de twee ingevuld: de verkoper is gewoon bezig, dus geen foutmelding.
     if (!waarde.postcode.trim() || !waarde.huisnummer.trim()) return;
     // Er staat al een woonplaats bij dit adres (gevonden of zelf ingevuld): niet overschrijven.
@@ -65,7 +68,8 @@ export default function PostcodeVeld({ waarde, onChange }: { waarde: AdresWaarde
     }
     setBezig(false);
     if ('fout' in res) {
-      setFout(res.fout);
+      if (res.buitenland) setUitleg(res.fout);
+      else setFout(res.fout);
       setHandmatig(true);
       return;
     }
@@ -108,6 +112,7 @@ export default function PostcodeVeld({ waarde, onChange }: { waarde: AdresWaarde
       </p>
       {bezig && <p className="hint">Adres opzoeken…</p>}
       {fout && <p className="fout">{fout}</p>}
+      {uitleg && <p className="hint" role="status" style={{ fontWeight: 600 }}>{uitleg}</p>}
       {waarde.woonplaats && !handmatig && (
         <p className="hint" style={{ fontWeight: 600 }}>
           Gevonden: {waarde.woonplaats}
@@ -122,7 +127,7 @@ export default function PostcodeVeld({ waarde, onChange }: { waarde: AdresWaarde
             <input value={waarde.woonplaats} onChange={(e) => onChange({ ...waarde, woonplaats: e.target.value })} maxLength={80} />
           </label>
           <label className="veld">
-            <span>Provincie</span>
+            <span>Provincie of land</span>
             <select value={waarde.provincie} onChange={(e) => onChange({ ...waarde, provincie: e.target.value })}>
               <option value="">Kies…</option>
               {PROVINCIES.map((p) => <option key={p} value={p}>{p}</option>)}

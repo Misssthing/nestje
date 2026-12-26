@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { HERPLAATSING_REDENEN } from '@/lib/herplaatsing';
-import { aanmaakFout, GEEN_ANTWOORD, HERPLAATSING_MIN_WEKEN, herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, vroegsteDatum, metTimeout, samenWoord, netjesRas, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
+import { aanmaakFout, GEEN_ANTWOORD, HERPLAATSING_MIN_WEKEN, herplaatsingLeeftijdFout, herplaatsingNaam, MAX_SAMEN, vroegsteDatum, metTimeout, samenWoord, netjesRas, isBuitenland, nummerFout, normaliseerNummer, RASSEN, toonNummer, vraagtStamboom } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
 import PostcodeVeld, { metWoonplaats, type AdresWaarde } from '@/components/PostcodeVeld';
 import RasInput from '@/components/RasInput';
@@ -79,8 +79,9 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
     }
     // Geen blokkade meer op een "echte" rasnaam zonder stamboom (zie NestForm): zonder stamboom is
     // dit gewoon de eigen inschatting van de verkoper, en verschijnt met het label "Zonder stamboom".
-    const nummer = whatsapp.trim() ? normaliseerNummer(whatsapp) : null;
-    if (whatsapp.trim() && !nummer) return setFout('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
+    const nummerMelding = nummerFout(whatsapp, isBuitenland(adres));
+    if (nummerMelding) return setFout(nummerMelding);
+    const nummer = normaliseerNummer(whatsapp);
     const prijsGetal = !prijsOverleg && prijs.trim() ? Number(prijs.replace(',', '.')) : null;
     if (!prijsOverleg && prijs.trim() && (Number.isNaN(prijsGetal) || (prijsGetal ?? 0) < 0))
       return setFout('Vul een geldige prijs in, of kies “In overleg”.');
@@ -288,8 +289,9 @@ export default function NieuwHerplaatsing({ eerste = false, heeftProfiel = true 
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
             onBlur={() => {
-              const n = normaliseerNummer(whatsapp);
-              if (n) setWhatsapp(toonNummer(n));
+              const buitenland = isBuitenland(adres);
+              const n = nummerFout(whatsapp, buitenland) ? null : normaliseerNummer(whatsapp);
+              if (n) setWhatsapp(toonNummer(n, buitenland));
             }}
           />
         </label>

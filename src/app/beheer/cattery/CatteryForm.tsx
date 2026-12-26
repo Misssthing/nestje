@@ -5,7 +5,7 @@ import { useToast } from '@/components/Toast';
 import { CONFIG, fotoUrl } from '@/lib/config';
 import { verkleinFoto } from '@/lib/foto';
 import { catteryMap, catteryMist, catteryStatus, MAX_CATTERY_RASSEN, zelfdeCattery, type CatteryProfiel, type CatteryUitNestje } from '@/lib/cattery';
-import { nestjeMelding, normaliseerNummer, ORGANISATIES_BEKEND, PROVINCIES, RASSEN_STAMBOOM, toonNummer } from '@/lib/nest';
+import { nestjeMelding, isBuitenland, nummerFout, normaliseerNummer, ORGANISATIES_BEKEND, PROVINCIES, RASSEN_STAMBOOM, toonNummer } from '@/lib/nest';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/browser';
 import { MAX_PDF, verkleinFoto as verkleinBewijs } from '@/lib/testen';
@@ -45,7 +45,7 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
     stamboom_organisatie: begin?.stamboom_organisatie ?? voorstel?.stamboom_organisatie ?? '',
     woonplaats: begin?.woonplaats ?? voorstel?.woonplaats ?? '',
     provincie: begin?.provincie ?? voorstel?.provincie ?? '',
-    whatsapp: toonNummer(begin ? begin.whatsapp_nummer : voorstel?.whatsapp_nummer ?? null),
+    whatsapp: toonNummer(begin ? begin.whatsapp_nummer : voorstel?.whatsapp_nummer ?? null, isBuitenland({ provincie: begin?.provincie ?? voorstel?.provincie })),
   });
   const [rassen, setRassen] = useState<string[]>(begin?.rassen ?? voorstel?.rassen ?? []);
   const [nieuwRas, setNieuwRas] = useState('');
@@ -130,8 +130,9 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
   async function opslaan(e: React.FormEvent) {
     e.preventDefault();
     if (!v.cattery.trim()) return setFout('Vul de naam van je cattery in.');
-    const nummer = v.whatsapp.trim() ? normaliseerNummer(v.whatsapp) : null;
-    if (v.whatsapp.trim() && !nummer) return setFout('Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.');
+    const nummerMelding = nummerFout(v.whatsapp, isBuitenland(v));
+    if (nummerMelding) return setFout(nummerMelding);
+    const nummer = normaliseerNummer(v.whatsapp);
     setFout('');
     setNetOpgeslagen(false);
     setBezig('opslaan');
@@ -260,7 +261,7 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
             <input value={v.woonplaats} onChange={zet('woonplaats')} maxLength={80} />
           </label>
           <label className="veld">
-            <span>Provincie <span className="verplicht" aria-hidden="true">*</span></span>
+            <span>Provincie of land <span className="verplicht" aria-hidden="true">*</span></span>
             <select value={v.provincie} onChange={zet('provincie')}>
               <option value="">Kies…</option>
               {PROVINCIES.map((p) => <option key={p} value={p}>{p}</option>)}

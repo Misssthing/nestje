@@ -112,15 +112,45 @@ export const STATUS_PUBLIEK: Record<Status, string> = {
 
 /** 06-12345678, +31 6 1234 5678, 0031... → 31612345678. Ongeldig → null. */
 export function normaliseerNummer(invoer: string): string | null {
-  let n = invoer.replace(/\D/g, '');
+  // "+49 (0)151 …": de nul tussen haakjes hoort niet bij het nummer als de landcode er al staat.
+  const metLandcode = heeftLandcode(invoer);
+  let n = (metLandcode ? invoer.replace(/\(0\)/, '') : invoer).replace(/\D/g, '');
   if (n.startsWith('00')) n = n.slice(2);
   else if (n.startsWith('0')) n = `31${n.slice(1)}`;
   return /^[1-9]\d{7,14}$/.test(n) ? n : null;
 }
 
-export function toonNummer(n: string | null) {
+/** Bij een buitenlands adres laten we de landcode altijd staan, ook bij een Nederlands nummer (+31…). */
+export function toonNummer(n: string | null, buitenland = false) {
   if (!n) return '';
-  return n.startsWith('31') ? `0${n.slice(2)}` : `+${n}`;
+  return n.startsWith('31') && !buitenland ? `0${n.slice(2)}` : `+${n}`;
+}
+
+const heeftLandcode = (invoer: string) => /^\s*\(?\s*(\+|00)/.test(invoer);
+
+/** Keuzes bij "Provincie of land" die niet in Nederland liggen. */
+const BUITENLAND = ['België', 'Duitsland', 'Spanje', 'Overig buitenland'];
+
+/** "47533", "B-2000", "D-47533": cijfers zonder Nederlandse letters erachter. */
+export const lijktBuitenlandsePostcode = (postcode: string) =>
+  /^([A-Z]{1,2}-?)?\d{4,5}$/i.test(postcode.replace(/\s+/g, ''));
+
+/** Het gekozen land telt; is er nog niets gekozen, dan kijken we naar de postcode. */
+export function isBuitenland(adres: { provincie?: string | null; postcode?: string | null }) {
+  if (adres.provincie) return BUITENLAND.includes(adres.provincie);
+  return lijktBuitenlandsePostcode(adres.postcode ?? '');
+}
+
+/**
+ * Een nummer als 0151… maken we Nederlands (+31), en dat klopt niet voor iemand in Duitsland of België.
+ * Daarom vragen we bij een buitenlands adres om de landcode. Geeft de melding, of null als het goed is.
+ */
+export function nummerFout(invoer: string, buitenland = false): string | null {
+  if (!invoer.trim()) return null;
+  if (buitenland && !heeftLandcode(invoer))
+    return 'Je woont buiten Nederland. Zet daarom de landcode voor je WhatsApp-nummer, bijvoorbeeld +49 151 23456789 (Duitsland) of +32 470 123456 (België). Is het een Nederlands nummer? Begin dan met +31.';
+  if (!normaliseerNummer(invoer)) return 'Dit WhatsApp-nummer klopt niet. Gebruik bijvoorbeeld 06 12345678.';
+  return null;
 }
 
 export function aantalKittens(n: number) {
@@ -130,7 +160,7 @@ export function aantalKittens(n: number) {
 export const PROVINCIES = [
   'Drenthe', 'Flevoland', 'Friesland', 'Gelderland', 'Groningen', 'Limburg',
   'Noord-Brabant', 'Noord-Holland', 'Overijssel', 'Utrecht', 'Zeeland', 'Zuid-Holland', 'België',
-  'Spanje', 'Overig buitenland',
+  'Duitsland', 'Spanje', 'Overig buitenland',
 ] as const;
 
 /** Zonder stamboom: deze drie mag iedereen kiezen. */
