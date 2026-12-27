@@ -146,8 +146,14 @@ export const EERSTE_DAGEN: Sectie[] = [
           "Maak in de eerste weken een kennismakingsafspraak bij de dierenarts. Neem het paspoort of entingsboekje mee.",
           "Kijk in het boekje wanneer de volgende enting en ontworming nodig zijn, en zet dat in je agenda.",
           "Zet de registratie van de chip op jouw naam bij de databank waar de chip is geregistreerd. Vraag de verkoper welke dat is.",
-          "Bespreek met de dierenarts wanneer castratie of sterilisatie verstandig is."
+          "Bespreek meteen wanneer je kitten gecastreerd of gesteriliseerd kan worden. Vaak is dat tussen vier en zes maanden. Een kitten kan al vanaf ongeveer vier maanden vruchtbaar zijn."
         ]
+      },
+      {
+        "soort": "link",
+        "tekst": "Wanneer, waarom en wat kost het?",
+        "label": "Je kitten laten castreren of steriliseren",
+        "href": "/kitten-castreren-steriliseren"
       }
     ]
   },

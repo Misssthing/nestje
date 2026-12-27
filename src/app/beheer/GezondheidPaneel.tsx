@@ -53,6 +53,13 @@ export default function GezondheidPaneel({ nest, supabase, onNest }: Props) {
 
       <h3 className="gv-sub">Gezondheid</h3>
       <div className="gv-lijst">{GEZONDHEID_NEST.map(([v, l]) => vink(v, l))}</div>
+      {!nest.gecastreerd && (
+        <p className="hint" style={{ marginTop: 10 }}>
+          Verhuizen de kittens niet gecastreerd of gesteriliseerd? Bespreek met de koper wanneer het gebeurt, en zet het in de
+          koopovereenkomst.{' '}
+          <a href="/kitten-castreren-steriliseren" target="_blank" rel="noopener">Uitleg om door te sturen ↗</a>
+        </p>
+      )}
       <details className="waarom">
         <summary>Waarom gechipt en ingeënt voordat een kitten verhuist?</summary>
         <p>

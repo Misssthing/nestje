@@ -39,6 +39,15 @@ export const KENNISCENTRUM_ARTIKELEN: KennisArtikel[] = [
     bijgewerkt: '2026-12-08',
   },
   {
+    titel: 'Je kitten laten castreren of steriliseren: wanneer en waarom?',
+    intro: 'Een kitten kan al vanaf ongeveer vier maanden vruchtbaar zijn. Over het juiste moment, de ingreep en de kosten.',
+    href: '/kitten-castreren-steriliseren',
+    afbeelding: '/kenniscentrum/castreren-steriliseren.jpg',
+    auteur: 'lisette',
+    gepubliceerd: '2026-12-27',
+    bijgewerkt: '2026-12-27',
+  },
+  {
     titel: 'Gezondheidstesten bij kittens, uitgelegd',
     intro: 'DNA-test of hartecho? Wat betekent "Drager"? En is een getest ouderdier een garantie voor de kitten zelf?',
     href: '/gezondheidstesten-kittens',
@@ -72,7 +81,7 @@ export const KENNISCENTRUM_ARTIKELEN: KennisArtikel[] = [
     afbeelding: '/kenniscentrum/eerste-dagen.jpg',
     auteur: 'lisette',
     gepubliceerd: '2026-11-13',
-    bijgewerkt: '2026-12-08',
+    bijgewerkt: '2026-12-27',
   },
   {
     titel: 'Een kat of kitten herplaatsen',

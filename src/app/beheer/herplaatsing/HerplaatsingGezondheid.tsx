@@ -47,6 +47,13 @@ export default function HerplaatsingGezondheid({ nest, supabase, onNest, aantal 
       </p>
 
       <div className="gv-lijst">{GEZONDHEID_NEST.map(([v, l]) => vink(v, l))}</div>
+      {!nest.gecastreerd && !isKatHerplaatsing(nest) && (
+        <p className="hint" style={{ marginTop: 10 }}>
+          Nog niet gecastreerd of gesteriliseerd? Bespreek met de nieuwe eigenaar wanneer het gebeurt, en zet het in de
+          overeenkomst.{' '}
+          <a href="/kitten-castreren-steriliseren" target="_blank" rel="noopener">Uitleg om door te sturen ↗</a>
+        </p>
+      )}
       <details className="waarom">
         <summary>Waarom gechipt en ingeënt?</summary>
         <p>

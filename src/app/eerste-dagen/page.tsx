@@ -53,7 +53,11 @@ export default function EersteDagen() {
             ) : b.soort === 'link' ? (
               <p key={i} className="ed-tip">
                 {b.tekst}{' '}
-                <a href={metUtm(b.href, 'eerste-dagen', 'tekst')} target="_blank" rel="noopener">{b.label} ↗</a>
+                {b.href.startsWith('/') ? (
+                  <Link href={b.href}>{b.label} →</Link>
+                ) : (
+                  <a href={metUtm(b.href, 'eerste-dagen', 'tekst')} target="_blank" rel="noopener">{b.label} ↗</a>
+                )}
               </p>
             ) : (
               <ul key={i}>

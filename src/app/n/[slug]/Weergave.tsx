@@ -785,6 +785,12 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               ) : (
                 <li>Een kitten verhuist op zijn vroegst na 12 weken. Vraag of het gechipt en ingeënt is, en vraag naar het vaccinatieboekje.</li>
               )}
+              {!kat && !extra?.gecastreerd && (
+                <li>
+                  Vraag wat er is afgesproken over castreren of steriliseren. Een kitten kan al vanaf ongeveer vier maanden vruchtbaar zijn.{' '}
+                  <Link href="/kitten-castreren-steriliseren">Lees wanneer en waarom</Link>.
+                </li>
+              )}
               {nest.stamboom === true && !herplaatsing && <li>Vraag naar de stamboompapieren van beide ouders, en wanneer je de stamboom van je kitten krijgt.</li>}
               {nest.stamboom === true && herplaatsing && <li>Vraag naar het stamboombewijs van {kat ? 'deze kat' : 'dit kitten'}.</li>}
               <li>Betaal nooit vooruit aan iemand die je niet hebt ontmoet.</li>
@@ -821,6 +827,12 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
                   <strong>Afspraken op papier:</strong> zet de prijs, de gezondheid en wat er gebeurt als het niet lukt in een{' '}
                   <Link href="/koopovereenkomst-kitten">overeenkomst</Link>.
                 </li>
+                {!kat && !extra?.gecastreerd && (
+                  <li>
+                    <strong>Op tijd castreren of steriliseren:</strong> een kitten kan al vanaf ongeveer vier maanden vruchtbaar
+                    zijn. <Link href="/kitten-castreren-steriliseren">Lees wanneer en waarom</Link>.
+                  </li>
+                )}
               </ul>
               <p className="hint" style={{ marginBottom: 0 }}>
                 Voor daarna: <Link href="/eerste-dagen">de eerste dagen met je {dier}</Link>. Lees ook de{' '}
