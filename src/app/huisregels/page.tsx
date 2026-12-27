@@ -29,6 +29,12 @@ export default function Huisregels() {
           Wat je regelt, vink je aan bij “Gezondheid en vertrouwen”. Kopers zien dat op je pagina, en het geeft ze vertrouwen.
           Is iets nog niet geregeld als een kitten verhuist? Spreek dan met de koper af wie het regelt, en wanneer.
         </p>
+        <p>
+          We vragen je ook om castreren of steriliseren met de koper te bespreken. Een kitten kan al vanaf ongeveer vier maanden
+          vruchtbaar zijn. Spreek af wie het regelt en wanneer, en zet het in de{' '}
+          <Link href="/koopovereenkomst-kitten">koopovereenkomst</Link>. Gaat een kitten naar een fokker om mee te fokken, leg dat
+          dan ook vast. Lees meer over <Link href="/kitten-castreren-steriliseren">castreren en steriliseren</Link>.
+        </p>
 
         <h2>2. Niet te jong</h2>
         <p>
