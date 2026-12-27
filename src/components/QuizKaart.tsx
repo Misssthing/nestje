@@ -1,8 +1,8 @@
 import { metUtm } from '@/lib/config';
 
-/** De kerstquiz op quiz.kattenverzorging.com. Na QUIZ_TOT verdwijnt de kaart vanzelf uit het overzicht. */
+/** De nieuwjaarsquiz op quiz.kattenverzorging.com. Na QUIZ_TOT verdwijnt de kaart vanzelf uit het overzicht. */
 export const QUIZ_URL = 'https://quiz.kattenverzorging.com/';
-const QUIZ_FOTO = 'https://quiz.kattenverzorging.com/rassen/ragdoll.jpg';
+const QUIZ_FOTO = 'https://quiz.kattenverzorging.com/rassen/winter/ragdoll.jpg';
 const QUIZ_TOT = new Date('2027-01-07T00:00:00+01:00');
 
 /** Na hoeveel nestkaarten de quizkaart komt (in het eerste blok). */
@@ -12,15 +12,15 @@ export function quizActief(nu = new Date()) {
   return nu < QUIZ_TOT;
 }
 
-/** Kaart in de stijl van een nestkaart die naar de kerstquiz linkt. */
+/** Kaart in de stijl van een nestkaart die naar de nieuwjaarsquiz linkt. */
 export default function QuizKaart() {
-  const href = metUtm(QUIZ_URL, 'kerstquiz', 'overzicht-kaart');
+  const href = metUtm(QUIZ_URL, 'nieuwjaarsquiz', 'overzicht-kaart');
   return (
     <article className="nkaart quizkaart">
       <a href={href} className="nkaart-media" target="_blank" rel="noopener" tabIndex={-1} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="quizkaart-foto" src={QUIZ_FOTO} alt="" loading="lazy" />
-        <span className="nkaart-badge quizkaart-badge">Kerstquiz</span>
+        <span className="nkaart-badge quizkaart-badge">Nieuwjaarsquiz</span>
       </a>
       <a href={href} className="nkaart-tekst" target="_blank" rel="noopener">
         <span className="nkaart-label quizkaart-label">1 minuut · 7 vragen</span>
