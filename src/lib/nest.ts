@@ -169,7 +169,7 @@ export const RASSEN_ALGEMEEN = ['Huiskat', 'Kruising', 'Europese korthaar'];
 /** Rassen met stamboom, op alfabet. Naaktkatten en katten met vouworen staan er bewust niet in (fokverbod). */
 export const RASSEN_STAMBOOM = [
   'Abessijn', 'American Curl', 'Amerikaanse korthaar', 'Asian', 'Australian Mist', 'Balinees', 'Bengaal', 'Bombay',
-  'Brits korthaar', 'Brits langhaar', 'Burmees', 'Burmilla', 'Chartreux', 'Cornish rex', 'Devon rex',
+  'Brits korthaar', 'Brits langhaar', 'Burmees', 'Burmilla', 'Chartreux', 'Cherubim', 'Cornish rex', 'Devon rex',
   'Egyptische mau', 'Exotic', 'German rex', 'Havana', 'Heilige Birmaan', 'Japanse bobtail', 'Khao Manee', 'Korat',
   'Kurilen bobtail', 'LaPerm', 'Maine Coon', 'Nebelung', 'Neva Masquerade', 'Noorse boskat', 'Ocicat',
   'Oosterse korthaar', 'Oosterse langhaar', 'Perzisch', 'Ragamuffin', 'Ragdoll', 'Russisch blauw', 'Savannah',
@@ -202,14 +202,20 @@ export const RAS_ALIASSEN: Record<string, string> = {
   'neva masquerade siberische kat': 'Neva Masquerade', 'neva masquerade (siberische kat)': 'Neva Masquerade',
   'huis kat': 'Huiskat', 'gewone huiskat': 'Huiskat', 'russisch blauwe': 'Russisch blauw', okh: 'Oosterse korthaar',
   'duitse rex': 'German rex', 'deutsch rex': 'German rex', 'german rex kat': 'German rex',
+  // Cherubim is verwant aan de Ragdoll en wordt vaak samen met die naam getypt. Via RAS_OOK_BIJ staat het
+  // nestje toch ook bij het filter "Ragdoll".
+  cherubims: 'Cherubim', cherubin: 'Cherubim', 'cherubim kat': 'Cherubim', 'cherubim cat': 'Cherubim',
+  'cherubim ragdoll': 'Cherubim', 'ragdoll cherubim': 'Cherubim', 'ragdoll (cherubim)': 'Cherubim', 'cherubim (ragdoll)': 'Cherubim',
   'amerikaanse curl': 'American Curl', americancurl: 'American Curl', 'american curl shorthair': 'American Curl', 'american curl longhair': 'American Curl',
 };
 
 /** Rassen die bij het rasfilter van een verwant ras ook meetellen. Neva Masquerade is bij FIFe een eigen ras,
  *  maar bij TICA/WCF een Siberische kat colourpoint: een koper die op "Siberische kat" zoekt, ziet ze dus ook.
- *  Andersom niet: wie op "Neva Masquerade" zoekt, wil alleen de colourpoints. Sleutels in kleine letters. */
+ *  Andersom niet: wie op "Neva Masquerade" zoekt, wil alleen de colourpoints. Hetzelfde geldt voor
+ *  Cherubim bij de Ragdoll. Sleutels in kleine letters. */
 export const RAS_OOK_BIJ: Record<string, string[]> = {
   'siberische kat': ['Neva Masquerade'],
+  ragdoll: ['Cherubim'],
 };
 
 /** Alle rassen (kleine letters) die bij het filter op dit ras horen: het ras zelf plus de verwante rassen. */

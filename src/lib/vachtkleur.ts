@@ -37,9 +37,13 @@ export const VACHTKLEUREN: VachtKleur[] = [
   { id: 'chocolade', label: 'Chocolade', woord: 'chocolade', plek: 1, meer: true, bijzonder: true, ook: ['choco', 'chocolate'] },
   { id: 'lilac', label: 'Lilac', woord: 'lilac', plek: 1, meer: true, bijzonder: true, ook: ['lila'] },
   { id: 'cinnamon', label: 'Cinnamon', woord: 'cinnamon', plek: 1, meer: true, bijzonder: true, ook: ['kaneel'] },
-  // Seal is altijd colourpoint: vachtZin zet dat woord er vanzelf bij (zie metSealPoint).
+  // Seal is colourpoint, tenzij er mink, sepia of solid bij staat: vachtZin zet het woord er vanzelf bij (zie metSealPoint).
   { id: 'seal', label: 'Seal', woord: 'seal', plek: 1, meer: true, bijzonder: true },
   { id: 'colourpoint', label: 'Colourpoint', woord: 'colourpoint', plek: 3, meer: true, bijzonder: true, ook: ['colorpoint', 'point'] },
+  // Mink, sepia en solid (o.a. Cherubim en Tonkinees) komen in plaats van colourpoint, nooit ernaast.
+  { id: 'mink', label: 'Mink', woord: 'mink', plek: 3, meer: true, bijzonder: true },
+  { id: 'sepia', label: 'Sepia', woord: 'sepia', plek: 3, meer: true, bijzonder: true },
+  { id: 'solid', label: 'Solid', woord: 'solid', plek: 3, meer: true },
   { id: 'zilver', label: 'Zilver', woord: 'zilver', plek: 2, meer: true, bijzonder: true, ook: ['silver'] },
   { id: 'goud', label: 'Goud', woord: 'goud', plek: 2, meer: true, bijzonder: true, ook: ['golden', 'gold'] },
   { id: 'smoke', label: 'Smoke', woord: 'smoke', plek: 2, meer: true, bijzonder: true },
@@ -52,17 +56,29 @@ export const MAX_VACHTKLEUREN = 3;
 
 const PER_ID = new Map(VACHTKLEUREN.map((k) => [k.id, k]));
 
-/** Bij seal hoort colourpoint; in de lijst met ids staat dan alleen "seal", zodat het voor één kleur telt. */
-const zonderDubbelePoint = (ids: string[]) => (ids.includes('seal') ? ids.filter((id) => id !== 'colourpoint') : ids);
+/** Deze komen in plaats van colourpoint: een kat is het een of het ander. */
+const GEEN_POINT = ['mink', 'sepia', 'solid'];
+const heeftGeenPoint = (ids: string[]) => ids.some((id) => GEEN_POINT.includes(id));
 
-/** De ids zoals je ze ziet (knoppen, labels): bij seal ook colourpoint. */
+/** Colourpoint weglaten als het vanzelf bij seal hoort (telt dan voor één kleur) of als mink, sepia of solid gekozen is. */
+const zonderDubbelePoint = (ids: string[]) =>
+  ids.includes('seal') || heeftGeenPoint(ids) ? ids.filter((id) => id !== 'colourpoint') : ids;
+
+/** De ids zoals je ze ziet (knoppen, labels): bij seal ook colourpoint, behalve bij mink, sepia of solid. */
 export const metSealPoint = (ids: string[]) =>
-  ids.includes('seal') && !ids.includes('colourpoint') ? [...ids, 'colourpoint'] : ids;
+  ids.includes('seal') && !ids.includes('colourpoint') && !heeftGeenPoint(ids) ? [...ids, 'colourpoint'] : ids;
 
-/** Eén knop aan of uit klikken. Colourpoint uitzetten zet ook seal uit: seal zonder colourpoint bestaat niet. */
+/**
+ * Eén knop aan of uit klikken. Colourpoint, mink, sepia en solid vervangen elkaar. Colourpoint uitzetten bij
+ * seal zet ook seal uit: seal zonder mink, sepia of solid is altijd colourpoint.
+ */
 export function wisselVachtKleur(ids: string[], id: string): string[] {
   if (ids.includes(id)) return ids.filter((x) => x !== id);
-  if (id === 'colourpoint' && ids.includes('seal')) return ids.filter((x) => x !== 'seal');
+  if (id === 'colourpoint' && metSealPoint(ids).includes('colourpoint')) return ids.filter((x) => x !== 'seal');
+  if (id === 'colourpoint' || GEEN_POINT.includes(id)) {
+    const rest = ids.filter((x) => x !== 'colourpoint' && !GEEN_POINT.includes(x));
+    return zonderDubbelePoint([...rest, id]);
+  }
   return zonderDubbelePoint([...ids, id]);
 }
 
