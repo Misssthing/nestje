@@ -19,7 +19,7 @@ import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
 import { createPublicClient } from '@/lib/supabase/public';
 import { heeftBekekenTest, registerNaam, veiligeLink, type TestMetBewijs } from '@/lib/testen';
-import { GEZONDHEID_NEST, vertrouwenHerplaatsing, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
+import { GEZONDHEID_NEST, toonCastratieAfspraak, vertrouwenHerplaatsing, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
 
 type Extra = Partial<Record<VertrouwenVeld, boolean>> & {
   cattery_gecontroleerd?: boolean;
@@ -136,7 +136,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
   const extra = await haalExtra(nest, profiel?.profiel_slug ?? null);
   const gezondheid = GEZONDHEID_NEST.filter(([v]) => extra?.[v]);
   const vertrouwenVelden = nest.soort === 'herplaatsing' ? vertrouwenHerplaatsing(kat, kittens.length) : VERTROUWEN_NEST;
-  const vertrouwen = vertrouwenVelden.filter(([v]) => extra?.[v] && !(v === 'stamboom_papieren' && nest.stamboom !== true));
+  const vertrouwen = vertrouwenVelden.filter(([v]) => extra?.[v] && !(v === 'stamboom_papieren' && nest.stamboom !== true) && !(v === 'castratie_afspraak' && !toonCastratieAfspraak(extra)));
   // Zonder stamboom wordt een echte rasnaam hier serverside al teruggebracht tot "Huiskat" (zie
   // nestje_ras_openbaar in de database) — maar dat woord hoort hier niet thuis als de verkoper zelf
   // via "Lijkt op" al een inschatting heeft gegeven: dan laten we het ras hier gewoon weg (de

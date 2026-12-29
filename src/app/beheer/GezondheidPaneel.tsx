@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useToast } from '@/components/Toast';
 import { metTimeout } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
-import { GEZONDHEID_NEST, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
+import { GEZONDHEID_NEST, VERTROUWEN_NEST, toonCastratieAfspraak, type VertrouwenVeld } from '@/lib/vertrouwen';
 
 type Props = { nest: Nest; supabase: SupabaseClient; onNest: (patch: Partial<Nest>) => void };
 
@@ -39,6 +39,7 @@ export default function GezondheidPaneel({ nest, supabase, onNest }: Props) {
 
   const vertrouwen = VERTROUWEN_NEST.filter(([v]) => {
     if (v === 'stamboom_papieren') return nest.stamboom === true;
+    if (v === 'castratie_afspraak') return toonCastratieAfspraak(nest);
     if (v === 'ouders_te_zien') return nest.soort !== 'vondeling';
     return true;
   });
@@ -56,7 +57,7 @@ export default function GezondheidPaneel({ nest, supabase, onNest }: Props) {
       {!nest.gecastreerd && (
         <p className="hint" style={{ marginTop: 10 }}>
           Verhuizen de kittens niet gecastreerd of gesteriliseerd? Bespreek met de koper wanneer het gebeurt, en zet het in de
-          koopovereenkomst.{' '}
+          koopovereenkomst. Vink het daarna hieronder aan, dan zien kopers het ook.{' '}
           <a href="/kitten-castreren-steriliseren" target="_blank" rel="noopener">Uitleg om door te sturen ↗</a>
         </p>
       )}

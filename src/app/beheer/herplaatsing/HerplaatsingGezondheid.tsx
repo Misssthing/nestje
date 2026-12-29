@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useToast } from '@/components/Toast';
 import { isKatHerplaatsing } from '@/lib/nest';
 import type { Nest } from '@/lib/types';
-import { GEZONDHEID_NEST, vertrouwenHerplaatsing, type VertrouwenVeld } from '@/lib/vertrouwen';
+import { GEZONDHEID_NEST, vertrouwenHerplaatsing, toonCastratieAfspraak, type VertrouwenVeld } from '@/lib/vertrouwen';
 
 type Props = { nest: Nest; supabase: SupabaseClient; onNest: (patch: Partial<Nest>) => void; aantal: number };
 
@@ -37,7 +37,11 @@ export default function HerplaatsingGezondheid({ nest, supabase, onNest, aantal 
     );
   };
 
-  const kennismaken = vertrouwenHerplaatsing(isKatHerplaatsing(nest), aantal).filter(([v]) => v !== 'stamboom_papieren' || nest.stamboom === true);
+  const kennismaken = vertrouwenHerplaatsing(isKatHerplaatsing(nest), aantal).filter(([v]) => {
+    if (v === 'stamboom_papieren') return nest.stamboom === true;
+    if (v === 'castratie_afspraak') return toonCastratieAfspraak(nest);
+    return true;
+  });
 
   return (
     <section className="panel" id="sectie-gezondheid" aria-labelledby="gv-kop">

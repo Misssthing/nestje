@@ -211,6 +211,7 @@ create table public.nests (
   verkoper_tekst text,
   vermoedelijk_ras text,
   niet_voor_fok boolean,
+  castratie_afspraak boolean default false not null,
   stamboom_bewijs text,
   stamboom_bewijs_reden text,
   zelf_gemaild_op timestamp with time zone,
@@ -1485,7 +1486,8 @@ create or replace view public.openbare_nesten with (security_invoker=false) as
     niet_voor_fok,
     nestje_vrijgegeven(id) AS vrijgegeven,
     verkoper_tekst,
-    herplaatsing_reden
+    herplaatsing_reden,
+    castratie_afspraak
    FROM nests n
   WHERE (verwijderd_op IS NULL);
 

@@ -3,7 +3,8 @@ import type { Nest } from '@/lib/types';
 
 export type VertrouwenVeld =
   | 'dierenarts' | 'enting1' | 'enting2' | 'ontwormd' | 'ontvlooid' | 'gechipt' | 'paspoort' | 'gecastreerd'
-  | 'stamboom_papieren' | 'koopovereenkomst' | 'gesocialiseerd' | 'ouders_te_zien' | 'bezoek_mogelijk' | 'niet_voor_fok';
+  | 'stamboom_papieren' | 'koopovereenkomst' | 'gesocialiseerd' | 'ouders_te_zien' | 'bezoek_mogelijk' | 'niet_voor_fok'
+  | 'castratie_afspraak';
 
 /** Gezondheid: hangt af van "al gedaan" of "bij verhuizing" */
 export const GEZONDHEID_NEST: [VertrouwenVeld, string][] = [
@@ -23,6 +24,7 @@ export const VERTROUWEN_NEST: [VertrouwenVeld, string][] = [
   ['bezoek_mogelijk', 'Je kunt eerst komen kijken of videobellen'],
   ['gesocialiseerd', 'Opgegroeid in huis, gewend aan mensen'],
   ['koopovereenkomst', 'Met koopovereenkomst'],
+  ['castratie_afspraak', 'Afspraak over castreren of steriliseren in de koopovereenkomst'],
   ['stamboom_papieren', 'Stamboompapieren gaan mee'],
   ['niet_voor_fok', 'Niet bestemd voor de fok'],
 ];
@@ -36,11 +38,15 @@ export const vertrouwenHerplaatsing = (kat: boolean, aantal = 1): [VertrouwenVel
   ['bezoek_mogelijk', 'Je kunt eerst komen kijken of videobellen'],
   ['gesocialiseerd', 'Opgegroeid in huis, gewend aan mensen'],
   ['koopovereenkomst', 'Met koopovereenkomst'],
+  ['castratie_afspraak', 'Afspraak over castreren of steriliseren in de koopovereenkomst'],
   ['stamboom_papieren', 'Stamboompapieren gaan mee'],
   ['niet_voor_fok', 'Niet bestemd voor de fok'],
 ];
 
 export const ALLE_VELDEN = [...GEZONDHEID_NEST, ...VERTROUWEN_NEST].map(([v]) => v);
+
+/** De afspraak over castreren is overbodig als de kittens al gecastreerd of gesteriliseerd verhuizen. */
+export const toonCastratieAfspraak = (n: { gecastreerd?: boolean }) => !n.gecastreerd;
 
 /** Gechipt en minstens de 1e enting aangevinkt? Aanbevolen, niet verplicht: zonder krijgt de verkoper bij Verhuisd alleen een vriendelijke vraag. */
 export const magVerhuizen = (n: Pick<Nest, 'gechipt' | 'enting1'>) => Boolean(n.gechipt && n.enting1);
