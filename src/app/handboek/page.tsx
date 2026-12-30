@@ -107,7 +107,7 @@ export default function Handboek() {
       </ul>
       <p>
         Met het aanmaken ga je akkoord met de <Link href="/huisregels">huisregels</Link>, zoals verhuizen op zijn
-        vroegst na 12 weken en een echte foto van de moeder.
+        vroegst na 13 weken en een echte foto van de moeder.
       </p>
 
       <h2 id="stap-compleet">5. Stap 3: je nestje compleet maken</h2>
@@ -416,7 +416,7 @@ export default function Handboek() {
         <Link href="/kat-herplaatsen">Een kat of kitten herplaatsen</Link>.
       </p>
       <p>
-        Herplaatsen kan voor kittens vanaf 12 weken en voor volwassen katten. Vanaf een jaar oud heet het op de pagina
+        Herplaatsen kan voor kittens vanaf 13 weken en voor volwassen katten. Vanaf een jaar oud heet het op de pagina
         “kat” in plaats van “kitten”, en staat de leeftijd in maanden of jaren. Weet je de geboortedatum niet precies? Vul
         dan een schatting in.
       </p>

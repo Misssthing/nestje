@@ -783,7 +783,7 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
               {kat ? (
                 <li>Vraag of de kat gechipt, ingeënt en gecastreerd of gesteriliseerd is, en vraag naar het vaccinatieboekje en eventuele medische bijzonderheden.</li>
               ) : (
-                <li>Een kitten verhuist op zijn vroegst na 12 weken. Vraag of het gechipt en ingeënt is, en vraag naar het vaccinatieboekje.</li>
+                <li>Een kitten verhuist op zijn vroegst na 13 weken. Vraag of het gechipt en ingeënt is, en vraag naar het vaccinatieboekje.</li>
               )}
               {!kat && !extra?.gecastreerd && (
                 <li>

@@ -5,7 +5,7 @@ import { fotoUrl } from '@/lib/config';
 import { ARCHIEF_NA_DAGEN, genegeerdActief, isAdmin, stamboomCompleet } from '@/lib/controle';
 import { controleLijsten, dagenGeleden, laatsteWijziging } from '@/lib/controleLijst';
 import { castratieVerwacht, eerlijkCompleet, eerlijkVerplicht, HERPLAATSING_PRIJS_SIGNAAL, redenVerplicht } from '@/lib/herplaatsing';
-import { aftelling, dagen, datumNL, maandJaarNL, nestTitel, rasDelen, RASSEN, rasTekst, vraagtStamboom } from '@/lib/nest';
+import { aftelling, dagen, datumNL, maandJaarNL, nestTitel, rasDelen, RASSEN, rasTekst, VERHUIS_MIN_WEKEN, vraagtStamboom } from '@/lib/nest';
 import { registerNaam, UITSLAG_BUCKET, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/server';
@@ -37,7 +37,7 @@ type Rij = {
 const SNELLE_REDENEN = [
   'Voeg een foto toe van de echte moeder, het liefst samen met haar kittens.',
   'Een rasnaam mag alleen met stamboom. Vul de stamboomgegevens in, of kies Huiskat of Kruising.',
-  'De kittens verhuizen te vroeg. Volgens de huisregels is dat op zijn vroegst na 12 weken.',
+  'De kittens verhuizen te vroeg. Volgens de huisregels is dat op zijn vroegst na 13 weken.',
   'Deze moeder heeft volgens onze gegevens te veel nestjes in korte tijd (huisregel: max. 2 per 12 maanden).',
   'We konden je cattery niet terugvinden. Upload bij "Stamboomgegevens en testen" een bewijs dat je dit jaar nog lid bent van de rasvereniging (bijv. contributiebewijs of ledenpas), dan bekijken we het.',
 ];
@@ -534,7 +534,7 @@ function Kaart({ r, i, gc }: {
     r.soort === 'eigen' && !r.moeder_ras?.trim()
       ? 'Geen ras ingevuld (alleen “Kittens lijken op” telt niet) — dit nestje verschijnt hierdoor niet in het overzicht'
       : '',
-    r.verhuisleeftijd_weken < 12 ? `Verhuisleeftijd ${r.verhuisleeftijd_weken} weken` : '',
+    r.soort !== 'herplaatsing' && r.verhuisleeftijd_weken < VERHUIS_MIN_WEKEN ? `Verhuisleeftijd ${r.verhuisleeftijd_weken} weken` : '',
     i.nestjes > 4 ? `${i.nestjes} nestjes in 12 maanden bij deze verkoper` : '',
     i.fotoNestjes > 0 ? `Dezelfde foto (moeder of kitten) staat ook bij ${i.fotoNestjes} ander${i.fotoNestjes === 1 ? '' : 'e'} nestje${i.fotoNestjes === 1 ? '' : 's'}` : '',
     i.whatsappNestjes ? `Dit WhatsApp-nummer staat ook bij ${i.whatsappNestjes} ander${i.whatsappNestjes === 1 ? '' : 'e'} account${i.whatsappNestjes === 1 ? '' : 's'}` : '',

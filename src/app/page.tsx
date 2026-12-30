@@ -9,7 +9,7 @@ export default function Start() {
       </div>
       <h1>Een goede match voor je kitten</h1>
       <p className="lead">
-        Eén link met foto's, wie nog vrij is en wanneer ze mogen verhuizen. Raskatten met stamboom, pas verhuizen na 12 weken,
+        Eén link met foto's, wie nog vrij is en wanneer ze mogen verhuizen. Raskatten met stamboom, pas verhuizen na 13 weken,
         het liefst gechipt en ingeënt, en de mogelijkheid voor kopers om eerst iets over zichzelf te vertellen. Zo vindt elke kitten zijn juiste toekomstige personeel.
       </p>
       <Link href="/verkopen" className="btn primary">Plaats gratis je kittens</Link>

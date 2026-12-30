@@ -180,7 +180,7 @@ export default function NieuwNestje({ eerste = false, profielNaam = null, whatsa
         <p className="afspraak-noot">
           <span aria-hidden="true">✓</span>
           <span>
-            Op Nestje verhuizen kittens vanaf 12 weken, met duidelijke afspraken tussen jou en de koper. Zo weet iedereen
+            Op Nestje verhuizen kittens vanaf 13 weken, met duidelijke afspraken tussen jou en de koper. Zo weet iedereen
             waar hij aan toe is. Meer in de <a href="/huisregels">huisregels</a>.
           </span>
         </p>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   MAX_DAGEN_VOORUIT, metTimeout, nestjeMelding, rasDelen, netjesRas, isBuitenland, nummerFout, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN, RASSEN_ALGEMEEN, RASSEN_STAMBOOM, toonNummer,
   vandaagISO, VERBODEN_RAS, vraagtStamboom,
+  VERHUIS_MIN_WEKEN,
 } from '@/lib/nest';
 import RasInput from '@/components/RasInput';
 import TestenLijst from './TestenLijst';
@@ -39,6 +40,8 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
   // Alleen bij het laden bepalen of het blok open begint. Daarna regelt de bezoeker het zelf: anders
   // klapt het dicht zodra openStandaard tijdens het invullen verandert (bijv. woonplaats of ras ingevuld).
   const [beginOpen] = useState(openStandaard);
+  // Een nestje dat al op 12 weken stond (van vóór 30 dec 2026) mag zo blijven staan.
+  const [minWeken] = useState(Math.min(VERHUIS_MIN_WEKEN, nest.verhuisleeftijd_weken));
   const [v, setV] = useState({
     moeder_naam: nest.moeder_naam,
     geboortedatum: nest.geboortedatum,
@@ -129,7 +132,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
     if (nummerMelding) return stop(nummerMelding);
     const nummer = normaliseerNummer(v.whatsapp);
     const weken = Number(v.verhuisleeftijd_weken);
-    if (!Number.isInteger(weken) || weken < 12 || weken > 26) return stop('Kittens verhuizen volgens de huisregels op zijn vroegst na 12 weken. Kies tussen 12 en 26 weken. Onder het veld lees je waarom.');
+    if (!Number.isInteger(weken) || weken < minWeken || weken > 26) return stop(`Kittens verhuizen volgens de huisregels op zijn vroegst na ${VERHUIS_MIN_WEKEN} weken. Kies tussen ${VERHUIS_MIN_WEKEN} en 26 weken. Onder het veld lees je waarom.`);
     const kg = (t: string) => (t.trim() ? Number(t.replace(',', '.')) : null);
     const mg = kg(v.moeder_gewicht);
     const vg = kg(v.vader_gewicht);
@@ -496,7 +499,7 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             </label>
             <label className="veld">
               <span>Mag verhuizen na (weken)</span>
-              <input type="number" inputMode="numeric" min={12} max={26} value={v.verhuisleeftijd_weken} onChange={zet('verhuisleeftijd_weken')} />
+              <input type="number" inputMode="numeric" min={minWeken} max={26} value={v.verhuisleeftijd_weken} onChange={zet('verhuisleeftijd_weken')} />
             </label>
           </div>
           <label className="vink" style={{ marginTop: -4, marginBottom: 10 }}>
@@ -504,11 +507,11 @@ export default function NestForm({ nest, supabase, onOpgeslagen, openStandaard, 
             <span>De geboortedatum is een schatting</span>
           </label>
           <details className="waarom">
-            <summary>Waarom minstens 12 weken?</summary>
+            <summary>Waarom minstens 13 weken?</summary>
             <p>
-              De weken tussen 8 en 12 zijn voor een kitten heel belangrijk. Bij zijn moeder en nestgenootjes leert hij spelen zonder
+              De eerste maanden zijn voor een kitten heel belangrijk. Bij zijn moeder en nestgenootjes leert hij spelen zonder
               te bijten, hoe hij met andere katten omgaat en hoe hij zichzelf verzorgt. Ook krijgen ze rond 9 en 12 weken hun eerste
-              twee entingen. Met 12 weken is het kitten dus beter beschermd als het naar een nieuw huis gaat.
+              twee entingen. Met 13 weken is het kitten dus beter beschermd als het naar een nieuw huis gaat.
             </p>
             <p>
               Daarom hanteren ook verenigingen als WCF minimaal 12 weken, en FIFe zelfs 14. De wet staat 7 weken toe, maar op

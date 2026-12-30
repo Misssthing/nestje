@@ -39,10 +39,10 @@ export default function Huisregels() {
 
         <h2>2. Niet te jong</h2>
         <p>
-          Kittens verhuizen op zijn vroegst als ze 12 weken oud zijn. Valt je nestje onder een vereniging met een strengere regel,
-          zoals 14 weken bij FIFe, dan volg je die. Waarom? Tussen 8 en 12 weken leert een kitten bij zijn moeder en
+          Kittens verhuizen op zijn vroegst als ze 13 weken oud zijn. Valt je nestje onder een vereniging met een strengere regel,
+          zoals 14 weken bij FIFe, dan volg je die. Waarom? In die eerste maanden leert een kitten bij zijn moeder en
           nestgenootjes spelen zonder te bijten en omgaan met andere katten. Kittens die te vroeg weggaan, hebben vaker last van
-          angst of gedragsproblemen. Bovendien kunnen ze met 12 weken hun eerste twee entingen al hebben gehad.
+          angst of gedragsproblemen. Bovendien kunnen ze met 13 weken hun eerste twee entingen al hebben gehad.
         </p>
 
         <h2>3. De moeder in beeld</h2>

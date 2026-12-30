@@ -11,7 +11,7 @@ export const ALGEMENE_VRAGEN: Vraag[] = [
   },
   {
     v: 'Hoe oud is een kitten als hij verhuist?',
-    a: 'De wet zegt minstens 7 weken. Maar een kitten leert nog veel van zijn moeder en broertjes en zusjes. Daarom is 12 tot 13 weken veel beter. Op Nestje zie je bij elk nestje hoeveel weken het nog duurt.',
+    a: 'De wet zegt minstens 7 weken. Maar een kitten leert nog veel van zijn moeder en broertjes en zusjes. Daarom verhuizen kittens op Nestje pas vanaf 13 weken. Je ziet bij elk nestje hoeveel weken het nog duurt.',
   },
   {
     v: 'Wat krijg ik mee met een raskitten?',
@@ -31,7 +31,7 @@ const HUISKAT: RasTekst = {
   kop: 'Over de huiskat',
   over: [
     'Een huiskat heeft geen stamboom en is niet van één ras. Juist daardoor is elke huiskat anders: in kleur, vacht en karakter. Huiskatten zijn vaak sterk en gezond, en net zo lief als een raskat.',
-    'Een kitten van een huiskat is meestal ook goedkoper. Let wel op dezelfde dingen als bij een raskitten: een gezonde moeder, een chip, de eerste enting en een verhuisleeftijd van minstens 12 weken.',
+    'Een kitten van een huiskat is meestal ook goedkoper. Let wel op dezelfde dingen als bij een raskitten: een gezonde moeder, een chip, de eerste enting en een verhuisleeftijd van minstens 13 weken.',
   ],
   prijsKop: 'Wat kost een kitten van een huiskat?',
   prijs: 'Vaak tussen de €100 en €300. Daar zitten meestal de chip en de eerste enting bij.',

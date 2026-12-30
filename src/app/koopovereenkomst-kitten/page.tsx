@@ -81,7 +81,7 @@ export default function KoopovereenkomstKitten() {
       </p>
       <Voorbeeld>
         Verkoper verkoopt aan koper de kitten &ldquo;Mila&rdquo;, poes, geboren op 3 maart, kleur blue, ras Brits korthaar,
-        chipnummer 528 140 000 123 456. De kitten verhuist op of na 2 juni, wanneer zij minimaal 12 weken oud is.
+        chipnummer 528 140 000 123 456. De kitten verhuist op of na 2 juni, wanneer zij minimaal 13 weken oud is.
       </Voorbeeld>
 
       <h3>2. Prijs, aanbetaling en betaling</h3>
@@ -193,7 +193,7 @@ export default function KoopovereenkomstKitten() {
         <li>De verkoper sluit elke aansprakelijkheid uit, ook voor ziektes die er al bij verhuizing waren.</li>
         <li>Je moet het volledige bedrag betalen voordat je de kitten hebt gezien.</li>
         <li>Boetes die buiten alle verhouding zijn, zoals duizenden euro&apos;s als je een keer te laat bent bij de dierenarts.</li>
-        <li>De kitten mag al verhuizen voordat hij 12 weken oud is.</li>
+        <li>De kitten mag al verhuizen voordat hij 13 weken oud is.</li>
       </ul>
 
       <h2>Tips voor verkopers</h2>
@@ -215,7 +215,7 @@ export default function KoopovereenkomstKitten() {
         <h2 style={{ marginTop: 0 }}>Zo doet Nestje dat</h2>
         <p>
           Verkopers op Nestje kunnen op hun pagina aangeven dat ze met een koopovereenkomst werken. Je ziet dat als
-          kenmerk bij het nestje, samen met andere afspraken zoals bezoek bij de moeder en het verhuizen vanaf 12 weken.
+          kenmerk bij het nestje, samen met andere afspraken zoals bezoek bij de moeder en het verhuizen vanaf 13 weken.
           Onze <Link href="/huisregels">huisregels</Link> leggen uit wat we verder van verkopers verwachten.
         </p>
       </div>

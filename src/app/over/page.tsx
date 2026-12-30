@@ -32,13 +32,13 @@ const VRAGEN: { v: string; a: React.ReactNode }[] = [
     ),
   },
   {
-    v: 'Waarom moet ik soms 13 weken wachten voor ik mijn kitten kan ophalen?',
+    v: 'Waarom moet ik 13 weken wachten voor ik mijn kitten kan ophalen?',
     a: (
       <>
         <p>
-          Tussen 8 en 12 weken leert een kitten bij zijn moeder en nestgenootjes spelen zonder te bijten en omgaan met
+          In die eerste maanden leert een kitten bij zijn moeder en nestgenootjes spelen zonder te bijten en omgaan met
           andere katten. Kittens die te vroeg weggaan, hebben vaker last van angst of gedragsproblemen. Daarom hanteren
-          we op Nestje 12 weken als absolute ondergrens, en gebruiken veel verkopers 13 weken of meer.
+          we op Nestje 13 weken als ondergrens.
         </p>
         <p>
           Dat voelt soms lang, zeker als je er al naar uitkijkt. Maar een verkoper die zich hieraan houdt, doet dat voor

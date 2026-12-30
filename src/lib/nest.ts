@@ -422,8 +422,14 @@ export function samenGroep<K extends { id: string; samen_groep?: string | null; 
   return { maatjes, groep, soort: kitten.samen_soort === 'liefst' ? 'liefst' : 'alleen' };
 }
 
+/**
+ * Huisregel 2: kittens verhuizen op zijn vroegst na zoveel weken (sinds 30 dec 2026, was 12). De
+ * database accepteert nog 12, zodat bestaande nestjes met 12 weken gewoon opgeslagen kunnen worden.
+ */
+export const VERHUIS_MIN_WEKEN = 13;
+
 /** Herplaatsing: een kitten moet minstens zo oud zijn (dan kan het direct verhuizen)… */
-export const HERPLAATSING_MIN_WEKEN = 12;
+export const HERPLAATSING_MIN_WEKEN = VERHUIS_MIN_WEKEN;
 /**
  * …en volwassen katten mogen ook (sinds 10 dec 2026). De bovengrens is alleen een vangnet tegen een
  * verkeerd ingetikt jaartal. Zelfde grens als de SQL-trigger nestje_herplaatsing_leeftijd.
