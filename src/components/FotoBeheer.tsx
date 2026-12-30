@@ -63,7 +63,7 @@ export default function FotoBeheer<T extends FotoRij>({ supabase, fotos, max, ta
           .select()
           .single<T>();
         if (error || !data) {
-          await supabase.storage.from(CONFIG.fotoBucket).remove([pad]);
+          await supabase.storage.from(CONFIG.fotoBucket).remove([pad, fotoKleinPad(pad)]);
           throw error;
         }
         onFotos((f) => [...f, data]);

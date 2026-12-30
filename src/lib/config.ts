@@ -16,7 +16,7 @@ export const CONFIG = {
   wennenArtikelUrl: 'https://www.kattenverzorging.com/kat-laten-wennen-in-huis/',
   optieArtikelUrl: 'https://www.kattenverzorging.com/interesselijst-optie-of-gereserveerd/',
   kennisbankUrl: 'https://www.kattenverzorging.com/kennisbank/',
-  juridischBijgewerkt: '17 december 2026',
+  juridischBijgewerkt: '30 december 2026',
   fotoBucket: 'kitten-fotos',
   maxFotosPerKitten: 5,
   maxNestFotos: 3,
@@ -48,6 +48,9 @@ export function fotoUrl(pad: string) {
 export function fotoKleinPad(pad: string) {
   return pad.replace(/(\.[a-zA-Z0-9]+)$/, '-klein$1');
 }
+
+/** Foto's plus hun kleine versies: gebruik dit bij het verwijderen, anders blijft de kleine versie online staan. */
+export const metKlein = (paden: string[]) => paden.flatMap((p) => [p, fotoKleinPad(p)]);
 
 /**
  * URL van de kleine duimnagel-versie van een foto (zie CONFIG.maxFotoKleinPx), voor gebruik op

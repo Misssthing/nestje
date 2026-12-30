@@ -11,6 +11,7 @@ import {
   mailVerkoperNieuweAanmelding, mailVerkoperNietBegonnen, mailVerkoperOnafgemaakteNestje,
   mailVerkoperReactie, mailVerkoperWachtlijstHerinnering, mailVerwijderdVanWachtlijst, stuurMail,
 } from './mail';
+import { wisNestBestanden } from '@/lib/opruimen';
 import { AANBOD_UREN, adminClient, ALLE_RASSEN, type Aanmelding, verkoperEmail } from './server';
 
 type NestRij = {
@@ -237,33 +238,14 @@ export async function verwijderdeNestjesOpruimen() {
   const d = db();
   const { data: nesten } = await d
     .from('nests')
-    .select('id, moeder_foto, vader_foto, stamboom_bewijs, moeder_testen, vader_testen')
+    .select('id')
     .not('verwijderd_op', 'is', null)
     .lt('verwijderd_op', drempel);
 
   let n = 0;
   for (const nest of nesten ?? []) {
-    const [{ data: nestFotos }, { data: kittens }] = await Promise.all([
-      d.from('nest_photos').select('storage_path').eq('nest_id', nest.id),
-      d.from('kittens').select('id').eq('nest_id', nest.id),
-    ]);
-    const kittenIds = (kittens ?? []).map((k) => k.id);
-    const { data: kittenFotos } = kittenIds.length
-      ? await d.from('kitten_photos').select('storage_path').in('kitten_id', kittenIds)
-      : { data: [] as { storage_path: string }[] };
-
-    const paden = [
-      ...[nest.moeder_foto, nest.vader_foto].filter((p): p is string => Boolean(p)),
-      ...(nestFotos ?? []).map((f) => f.storage_path),
-      ...(kittenFotos ?? []).map((f) => f.storage_path),
-    ];
-    if (paden.length) await d.storage.from(CONFIG.fotoBucket).remove(paden);
-
-    const uitslagen = [...(nest.moeder_testen ?? []), ...(nest.vader_testen ?? [])]
-      .map((t: { bewijs?: string | null }) => t?.bewijs)
-      .filter((p): p is string => Boolean(p));
-    if (uitslagen.length) await d.storage.from('testuitslagen').remove(uitslagen);
-    if (nest.stamboom_bewijs) await d.storage.from('stamboombewijs').remove([nest.stamboom_bewijs]);
+    // Lukt het wissen van de bestanden niet, dan blijft de rij staan en probeert de cron het morgen opnieuw.
+    if (!(await wisNestBestanden(nest.id))) continue;
 
     const { error } = await d.from('nests').delete().eq('id', nest.id);
     if (!error) n++;

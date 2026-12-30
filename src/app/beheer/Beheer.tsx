@@ -8,7 +8,7 @@ import FotoBeheer from '@/components/FotoBeheer';
 import KopieerLink from '@/components/KopieerLink';
 import OuderFoto from '@/components/OuderFoto';
 import { useToast } from '@/components/Toast';
-import { CONFIG } from '@/lib/config';
+import { CONFIG, metKlein } from '@/lib/config';
 import { stamboomCompleet, stamboomMist, stappen, type Stap } from '@/lib/controle';
 import { aantalKittens, datumISONL, geboorteMarge, herplaatsingNaam, metTimeout, rasPaarVoor, rassenVoorKittens, samenGroep, STATUS_LABEL } from '@/lib/nest';
 import { createClient } from '@/lib/supabase/browser';
@@ -183,7 +183,7 @@ export default function Beheer({
   async function verwijder(k: KittenMetFotos) {
     if (!confirm(`${k.naam} verwijderen, inclusief foto's?`)) return;
     const paden = k.kitten_photos.map((f) => f.storage_path);
-    if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
+    if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(metKlein(paden));
     const { error } = await supabase.from('kittens').delete().eq('id', k.id);
     if (error) return toast('Verwijderen lukte niet');
     // Zat het in een groepje van twee? Dan is het andere kitten nu weer los.

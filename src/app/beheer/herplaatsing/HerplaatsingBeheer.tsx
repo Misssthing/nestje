@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import DeelKnoppen from '@/components/DeelKnoppen';
 import KopieerLink from '@/components/KopieerLink';
 import { useToast } from '@/components/Toast';
-import { CONFIG } from '@/lib/config';
+import { CONFIG, metKlein } from '@/lib/config';
 import { dierWoord, herplaatsingLeeftijdFout, herplaatsingNaam, isKatHerplaatsing, MAX_SAMEN, rasPaarVoor, rassenVoorKittens, samenWoord, STATUS_LABEL, vroegsteDatum, zoektThuis } from '@/lib/nest';
 import { stamboomCompleet } from '@/lib/controle';
 import { eerlijkVerplicht } from '@/lib/herplaatsing';
@@ -156,7 +156,7 @@ export default function HerplaatsingBeheer({
     if (!samen) return verwijderHerplaatsing();
     if (!confirm(`${k.naam} uit deze herplaatsing halen, inclusief foto's?`)) return;
     const paden = k.kitten_photos.map((f) => f.storage_path);
-    if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
+    if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(metKlein(paden));
     const { error } = await supabase.from('kittens').delete().eq('id', k.id);
     if (error) return toast('Verwijderen lukte niet');
     let rest = kittens.filter((x) => x.id !== k.id);
@@ -177,7 +177,7 @@ export default function HerplaatsingBeheer({
   async function verwijderHerplaatsing() {
     if (!confirm(`De herplaatsing van ${nest.moeder_naam} verwijderen, inclusief foto's? Dat kan niet ongedaan worden.`)) return;
     const paden = kittens.flatMap((k) => k.kitten_photos.map((f) => f.storage_path));
-    if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(paden);
+    if (paden.length) await supabase.storage.from(CONFIG.fotoBucket).remove(metKlein(paden));
     const { error } = await supabase.from('nests').delete().eq('id', nest.id);
     if (error) return toast('Verwijderen lukte niet');
     router.push('/beheer');

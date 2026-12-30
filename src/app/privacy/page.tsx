@@ -33,8 +33,8 @@ export default function Privacy() {
         <li>Een technische vingerafdruk van elke geüploade foto, en van je WhatsApp-nummer. Die zijn niet openbaar en alleen
           zichtbaar voor de beheerder van Nestje. We gebruiken ze uitsluitend om te zien of dezelfde foto of hetzelfde
           nummer ook bij een ander nestje voorkomt, zoals de huisregels voorschrijven. We delen ze met niemand.</li>
-        <li>Een bewijs van inschrijving bij de rasvereniging, als Nestje je daarom vraagt en je dat uploadt. Alleen de beheerder van
-          Nestje bekijkt dit; het bestand wordt na beoordeling verwijderd.</li>
+        <li>Een bewijs van inschrijving bij de rasvereniging, of de uitslag van een gezondheidstest, als je die uploadt. Behalve jijzelf
+          kan alleen de beheerder van Nestje het bestand bekijken. Na goedkeuring verwijderen we het.</li>
         <li>Notities die je bij een kitten maakt, bijvoorbeeld voor wie het gereserveerd is. Die zijn alleen voor jou zichtbaar. Noteer over kopers niet meer dan je nodig hebt; je bent zelf verantwoordelijk voor wat je over anderen vastlegt.</li>
         <li>Technische gegevens die nodig zijn om de dienst te laten werken en te beveiligen, zoals IP-adres en tijdstip van inloggen, in de logbestanden van onze dienstverleners.</li>
       </ul>
@@ -127,8 +127,9 @@ export default function Privacy() {
 
       <h2>Hoe lang we gegevens bewaren</h2>
       <p>
-        Je gegevens blijven bewaard zolang je nestje en account bestaan. Verwijder je je nestje, dan verwijderen we direct de pagina
-        en de foto’s. Je account (e-mailadres) verwijderen we op verzoek. Na verwijdering kunnen gegevens nog korte tijd in
+        Je gegevens blijven bewaard zolang je nestje en account bestaan. Verwijder je je nestje, dan halen we de pagina
+        direct offline. De gegevens, foto’s en eventuele documenten wissen we ongeveer een week later, zodat een vergissing nog
+        hersteld kan worden. Je account (e-mailadres) verwijderen we op verzoek. Na verwijdering kunnen gegevens nog korte tijd in
         back-ups of logbestanden van onze dienstverleners staan, waarna ze automatisch worden gewist.
       </p>
 

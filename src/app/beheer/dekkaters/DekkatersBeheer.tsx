@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import { useToast } from '@/components/Toast';
-import { CONFIG, fotoUrl } from '@/lib/config';
+import { CONFIG, fotoUrl, metKlein } from '@/lib/config';
 import { katerMap, katerMist, MAX_DEKKATERS, type Dekkater } from '@/lib/dekkaters';
 import { verkleinFoto } from '@/lib/foto';
 import { nestjeMelding, normaliseerNummer, ORGANISATIES_BEKEND, RASSEN_STAMBOOM, toonNummer } from '@/lib/nest';
 import { BEWIJS_BUCKET } from '@/lib/stamboombewijs';
 import { createClient } from '@/lib/supabase/browser';
-import { MAX_PDF, verkleinFoto as verkleinBewijs, type TestMetBewijs } from '@/lib/testen';
+import { MAX_PDF, UITSLAG_BUCKET, verkleinFoto as verkleinBewijs, type TestMetBewijs } from '@/lib/testen';
 import TestenLijst from '../TestenLijst';
 
 type Props = { ownerId: string; katers: Dekkater[]; profielSlug: string | null };
@@ -154,7 +154,7 @@ function KaterKaart({
         .from(CONFIG.fotoBucket)
         .upload(pad, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
       if (error) throw error;
-      if (foto) await supabase.storage.from(CONFIG.fotoBucket).remove([foto]);
+      if (foto) await supabase.storage.from(CONFIG.fotoBucket).remove(metKlein([foto]));
       setFoto(pad);
       toast('Foto klaar. Vergeet niet op te slaan.');
     } catch {
@@ -190,7 +190,10 @@ function KaterKaart({
     if (!window.confirm(`${kater.naam} verwijderen? Dit kun je niet ongedaan maken.`)) return;
     const { error } = await supabase.from('dekkaters').delete().eq('id', kater.id);
     if (error) return toast('Verwijderen lukte niet.');
-    if (kater.foto) await supabase.storage.from(CONFIG.fotoBucket).remove([kater.foto]);
+    if (kater.foto) await supabase.storage.from(CONFIG.fotoBucket).remove(metKlein([kater.foto]));
+    if (kater.stamboom_bewijs) await supabase.storage.from(BEWIJS_BUCKET).remove([kater.stamboom_bewijs]);
+    const uitslagen = (kater.testen ?? []).map((t) => t.bewijs).filter((p): p is string => Boolean(p));
+    if (uitslagen.length) await supabase.storage.from(UITSLAG_BUCKET).remove(uitslagen);
     onVerwijderd();
     toast('Verwijderd');
   }

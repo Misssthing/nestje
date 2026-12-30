@@ -428,7 +428,8 @@ export default function Handboek() {
         weer openen.
       </p>
       <p>
-        Met <strong>Nestje verwijderen</strong> zijn je pagina en alle foto&apos;s direct weg, en werkt de link niet meer.
+        Met <strong>Nestje verwijderen</strong> is je pagina direct weg en werkt de link niet meer. Een week later wissen we
+        ook alle foto&apos;s.
         Gebruik dat alleen als je de pagina helemaal niet meer wilt laten bestaan.
       </p>
       <figure className="scherm">

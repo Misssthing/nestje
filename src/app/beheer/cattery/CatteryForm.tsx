@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/components/Toast';
-import { CONFIG, fotoUrl } from '@/lib/config';
+import { CONFIG, fotoUrl, metKlein } from '@/lib/config';
 import { verkleinFoto } from '@/lib/foto';
 import { catteryMap, catteryMist, catteryStatus, MAX_CATTERY_RASSEN, zelfdeCattery, type CatteryProfiel, type CatteryUitNestje } from '@/lib/cattery';
 import { nestjeMelding, isBuitenland, nummerFout, normaliseerNummer, ORGANISATIES_BEKEND, PROVINCIES, RASSEN_STAMBOOM, toonNummer } from '@/lib/nest';
@@ -101,7 +101,7 @@ function Gegevens({ ownerId, profiel, begin, uitNestje }: { ownerId: string; pro
     }
     setFoto(pad);
     setOpgeslagen((o) => (o ? { ...o, foto: pad } : o));
-    if (oud && oud !== pad) void supabase.storage.from(CONFIG.fotoBucket).remove([oud]);
+    if (oud && oud !== pad) void supabase.storage.from(CONFIG.fotoBucket).remove(metKlein([oud]));
     toast(pad ? 'Foto opgeslagen' : 'Foto weggehaald');
   }
 

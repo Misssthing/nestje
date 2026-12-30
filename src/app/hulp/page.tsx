@@ -119,7 +119,7 @@ const VRAGEN: { v: string; a: React.ReactNode }[] = [
   {
     v: 'Mijn nestje verwijderen',
     a: (
-      <p>Open je nestje en scroll naar het blok “Nestje afsluiten of verwijderen”, onderaan. Zijn al je kittens verhuisd, kies dan liever “Nestje afsluiten”: je pagina blijft bewaard. Met “Nestje verwijderen” zijn je pagina en alle foto’s direct weg. Wil je ook je account laten verwijderen, mail ons dan.</p>
+      <p>Open je nestje en scroll naar het blok “Nestje afsluiten of verwijderen”, onderaan. Zijn al je kittens verhuisd, kies dan liever “Nestje afsluiten”: je pagina blijft bewaard. Met “Nestje verwijderen” is je pagina direct weg. Een week later wissen we ook alle foto’s. Wil je ook je account laten verwijderen, mail ons dan.</p>
     ),
   },
 ];

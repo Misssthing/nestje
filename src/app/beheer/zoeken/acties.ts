@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { isAdmin } from '@/lib/controle';
+import { wisNestBestanden } from '@/lib/opruimen';
 import { createClient } from '@/lib/supabase/server';
 import { adminClient, isUuid } from '@/lib/wachtlijst/server';
 
@@ -41,7 +42,8 @@ export async function verwijderNestje(f: FormData) {
   const id = String(f.get('id') ?? '');
   const q = String(f.get('q') ?? '');
   if (isUuid(id)) {
-    // on delete cascade ruimt kittens, foto's en wachtlijst-aanmeldingen van dit nestje vanzelf mee op.
+    // Eerst de bestanden uit de opslag; on delete cascade ruimt daarna kittens, foto-rijen en wachtlijst op.
+    await wisNestBestanden(id);
     await adminClient().from('nests').delete().eq('id', id);
     ververs();
   }

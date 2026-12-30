@@ -82,6 +82,34 @@ const VRAGEN: { v: string; a: React.ReactNode }[] = [
     ),
   },
   {
+    v: 'Wat gebeurt er met mijn foto’s en documenten?',
+    a: (
+      <>
+        <p>
+          <strong>Documenten uploaden hoeft niet.</strong> Een bewijs van inschrijving of een testuitslag is optioneel; soms
+          vragen we erom als we iets niet goed kunnen controleren. Upload je een document, dan komt het nooit op je pagina:
+          alleen jij en Nestje kunnen het bekijken. Na goedkeuring verwijderen we het bestand. Op je pagina staat dan alleen
+          dat we het hebben gezien.
+        </p>
+        <p>
+          <strong>Wat bezoekers wel zien,</strong> is wat je zelf op je pagina zet: de foto&rsquo;s, de gegevens van de ouders
+          en, als je die invult, de testuitslagen. Bij een nestje met stamboom horen daar ook de rasvereniging, de catterynaam
+          en de naam van de vader bij. Een stamboomnummer vragen we bij een nestje niet.
+        </p>
+        <p>
+          <strong>Foto&rsquo;s op een openbare pagina kan iemand kopiëren.</strong> Dat is op Nestje niet anders dan op Facebook
+          of je eigen website, en helemaal voorkomen kunnen we het niet. Wel halen we bij het uploaden verborgen gegevens uit je
+          foto, zoals de plek waar hij is gemaakt. Zie je jouw foto&rsquo;s bij een ander nestje op Nestje? Mail ons, dan kijken
+          we ernaar.
+        </p>
+        <p>
+          <strong>Verwijder je je nestje,</strong> dan is de pagina meteen offline. Ongeveer een week later wissen we ook de
+          foto&rsquo;s en documenten. Meer lees je in de <Link href="/privacy">privacyverklaring</Link>.
+        </p>
+      </>
+    ),
+  },
+  {
     v: 'Ik heb als fokker geen eigen website. Kan ik toch één vaste link delen?',
     a: (
       <p>
