@@ -163,7 +163,12 @@ export default function VerkoperStart({
             <h2 id="vragen">Veelgestelde vragen</h2>
             <dl className="start-faq">
               <dt>Wat kost het?</dt>
-              <dd>Niets. Nestje is gratis.</dd>
+              <dd>
+                Op dit moment niets. Ik bouw Nestje zelf en betaal ook de kosten. Uiteindelijk hoop ik dat Nestje zichzelf kan
+                terugverdienen, bijvoorbeeld met sponsors of extra mogelijkheden waarvoor je kunt betalen. Komen die er, dan
+                laat ik dat vooraf weten en kies je zelf of je ze gebruikt.{' '}
+                <Link href="/over">Lees meer over Nestje</Link>.
+              </dd>
               <dt>Ziet iedereen mijn telefoonnummer?</dt>
               <dd>Nee. Kopers tikken op een knop en WhatsApp opent; je nummer staat nergens als tekst.</dd>
               <dt>Moet mijn kat een stamboom hebben?</dt>

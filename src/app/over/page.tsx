@@ -123,7 +123,13 @@ const VRAGEN: { v: string; a: React.ReactNode; id?: string }[] = [
   },
   {
     v: 'Wat kost Nestje?',
-    a: <p>Nestje is op dit moment gratis te gebruiken, als hulpmiddel van kattenverzorging.com.</p>,
+    a: (
+      <p>
+        Op dit moment niets. Ik bouw Nestje zelf en betaal ook de kosten. Uiteindelijk hoop ik dat Nestje zichzelf kan
+        terugverdienen, bijvoorbeeld met sponsors of extra mogelijkheden waarvoor je kunt betalen. Komen die er, dan laat ik
+        dat vooraf weten en kies je zelf of je ze gebruikt.
+      </p>
+    ),
   },
 ];
 
