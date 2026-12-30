@@ -108,6 +108,21 @@ export default function VerkoperStart({
             </ol>
           </section>
 
+          {!terugkerend && (
+            <section className="panel start-wie" aria-labelledby="wie">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/lisette-over-nestje.jpg" alt="Lisette met een rode kat" width={96} height={128} loading="lazy" />
+              <div>
+                <h2 id="wie">Wie zit er achter Nestje?</h2>
+                <p>Ik ben Lisette. Ik bekijk elk nestje zelf voordat het in het overzicht komt.</p>
+                <ul>
+                  <li><Link href="/over">Lees meer over Nestje →</Link></li>
+                  <li><Link href="/over#fotos">Wat gebeurt er met mijn foto&apos;s en documenten? →</Link></li>
+                </ul>
+              </div>
+            </section>
+          )}
+
           <section className="panel" aria-labelledby="nodig">
             <h2 id="nodig">Wat heb je nodig?</h2>
             <p className="hint" style={{ marginTop: -4 }}>

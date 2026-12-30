@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import OpenBijAnker from '@/components/OpenBijAnker';
 import Voet from '@/components/Voet';
 import { CONFIG } from '@/lib/config';
 import { AUTEURS } from '@/lib/auteurs';
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     'Waarom Nestje bestaat, wie erachter zit, en antwoord op de vragen die kopers en verkopers ons het vaakst stellen.',
 };
 
-const VRAGEN: { v: string; a: React.ReactNode }[] = [
+const VRAGEN: { v: string; a: React.ReactNode; id?: string }[] = [
   {
     v: 'Is Nestje hetzelfde als andere sites, zoals nestjes.nl?',
     a: (
@@ -82,6 +83,7 @@ const VRAGEN: { v: string; a: React.ReactNode }[] = [
     ),
   },
   {
+    id: 'fotos', // hiernaar linkt het blokje op /verkopen
     v: 'Wat gebeurt er met mijn foto’s en documenten?',
     a: (
       <>
@@ -253,8 +255,8 @@ export default function Over() {
 
       <h2 style={{ marginTop: 36 }}>Veelgestelde vragen</h2>
       <div className="lijst" style={{ marginTop: 16 }}>
-        {VRAGEN.map(({ v, a }) => (
-          <details key={v} className="panel" style={{ margin: 0 }}>
+        {VRAGEN.map(({ v, a, id }) => (
+          <details key={v} id={id} className="panel" style={{ margin: 0, scrollMarginTop: 80 }}>
             <summary style={{ fontSize: 18 }}>{v}</summary>
             <div className="hulp-antwoord">{a}</div>
           </details>
@@ -269,6 +271,7 @@ export default function Over() {
         </a>
       </section>
 
+      <OpenBijAnker />
       <Voet />
     </main>
   );
