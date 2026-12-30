@@ -138,7 +138,10 @@ export default function VerkoperStart({
                 je dit later aan.
               </li>
               <li>Je postcode: alleen je woonplaats komt op je pagina</li>
-              <li>Je WhatsApp-nummer, als kopers je zo mogen bereiken (staat nooit als tekst op je pagina)</li>
+              <li>
+                Je WhatsApp-nummer of je mailadres, zodat kopers je kunnen bereiken. Liever geen WhatsApp? Dan laten kopers hun
+                gegevens achter en krijg jij een mail. Je nummer en mailadres staan nooit als tekst op je pagina.
+              </li>
               <li>
                 Met stamboom: de organisatie, je catterynaam en de naam van de vader, en de testuitslagen van de ouders (of
                 aangeven dat die er nog niet zijn)
