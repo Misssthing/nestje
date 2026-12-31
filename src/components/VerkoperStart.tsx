@@ -40,10 +40,14 @@ export default function VerkoperStart({
             </>
           ) : (
             <>
-              <h1 id="start-kop">Plaats gratis je kittens</h1>
+              <h1 id="start-kop">Plaats gratis je kittens of kat</h1>
               <p className="start-intro">
                 Geen losse advertentie, maar één eigen pagina voor je hele nestje, die je deelt via WhatsApp, Facebook en je
                 story. Kopers zien meteen de moeder, welke kittens nog vrij zijn en wanneer ze mogen verhuizen.
+              </p>
+              <p className="start-sub start-herplaats">
+                <strong>Zoek je een nieuw thuis voor je kat of kitten?</strong> Ook dat kan hier.{' '}
+                <a href="#herplaatsen">Zo werkt herplaatsen →</a>
               </p>
             </>
           )}
@@ -67,7 +71,7 @@ export default function VerkoperStart({
             </AlIngelogd>
           )}
           <p className="hint">
-            Liever hulp? Mail je foto&apos;s, de naam van de moeder en de geboortedatum naar{' '}
+            Liever hulp? Mail je foto&apos;s en de gegevens van je nestje of kat naar{' '}
             <strong>nestje@kattenverzorging.com</strong>, dan zetten wij je pagina klaar.
           </p>
         </section>
@@ -81,9 +85,10 @@ export default function VerkoperStart({
                 <span>Geen wachtwoord: je krijgt een inloglink. Nieuw? Dan maken we meteen je account.</span>
               </li>
               <li>
-                <strong>Je naam en je nestje</strong>
+                <strong>Kiezen wat je plaatst</strong>
                 <span>
-                  Je kiest je naam en je eigen link op Nestje. Daarna vul je de moeder, de geboortedatum en het aantal kittens in.
+                  Een nestje kittens, een kitten of kat om te herplaatsen, of je cattery. Daarna vul je je naam en de eerste
+                  gegevens in.
                 </span>
               </li>
               <li>
@@ -98,12 +103,12 @@ export default function VerkoperStart({
                 <strong>Delen, en eventueel in het overzicht</strong>
                 <span>
                   Deel je link via WhatsApp, Facebook of je story. Wil je ook in het overzicht van Nestje staan? Dan bekijken
-                  we je nestje eerst, meestal binnen 24 uur.
+                  we je pagina eerst, meestal binnen 24 uur.
                 </span>
               </li>
               <li>
                 <strong>Kopers melden zich</strong>
-                <span>Via WhatsApp of de wachtlijst. Jij kiest wie een kitten krijgt en zet de status met één tik.</span>
+                <span>Via WhatsApp of de wachtlijst. Jij kiest wie je kitten of kat krijgt en zet de status met één tik.</span>
               </li>
             </ol>
           </section>
@@ -124,7 +129,7 @@ export default function VerkoperStart({
           )}
 
           <section className="panel" aria-labelledby="nodig">
-            <h2 id="nodig">Wat heb je nodig?</h2>
+            <h2 id="nodig">Wat heb je nodig voor een nestje?</h2>
             <p className="hint" style={{ marginTop: -4 }}>
               Iets meer dan voor een advertentie, en daar is een reden voor: zo ziet een koper meteen de moeder, alle kittens en
               wie jij bent. Dat geeft vertrouwen, en zo vinden je kittens sneller een goed thuis.
@@ -147,6 +152,27 @@ export default function VerkoperStart({
                 aangeven dat die er nog niet zijn)
               </li>
             </ul>
+          </section>
+
+          <section className="panel" aria-labelledby="herplaatsen">
+            <h2 id="herplaatsen">Een kitten of kat herplaatsen?</h2>
+            <p className="hint" style={{ marginTop: -4 }}>
+              Soms is een nieuw thuis de beste keuze. Je maakt dan een pagina voor één kitten of kat, of voor twee die samen
+              verhuizen. Een foto van de moeder is niet nodig. Dit wel:
+            </p>
+            <ul className="start-nodig">
+              <li>Een duidelijke foto, de naam en het ras (&ldquo;Huiskat&rdquo; mag ook)</li>
+              <li>De geboortedatum, of ongeveer</li>
+              <li>Waarom je een nieuw thuis zoekt, en hoe je kat in huis is. Er is geen goede of foute reden.</li>
+              <li>Of je kat kan met andere katten, honden en kinderen. &ldquo;Weet ik niet&rdquo; mag ook.</li>
+              <li>Vanaf een half jaar: gecastreerd of gesteriliseerd, en gechipt</li>
+              <li>Een redelijke vergoeding. Gratis kan niet.</li>
+              <li>Je postcode, en je WhatsApp-nummer of mailadres. Alleen je woonplaats komt op je pagina.</li>
+            </ul>
+            <p style={{ marginTop: 12 }}>
+              Kies na het inloggen <strong>Een kitten of kat herplaatsen</strong>.{' '}
+              <Link href="/kat-herplaatsen">Lees meer over herplaatsen</Link>.
+            </p>
           </section>
 
           <section aria-labelledby="regels">

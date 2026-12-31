@@ -4,7 +4,7 @@ import VerkoperStart from '@/components/VerkoperStart';
 export const metadata: Metadata = {
   title: 'Kittens plaatsen? Gratis op Nestje',
   description:
-    'Plaats je kittens gratis op Nestje: één eigen pagina voor je hele nestje, met de moeder, alle kittens en wie jij bent. Deel hem via WhatsApp, Facebook en je story. Zonder wachtwoord.',
+    'Plaats je kittens gratis op Nestje: één eigen pagina voor je hele nestje, met de moeder, alle kittens en wie jij bent. Ook voor een kat of kitten herplaatsen. Zonder wachtwoord.',
   alternates: { canonical: '/verkopen' },
 };
 

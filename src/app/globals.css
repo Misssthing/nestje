@@ -903,6 +903,8 @@ summary.aanpassen small { display: block; font-weight: 400; font-size: 13px; col
 .start-form h1 { font-size: clamp(34px, 6vw, 50px); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
 .start-intro { font-size: 18px; color: var(--muted); margin: 0 0 18px; text-wrap: pretty; }
 .start-sub { font-size: 15px; margin: 0 0 8px; }
+.start-herplaats { margin-bottom: 18px; }
+.start-herplaats a { color: var(--free); font-weight: 600; white-space: nowrap; }
 .start-uitleg { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
 .start-uitleg h2 { font-size: 24px; font-weight: 800; margin: 0 0 12px; }
 .start-uitleg p { margin: 0; }
