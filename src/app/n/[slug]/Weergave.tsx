@@ -18,6 +18,8 @@ import { haalNestje } from './data';
 import { rasVan } from '@/lib/kaart';
 import { landingVoor } from '@/lib/landing';
 import { createPublicClient } from '@/lib/supabase/public';
+import GebruikelijkeTesten from '@/components/GebruikelijkeTesten';
+import { testRassen } from '@/lib/rastesten';
 import { heeftBekekenTest, registerNaam, veiligeLink, type TestMetBewijs } from '@/lib/testen';
 import { GEZONDHEID_NEST, toonCastratieAfspraak, vertrouwenHerplaatsing, VERTROUWEN_NEST, type VertrouwenVeld } from '@/lib/vertrouwen';
 
@@ -121,6 +123,9 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
   const beideGetest = heeftBekekenTest(mTesten) && heeftBekekenTest(vTesten);
   const ietsBekeken = heeftBekekenTest(mTesten) || heeftBekekenTest(vTesten);
   const gestructureerd = mTesten.length + vTesten.length > 0;
+  // Gebruikelijke testen: het ras van de ouders, of zonder stamboom de inschatting van de verkoper ("Lijkt op").
+  const testRasType = nest.stamboom !== true;
+  const testRas = nest.soort !== 'eigen' ? [] : testRasType ? testRassen(nest.vermoedelijk_ras) : testRassen(nest.moeder_ras, nest.vader_ras);
   const stamboomRegel =
     nest.stamboom === true && (nest.stamboom_organisatie || nest.cattery)
       ? `Stamboom${nest.stamboom_organisatie ? ` via ${nest.stamboom_organisatie.replace(/ \(.*\)$/, '')}` : ''}${nest.cattery ? `, cattery ${nest.cattery}` : ''}.`
@@ -699,6 +704,13 @@ export default async function NestjesWeergave({ slug, voorbeeld = false }: { slu
             ) : (
               ouderTest && <p className="ouderfeit">{ouderTest}</p>
             )}
+            <GebruikelijkeTesten
+              rassen={testRas}
+              type={testRasType}
+              moeder={mTesten}
+              vader={vTesten}
+              losseTekst={!gestructureerd && nest.ouders_getest === true}
+            />
             {gestructureerd && (
               <>
                 <p className="hint testhint">

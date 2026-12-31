@@ -448,6 +448,12 @@ details.panel[open] summary { margin-bottom: 12px; }
 .nest-verhaal h2 { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .nest-verhaal p { margin: 0; max-width: 70ch; color: var(--ink); font-size: 16px; font-weight: 400; line-height: 1.6; white-space: pre-line; }
 .testkaart { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.ras-testen-inhoud { padding: 12px 14px; font-size: 14px; color: var(--muted); }
+.mother .ras-testen-inhoud p { max-width: none; white-space: normal; }
+.ras-testen-inhoud ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.ras-testen-inhoud li { display: flex; gap: 8px; }
+.ras-testen-inhoud strong { color: var(--ink); }
+.ras-testen-inhoud .ok { color: var(--free); }
 .testkaart .testkaart-kop { max-width: none; margin: 0; padding: 10px 14px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
 .oudertesten { list-style: none; padding: 0; margin: 0; font-size: 14px; }
 .oudertesten li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; }

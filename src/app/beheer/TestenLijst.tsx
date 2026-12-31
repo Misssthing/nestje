@@ -3,7 +3,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { useToast } from '@/components/Toast';
-import { testSuggesties, UITSLAGEN } from '@/lib/nest';
+import { UITSLAGEN } from '@/lib/nest';
+import { testSuggesties } from '@/lib/rastesten';
 import { MAX_PDF, UITSLAG_BUCKET, verkleinFoto, type TestMetBewijs } from '@/lib/testen';
 
 type Props = {

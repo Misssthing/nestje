@@ -299,25 +299,6 @@ export const VERBODEN_RAS = /(sphynx|naakt|fold|straight|levkoy|bambino|donskoy|
 export const ORGANISATIES_BEKEND = ['Felikat (FIFe)', 'Mundikat (FIFe)', 'WCF', 'TICA', 'NLKV', 'NRKV'];
 export const ORGANISATIES = [...ORGANISATIES_BEKEND, 'Anders'];
 
-/** Gebruikelijke testen per ras, als suggestie. De verkoper kiest zelf wat er gedaan is. */
-export const TESTEN_ALGEMEEN = ['FIV/FeLV', 'Hartecho (HCM)'];
-export const TESTEN_PER_RAS: Record<string, string[]> = {
-  'brits korthaar': ['PKD', 'pd-PRA', 'Bloedgroep'],
-  'brits langhaar': ['PKD', 'pd-PRA', 'Bloedgroep'],
-  'maine coon': ['HCM DNA', 'SMA', 'PK-deficiëntie', 'Bloedgroep'],
-  'noorse boskat': ['PK-deficiëntie', 'GSD IV', 'Bloedgroep'],
-  ragdoll: ['HCM DNA', 'PKD', 'pd-PRA', 'Bloedgroep'],
-  bengaal: ['rdAc-PRA', 'b-PRA', 'PK-deficiëntie', 'Bloedgroep'],
-  perzisch: ['PKD', 'pd-PRA', 'Bloedgroep'],
-  exotic: ['PKD', 'pd-PRA', 'Bloedgroep'],
-  'siberische kat': ['PK-deficiëntie', 'PKD', 'Bloedgroep'],
-  abessijn: ['PK-deficiëntie', 'rdAc-PRA', 'PKD'],
-  somali: ['PK-deficiëntie', 'rdAc-PRA', 'PKD'],
-};
-export function testSuggesties(ras: string) {
-  return [...TESTEN_ALGEMEEN, ...(TESTEN_PER_RAS[ras.trim().toLowerCase()] ?? [])];
-}
-
 export const UITSLAGEN = ['Negatief', 'Vrij', 'Normaal', 'Drager', 'Anders'] as const;
 export const GOEDE_UITSLAG = ['Negatief', 'Vrij', 'Normaal'];
 
@@ -333,6 +314,12 @@ export const TEST_UITLEG: Record<string, string> = {
   SMA: 'erfelijke spieraandoening',
   'PK-deficiëntie': 'erfelijke vorm van bloedarmoede',
   'GSD IV': 'erfelijke stofwisselingsziekte',
+  GM1: 'erfelijke stapelingsziekte van het zenuwstelsel',
+  GM2: 'erfelijke stapelingsziekte van het zenuwstelsel',
+  CMS: 'aangeboren spierzwakte',
+  ALPS: 'erfelijke afweerziekte bij jonge kittens',
+  Hypokaliëmie: 'erfelijke spierzwakte door te weinig kalium',
+  'Burmese hoofdafwijking': 'erfelijke afwijking van de schedel',
   Bloedgroep: 'belangrijk om problemen bij pasgeboren kittens te voorkomen',
 };
 
