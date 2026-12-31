@@ -302,6 +302,13 @@ export default function HerplaatsingBeheer({
           />
         ))}
       </div>
+      {/* Grijs onderaan het overzicht: alleen na goedkeuring en als de herplaatsing blijft bestaan (openbare_overzicht_alles). */}
+      {nest.controle_status === 'goedgekeurd' && nest.in_overzicht && (
+        <p>
+          <strong>{samen ? 'Hebben ze een nieuw thuis?' : `Heeft ${kittens[0]?.naam ?? nest.moeder_naam} een nieuw thuis?`}</strong> Zet de
+          status op “Verhuisd”. De pagina blijft dan nog een tijdje grijs in het overzicht staan. Je hoeft niets te verwijderen.
+        </p>
+      )}
       {kittens.length < MAX_SAMEN && (
         <div className="actions">
           <button className="btn ghost" onClick={voegToe}>{kat ? '+ Kat die samen verhuist' : '+ Kitten dat samen verhuist'}</button>
