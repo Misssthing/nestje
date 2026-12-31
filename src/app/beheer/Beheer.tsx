@@ -610,13 +610,20 @@ export default function Beheer({
       {toonAfronden && (
         <section className="panel" aria-labelledby="afronden-kop">
           <h2 id="afronden-kop">Nestje afsluiten of verwijderen</h2>
+          {/* Het grijze blok onderaan het overzicht: alleen met kittens erin en niet afgesloten (openbare_overzicht_alles). */}
+          {!nest.afgerond && kittens.length > 0 && (
+            <p>
+              <strong>Zijn alle kittens verkocht?</strong> Zet ze op “Verhuisd”. Je nestje blijft dan nog een tijdje grijs in
+              het overzicht staan, zodat bezoekers zien dat ze een thuis hebben gevonden. Je hoeft niets te verwijderen.
+            </p>
+          )}
 
           <div className="afrondblok">
-            <h3>{nest.afgerond ? 'Dit nestje is afgesloten' : 'Alle kittens verhuisd?'}</h3>
+            <h3>{nest.afgerond ? 'Dit nestje is afgesloten' : 'Nestje afsluiten'}</h3>
             <p className="hint">
               {nest.afgerond
                 ? 'Je pagina laat zien dat alle kittens een thuis hebben. Je kunt het nestje altijd weer openen.'
-                : 'Sluit je nestje af. Je pagina blijft bestaan en laat zien dat alle kittens een thuis hebben gevonden. Het nestje verdwijnt uit het overzicht.'}
+                : 'Wil je het nestje niet meer in het overzicht? Sluit het dan af. Je pagina blijft bestaan en laat zien dat alle kittens een thuis hebben gevonden.'}
             </p>
             {!nest.afgerond && nogNietGeplaatst.length > 0 && (
               <p className="hint" style={{ color: '#b3421f' }}>
