@@ -297,6 +297,9 @@ export default function Beheer({
   const goedgekeurd = nest.controle_status === 'goedgekeurd';
   const stepperHuidige = goedgekeurd ? 5 : stap4Klaar ? 5 : stap3Klaar ? 4 : 3;
   const toonStepper = eersteNestje && !nest.afgerond;
+  // Afsluiten/verwijderen: niet tijdens het eerste invullen, wel zodra Nestje het nestje een keer heeft
+  // bekeken. Anders kan iemand met maar één nestje het nooit afsluiten of verwijderen (31 dec 2026).
+  const toonAfronden = !toonStepper || goedgekeurd || Boolean(nest.gecontroleerd_op);
   // Tweede of later nestje, nog vers: kortere stappenbalk (Nestje → Compleet maken → Promoten), met
   // "Opslaan en verder" naar Promoten. De rest van de pagina blijft zoals bij een lopend nestje.
   const volgendProces = !eersteNestje && inVolgendProces(nest);
@@ -603,9 +606,8 @@ export default function Beheer({
         </section>
       )}
 
-      {/* Afsluiten/verwijderen past niet in het onboardingproces van het allereerste nestje: dat kan
-          altijd later nog, zodra het nestje af is. */}
-      {!toonStepper && (
+      {/* Afsluiten/verwijderen past niet in het eerste invullen van het allereerste nestje: zie toonAfronden. */}
+      {toonAfronden && (
         <section className="panel" aria-labelledby="afronden-kop">
           <h2 id="afronden-kop">Nestje afsluiten of verwijderen</h2>
 
@@ -643,7 +645,7 @@ export default function Beheer({
           <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>
         </section>
       )}
-      {toonStepper && <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>}
+      {!toonAfronden && <p className="hint" style={{ marginBottom: 0 }}>Ingelogd als {email}</p>}
     </main>
   );
 }
