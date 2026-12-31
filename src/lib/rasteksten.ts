@@ -55,7 +55,7 @@ export const RASTEKSTEN: Record<string, RasTekst> = {
     prijs: 'Een Brits korthaar kitten met stamboom kost meestal tussen de €900 en €1.500. Zie je er een voor de helft? Vraag dan door naar de stamboom en de testen van de ouders.',
     vragenKop: 'Vragen over de Brits korthaar',
     vragen: [
-      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar een DNA-test op PKD (een nierziekte) en een hartecho op HCM (een hartziekte).' },
+      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar een hartecho op HCM (een hartziekte) en DNA-testen op PKD (een nierziekte) en ALPS (een afweerziekte bij jonge kittens).' },
       { v: 'Hoe oud wordt een Brits korthaar?', a: 'Meestal 12 tot 17 jaar.' },
       { v: 'Wat is het verschil met een Brits langhaar?', a: 'Alleen de vacht. Het karakter is hetzelfde.' },
     ],
@@ -71,7 +71,7 @@ export const RASTEKSTEN: Record<string, RasTekst> = {
     prijs: 'Een Brits langhaar kitten met stamboom kost meestal tussen de €1.000 en €1.600.',
     vragenKop: 'Vragen over de Brits langhaar',
     vragen: [
-      { v: 'Op welke ziektes worden de ouders getest?', a: 'Net als bij de korthaar: PKD (DNA-test) en HCM (hartecho).' },
+      { v: 'Op welke ziektes worden de ouders getest?', a: 'Net als bij de korthaar: vraag naar een hartecho op HCM (een hartziekte) en DNA-testen op PKD (een nierziekte) en ALPS (een afweerziekte bij jonge kittens).' },
       { v: 'Verhaart een Brits langhaar veel?', a: 'Ja, vooral in het voorjaar en het najaar. Regelmatig borstelen helpt.' },
     ],
   },
@@ -86,7 +86,7 @@ export const RASTEKSTEN: Record<string, RasTekst> = {
     prijs: 'Een Maine Coon kitten met stamboom kost meestal tussen de €1.000 en €1.800.',
     vragenKop: 'Vragen over de Maine Coon',
     vragen: [
-      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar HCM (DNA-test en hartecho), SMA en PK-def. Vraag ook naar de heupen (HD).' },
+      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar HCM (een hartziekte, met een hartecho én een DNA-test) en een DNA-test op SMA (een spierziekte).' },
       { v: 'Hoe oud wordt een Maine Coon?', a: 'Meestal 12 tot 15 jaar.' },
       { v: 'Heeft een Maine Coon veel ruimte nodig?', a: 'Hij kan prima binnen wonen, maar hij houdt van klimmen en spelen. Een grote krabpaal is een must.' },
     ],
@@ -102,7 +102,7 @@ export const RASTEKSTEN: Record<string, RasTekst> = {
     prijs: 'Een Ragdoll kitten met stamboom kost meestal tussen de €1.000 en €1.700.',
     vragenKop: 'Vragen over de Ragdoll',
     vragen: [
-      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar HCM (een DNA-test die speciaal bij de Ragdoll hoort, plus een hartecho) en PKD.' },
+      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar HCM (een hartziekte): een hartecho én de DNA-test die speciaal bij de Ragdoll hoort.' },
       { v: 'Wanneer krijgt een Ragdoll zijn kleur?', a: 'Kittens worden bijna wit geboren. De kleur komt langzaam, en is pas na twee tot drie jaar helemaal klaar.' },
     ],
   },
@@ -117,7 +117,7 @@ export const RASTEKSTEN: Record<string, RasTekst> = {
     prijs: 'Een Noorse boskat kitten met stamboom kost meestal tussen de €900 en €1.500.',
     vragenKop: 'Vragen over de Noorse boskat',
     vragen: [
-      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar GSD IV (een stofwisselingsziekte), PK-def (een bloedziekte), HCM (hartecho) en de heupen (HD).' },
+      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar een hartecho op HCM (een hartziekte) en een DNA-test op GSD IV (een stofwisselingsziekte).' },
       { v: 'Wat is het verschil met een Siberische kat?', a: 'Ze lijken op elkaar. De Noorse boskat heeft een driehoekiger kop en een rechter neusprofiel.' },
     ],
   },
@@ -132,7 +132,7 @@ export const RASTEKSTEN: Record<string, RasTekst> = {
     prijs: 'Een Siberische kitten met stamboom kost meestal tussen de €1.000 en €1.600.',
     vragenKop: 'Vragen over de Siberische kat',
     vragen: [
-      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar een hartecho op HCM.' },
+      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar een hartecho op HCM (een hartziekte).' },
       { v: 'Is een Siberische kat goed voor mensen met een allergie?', a: 'Je leest dat soms, maar zeker is dat niet. Ga bij een allergie altijd eerst een paar keer op bezoek bij de fokker, voordat je een kitten koopt.' },
     ],
   },
@@ -147,7 +147,7 @@ export const RASTEKSTEN: Record<string, RasTekst> = {
     prijs: 'Een Bengaal kitten met stamboom kost meestal tussen de €1.000 en €1.800.',
     vragenKop: 'Vragen over de Bengaal',
     vragen: [
-      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar PK-def (een bloedziekte), PRA-b (een oogziekte die blindheid geeft) en een hartecho op HCM.' },
+      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar een hartecho op HCM (een hartziekte) en DNA-testen op b-PRA (een oogziekte die blindheid geeft) en PK-deficiëntie (een bloedziekte).' },
       { v: 'Kan een Bengaal alleen thuis zijn?', a: 'Een paar uur wel, maar hij heeft daarna echt aandacht en speeltijd nodig.' },
     ],
   },
@@ -162,7 +162,7 @@ export const RASTEKSTEN: Record<string, RasTekst> = {
     prijs: 'Een Perzische kitten met stamboom kost meestal tussen de €900 en €1.500.',
     vragenKop: 'Vragen over de Perzische kat',
     vragen: [
-      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar een DNA-test op PKD (een nierziekte die bij dit ras vaak voorkomt) en een hartecho op HCM.' },
+      { v: 'Op welke ziektes worden de ouders getest?', a: 'Vraag naar een hartecho op HCM (een hartziekte) en DNA-testen op PKD (een nierziekte die bij dit ras vaak voorkomt) en pd-PRA (een oogziekte die blindheid geeft).' },
       { v: 'Waar let ik op bij de neus?', a: 'In Nederland mag je niet fokken met katten met een te korte snuit. Kies een kitten met een duidelijke neus, zodat hij goed kan ademen.' },
     ],
   },

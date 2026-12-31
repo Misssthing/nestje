@@ -13,8 +13,8 @@ const PER_RAS: Record<string, Uitleg> = {
   perzisch: { anker: 'pers-exotic', test: 'PKD-test', omschrijving: 'een onderzoek naar een erfelijke nierziekte die bij dit ras vaak voorkomt' },
   exotic: { anker: 'pers-exotic', test: 'PKD-test', omschrijving: 'een onderzoek naar een erfelijke nierziekte die bij dit ras vaak voorkomt' },
   ragdoll: { anker: 'ragdoll', test: 'HCM-test', omschrijving: 'een onderzoek naar een hartziekte die bij dit ras hoort' },
-  'noorse boskat': { anker: 'noorse-boskat', test: 'GSD IV- en PK-def-test', omschrijving: 'een onderzoek naar een stofwisselingsziekte en een bloedziekte' },
-  bengaal: { anker: 'bengaal', test: 'PRA-b-test', omschrijving: 'een onderzoek naar een oogziekte die blindheid geeft' },
+  'noorse boskat': { anker: 'noorse-boskat', test: 'GSD IV-test', omschrijving: 'een onderzoek naar een erfelijke stofwisselingsziekte' },
+  bengaal: { anker: 'bengaal', test: 'b-PRA-test', omschrijving: 'een onderzoek naar een oogziekte die blindheid geeft' },
   'siberische kat': { anker: 'siberische-kat', test: 'HCM-test', omschrijving: 'een onderzoek naar een hartziekte' },
 };
 
