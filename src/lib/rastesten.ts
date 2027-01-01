@@ -103,8 +103,19 @@ export function testStand(sleutel: Sleutel, moeder: OuderTest[], vader: OuderTes
   return inM ? 'moeder' : inV ? 'vader' : 'niet';
 }
 
-/** Knoppen in het formulier van de verkoper: eerst de gebruikelijke testen, dan twee die bij elk ras voorkomen. */
+/**
+ * Alleen een knop voor de verkoper, niet in het blokje voor kopers: fokkers van deze rassen testen vaak ook
+ * op PKD, maar de FIFe noemt die test daar niet (besluit 1 jan 2027).
+ */
+const EXTRA_KNOPPEN: Record<string, string[]> = {
+  'maine coon': [T.pkd.naam],
+  ragdoll: [T.pkd.naam],
+};
+
+/** Knoppen in het formulier van de verkoper: eerst de gebruikelijke testen, dan wat fokkers vaak nog meer testen. */
 export function testSuggesties(ras: string): string[] {
-  const voorRas = gebruikelijkeTesten(testRassen(ras)).map((t) => t.naam);
-  return [...(voorRas.length ? voorRas : [T.echo.naam]), 'FIV/FeLV', ...(voorRas.length ? ['Bloedgroep'] : [])];
+  const rassen = testRassen(ras);
+  if (!rassen.length) return [T.echo.naam, 'FIV/FeLV'];
+  const extra = rassen.flatMap((r) => EXTRA_KNOPPEN[r.toLowerCase()] ?? []);
+  return [...new Set([...gebruikelijkeTesten(rassen).map((t) => t.naam), ...extra, 'FIV/FeLV', 'Bloedgroep'])];
 }
