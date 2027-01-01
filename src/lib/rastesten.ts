@@ -9,9 +9,14 @@ import { rasDelen, RASSEN_STAMBOOM, type OuderTest } from '@/lib/nest';
 export const FIFE_TESTEN_URL = 'https://fifeweb.org/wp-content/uploads/2025/02/HWC-Genetic-tests.pdf';
 
 type Test = {
+  /** Korte naam op de knop voor verkopers, zoals op de uitslag */
   naam: string;
-  /** Waar het om gaat, in één woord voor kopers */
-  waar: string;
+  /** Naam in gewone woorden, voor kopers */
+  gewoon: string;
+  /** Afkorting die kopers in advertenties en op uitslagen zien */
+  kort: string;
+  /** Eén zin: wat laat deze test zien? */
+  uitleg: string;
   /** Herkent de test in wat verkopers zelf typen, zoals "PKD dna" of "Pkd/Cin echo" */
   past: (t: string) => boolean;
 };
@@ -22,21 +27,52 @@ const dna = (t: string) => /dna|\bgen\b|genetisch|mybpc/.test(t);
 
 const T = {
   // Een nierecho ("PKD + echo") is geen hartecho; alleen "HCM" kan de echo of de DNA-test zijn.
-  echo: { naam: 'Hartecho (HCM)', waar: 'hart', past: (t) => (/hcm|hart|cardio/.test(t) && (!dna(t) || /echo/.test(t))) || /^echo$/.test(t) },
-  hcm: { naam: 'HCM DNA', waar: 'hart', past: (t) => /hcm|mybpc/.test(t) && (dna(t) || !/echo/.test(t)) },
-  pkd: { naam: 'PKD', waar: 'nieren', past: (t) => /pkd|polycyst|cystenier/.test(t) },
-  pk: { naam: 'PK-deficiëntie', waar: 'bloed', past: (t) => /\bpk\b|\bpk[- ]?def|pklr|pyruva/.test(t) },
-  rdac: { naam: 'rdAc-PRA', waar: 'ogen', past: (t) => /rdac|cep290/.test(t) || losPra(t) },
-  bpra: { naam: 'b-PRA', waar: 'ogen', past: (t) => /\bb[- ]?pra|pra[- ]?b\b|kif3b/.test(t) || losPra(t) },
-  pdpra: { naam: 'pd-PRA', waar: 'ogen', past: (t) => /\bpd[- ]?pra|pra[- ]?pd\b|aipl1/.test(t) || losPra(t) },
-  sma: { naam: 'SMA', waar: 'spieren', past: (t) => /\bsma\b|lix1/.test(t) },
-  gsd: { naam: 'GSD IV', waar: 'stofwisseling', past: (t) => /\bgsd|gbe1|glycogeen/.test(t) },
-  gm1: { naam: 'GM1', waar: 'zenuwstelsel', past: (t) => /\bgm[- ]?1|glb1|gangliosid|\bgm\b/.test(t) },
-  gm2: { naam: 'GM2', waar: 'zenuwstelsel', past: (t) => /\bgm[- ]?2|gm1\D+2\b|hexb|gangliosid|\bgm\b/.test(t) },
-  cms: { naam: 'CMS', waar: 'spieren', past: (t) => /\bcms\b|colq|myasthen/.test(t) },
-  alps: { naam: 'ALPS', waar: 'afweer', past: (t) => /\balps\b|faslg|lymfoprolif|lymphoprolif/.test(t) },
-  hypo: { naam: 'Hypokaliëmie', waar: 'spieren', past: (t) => /hypok|wnk4/.test(t) },
-  hoofd: { naam: 'Burmese hoofdafwijking', waar: 'schedel', past: (t) => /hoofd|head|\bbhd\b|alx1/.test(t) },
+  echo: { naam: 'Hartecho (HCM)', gewoon: 'Echo van het hart', kort: 'HCM',
+    uitleg: 'Laat zien of het hart er nu gezond uitziet.',
+    past: (t) => (/hcm|hart|cardio/.test(t) && (!dna(t) || /echo/.test(t))) || /^echo$/.test(t) },
+  hcm: { naam: 'HCM DNA', gewoon: 'DNA-test voor het hart', kort: 'HCM',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke hartziekte.',
+    past: (t) => /hcm|mybpc/.test(t) && (dna(t) || !/echo/.test(t)) },
+  // Ook een nierecho telt mee, daarom niet "DNA-test".
+  pkd: { naam: 'PKD', gewoon: 'Test voor de nieren', kort: 'PKD',
+    uitleg: 'Laat zien of de kat cysten in de nieren heeft, of de aanleg daarvoor.',
+    past: (t) => /pkd|polycyst|cystenier/.test(t) },
+  pk: { naam: 'PK-deficiëntie', gewoon: 'DNA-test voor het bloed', kort: 'PK-deficiëntie',
+    uitleg: 'Laat zien of de kat aanleg heeft voor erfelijke bloedarmoede.',
+    past: (t) => /\bpk\b|\bpk[- ]?def|pklr|pyruva/.test(t) },
+  rdac: { naam: 'rdAc-PRA', gewoon: 'DNA-test voor de ogen', kort: 'rdAc-PRA',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke oogziekte waardoor een kat blind kan worden.',
+    past: (t) => /rdac|cep290/.test(t) || losPra(t) },
+  bpra: { naam: 'b-PRA', gewoon: 'DNA-test voor de ogen', kort: 'b-PRA',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke oogziekte waardoor een kat blind kan worden.',
+    past: (t) => /\bb[- ]?pra|pra[- ]?b\b|kif3b/.test(t) || losPra(t) },
+  pdpra: { naam: 'pd-PRA', gewoon: 'DNA-test voor de ogen', kort: 'pd-PRA',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke oogziekte waardoor een kat blind kan worden.',
+    past: (t) => /\bpd[- ]?pra|pra[- ]?pd\b|aipl1/.test(t) || losPra(t) },
+  sma: { naam: 'SMA', gewoon: 'DNA-test voor de spieren', kort: 'SMA',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke spierziekte.',
+    past: (t) => /\bsma\b|lix1/.test(t) },
+  gsd: { naam: 'GSD IV', gewoon: 'DNA-test voor de stofwisseling', kort: 'GSD IV',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke stofwisselingsziekte.',
+    past: (t) => /\bgsd|gbe1|glycogeen/.test(t) },
+  gm1: { naam: 'GM1', gewoon: 'DNA-test voor het zenuwstelsel', kort: 'GM1',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke ziekte van de hersenen en zenuwen.',
+    past: (t) => /\bgm[- ]?1|glb1|gangliosid|\bgm\b/.test(t) },
+  gm2: { naam: 'GM2', gewoon: 'DNA-test voor het zenuwstelsel', kort: 'GM2',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke ziekte van de hersenen en zenuwen.',
+    past: (t) => /\bgm[- ]?2|gm1\D+2\b|hexb|gangliosid|\bgm\b/.test(t) },
+  cms: { naam: 'CMS', gewoon: 'DNA-test voor de spieren', kort: 'CMS',
+    uitleg: 'Laat zien of de kat aanleg heeft voor erfelijke spierzwakte.',
+    past: (t) => /\bcms\b|colq|myasthen/.test(t) },
+  alps: { naam: 'ALPS', gewoon: 'DNA-test voor de afweer', kort: 'ALPS',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke ziekte van het afweersysteem.',
+    past: (t) => /\balps\b|faslg|lymfoprolif|lymphoprolif/.test(t) },
+  hypo: { naam: 'Hypokaliëmie', gewoon: 'DNA-test voor de spieren', kort: 'hypokaliëmie',
+    uitleg: 'Laat zien of de kat aanleg heeft voor spierzwakte door te weinig kalium.',
+    past: (t) => /hypok|wnk4/.test(t) },
+  hoofd: { naam: 'Burmese hoofdafwijking', gewoon: 'DNA-test voor de schedel', kort: 'Burmese hoofdafwijking',
+    uitleg: 'Laat zien of de kat aanleg heeft voor een erfelijke afwijking van de schedel.',
+    past: (t) => /hoofd|head|\bbhd\b|alx1/.test(t) },
 } satisfies Record<string, Test>;
 type Sleutel = keyof typeof T;
 
@@ -74,7 +110,7 @@ export function testRassen(...velden: (string | null | undefined)[]): string[] {
 }
 
 /** Gebruikelijke testen voor deze rassen samen: altijd de hartecho, daarna de DNA-testen. */
-export function gebruikelijkeTesten(rassen: string[]): { sleutel: Sleutel; naam: string; waar: string; verplicht: boolean }[] {
+export function gebruikelijkeTesten(rassen: string[]): (Omit<Test, 'past'> & { sleutel: Sleutel; verplicht: boolean })[] {
   if (!rassen.length) return [];
   const uit = new Map<Sleutel, boolean>([['echo', false]]);
   for (const r of rassen) {
@@ -83,7 +119,10 @@ export function gebruikelijkeTesten(rassen: string[]): { sleutel: Sleutel; naam:
       uit.set(s, uit.get(s) || code.endsWith('!'));
     }
   }
-  return [...uit].map(([sleutel, verplicht]) => ({ sleutel, naam: T[sleutel].naam, waar: T[sleutel].waar, verplicht }));
+  return [...uit].map(([sleutel, verplicht]) => {
+    const { naam, gewoon, kort, uitleg } = T[sleutel];
+    return { sleutel, naam, gewoon, kort, uitleg, verplicht };
+  });
 }
 
 /** Een heel DNA-pakket: dan weten we niet welke testen erin zitten. */

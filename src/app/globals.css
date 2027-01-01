@@ -450,7 +450,10 @@ details.panel[open] summary { margin-bottom: 12px; }
 .testkaart { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .ras-testen-inhoud { padding: 12px 14px; font-size: 14px; color: var(--muted); }
 .mother .ras-testen-inhoud p { max-width: none; white-space: normal; }
-.ras-testen-inhoud ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.ras-testen-inhoud ul { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+.ras-testen-inhoud .wat { display: block; }
+.ras-testen-inhoud .meer { margin-top: 10px; }
+.ras-testen-inhoud a { color: var(--free); font-weight: 600; }
 .ras-testen-inhoud li { display: flex; gap: 8px; }
 .ras-testen-inhoud strong { color: var(--ink); }
 .ras-testen-inhoud .ok { color: var(--free); }
